@@ -26,9 +26,10 @@ def profile(name: str) -> dict:
 
 def crit(type_="inclusion", conditions=(), logic="all", form="full", remainder=None, category="other"):
     return {
-        "id": "X1", "type": type_, "cohort": None, "original_text": "", "summary_de": "", "category": category,
+        "id": "X1", "type": type_, "cohorts": [], "original_text": "", "summary_de": "", "category": category,
         "formalizability": form, "logic": logic, "conditions": list(conditions), "remainder_logic": remainder,
         "not_formalized_reason": None if form == "full" else "other", "patient_question_de": None, "confidence": "high",
+        "review_status": "unreviewed",
     }
 
 
@@ -37,13 +38,14 @@ def obs(analyte, comparator, value, unit, value_high=None):
             "comparator": comparator, "value": value, "value_high": value_high, "unit": unit}
 
 
-def cond(codes, status="active", negated=False, tw=None):
-    return {"kind": "condition", "negated": negated, "label": "x", "codes": codes, "clinical_status": status, "time_window": tw}
+def cond(codes, status="active", negated=False, tw=None, other_malignancy=False, include=(), exclude=()):
+    return {"kind": "condition", "negated": negated, "label": "x", "codes": codes, "clinical_status": status, "time_window": tw,
+            "other_malignancy": other_malignancy, "histology_include": list(include), "histology_exclude": list(exclude)}
 
 
-def therapy(cls, substances=(), atc=(), timing="prior", tw=None, lines=None, outcome="any", negated=False):
+def therapy(cls, substances=(), atc=(), timing="prior", tw=None, lines=None, outcome="any", negated=False, scope="unspecified"):
     return {"kind": "therapy", "negated": negated, "label": cls, "therapy_class": cls, "substances": list(substances),
-            "atc_codes": list(atc), "timing": timing, "time_window": tw,
+            "atc_codes": list(atc), "substances_scope": scope, "timing": timing, "time_window": tw,
             "lines_comparator": lines[0] if lines else None, "lines_value": lines[1] if lines else None,
             "setting": None, "outcome": outcome}
 
@@ -88,17 +90,21 @@ def test_closed_world_only_with_completeness():
     assert run(p, hiv).conditions[0].assumed
     p["completeness"]["conditions"] = False
     r = run(p, hiv)
-    assert r.met is TV.UNKNOWN and r.unknown_cause == "fehlende_angabe"
+    assert r.met is TV.UNKNOWN and r.unknown_cause == "missing_info"
 
 
 def test_primary_diagnosis_with_histology_axis():
-    p = profile("P1-nsclc-egfr")
-    nsclc = crit(conditions=[cond([{"system": "ICD-10-GM", "code": "C34", "display": ""},
-                                   {"system": "ICD-O-3-M", "code": "8140/3", "display": ""}])])
-    assert run(p, nsclc).met is TV.TRUE
-    squamous = crit(conditions=[cond([{"system": "ICD-10-GM", "code": "C34", "display": ""},
-                                      {"system": "ICD-O-3-M", "code": "8070/3", "display": ""}])])
-    assert run(p, squamous).met is TV.UNKNOWN  # ohne Morphologie-Hierarchie keine sichere Aussage
+    p = profile("P1-nsclc-egfr")  # C34.1, Histologie adenocarcinoma
+    c34 = [{"system": "ICD-10-GM", "code": "C34", "display": ""}]
+    assert run(p, crit(conditions=[cond(c34, include=["adenocarcinoma"])])).met is TV.TRUE
+    assert run(p, crit(conditions=[cond(c34, include=["non_squamous"])])).met is TV.TRUE  # Gruppe
+    assert run(p, crit(conditions=[cond(c34, include=["non_small_cell"])])).met is TV.TRUE
+    assert run(p, crit(conditions=[cond(c34, include=["squamous_cell_carcinoma"])])).met is TV.FALSE
+    assert run(p, crit(conditions=[cond(c34, exclude=["neuroendocrine"])])).met is TV.TRUE
+    assert run(p, crit(conditions=[cond(c34, exclude=["non_squamous"])])).met is TV.FALSE
+    p["conditions"][0]["histology"] = None
+    r = run(p, crit(conditions=[cond(c34, include=["adenocarcinoma"])]))
+    assert r.met is TV.UNKNOWN and r.unknown_cause == "missing_info"
     breast = crit(conditions=[cond([{"system": "ICD-10-GM", "code": "C50", "display": ""}])])
     assert run(p, breast).met is TV.FALSE
 
@@ -148,7 +154,7 @@ def test_partial_remainder_logic():
     assert r.met is TV.TRUE
     # Ausschluss „schwere Herzerkrankung, z. B. … oder andere“: Kern nein → Rest offen
     r = run(p, crit("exclusion", [infection], form="partial", remainder="or"))
-    assert r.met is TV.UNKNOWN and r.unknown_cause == "nicht_formalisierbar"
+    assert r.met is TV.UNKNOWN and r.unknown_cause == "not_formalizable"
 
 
 def test_biomarkers_receptor_vs_gene():
@@ -170,7 +176,7 @@ def test_biomarkers_receptor_vs_gene():
 def test_not_formalizable_is_unknown():
     p = profile("P3-als")
     r = run(p, crit(form="none"))
-    assert r.met is TV.UNKNOWN and r.unknown_cause == "nicht_formalisierbar"
+    assert r.met is TV.UNKNOWN and r.unknown_cause == "not_formalizable"
 
 
 @pytest.mark.parametrize("code,ok", [("718-7", True), ("2160-0", True), ("1975-2", True), ("718-8", False), ("abc", False)])
@@ -202,13 +208,14 @@ def test_current_therapy_minimum_duration_is_not_washout():
 def test_transport_roundtrip():
     from studienfinder.rules_schema import from_transport
     blank = {"negated": False, "label": "", "codes": [], "comparator": "none", "numbers": [], "unit": "",
-             "allowed_values": [], "clinical_status": "none", "time_window": [], "stage_system": "none",
+             "allowed_values": [], "clinical_status": "none", "other_malignancy": False, "histology_include": [],
+             "histology_exclude": [], "substances_scope": "none", "time_window": [], "stage_system": "none",
              "disease_status": "none", "marker": "", "biomarker_result": "none", "variant": "", "analyte": "none",
              "loinc": "", "score_scale": "none", "therapy_class": "none", "substances": [], "atc_codes": [],
              "timing": "none", "lines_comparator": "none", "lines_count": [], "setting": "", "outcome": "none",
              "reproductive_status": "none"}
-    out = {"trial_notes": "", "criteria": [{
-        "id": "I1", "type": "inclusion", "cohort": "", "original_text": "x", "summary_de": "x", "category": "laboratory",
+    out = {"trial_notes": "", "cohorts": [], "criteria": [{
+        "id": "I1", "type": "inclusion", "cohort_ids": [], "original_text": "x", "summary_de": "x", "category": "laboratory",
         "formalizability": "full", "logic": "all", "remainder_logic": "none", "not_formalized_reason": "none",
         "patient_question_de": "", "confidence": "high", "conditions": [
             dict(blank, kind="observation", label="Hb", analyte="hemoglobin", comparator="ge", numbers=[9], unit="g/dL"),
@@ -216,19 +223,21 @@ def test_transport_roundtrip():
                  lines_comparator="ge", lines_count=[2], outcome="any",
                  time_window=[{"relation": "more_than_ago", "amount": 4, "unit": "weeks", "reference": "enrollment"}]),
         ]}]}
-    crits, _, notes = from_transport(out)
-    c = crits[0]
-    assert c["cohort"] is None and c["remainder_logic"] is None and c["patient_question_de"] is None and not notes
+    structured, notes = from_transport(out)
+    c = structured["criteria"][0]
+    assert structured["cohorts"] == [] and c["cohorts"] == [] and c["review_status"] == "unreviewed"
+    assert c["remainder_logic"] is None and c["patient_question_de"] is None and not notes
     o, t = c["conditions"]
     assert o == {"kind": "observation", "negated": False, "label": "Hb", "analyte": "hemoglobin", "loinc": None,
                  "comparator": "ge", "value": 9, "value_high": None, "unit": "g/dL"}
     assert t["lines_comparator"] == "ge" and t["lines_value"] == 2 and t["time_window"]["amount"] == 4 and t["setting"] is None
+    assert t["substances_scope"] == "unspecified"
 
 
 def test_other_malignancy_ignores_primary_and_its_metastases():
     p = profile("P1-nsclc-egfr")  # C34.1 (primär) + Knochenmetastasen C79.5
-    other = crit("exclusion", [cond([{"system": "ICD-10-GM", "code": "C00-C97", "display": "Malignancy"}], status="any")],
-                 category="comorbidity")
+    other = crit("exclusion", [cond([{"system": "ICD-10-GM", "code": "C00-C97", "display": "Malignancy"}], status="any",
+                                    other_malignancy=True)], category="comorbidity")
     r = run(p, other)
     assert r.met is TV.TRUE and r.conditions[0].assumed  # keine *andere* Krebserkrankung (Diagnosen vollständig)
     # Kriterium zur Grunderkrankung selbst zählt die Primärdiagnose weiterhin
@@ -273,13 +282,14 @@ def test_disease_area_filter_and_core_relevance():
     registry = {"nct_id": "NCTX", "title": "Koronar-Register", "mesh_terms": ["Coronary Artery Disease"],
                 "mesh_ancestors": ["Heart Diseases", "Cardiovascular Diseases"], "sites_de": []}
     rs = {"criteria": [crit(form="none")]}
-    assert match_trial(p3, registry, rs, REF).status == "nicht relevant"
+    assert match_trial(p3, registry, rs, REF).status == "area_mismatch"
     als_trial = dict(registry, mesh_ancestors=["Nervous System Diseases"])
-    assert match_trial(p3, als_trial, rs, REF).status == "möglicherweise passend"
+    assert match_trial(p3, als_trial, rs, REF).status == "possibly_eligible"
     # Kern der Diagnose-Regel verneint, Rest „oder …“ offen → trotzdem nicht relevant
     peritoneal = crit(conditions=[cond([{"system": "ICD-10-GM", "code": "C78.6", "display": ""}])], form="partial",
                       remainder="or", category="primary_diagnosis")
-    assert match_trial(p3, dict(registry, mesh_ancestors=[]), {"criteria": [peritoneal]}, REF).status == "nicht relevant"
+    m = match_trial(p3, dict(registry, mesh_ancestors=[]), {"criteria": [peritoneal]}, REF)
+    assert m.status == "diagnosis_mismatch"
 
 
 def test_uncoded_procedures_and_her2_low():
@@ -316,6 +326,7 @@ def test_single_named_cohort_is_not_forced():
     p = profile("P2-mamma-hr-pos")
     trial = {"nct_id": "NCTY", "title": "x", "mesh_terms": [], "mesh_ancestors": ["Neoplasms"], "sites_de": []}
     breast = crit(conditions=[cond([{"system": "ICD-10-GM", "code": "C50", "display": ""}])], category="primary_diagnosis")
-    stage1_only = {**crit(conditions=[obs("hemoglobin", "ge", 20, "g/dL")]), "id": "I2", "cohort": "Stage 1"}
-    m = match_trial(p, trial, {"criteria": [breast, stage1_only]}, REF)
-    assert m.status != "nicht passend" and m.cohort is None
+    stage1_only = {**crit(conditions=[obs("hemoglobin", "ge", 20, "g/dL")]), "id": "I2", "cohorts": ["C1"]}
+    rs = {"cohorts": [{"id": "C1", "label": "Stage 1", "description_de": ""}], "criteria": [breast, stage1_only]}
+    m = match_trial(p, trial, rs, REF)
+    assert m.status != "not_eligible" and m.cohort is None

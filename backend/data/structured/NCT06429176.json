@@ -93,7 +93,8 @@
             "variant": "3849+10kb C>T",
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           }
         ],
         "remainder_logic": "and",
@@ -618,7 +619,8 @@
             "variant": "3849+10kb C>T",
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           }
         ],
         "remainder_logic": "and",

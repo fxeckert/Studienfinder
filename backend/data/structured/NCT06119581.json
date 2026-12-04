@@ -157,7 +157,8 @@
             "variant": "G12C",
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           }
         ],
         "remainder_logic": null,
@@ -187,7 +188,8 @@
             "variant": null,
             "comparator": "ge",
             "value": 50,
-            "unit": "%"
+            "unit": "%",
+            "value_high": null
           }
         ],
         "remainder_logic": null,
@@ -217,7 +219,8 @@
             "variant": null,
             "comparator": "between",
             "value": 0,
-            "unit": "%"
+            "unit": "%",
+            "value_high": null
           }
         ],
         "remainder_logic": null,
@@ -247,7 +250,8 @@
             "variant": null,
             "comparator": "lt",
             "value": 50,
-            "unit": "%"
+            "unit": "%",
+            "value_high": null
           }
         ],
         "remainder_logic": null,
@@ -432,7 +436,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -443,7 +448,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -454,7 +460,8 @@
             "variant": "V600E",
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -465,7 +472,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -476,7 +484,8 @@
             "variant": "exon 14 skipping",
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -487,7 +496,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -498,7 +508,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -509,7 +520,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -520,7 +532,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -531,7 +544,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           }
         ],
         "remainder_logic": "or",

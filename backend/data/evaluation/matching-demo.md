@@ -16,13 +16,13 @@
     Nächstes rekrutierendes Zentrum: Frankfurt University Hospital (Frankfurt am Main), ca. 152 km
 
 [nicht passend] NCT04928846 – A Study to Assess Disease Activity and Adverse Events of Intravenous (IV) Telisotuzumab Vedotin
-    Sie erfüllen 9 von 26 Kriterien; offen: Lungenkrebs (NSCLC) mit erhöhter c-Met-Proteinmenge im Tumor, Adenosquamöse, neuroendokrine oder sarkomatoide Tumorgewebsart
-    Klärt das Studienzentrum (12): Lebenserwartung von mindestens 12 Wochen; Tumorgewebe muss zur c-Met-Testung eingereicht werden; Andere behandelbare Genveränderungen (außer EGFR) sind erlaubt …
+    Sie erfüllen 9 von 26 Kriterien; offen: Lungenkrebs (NSCLC) mit erhöhter c-Met-Proteinmenge im Tumor
+    Klärt das Studienzentrum (13): Lebenserwartung von mindestens 12 Wochen; Tumorgewebe muss zur c-Met-Testung eingereicht werden; Andere behandelbare Genveränderungen (außer EGFR) sind erlaubt …
     Nicht erfüllt: EGFR-Status bekannt, keine aktivierende EGFR-Mutation – NICHT[EGFR activating mutation: mutated (exon 19 deletion)]
-    Nicht erfüllt: Fortschreiten nach mindestens einer Vortherapie im fortgeschrittenen Stadium – „Progression on >= 1 prior line of therapy for advanced NSCLC“: 0 passende Therapielinie(n), gefordert ≥ 1
     Nicht erfüllt: Aktivierende EGFR-Mutation im Tumor – Ausschluss greift: EGFR activating mutation: mutated (exon 19 deletion)
-    Im Profil ergänzen: Biomarker MET, Details zu Adenokarzinom der Lunge, Oberlappen
-    Selbstauskunft (6 Fragen), z. B.: Ist archiviertes Tumorgewebe vorhanden oder sind Sie bereit, eine neue Gewebeprobe entnehmen zu lassen?
+    Offen, Regel noch nicht fachlich geprüft: Fortschreiten nach mindestens einer Vortherapie im fortgeschrittenen Stadium – „Progression on >= 1 prior line of therapy for advanced NSCLC“: 0 passende Therapielinie(n), gefordert ≥ 1
+    Im Profil ergänzen: Biomarker MET
+    Selbstauskunft (7 Fragen), z. B.: Ist archiviertes Tumorgewebe vorhanden oder sind Sie bereit, eine neue Gewebeprobe entnehmen zu lassen?
     Nächstes rekrutierendes Zentrum: Universitaetsklinikum Giessen /ID# 252973 (Giessen), ca. 127 km
 
 [nicht passend] NCT06119581 – A Study of First-Line Olomorasib (LY3537982) and Pembrolizumab With or Without Chemotherapy in 
@@ -36,14 +36,15 @@
     Nächstes rekrutierendes Zentrum: MV-Zentrum für Onkologie und Hämatologie (Cologne), ca. 1 km
 
 [nicht passend] NCT06767514 – Clinical Study of Ivonescimab for First-line Treatment of Metastatic NSCLC Patients With High P
-    Sie erfüllen 5 von 19 Kriterien; offen: Hohe PD-L1-Expression im Tumor (TPS über 50 %), Kleinzelliger Lungenkrebs-Anteil im Gewebe
+    Sie erfüllen 6 von 19 Kriterien; offen: Hohe PD-L1-Expression im Tumor (TPS über 50 %)
     Klärt das Studienzentrum (11): Lebenserwartung mindestens 3 Monate; Mindestens ein messbarer Tumorherd außerhalb des Gehirns; Bereits Behandlung des metastasierten Lungenkrebses erhalten …
     Nicht erfüllt: Bekannte behandelbare Genveränderung mit zugelassener Erstlinientherapie – Ausschluss greift: EGFR sensitizing mutation: mutated (exon 19 deletion)
-    Im Profil ergänzen: Biomarker PD-L1 (Detailbefund), Details zu Adenokarzinom der Lunge, Oberlappen
+    Im Profil ergänzen: Biomarker PD-L1 (Detailbefund)
     Selbstauskunft (8 Fragen), z. B.: Nehmen Sie derzeit an einer anderen klinischen Studie mit Behandlung teil (nicht nur Beobachtung oder Nachsorge)?
     Nächstes rekrutierendes Zentrum: Clinical Study Site (Herne), ca. 69 km
 
-(20 weitere Studien ausgeblendet: 10× Grunderkrankung passt nicht, 10× anderer Krankheitsbereich laut Register)
+Grunderkrankung passt wahrscheinlich nicht (10, sichtbar in eigenem Abschnitt): NCT04108936, NCT06128629, NCT05254171, NCT06142760, NCT06201234, NCT06696183, NCT07413939, NCT05384626, NCT06324357, NCT05633654
+(10 Studien aus anderem Krankheitsbereich laut Register eingeklappt)
 ```
 
 ## P2-mamma-hr-pos: FIKTIV. Frau B., 54 Jahre, metastasiertes HR-positives/HER2-low Mammakarzinom (Knochen, Leber), Keimbahn-BRCA2-Mutation, Progress unter Letrozol + Ribociclib (1. Linie), ECOG 0.
@@ -74,7 +75,8 @@
     Selbstauskunft (5 Fragen), z. B.: Wurde nach der Operation noch verbliebenes invasives Tumorgewebe in Brust oder Lymphknoten gefunden?
     Nächstes rekrutierendes Zentrum: Gotenstraße 6-8 (Frankfurt am Main), ca. 1 km
 
-(22 weitere Studien ausgeblendet: 14× Grunderkrankung passt nicht, 8× anderer Krankheitsbereich laut Register)
+Grunderkrankung passt wahrscheinlich nicht (14, sichtbar in eigenem Abschnitt): NCT04108936, NCT07413939, NCT06667076, NCT05254171, NCT06128629, NCT04928846, NCT06119581, NCT06351592, NCT06324357, NCT07322003, NCT06877143, NCT06142760, NCT06767514, NCT06696183
+(8 Studien aus anderem Krankheitsbereich laut Register eingeklappt)
 ```
 
 ## P3-als: FIKTIV. Herr C., 58 Jahre, sporadische ALS (Symptombeginn vor 11 Monaten), SOD1/C9orf72/FUS negativ, Riluzol seit 6 Monaten, SVC 78 % Soll, ALSFRS-R 39, keine PEG, kein Tracheostoma.
@@ -100,5 +102,6 @@
     Selbstauskunft (6 Fragen), z. B.: Gibt es bei Ihnen zu Hause eine Strecke von vier Metern, die Sie ungehindert gehen können?
     Nächstes rekrutierendes Zentrum: Universitätsklinikum Düsseldorf, Institut für Klinische Neurowissenschaften und Medizinische Psychologie (Düsseldorf), ca. 486 km
 
-(22 weitere Studien ausgeblendet: 5× Grunderkrankung passt nicht, 17× anderer Krankheitsbereich laut Register)
+Grunderkrankung passt wahrscheinlich nicht (5, sichtbar in eigenem Abschnitt): NCT06429176, NCT06351592, NCT06128629, NCT07220564, NCT07413939
+(17 Studien aus anderem Krankheitsbereich laut Register eingeklappt)
 ```

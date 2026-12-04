@@ -549,7 +549,8 @@
             "variant": "del(5q)",
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "condition",
@@ -1438,7 +1439,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           }
         ],
         "remainder_logic": null,

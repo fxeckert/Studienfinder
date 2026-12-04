@@ -98,7 +98,8 @@
             "variant": "exon 19 deletion or L858R",
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           }
         ],
         "remainder_logic": null,
