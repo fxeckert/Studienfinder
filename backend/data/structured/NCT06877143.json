@@ -2,19 +2,22 @@
   "nct_id": "NCT06877143",
   "ok": true,
   "rule_set": {
-    "schema_version": "0.1.0",
+    "schema_version": "0.2.0",
     "nct_id": "NCT06877143",
     "criteria_hash": "af8336bd725e63b5",
     "generator": {
       "model": "claude-opus-5-5",
       "effort": "high",
-      "generated_at": "2026-12-04T19:58:21+00:00"
+      "generated_at": "2026-12-04T19:58:21+00:00",
+      "prompt_version": "v1",
+      "migrated_from": "0.1.0"
     },
+    "cohorts": [],
     "criteria": [
       {
         "id": "S1",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Registry: age limits",
         "summary_de": "Mindestalter 18 Jahre",
         "category": "demographics",
@@ -33,12 +36,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I1",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Possible, probable (clinically or laboratory) or definite ALS according to the revised version of the El Escorial World Federation of Neurology criteria 1",
         "summary_de": "Diagnose ALS (möglich, wahrscheinlich oder gesichert nach El-Escorial-Kriterien)",
         "category": "primary_diagnosis",
@@ -62,18 +66,22 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "I2",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Loss of ALS functional rating scale revised (ALSFRS-R) of ≥ 0.33 points per month since onset (first paresis) based on the formula: (48 - Score at Screening Visit) / (Months between Onset and Screening Visit)",
         "summary_de": "ALSFRS-R-Verlust von mindestens 0,33 Punkten pro Monat seit Krankheitsbeginn",
         "category": "disease_stage_status",
@@ -93,12 +101,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "I3",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Nutrition via PEG",
         "summary_de": "Ernährung über eine PEG-Magensonde",
         "category": "prior_therapy",
@@ -117,18 +126,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": "Werden Sie über eine PEG-Sonde ernährt?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "I4",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Intake of a stable dose of riluzole for at least 4 weeks, or no riluzole",
         "summary_de": "Riluzol seit mindestens 4 Wochen stabil dosiert oder kein Riluzol",
         "category": "concomitant_medication",
@@ -156,7 +167,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -174,18 +186,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Nehmen Sie Riluzol entweder seit mindestens 4 Wochen in unveränderter Dosis oder gar nicht ein?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "I5",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Capable of thoroughly understanding all information given and giving full informed consent according to GCP",
         "summary_de": "Fähig, Informationen zu verstehen und schriftlich einzuwilligen",
         "category": "consent_compliance",
@@ -195,12 +209,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Sind Sie in der Lage, die Studieninformationen zu verstehen und Ihre Einwilligung zu geben?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E1",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Previous participation in another interventional study within the preceding 4 weeks",
         "summary_de": "Teilnahme an einer anderen Interventionsstudie in den letzten 4 Wochen",
         "category": "study_participation",
@@ -224,18 +239,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Haben Sie in den letzten 4 Wochen an einer anderen interventionellen Studie teilgenommen?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E2",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Absence of adequate social support and cooperation, or personal motivation (in the judgment of the investigator) to complete the study satisfactorily",
         "summary_de": "Fehlende soziale Unterstützung, Kooperation oder Motivation laut Prüfarzt",
         "category": "consent_compliance",
@@ -245,12 +262,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "investigator_judgment",
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E3",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Pregnancy or breast-feeding females",
         "summary_de": "Schwangerschaft oder Stillzeit",
         "category": "reproductive",
@@ -271,12 +289,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E4",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Evidence of a major psychiatric disorder or clinically evident dementia",
         "summary_de": "Schwere psychische Erkrankung oder Demenz",
         "category": "comorbidity",
@@ -295,13 +314,17 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "vague_or_subjective",
         "patient_question_de": "Leiden Sie an einer schweren psychischen Erkrankung oder an einer Demenz?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       }
     ],
     "trial_notes": "Inclusion bullet 'Age ≥18 years' omitted because it duplicates the structured registry age field. ALSFRS-R progression rate is a derived value (48 minus screening score divided by months since onset) and may need to be computed from profile data."
@@ -321,6 +344,7 @@
       "cache_creation_input_tokens": 0,
       "cache_read_input_tokens": 8884
     },
-    "cost_usd": 0.1088
+    "cost_usd": 0.1088,
+    "migration_notes": []
   }
 }

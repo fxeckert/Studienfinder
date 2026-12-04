@@ -2,19 +2,22 @@
   "nct_id": "NCT06142760",
   "ok": true,
   "rule_set": {
-    "schema_version": "0.1.0",
+    "schema_version": "0.2.0",
     "nct_id": "NCT06142760",
     "criteria_hash": "ccd9d29d2cd4ee52",
     "generator": {
       "model": "claude-opus-5-5",
       "effort": "high",
-      "generated_at": "2026-12-04T20:04:02+00:00"
+      "generated_at": "2026-12-04T20:04:02+00:00",
+      "prompt_version": "v1",
+      "migrated_from": "0.1.0"
     },
+    "cohorts": [],
     "criteria": [
       {
         "id": "I1",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "biopsy-proven cervical cancer including squamous-cell carcinoma, adenocarcinoma or adeno-squamous cell carcinoma",
         "summary_de": "Durch Biopsie gesicherter Gebärmutterhalskrebs (Plattenepithel-, Adeno- oder adenosquamöses Karzinom)",
         "category": "primary_diagnosis",
@@ -33,18 +36,22 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "I2",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "FIGO stage IB, IIA, IIB, IIIA, IIIB, IIIC1",
         "summary_de": "FIGO-Stadium IB bis IIIC1",
         "category": "disease_stage_status",
@@ -74,12 +81,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I3",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "indication and eligibility for definitive chemoradiotherapy including brachytherapy discussed in an interdisciplinary tumor board",
         "summary_de": "Tumorkonferenz empfiehlt definitive Radiochemotherapie mit Brachytherapie",
         "category": "other",
@@ -89,12 +97,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "investigator_judgment",
         "patient_question_de": "Hat eine Tumorkonferenz bei Ihnen eine definitive Radiochemotherapie mit Brachytherapie empfohlen?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I4",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Karnofsky performance score ≥ 70%",
         "summary_de": "Karnofsky-Index mindestens 70 %",
         "category": "performance_functional_status",
@@ -114,12 +123,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I5",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "18-80 years of age",
         "summary_de": "Alter zwischen 18 und 80 Jahren",
         "category": "demographics",
@@ -138,12 +148,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I6",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Capacity of the patient to consent to participation in the study",
         "summary_de": "Einwilligungsfähigkeit",
         "category": "consent_compliance",
@@ -153,12 +164,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Sind Sie in der Lage, selbst in die Studienteilnahme einzuwilligen?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E1",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "FIGO stage IIIC2 and IV",
         "summary_de": "FIGO-Stadium IIIC2 oder IV",
         "category": "disease_stage_status",
@@ -181,12 +193,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E2",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Paraaortic lymphatic node metastases",
         "summary_de": "Lymphknotenmetastasen entlang der Bauchschlagader",
         "category": "disease_stage_status",
@@ -199,18 +212,22 @@
             "label": "Para-aortic lymph node metastases",
             "codes": [],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E3",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "small cell neuroendocrine cancer, melanoma and other rare cancers of the cervix",
         "summary_de": "Seltene Gebärmutterhalskrebsarten (z. B. kleinzellig, Melanom)",
         "category": "primary_diagnosis",
@@ -221,40 +238,39 @@
             "kind": "condition",
             "negated": false,
             "label": "Small cell neuroendocrine carcinoma of the cervix",
-            "codes": [
-              {
-                "system": "ICD-O-3-M",
-                "code": "8041/3",
-                "display": "Small cell carcinoma, NOS"
-              }
-            ],
+            "codes": [],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [
+              "small_cell_carcinoma"
+            ],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
             "negated": false,
             "label": "Melanoma of the cervix",
-            "codes": [
-              {
-                "system": "ICD-O-3-M",
-                "code": "8720/3",
-                "display": "Malignant melanoma, NOS"
-              }
-            ],
+            "codes": [],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [
+              "melanoma"
+            ],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "vague_or_subjective",
         "patient_question_de": "Wurde bei Ihnen eine seltene Form von Gebärmutterhalskrebs festgestellt (z. B. kleinzelliges neuroendokrines Karzinom oder Melanom)?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E4",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "previous radiotherapy of the pelvic region",
         "summary_de": "Frühere Bestrahlung des Beckens",
         "category": "prior_therapy",
@@ -273,18 +289,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": "pelvis",
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E5",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "previous total or partial hysterectomy",
         "summary_de": "Frühere vollständige oder teilweise Gebärmutterentfernung",
         "category": "prior_therapy",
@@ -303,18 +321,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E6",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "neoadjuvant chemotherapy",
         "summary_de": "Vorangegangene Chemotherapie vor geplanter Behandlung (neoadjuvant)",
         "category": "prior_therapy",
@@ -333,18 +353,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": "neoadjuvant",
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E7",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "contraindications against performing contrast-enhanced MRI scans (pacemakers, other implants making MRI impossible, allergy to gadolinium (GD)-based contrast agent)",
         "summary_de": "Gegenanzeigen für MRT mit Kontrastmittel (z. B. Herzschrittmacher, Gadolinium-Allergie)",
         "category": "other",
@@ -363,7 +385,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -371,18 +396,22 @@
             "label": "Allergy to gadolinium-based contrast agent",
             "codes": [],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Haben Sie einen Herzschrittmacher, ein anderes Implantat, das eine MRT unmöglich macht, oder eine Allergie gegen MRT-Kontrastmittel?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E8",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "claustrophobia",
         "summary_de": "Platzangst (Klaustrophobie)",
         "category": "comorbidity",
@@ -401,18 +430,22 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Leiden Sie unter Platzangst (Klaustrophobie)?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E9",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "pregnant or lactating women",
         "summary_de": "Schwangerschaft oder Stillzeit",
         "category": "reproductive",
@@ -433,12 +466,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E10",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "other primary malignancies within 5 years before except carcinoma in situ of the cervix and basal cell carcinoma of the skin",
         "summary_de": "Andere Krebserkrankung in den letzten 5 Jahren (mit Ausnahmen)",
         "category": "comorbidity",
@@ -456,18 +490,22 @@
               "amount": 5,
               "unit": "years",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "too_complex",
         "patient_question_de": "Hatten Sie in den letzten 5 Jahren eine andere Krebserkrankung (außer Carcinoma in situ des Gebärmutterhalses oder Basalzellkarzinom der Haut)?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E11",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "patient is enrolled in another study, that could influence the outcome of the presented study",
         "summary_de": "Teilnahme an einer anderen Studie, die Ergebnisse beeinflussen könnte",
         "category": "study_participation",
@@ -477,7 +515,8 @@
         "remainder_logic": null,
         "not_formalized_reason": "investigator_judgment",
         "patient_question_de": "Nehmen Sie derzeit an einer anderen klinischen Studie teil?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       }
     ],
     "trial_notes": "Registry sex field is ALL although the disease affects only women. Inclusion I5 refines the maximum age to 80 years. Histology restriction in I1 is partly enforced via E3 (rare histologies excluded)."
@@ -497,6 +536,7 @@
       "cache_creation_input_tokens": 0,
       "cache_read_input_tokens": 8884
     },
-    "cost_usd": 0.1888
+    "cost_usd": 0.1888,
+    "migration_notes": []
   }
 }

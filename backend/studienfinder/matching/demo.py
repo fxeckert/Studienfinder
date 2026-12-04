@@ -11,7 +11,7 @@ import json
 
 from ..config import EVAL_DIR, FIXTURES_DIR, STRUCTURED_DIR
 from ..sample import load_sample
-from .engine import TV, TrialMatch, match_trial, rank
+from .engine import STATUS_DE, TV, TrialMatch, match_trial, rank
 
 SYMBOL = {TV.TRUE: "✓", TV.FALSE: "✗", TV.UNKNOWN: "?"}
 REF_DATE = dt.date(2026, 12, 4)  # fester Stichtag, damit die Demo reproduzierbar bleibt
@@ -55,16 +55,18 @@ def _profile_fields(r) -> list[str]:
     return out
 
 
-def explain(m: TrialMatch, verbose: bool = False) -> list[str]:
+def explain(m: TrialMatch, rule_set: dict, verbose: bool = False) -> list[str]:
     n = len(m.results)
     met = m.count(TV.TRUE)
     unknown = [r for r in m.results if r.met is TV.UNKNOWN]
-    missing = [r for r in unknown if r.unknown_cause == "fehlende_angabe"]
-    center = [r for r in unknown if r.unknown_cause == "nicht_formalisierbar"]
+    missing = [r for r in unknown if r.unknown_cause == "missing_info"]
+    center = [r for r in unknown if r.unknown_cause == "not_formalizable"]
+    unreviewed = [r for r in unknown if r.unknown_cause == "unreviewed"]
     failed = [r for r in m.results if r.met is TV.FALSE]
-    lines = [f"[{m.status}] {m.nct_id} – {m.title[:95]}"]
+    lines = [f"[{STATUS_DE[m.status]}] {m.nct_id} – {m.title[:95]}"]
     if m.cohort:
-        lines.append(f"    Beste passende Kohorte: {m.cohort}")
+        label = next((k["label"] for k in rule_set.get("cohorts", []) if k["id"] == m.cohort), m.cohort)
+        lines.append(f"    Beste passende Kohorte: {label}")
     summary = f"    Sie erfüllen {met} von {n} Kriterien"
     if missing:
         summary += f"; offen: {', '.join(r.criterion['summary_de'] for r in missing[:4])}"
@@ -77,6 +79,8 @@ def explain(m: TrialMatch, verbose: bool = False) -> list[str]:
     if failed:
         for r in failed[:3]:
             lines.append(f"    Nicht erfüllt: {r.criterion['summary_de']} – {_decisive_reason(r)}")
+    for r in unreviewed[:3]:
+        lines.append(f"    Offen, Regel noch nicht fachlich geprüft: {r.criterion['summary_de']} – {_decisive_reason(r)}")
     if missing:
         fields = sorted({f for r in missing for f in _profile_fields(r)})
         if fields:
@@ -107,16 +111,19 @@ def run_demo(patient_ids: list[str] | None = None, verbose: bool = False) -> Non
         header = f"## {profile['id']}: {profile['description_de']}"
         print("\n" + header)
         out += [header, "", "```"]
-        shown = [m for m in matches if m.status != "nicht relevant"]
-        hidden = len(matches) - len(shown)
+        shown = [m for m in matches if m.status not in ("diagnosis_mismatch", "area_mismatch")]
         for m in shown:
-            block = explain(m, verbose)
+            block = explain(m, rule_sets[m.nct_id], verbose)
             print("\n".join(block))
             out += block + [""]
-        by_disease = sum(1 for m in matches if m.relevance_note == "Grunderkrankung passt nicht")
-        tail = (f"({hidden} weitere {'Studie' if hidden == 1 else 'Studien'} ausgeblendet: "
-                f"{by_disease}× Grunderkrankung passt nicht, {hidden - by_disease}× anderer Krankheitsbereich laut Register)")
-        print(tail)
-        out += [tail, "```", ""]
+        unlikely = [m for m in matches if m.status == "diagnosis_mismatch"]
+        hidden = sum(1 for m in matches if m.status == "area_mismatch")
+        tail = []
+        if unlikely:
+            tail.append(f"{STATUS_DE['diagnosis_mismatch']} ({len(unlikely)}, sichtbar in eigenem Abschnitt): "
+                        + ", ".join(m.nct_id for m in unlikely))
+        tail.append(f"({hidden} {'Studie' if hidden == 1 else 'Studien'} aus anderem Krankheitsbereich laut Register eingeklappt)")
+        print("\n".join(tail))
+        out += tail + ["```", ""]
     EVAL_DIR.mkdir(parents=True, exist_ok=True)
     (EVAL_DIR / ("matching-demo-verbose.md" if verbose else "matching-demo.md")).write_text("\n".join(out))

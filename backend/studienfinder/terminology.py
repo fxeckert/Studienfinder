@@ -150,59 +150,144 @@ def kps_to_ecog(kps: float) -> int:
 
 THERAPY_CLASSES = [
     "systemic_anticancer_therapy", "chemotherapy", "immunotherapy", "immune_checkpoint_inhibitor",
-    "targeted_therapy", "endocrine_therapy", "antibody_drug_conjugate", "cell_therapy", "bispecific_antibody",
+    "pd1_pdl1_inhibitor", "ctla4_inhibitor",
+    "targeted_therapy", "tyrosine_kinase_inhibitor", "egfr_tki", "alk_tki", "her2_tki",
+    "her2_targeted", "anti_her2_antibody", "cdk46_inhibitor", "parp_inhibitor",
+    "endocrine_therapy", "aromatase_inhibitor", "antiestrogen",
+    "antibody_drug_conjugate", "cell_therapy", "bispecific_antibody",
     "radiotherapy", "surgery", "stem_cell_transplant", "autologous_stem_cell_transplant",
     "allogeneic_stem_cell_transplant", "investigational_agent", "systemic_corticosteroids", "immunosuppressants",
     "anticoagulants", "gene_therapy", "specific_substance", "drug_class_other", "other",
 ]
 
-# Kind → Eltern (Hierarchie für das Matching: "keine vorherige Immuntherapie" trifft auch Checkpoint-Inhibitoren)
-THERAPY_PARENTS = {
-    "chemotherapy": "systemic_anticancer_therapy",
-    "immunotherapy": "systemic_anticancer_therapy",
-    "immune_checkpoint_inhibitor": "immunotherapy",
-    "cell_therapy": "immunotherapy",
-    "bispecific_antibody": "immunotherapy",
-    "targeted_therapy": "systemic_anticancer_therapy",
-    "endocrine_therapy": "systemic_anticancer_therapy",
-    "antibody_drug_conjugate": "systemic_anticancer_therapy",
-    "autologous_stem_cell_transplant": "stem_cell_transplant",
-    "allogeneic_stem_cell_transplant": "stem_cell_transplant",
+# Kind → Eltern (Hierarchie für das Matching: „keine vorherige Immuntherapie“ trifft auch Checkpoint-Inhibitoren).
+# Mehrfach-Eltern erlaubt (HER2-TKI ist TKI und HER2-gerichtet).
+THERAPY_PARENTS: dict[str, tuple[str, ...]] = {
+    "chemotherapy": ("systemic_anticancer_therapy",),
+    "immunotherapy": ("systemic_anticancer_therapy",),
+    "immune_checkpoint_inhibitor": ("immunotherapy",),
+    "pd1_pdl1_inhibitor": ("immune_checkpoint_inhibitor",),
+    "ctla4_inhibitor": ("immune_checkpoint_inhibitor",),
+    "cell_therapy": ("immunotherapy",),
+    "bispecific_antibody": ("immunotherapy",),
+    "targeted_therapy": ("systemic_anticancer_therapy",),
+    "tyrosine_kinase_inhibitor": ("targeted_therapy",),
+    "egfr_tki": ("tyrosine_kinase_inhibitor",),
+    "alk_tki": ("tyrosine_kinase_inhibitor",),
+    "her2_tki": ("tyrosine_kinase_inhibitor", "her2_targeted"),
+    "her2_targeted": ("targeted_therapy",),
+    "anti_her2_antibody": ("her2_targeted",),
+    "cdk46_inhibitor": ("targeted_therapy",),
+    "parp_inhibitor": ("targeted_therapy",),
+    "endocrine_therapy": ("systemic_anticancer_therapy",),
+    "aromatase_inhibitor": ("endocrine_therapy",),
+    "antiestrogen": ("endocrine_therapy",),
+    "antibody_drug_conjugate": ("systemic_anticancer_therapy",),
+    "autologous_stem_cell_transplant": ("stem_cell_transplant",),
+    "allogeneic_stem_cell_transplant": ("stem_cell_transplant",),
 }
 
-# ATC-Präfix → Therapieklasse (ATC-Version ab 2023 mit L01E/L01F)
-ATC_CLASS_PREFIXES = [
-    ("L01FF", "immune_checkpoint_inhibitor"), ("L01FX04", "immune_checkpoint_inhibitor"),  # Ipilimumab
-    ("L01FD", "targeted_therapy"), ("L01FE", "targeted_therapy"), ("L01FG", "targeted_therapy"),
-    ("L01E", "targeted_therapy"), ("L01XX", "targeted_therapy"),
-    ("L01A", "chemotherapy"), ("L01B", "chemotherapy"), ("L01C", "chemotherapy"), ("L01D", "chemotherapy"),
-    ("L01XA", "chemotherapy"),
-    ("L01XL", "cell_therapy"),
-    ("L01", "systemic_anticancer_therapy"),
-    ("L02", "endocrine_therapy"),
-    ("H02", "systemic_corticosteroids"),
-    ("L04", "immunosuppressants"),
-    ("B01AA", "anticoagulants"), ("B01AB", "anticoagulants"), ("B01AE", "anticoagulants"), ("B01AF", "anticoagulants"),
+# Klassen, die eng genug sind, dass „z. B. Wirkstoff X“ (substances_scope = examples) jeden Wirkstoff der
+# Klasse meint. Bei groben Klassen (targeted_therapy, chemotherapy) bleibt ein Klassentreffer „unbekannt“.
+FINE_THERAPY_CLASSES = {
+    "pd1_pdl1_inhibitor", "ctla4_inhibitor", "tyrosine_kinase_inhibitor", "egfr_tki", "alk_tki", "her2_tki",
+    "her2_targeted", "anti_her2_antibody", "cdk46_inhibitor", "parp_inhibitor", "aromatase_inhibitor",
+    "antiestrogen",
+}
+
+# ATC-Präfix → Therapieklassen (amtliche ATC-GM ab 2024: L01E/L01F). Ein Code bekommt die Klassen ALLER
+# passenden Präfixe; die Eltern ergänzt therapy_class_closure.
+ATC_CLASS_PREFIXES: list[tuple[str, tuple[str, ...]]] = [
+    ("L01FF", ("pd1_pdl1_inhibitor",)), ("L01FX04", ("ctla4_inhibitor",)),  # Ipilimumab
+    ("L01FD", ("anti_her2_antibody",)), ("L01FD03", ("antibody_drug_conjugate",)), ("L01FD04", ("antibody_drug_conjugate",)),
+    ("L01FE", ("targeted_therapy",)), ("L01FG", ("targeted_therapy",)),
+    ("L01EA", ("tyrosine_kinase_inhibitor",)), ("L01EB", ("egfr_tki",)), ("L01ED", ("alk_tki",)),
+    ("L01EH", ("her2_tki",)), ("L01EJ", ("tyrosine_kinase_inhibitor",)), ("L01EK", ("tyrosine_kinase_inhibitor",)),
+    ("L01EL", ("tyrosine_kinase_inhibitor",)), ("L01EN", ("tyrosine_kinase_inhibitor",)),
+    ("L01EX", ("tyrosine_kinase_inhibitor",)), ("L01EF", ("cdk46_inhibitor",)),
+    ("L01E", ("targeted_therapy",)), ("L01XK", ("parp_inhibitor",)), ("L01XX", ("targeted_therapy",)),
+    ("L01A", ("chemotherapy",)), ("L01B", ("chemotherapy",)), ("L01C", ("chemotherapy",)), ("L01D", ("chemotherapy",)),
+    ("L01XA", ("chemotherapy",)),
+    ("L01XL", ("cell_therapy",)),
+    ("L01", ("systemic_anticancer_therapy",)),
+    ("L02BG", ("aromatase_inhibitor",)), ("L02BA", ("antiestrogen",)),
+    ("L02", ("endocrine_therapy",)),
+    ("H02", ("systemic_corticosteroids",)),
+    ("L04", ("immunosuppressants",)),
+    ("B01AA", ("anticoagulants",)), ("B01AB", ("anticoagulants",)), ("B01AE", ("anticoagulants",)), ("B01AF", ("anticoagulants",)),
 ]
 
 
 def therapy_class_closure(classes: set[str]) -> set[str]:
-    out = set(classes)
-    for c in list(classes):
-        while c in THERAPY_PARENTS:
-            c = THERAPY_PARENTS[c]
-            out.add(c)
+    out: set[str] = set()
+    stack = list(classes)
+    while stack:
+        c = stack.pop()
+        if c in out:
+            continue
+        out.add(c)
+        stack.extend(THERAPY_PARENTS.get(c, ()))
     return out
 
 
 def classes_from_atc(atc_codes: list[str]) -> set[str]:
     out: set[str] = set()
     for code in atc_codes:
-        for prefix, cls in ATC_CLASS_PREFIXES:
+        for prefix, classes in ATC_CLASS_PREFIXES:
             if code.upper().startswith(prefix):
-                out.add(cls)
-                break
+                out.update(classes)
     return therapy_class_closure(out)
+
+
+# --------------------------------------------------------------------------- Histologie
+#
+# Eigene Kategorien statt ICD-O-3-Texten (deren Weitergabe in einer Patienten-App ist laut BfArM-
+# Bedingungen nicht eindeutig gedeckt). Die Pipeline darf ICD-O-3 intern nutzen und bildet darauf ab.
+
+HISTOLOGY_TYPES = [
+    "adenocarcinoma", "squamous_cell_carcinoma", "adenosquamous_carcinoma", "large_cell_carcinoma",
+    "non_small_cell_carcinoma_nos", "small_cell_carcinoma", "large_cell_neuroendocrine_carcinoma",
+    "neuroendocrine_carcinoma", "neuroendocrine_tumor", "mixed_neuroendocrine_non_neuroendocrine",
+    "sarcomatoid_carcinoma", "ductal_carcinoma", "lobular_carcinoma", "melanoma", "other",
+]
+# Gruppen, die Kriterien verwenden dürfen; Werte = sicher enthaltene Typen
+HISTOLOGY_GROUPS = {
+    "non_squamous": {"adenocarcinoma", "large_cell_carcinoma"},
+    "neuroendocrine": {"small_cell_carcinoma", "large_cell_neuroendocrine_carcinoma", "neuroendocrine_carcinoma",
+                       "neuroendocrine_tumor", "mixed_neuroendocrine_non_neuroendocrine"},
+    "non_small_cell": {"adenocarcinoma", "squamous_cell_carcinoma", "adenosquamous_carcinoma", "large_cell_carcinoma",
+                       "non_small_cell_carcinoma_nos", "large_cell_neuroendocrine_carcinoma", "sarcomatoid_carcinoma"},
+}
+# Typen, bei denen die Zugehörigkeit zu einer Gruppe offen ist (→ „unbekannt“ statt „nein“)
+HISTOLOGY_AMBIGUOUS = {
+    "non_squamous": {"adenosquamous_carcinoma", "non_small_cell_carcinoma_nos", "sarcomatoid_carcinoma",
+                     "large_cell_neuroendocrine_carcinoma"},
+    "non_small_cell": {"mixed_neuroendocrine_non_neuroendocrine"},
+}
+HISTOLOGY_VALUES = HISTOLOGY_TYPES + sorted(HISTOLOGY_GROUPS)
+
+# ICD-O-3-Morphologie (nur Pipeline-intern) → eigene Kategorie
+ICDO3_TO_HISTOLOGY = {
+    "8140/3": "adenocarcinoma", "8070/3": "squamous_cell_carcinoma", "8071/3": "squamous_cell_carcinoma",
+    "8072/3": "squamous_cell_carcinoma", "8560/3": "adenosquamous_carcinoma", "8012/3": "large_cell_carcinoma",
+    "8046/3": "non_small_cell_carcinoma_nos", "8041/3": "small_cell_carcinoma",
+    "8013/3": "large_cell_neuroendocrine_carcinoma", "8246/3": "neuroendocrine_carcinoma",
+    "8240/3": "neuroendocrine_tumor", "8150/3": "neuroendocrine_tumor", "8244/3": "mixed_neuroendocrine_non_neuroendocrine",
+    "8033/3": "sarcomatoid_carcinoma", "8500/3": "ductal_carcinoma", "8520/3": "lobular_carcinoma",
+    "8720/3": "melanoma",
+}
+
+HISTOLOGY_DE = {
+    "adenocarcinoma": "Adenokarzinom", "squamous_cell_carcinoma": "Plattenepithelkarzinom",
+    "adenosquamous_carcinoma": "adenosquamöses Karzinom", "large_cell_carcinoma": "großzelliges Karzinom",
+    "non_small_cell_carcinoma_nos": "nicht-kleinzelliges Karzinom, nicht näher bezeichnet",
+    "small_cell_carcinoma": "kleinzelliges Karzinom", "large_cell_neuroendocrine_carcinoma": "großzelliges neuroendokrines Karzinom",
+    "neuroendocrine_carcinoma": "neuroendokrines Karzinom", "neuroendocrine_tumor": "neuroendokriner Tumor",
+    "mixed_neuroendocrine_non_neuroendocrine": "gemischter neuroendokriner/nicht-neuroendokriner Tumor",
+    "sarcomatoid_carcinoma": "sarkomatoides Karzinom", "ductal_carcinoma": "duktales Karzinom (NST)",
+    "lobular_carcinoma": "lobuläres Karzinom", "melanoma": "Melanom", "other": "andere Gewebeart",
+    "non_squamous": "nicht-plattenepithelial", "neuroendocrine": "neuroendokrin", "non_small_cell": "nicht-kleinzellig",
+}
 
 
 # --------------------------------------------------------------------------- Biomarker

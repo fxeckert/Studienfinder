@@ -63,7 +63,7 @@ class CondResult:
 class CriterionResult:
     criterion: dict
     met: TV  # Kriterium aus Sicht der Eignung erfüllt? (Ausschluss bereits invertiert)
-    unknown_cause: str | None  # "fehlende_angabe" | "nicht_formalisierbar" | None
+    unknown_cause: str | None  # "missing_info" | "not_formalizable" | "unreviewed" | None
     conditions: list[CondResult] = field(default_factory=list)
     core: TV | None = None  # Ergebnis der prüfbaren Bedingungen allein (ohne nicht formalisierten Rest)
 
@@ -72,12 +72,20 @@ class CriterionResult:
         return sorted({c.missing for c in self.conditions if c.missing and c.value is TV.UNKNOWN})
 
 
+# Status je Studie (Codes; deutsche Anzeige in App/Demo)
+STATUSES = ["eligible", "possibly_eligible", "not_eligible", "diagnosis_mismatch", "area_mismatch"]
+STATUS_DE = {
+    "eligible": "passend", "possibly_eligible": "möglicherweise passend", "not_eligible": "nicht passend",
+    "diagnosis_mismatch": "Grunderkrankung passt wahrscheinlich nicht", "area_mismatch": "anderer Krankheitsbereich",
+}
+
+
 @dataclass
 class TrialMatch:
     nct_id: str
     title: str
-    status: str  # passend | möglicherweise passend | nicht passend | nicht relevant
-    cohort: str | None
+    status: str  # siehe STATUSES
+    cohort: str | None  # Kohorten-ID aus dem Katalog
     results: list[CriterionResult]
     nearest_site: dict | None = None
     relevance_note: str | None = None
@@ -111,12 +119,19 @@ def parse_date(s: str | None) -> dt.date | None:
         return None
 
 
+AT_SCREENING_DAYS = 30  # „tritt beim Screening auf“: neu aufgetreten in den letzten 30 Tagen
+
+
 def window_days(tw: dict) -> float:
+    if tw["relation"] == "at_screening":
+        return AT_SCREENING_DAYS
     return tw["amount"] * {"days": 1, "weeks": 7, "months": 30.44, "years": 365.25}[tw["unit"]]
 
 
 def fmt_window(tw: dict) -> str:
     """Zeitfenster auf Deutsch: „4 Wochen“, „1 Monat“."""
+    if tw["relation"] == "at_screening":
+        return f"{AT_SCREENING_DAYS} Tagen (Screening)"
     one, many = {"days": ("Tag", "Tagen"), "weeks": ("Woche", "Wochen"), "months": ("Monat", "Monaten"),
                  "years": ("Jahr", "Jahren")}[tw["unit"]]
     return f"{tw['amount']:g} {one if tw['amount'] == 1 else many}"
@@ -173,54 +188,58 @@ def icd_matches(criterion_code: str, profile_code: str) -> bool:
     return p.startswith(c)
 
 
-def is_broad_neoplasm_range(code: str) -> bool:
-    """ICD-10-Bereich über mehrere Tumorkategorien (C00-C97, C00-D09 …) = „irgendein Malignom“."""
-    c = _icd_norm(code)
-    if "-" not in c:
-        return False
-    lo, hi = c.split("-", 1)
-    return lo[:1] == "C" and lo[:3] != hi[:3]
-
-
 def is_secondary_neoplasm(code: str) -> bool:
     """C77–C79: Metastasen (sekundäre Neubildungen) – gehören zur Grunderkrankung, nicht „anderes Malignom“."""
     return "C77" <= _icd_norm(code)[:3] <= "C79"
 
 
 def disease_code_match(crit_codes: list[dict], prof_codes: list[dict]) -> TV | None:
-    """Vergleicht die Codes einer Kriteriums-Bedingung mit einem Profileintrag.
+    """Vergleicht die Codes einer Kriteriums-Bedingung mit einem Profileintrag (Krankheitsachse).
 
-    Krankheitsachse: entscheidet über ICD-10-GM (hierarchisch) bzw. ORPHA (exakt).
-    SNOMED CT zählt ohne vorab berechnete Hierarchie nur als positiver Beleg (exakter Treffer).
-    ICD-O-3-Morphologie ist eine eigene Achse und wird mit UND verknüpft; ohne Hierarchie ist
-    ein Nicht-Treffer dort nur „unbekannt“ (z. B. „NSCLC“ vs. „Adenokarzinom“).
-    Rückgabe ``None``: kein vergleichbares Codesystem auf beiden Seiten.
+    ICD-10-GM hierarchisch (Präfix, Bereiche), ORPHA exakt. Ein ORPHA-Treffer genügt; ein ICD-Vergleich
+    entscheidet, wenn beide Seiten ICD-Codes haben. Rückgabe ``None``: kein gemeinsames Codesystem.
     """
     def by(system: str, codes: list[dict]) -> list[str]:
         return [c["code"] for c in codes if c.get("system") == system]
 
     c_icd, p_icd = by("ICD-10-GM", crit_codes), by("ICD-10-GM", prof_codes)
     c_orpha, p_orpha = by("ORPHA", crit_codes), by("ORPHA", prof_codes)
-    c_snomed, p_snomed = set(by("SNOMED-CT", crit_codes)), set(by("SNOMED-CT", prof_codes))
-    has_disease_axis = bool(c_icd or c_orpha or c_snomed)
+    if c_orpha and p_orpha and set(map(_orpha, c_orpha)) & set(map(_orpha, p_orpha)):
+        return TV.TRUE
+    if c_icd and p_icd:
+        return TV.TRUE if any(icd_matches(c, p) for c in c_icd for p in p_icd) else TV.FALSE
+    if c_orpha and p_orpha:
+        return TV.FALSE
+    return None
 
-    axis: TV | None = None
-    if not has_disease_axis:
-        axis = TV.TRUE  # Kriterium schränkt nur die Histologie ein
-    elif c_orpha and p_orpha and set(map(_orpha, c_orpha)) & set(map(_orpha, p_orpha)) or c_snomed & p_snomed:
-        axis = TV.TRUE
-    elif c_icd and p_icd:
-        axis = TV.TRUE if any(icd_matches(c, p) for c in c_icd for p in p_icd) else TV.FALSE
-    elif c_orpha and p_orpha:
-        axis = TV.FALSE
 
-    c_morph, p_morph = by("ICD-O-3-M", crit_codes), by("ICD-O-3-M", prof_codes)
-    if not c_morph or axis is TV.FALSE:
-        return axis
-    if not p_morph:
-        return None if axis is None else (TV.UNKNOWN if axis is TV.TRUE else axis)
-    morph = TV.TRUE if set(c_morph) & set(p_morph) else TV.UNKNOWN
-    return morph if axis is None and morph is TV.UNKNOWN else t_and([axis or TV.UNKNOWN, morph])
+def _histology_expand(values: list[str]) -> tuple[set[str], set[str]]:
+    """(sicher enthaltene Typen, Typen mit offener Zugehörigkeit)."""
+    sure, ambiguous = set(), set()
+    for v in values:
+        sure |= term.HISTOLOGY_GROUPS.get(v, {v})
+        ambiguous |= term.HISTOLOGY_AMBIGUOUS.get(v, set())
+    return sure, ambiguous - sure
+
+
+def histology_check(include: list[str], exclude: list[str], histology: str | None) -> TV:
+    """Eigene Histologie-Achse (statt ICD-O-3). Fehlt die Angabe oder ist sie „other“: unbekannt."""
+    if not include and not exclude:
+        return TV.TRUE
+    if not histology or histology == "other":
+        return TV.UNKNOWN
+    parts = []
+    if include:
+        sure, amb = _histology_expand(include)
+        parts.append(TV.TRUE if histology in sure else TV.UNKNOWN if histology in amb else TV.FALSE)
+    if exclude:
+        sure, amb = _histology_expand(exclude)
+        parts.append(TV.FALSE if histology in sure else TV.UNKNOWN if histology in amb else TV.TRUE)
+    return t_and(parts)
+
+
+def fmt_histology(values: list[str]) -> str:
+    return " oder ".join(term.HISTOLOGY_DE.get(v, v) for v in values)
 
 
 def _orpha(code: str) -> str:
@@ -230,11 +249,13 @@ def _orpha(code: str) -> str:
 # --------------------------------------------------------------------------- Bedingungen
 
 class Evaluator:
-    def __init__(self, profile: dict, ref_date: dt.date, max_obs_age_days: int = 180):
+    def __init__(self, profile: dict, ref_date: dt.date, max_obs_age_days: int = 180, downgrade_unreviewed: bool = True):
         self.p = profile
         self.ref = ref_date
         self.max_obs_age = max_obs_age_days
         self.complete = profile.get("completeness", {})
+        self.downgrade_unreviewed = downgrade_unreviewed
+        self.criterion: dict = {}
 
     # Einstieg ---------------------------------------------------------------
     def condition(self, c: dict) -> CondResult:
@@ -262,11 +283,15 @@ class Evaluator:
 
     def _condition(self, c: dict) -> CondResult:
         label = c.get("label", "Diagnose")
+        inc, exc = c.get("histology_include") or [], c.get("histology_exclude") or []
         if not c.get("codes"):
+            if inc or exc:
+                return self._histology_only(c, label, inc, exc)
             return CondResult(TV.UNKNOWN, f"„{label}“ ohne Codierung – nicht automatisch prüfbar", None)
         hits: list[tuple[TV, dict]] = []
         comparable = False
-        other_malignancy = self._is_other_malignancy(c)
+        histology_mismatch = False
+        other_malignancy = bool(c.get("other_malignancy"))
         for pc in self.p.get("conditions", []):
             if other_malignancy and self._belongs_to_primary(pc):
                 continue  # „anderes Malignom“: eigene Tumorerkrankung und ihre Metastasen zählen nicht
@@ -284,15 +309,23 @@ class Evaluator:
             status_ok = self._clinical_status_ok(c["clinical_status"], pc)
             tw = c.get("time_window")
             tw_ok = self._condition_time_ok(tw, pc) if tw else TV.TRUE
-            hits.append((t_and([m, status_ok, tw_ok]), pc))
+            hist_ok = histology_check(inc, exc, pc.get("histology"))
+            histology_mismatch = histology_mismatch or hist_ok is TV.FALSE
+            hits.append((t_and([m, status_ok, tw_ok, hist_ok]), pc))
         positives = [pc for v, pc in hits if v is TV.TRUE]
         if positives:
             return CondResult(TV.TRUE, f"„{label}“: im Profil ({positives[0].get('label', '')})")
         unknowns = [pc for v, pc in hits if v is TV.UNKNOWN]
         if unknowns:
-            return CondResult(TV.UNKNOWN, f"„{label}“: Profileintrag „{unknowns[0].get('label', '')}“ passt evtl. (Details prüfen)", f"Details zu {unknowns[0].get('label', 'Diagnose')}")
+            pc = unknowns[0]
+            if (inc or exc) and histology_check(inc, exc, pc.get("histology")) is TV.UNKNOWN:
+                return CondResult(TV.UNKNOWN, f"„{label}“: Gewebeart bei „{pc.get('label', '')}“ nicht angegeben oder nicht eindeutig", "Gewebeart (Histologie)")
+            return CondResult(TV.UNKNOWN, f"„{label}“: Profileintrag „{pc.get('label', '')}“ passt evtl. (Details prüfen)", f"Details zu {pc.get('label', 'Diagnose')}")
         if any(pc.get("verification") == "refuted" for v, pc in hits):
             return CondResult(TV.FALSE, f"„{label}“: laut Profil ausgeschlossen")
+        if hits and histology_mismatch:
+            hist = term.HISTOLOGY_DE.get(hits[0][1].get("histology") or "", hits[0][1].get("histology"))
+            return CondResult(TV.FALSE, f"„{label}“: Gewebeart {hist} passt nicht")
         if hits:  # Treffer, aber Status/Zeitfenster passt nicht
             return CondResult(TV.FALSE, f"„{label}“: im Profil, aber Status/Zeitraum passt nicht")
         if not comparable and self.p.get("conditions"):
@@ -302,12 +335,19 @@ class Evaluator:
             return CondResult(TV.FALSE, f"„{label}“: nicht im Profil (Diagnosen als vollständig bestätigt)", assumed=True)
         return CondResult(TV.UNKNOWN, f"„{label}“: keine Angabe", label)
 
-    def _is_other_malignancy(self, c: dict) -> bool:
-        """Bedingung „irgendein Malignom“ außerhalb der Grunderkrankungs-Kriterien = anderes/zweites Malignom."""
-        crit = getattr(self, "criterion", None) or {}
-        if crit.get("category") == "primary_diagnosis":
-            return False
-        return any(x.get("system") == "ICD-10-GM" and is_broad_neoplasm_range(x["code"]) for x in c.get("codes", []))
+    def _histology_only(self, c: dict, label: str, inc: list[str], exc: list[str]) -> CondResult:
+        """Bedingung schränkt nur die Gewebeart der Grunderkrankung ein (z. B. „neuroendokrine Histologie“)."""
+        prim = self._primary_conditions()
+        if not prim:
+            return CondResult(TV.UNKNOWN, f"„{label}“: Grunderkrankung nicht im Profil", "Grunderkrankung")
+        pc = prim[0]
+        v = histology_check(inc, exc, pc.get("histology"))
+        want = fmt_histology(inc) if inc else "nicht " + fmt_histology(exc)
+        if v is TV.UNKNOWN:
+            missing = "Gewebeart (Histologie)" if not pc.get("histology") or pc.get("histology") == "other" else None
+            return CondResult(TV.UNKNOWN, f"„{label}“: Gewebeart {'fehlt' if missing else 'nicht eindeutig zuordenbar'} (gefordert {want})", missing)
+        hist = term.HISTOLOGY_DE.get(pc["histology"], pc["histology"])
+        return CondResult(v, f"Gewebeart {hist}, gefordert {want}")
 
     def _belongs_to_primary(self, pc: dict) -> bool:
         if pc.get("primary"):
@@ -331,6 +371,11 @@ class Evaluator:
         if not anchor:
             return TV.UNKNOWN
         days = (self.ref - anchor).days
+        if tw["relation"] == "at_screening":
+            # „tritt beim Screening auf“: nur neu aufgetretene Ereignisse (bekannte, ältere zählen nicht)
+            if not onset:
+                return TV.UNKNOWN
+            return TV.TRUE if (self.ref - onset).days <= AT_SCREENING_DAYS else TV.FALSE
         if tw["relation"] == "within_past":
             # aktive Erkrankung reicht in jedes Fenster hinein
             if pc.get("clinical_status") == "active" and not pc.get("abatement_date"):
@@ -536,7 +581,7 @@ class Evaluator:
             if matching or maybe or self.complete.get("therapies"):
                 return CondResult(TV.TRUE, f"„{label}“: keine Gabe in den letzten {fmt_window(tw)}", assumed=not (matching or maybe))
             return CondResult(TV.UNKNOWN, f"„{label}“: Vortherapien unvollständig", "Vortherapien")
-        if tw and tw["relation"] == "within_past":
+        if tw and tw["relation"] in ("within_past", "at_screening"):
             matching = [t for t in matching if self._therapy_within(t, window_days(tw))]
             maybe = [t for t in maybe if self._therapy_within(t, window_days(tw))]
         if not matching and maybe:
@@ -573,6 +618,11 @@ class Evaluator:
                 return TV.TRUE
             if c["therapy_class"] in ("specific_substance", "drug_class_other", "other"):
                 return TV.FALSE
+            scope = c.get("substances_scope") or "unspecified"
+            if scope == "exhaustive":
+                return TV.FALSE  # abschließende Liste: andere Wirkstoffe der Klasse sind nicht gemeint
+            if scope == "examples" and class_hit and c["therapy_class"] in term.FINE_THERAPY_CLASSES:
+                return TV.TRUE  # „z. B. Osimertinib“ bei enger Klasse (EGFR-TKI): jeder Wirkstoff der Klasse
             return TV.UNKNOWN if class_hit else TV.FALSE
         return TV.TRUE if class_hit else TV.FALSE
 
@@ -773,9 +823,13 @@ def trial_areas(trial: dict) -> set[str]:
 
 # --------------------------------------------------------------------------- Kriterien & Studien
 
+# Kategorien, in denen ein ungeprüftes LLM-„nein“ nur „offen“ ergibt (Stufe 1: höchste Fehlerraten)
+DOWNGRADE_CATEGORIES = {"primary_diagnosis", "prior_therapy"}
+
+
 def evaluate_criterion(ev: Evaluator, crit: dict) -> CriterionResult:
     if crit["formalizability"] == "none":
-        return CriterionResult(crit, TV.UNKNOWN, "nicht_formalisierbar")
+        return CriterionResult(crit, TV.UNKNOWN, "not_formalizable")
     ev.criterion = crit
     conds = [ev.condition(c) for c in crit["conditions"]]
     vals = [r.value for r in conds]
@@ -785,19 +839,23 @@ def evaluate_criterion(ev: Evaluator, crit: dict) -> CriterionResult:
         value = t_and([core, TV.UNKNOWN]) if crit.get("remainder_logic") == "and" else t_or([core, TV.UNKNOWN])
     met = value if crit["type"] == "inclusion" else t_not(value)
     cause = None
+    if (met is TV.FALSE and ev.downgrade_unreviewed and crit.get("review_status", "unreviewed") == "unreviewed"
+            and crit["category"] in DOWNGRADE_CATEGORIES):
+        return CriterionResult(crit, TV.UNKNOWN, "unreviewed", conds, core)
     if met is TV.UNKNOWN:
-        cause = "fehlende_angabe" if core is TV.UNKNOWN and any(r.missing for r in conds) else "nicht_formalisierbar"
+        cause = "missing_info" if core is TV.UNKNOWN and any(r.missing for r in conds) else "not_formalizable"
     return CriterionResult(crit, met, cause, conds, core)
 
 
-def match_trial(profile: dict, trial: dict, rule_set: dict, ref_date: dt.date) -> TrialMatch:
-    ev = Evaluator(profile, ref_date)
+def match_trial(profile: dict, trial: dict, rule_set: dict, ref_date: dt.date, downgrade_unreviewed: bool = True) -> TrialMatch:
+    ev = Evaluator(profile, ref_date, downgrade_unreviewed=downgrade_unreviewed)
     results = [evaluate_criterion(ev, c) for c in rule_set["criteria"]]
-    common = [r for r in results if not r.criterion.get("cohort")]
-    cohorts: dict[str, list[CriterionResult]] = {}
+    common = [r for r in results if not r.criterion.get("cohorts")]
+    # Kohortenkatalog: jede Kohorte = gemeinsame Kriterien + ihre eigenen (auch Kohorten ohne eigene Kriterien)
+    cohorts: dict[str | None, list[CriterionResult]] = {k["id"]: [] for k in rule_set.get("cohorts", [])}
     for r in results:
-        if r.criterion.get("cohort"):
-            cohorts.setdefault(r.criterion["cohort"], []).append(r)
+        for k in r.criterion.get("cohorts", []):
+            cohorts.setdefault(k, []).append(r)
 
     chosen_cohort = None
     selected = common
@@ -808,7 +866,7 @@ def match_trial(profile: dict, trial: dict, rule_set: dict, ref_date: dt.date) -
         def defines_disease(rs: list[CriterionResult]) -> bool:
             return any(r.criterion["type"] == "inclusion" and r.criterion["category"] == "primary_diagnosis" for r in rs)
 
-        candidates = cohorts
+        candidates: dict[str | None, list[CriterionResult]] = cohorts
         if not defines_disease(common):
             # Legen nur die Kohorten die Grunderkrankung fest, zählen auch nur solche Kohorten. Sonst gewinnt eine
             # „Kohorte“, die bloß eine Altersgrenze ändert (z. B. „All cohorts except 2f“), und die Studie wirkt passend.
@@ -817,6 +875,7 @@ def match_trial(profile: dict, trial: dict, rule_set: dict, ref_date: dt.date) -
             # Nur eine benannte Teilkohorte („nur Stage 1: messbare Erkrankung“): Patienten können auch zum
             # nicht benannten Rest gehören – dann gelten nur die gemeinsamen Kriterien.
             candidates = {**cohorts, None: []}
+        # bei Gleichstand: Reihenfolge des Katalogs (deterministisch, auch in der Swift-Engine)
         chosen_cohort, cohort_results = min(candidates.items(), key=lambda kv: badness(kv[1]))
         selected = common + cohort_results
 
@@ -824,18 +883,19 @@ def match_trial(profile: dict, trial: dict, rule_set: dict, ref_date: dt.date) -
     t_areas, p_areas = trial_areas(trial), profile_areas(profile)
     relevance_note = None
     if t_areas and p_areas and not (t_areas & p_areas):
+        status = "area_mismatch"
         relevance_note = f"Krankheitsbereich der Studie ({', '.join(sorted(t_areas))}) passt nicht zu Ihren Diagnosen"
     elif any(r.met is TV.FALSE or r.core is TV.FALSE for r in diag):
-        # Kern der Diagnose-Regel verneint (auch wenn ein nicht prüfbarer Rest „offen“ wäre)
+        # Kern der Diagnose-Regel verneint (auch wenn ein nicht prüfbarer Rest „offen“ wäre). Die App zeigt
+        # solche Studien sichtbar an („wahrscheinlich nicht passend“), weil LLM-Diagnoseregeln fehlerträchtig sind.
+        status = "diagnosis_mismatch"
         relevance_note = "Grunderkrankung passt nicht"
-    if relevance_note:
-        status = "nicht relevant"
     elif any(r.met is TV.FALSE for r in selected):
-        status = "nicht passend"
+        status = "not_eligible"
     elif all(r.met is TV.TRUE for r in selected):
-        status = "passend"
+        status = "eligible"
     else:
-        status = "möglicherweise passend"
+        status = "possibly_eligible"
 
     nearest = None
     home = profile.get("home")
@@ -847,7 +907,7 @@ def match_trial(profile: dict, trial: dict, rule_set: dict, ref_date: dt.date) -
     return TrialMatch(trial["nct_id"], trial["title"], status, chosen_cohort, selected, nearest, relevance_note)
 
 
-STATUS_ORDER = {"passend": 0, "möglicherweise passend": 1, "nicht passend": 2, "nicht relevant": 3}
+STATUS_ORDER = {s: i for i, s in enumerate(STATUSES)}
 
 
 def rank(matches: list[TrialMatch]) -> list[TrialMatch]:

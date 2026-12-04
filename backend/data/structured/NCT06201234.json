@@ -2,19 +2,22 @@
   "nct_id": "NCT06201234",
   "ok": true,
   "rule_set": {
-    "schema_version": "0.1.0",
+    "schema_version": "0.2.0",
     "nct_id": "NCT06201234",
     "criteria_hash": "0a640a19b2cb8281",
     "generator": {
       "model": "claude-opus-5-5",
       "effort": "high",
-      "generated_at": "2026-12-04T20:03:39+00:00"
+      "generated_at": "2026-12-04T20:03:39+00:00",
+      "prompt_version": "v1",
+      "migrated_from": "0.1.0"
     },
+    "cohorts": [],
     "criteria": [
       {
         "id": "S1",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Registry: age limits",
         "summary_de": "Mindestalter 18 Jahre",
         "category": "demographics",
@@ -33,12 +36,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I1",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Written informed consent prior to beginning specific protocol procedures, including expected cooperation of the patients for scheduled visit, the treatment and follow-up, must be obtained and documented according to the local regulatory requirements.",
         "summary_de": "Schriftliche Einwilligung und Bereitschaft zur Studienteilnahme",
         "category": "consent_compliance",
@@ -48,12 +52,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Sind Sie bereit, schriftlich einzuwilligen und alle Studientermine wahrzunehmen?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I2",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Locally advanced or metastatic breast cancer that is HR-positive (ER and/or PgR ≥ 10% of stained cells at IHC) and HER2-negative (IHC 0 or 1+, or 2+ and ISH negative according to ASCO/CAP guidelines).",
         "summary_de": "Fortgeschrittener HR-positiver, HER2-negativer Brustkrebs",
         "category": "primary_diagnosis",
@@ -72,7 +77,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "disease_status",
@@ -106,12 +114,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I3",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Patients with deleterious or suspected deleterious gBRCA1/2 mutation detected upon local testing.",
         "summary_de": "Krankhafte erbliche BRCA1- oder BRCA2-Mutation",
         "category": "biomarker",
@@ -144,12 +153,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I4",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Willingness and ability to provide archived formalin fixed paraffin embedded tissue (FFPE) block or a partial block from archived tumor or metastasis.",
         "summary_de": "Archiviertes Tumorgewebe muss bereitgestellt werden",
         "category": "consent_compliance",
@@ -159,12 +169,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "protocol_procedure_or_logistics",
         "patient_question_de": "Sind Sie bereit, archiviertes Tumorgewebe aus einer früheren Biopsie oder Operation für die Studie bereitzustellen?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I5",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Indication for standard-of-care PARP inhibitor therapy and planned treatment with olaparib.",
         "summary_de": "Geplante Standardbehandlung mit dem PARP-Hemmer Olaparib",
         "category": "other",
@@ -174,12 +185,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "investigator_judgment",
         "patient_question_de": "Ist bei Ihnen eine Behandlung mit Olaparib geplant?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I6",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Eastern Cooperative Oncology Group (ECOG) performance status (PS) 0-2.",
         "summary_de": "ECOG-Leistungsstatus 0 bis 2",
         "category": "performance_functional_status",
@@ -199,12 +211,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I7",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Resolution of all acute toxic effects of prior anti-cancer therapy including endocrine therapy or surgical procedures to NCI CTCAE version 5.0 grade ≤ 1 (except alopecia or other toxicities not considered a safety risk for the patient at investigator's discretion).",
         "summary_de": "Nebenwirkungen früherer Krebstherapien weitgehend abgeklungen",
         "category": "prior_therapy",
@@ -214,12 +227,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I8",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Life-expectancy \\> 6 months.",
         "summary_de": "Lebenserwartung über 6 Monate",
         "category": "other",
@@ -229,12 +243,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I9",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "For female patients: patients of childbearing potential (defined as not post-menopausal and not permanently sterile \\[latter defined as having undergone hysterectomy, bilateral salpingectomy, or bilateral oophorectomy\\]) require a negative serum or urinary pregnancy test within 72 hours before starting treatment in this study (in this case, patients need to use highly effective non-hormonal contraceptive methods as specified in the protocol).",
         "summary_de": "Gebärfähige Frauen: negativer Schwangerschaftstest und hormonfreie Verhütung",
         "category": "reproductive",
@@ -244,12 +259,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Falls Sie schwanger werden können: Sind Sie bereit, einen Schwangerschaftstest zu machen und sicher hormonfrei zu verhüten?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I10",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "For male patients: during the intervention period and for at least 120 days after the last dose of elacestrant, patients should refrain from heterosexual intercourse or use a condom (and should also be advised of the benefit for a female partner to use a highly effective method of contraception as a condom may break or leak), and they should refrain from donating sperm.",
         "summary_de": "Männer: Kondomnutzung und keine Samenspende bis 120 Tage danach",
         "category": "reproductive",
@@ -259,12 +275,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Falls Sie ein Mann sind: Sind Sie bereit, Kondome zu benutzen und bis 120 Tage nach der Behandlung keinen Samen zu spenden?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E1",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Known hypersensitivity reaction to one of the compounds, excipients, or substances used in this protocol.",
         "summary_de": "Bekannte Überempfindlichkeit gegen Studienmedikamente",
         "category": "allergy_intolerance",
@@ -274,12 +291,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Ist bei Ihnen eine Überempfindlichkeit gegen Elacestrant, Olaparib oder deren Bestandteile bekannt?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E2",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Active or newly diagnosed CNS metastases, including leptomeningeal carcinomatosis, carcinomatous meningitis, or radiographic signs of CNS hemorrhage. Note: Patients with stable brain metastases are allowed. Radiotherapeutic treatment must be completed 1 week before planned day 1 of study therapy.",
         "summary_de": "Aktive oder neue Hirnmetastasen, Hirnhautbefall oder Hirnblutung",
         "category": "disease_stage_status",
@@ -298,7 +316,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -306,7 +327,10 @@
             "label": "Leptomeningeal carcinomatosis / carcinomatous meningitis",
             "codes": [],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -314,18 +338,22 @@
             "label": "CNS hemorrhage on imaging",
             "codes": [],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Haben Sie aktive oder neu festgestellte Hirnmetastasen oder einen Befall der Hirnhäute?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E3",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Presence of symptomatic metastatic visceral disease that are at risk of life-threatening complications in the short term, including but not confined to massive uncontrolled effusions (peritoneal, pleural, pericardial), pulmonary lymphangitis, or fulminant liver involvement.",
         "summary_de": "Lebensbedrohliche Organmetastasen (viszerale Krise)",
         "category": "disease_stage_status",
@@ -335,12 +363,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E4",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Hemoglobin \\< 9 g/dL (\\< 5.6 mmol/L)",
         "summary_de": "Hämoglobin unter 9 g/dL",
         "category": "laboratory",
@@ -362,12 +391,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E5",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Absolute neutrophil count (ANC) \\< 1500/mm³ (\\< 1.5 x 109/L)",
         "summary_de": "Neutrophile Granulozyten unter 1,5 x 10⁹/L",
         "category": "laboratory",
@@ -389,12 +419,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E6",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Platelets \\< 100,000/mm³ (\\< 100 x 109/L)",
         "summary_de": "Blutplättchen unter 100.000/mm³",
         "category": "laboratory",
@@ -416,12 +447,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E7",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Alanine aminotransferase (ALT/SGPT) and/or aspartate aminotransferase (AST/SGOT) \\> 3 x upper normal limits (ULN). If the patient has liver metastases, ALT and AST should not be ≥ 5 x ULN.",
         "summary_de": "Leberwerte ALT/AST über 3-fach (bei Lebermetastasen ab 5-fach) erhöht",
         "category": "laboratory",
@@ -454,12 +486,13 @@
         "remainder_logic": "and",
         "not_formalized_reason": "too_complex",
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E8",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Alkaline phosphatase (ALP) \\> 2.5 x ULN",
         "summary_de": "Alkalische Phosphatase über 2,5-fach erhöht",
         "category": "laboratory",
@@ -481,12 +514,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E9",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Total serum bilirubin \\> 1.5 x ULN (exception: patients with Gilbert's syndrome permitted up to ≤ 3 x ULN)",
         "summary_de": "Bilirubin über 1,5-fach erhöht (Ausnahme Gilbert-Syndrom)",
         "category": "laboratory",
@@ -508,12 +542,13 @@
         "remainder_logic": "and",
         "not_formalized_reason": "too_complex",
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E10",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Serum creatinine \\> 1.5 x ULN or estimated creatinine clearance \\< 50 mL/min as calculated using the standard method for the institution.",
         "summary_de": "Eingeschränkte Nierenfunktion (Kreatinin erhöht oder Clearance unter 50)",
         "category": "laboratory",
@@ -546,12 +581,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E11",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Existing contraindication against the use of the elacestrant or olaparib.",
         "summary_de": "Gegenanzeige gegen Elacestrant oder Olaparib",
         "category": "other",
@@ -561,12 +597,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "investigator_judgment",
         "patient_question_de": "Hat Ihnen ein Arzt gesagt, dass Sie Elacestrant oder Olaparib nicht einnehmen dürfen?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E12",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Prior treatment with PARP inhibitors.",
         "summary_de": "Frühere Behandlung mit PARP-Hemmern",
         "category": "prior_therapy",
@@ -595,18 +632,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E13",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Female patients: pregnancy or lactation at the time of randomization or intention to become pregnant during the study and for a predefined period after the end of treatment (as described in protocol).\n\nMale patients: intention to get a child during the study and for a predefined period after the end of treatment (as described in protocol).\n\nAccording to the treatment received during the study, required contraception timelines for female and male patients are described in the study protocol.",
         "summary_de": "Schwangerschaft, Stillzeit oder Kinderwunsch während der Studie",
         "category": "reproductive",
@@ -627,12 +666,13 @@
         "remainder_logic": "or",
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Planen Sie, während der Studie oder kurz danach schwanger zu werden bzw. ein Kind zu zeugen?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E14",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Any of the following within 6 months prior to enrolment: myocardial infarction, severe/unstable angina, ongoing grade ≥ 2 cardiac dysrhythmias, prolonged QT corrected by Fridericia's formula (QTcF) grade ≥ 2, uncontrolled atrial fibrillation of any grade, coronary/peripheral artery bypass graft, heart failure of New York Heart Association (NYHA) Class II or greater, or cerebrovascular accident including transient ischemic attack.",
         "summary_de": "Herzinfarkt, Schlaganfall oder schwere Herzprobleme in den letzten 6 Monaten",
         "category": "comorbidity",
@@ -656,7 +696,10 @@
               "amount": 6,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -675,7 +718,10 @@
               "amount": 6,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "observation",
@@ -705,7 +751,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "score",
@@ -733,7 +780,10 @@
               "amount": 6,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -752,18 +802,22 @@
               "amount": 6,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Hatten Sie in den letzten 6 Monaten anhaltende Herzrhythmusstörungen oder unkontrolliertes Vorhofflimmern?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E15",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Uncontrolled hypertension at the time of screening (systolic BP \\> 140 mmHg or diastolic BP \\> 90 mmHg that has not been adequately treated or controlled).",
         "summary_de": "Unkontrollierter Bluthochdruck (über 140/90 mmHg)",
         "category": "clinical_measurement",
@@ -796,12 +850,13 @@
         "remainder_logic": "and",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E16",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Active and current anticoagulation for treatment purposes of thrombotic events occurring \\< 6 months before enrolment is not allowed (prophylactic anticoagulation, however, is acceptable). Treatment with an anticoagulant for a thrombotic event occurring \\> 6 months before enrolment, or for an otherwise stable and allowed medical condition (e.g., well controlled atrial fibrillation) is acceptable, provided dose and coagulation parameters (as defined by local standard of care) are stable for at least 28 days prior to the first dose of study drug.",
         "summary_de": "Laufende Blutverdünnung wegen Thrombose in den letzten 6 Monaten",
         "category": "concomitant_medication",
@@ -820,7 +875,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "condition",
@@ -833,18 +889,22 @@
               "amount": 6,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "too_complex",
         "patient_question_de": "Erhalten Sie derzeit Blutverdünner zur Behandlung einer Thrombose oder Embolie aus den letzten 6 Monaten?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E17",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Known difficulty in tolerating oral medications or conditions which would impair absorption of oral medications such as: uncontrolled nausea or vomiting (i.e., CTCAE ≥ grade 3 despite antiemetic therapy), ongoing gastrointestinal obstruction/motility disorder, malabsorption syndrome, or prior gastric bypass.",
         "summary_de": "Probleme bei Einnahme oder Aufnahme von Tabletten",
         "category": "comorbidity",
@@ -863,7 +923,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -877,7 +940,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "therapy",
@@ -891,18 +957,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "vague_or_subjective",
         "patient_question_de": "Haben Sie Schwierigkeiten, Tabletten einzunehmen, z. B. wegen starker Übelkeit oder Erbrechen?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E18",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "History of endometrial intraepithelial neoplasia in patients who have not undergone a hysterectomy.",
         "summary_de": "Frühere Gebärmutterschleimhaut-Vorstufe ohne Gebärmutterentfernung",
         "category": "comorbidity",
@@ -915,7 +983,10 @@
             "label": "Endometrial intraepithelial neoplasia",
             "codes": [],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "therapy",
@@ -929,18 +1000,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E19",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Malignant disease other than breast cancer, active or being disease-free for less than 5 years (except carcinoma in situ of the cervix, DCIS, and non-melanomatous skin cancer adequately treated).",
         "summary_de": "Andere Krebserkrankung aktiv oder in den letzten 5 Jahren",
         "category": "comorbidity",
@@ -969,7 +1042,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": true,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -998,18 +1074,22 @@
               "amount": 5,
               "unit": "years",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": true,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E20",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Uncontrolled significant active infections including HBV, HCV, and/or HIV. Patients with a positive hepatitis B surface antigen result or a positive hepatitis C antibody test result at screening or within 3 months before first dose of study treatment are excluded, except for the following:\n\n* Participants with positive anti-HBs antibody titer and confirmatory negative hepatitis B DNA polymerase chain reaction.\n* Participants with positive hepatitis C antibody due to prior resolved disease can be enrolled only if they have both completed curative therapy and have a hepatitis C viral load \\< quantifiable limit.",
         "summary_de": "Unkontrollierte aktive Infektion, z. B. Hepatitis B, C oder HIV",
         "category": "infection",
@@ -1028,7 +1108,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -1042,7 +1125,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "biomarker",
@@ -1059,12 +1145,13 @@
         "remainder_logic": "or",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Haben Sie derzeit eine unkontrollierte, schwere Infektion (z. B. Hepatitis B, Hepatitis C oder HIV)?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E21",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Any severe, acute, uncontrolled, or chronic medical or psychiatric condition or laboratory abnormality that may increase the risk associated with study participation or investigational or non-investigational products administration, or may interfere with the interpretation of study results, and, in the judgment of the investigator, would make the patient inappropriate for entry into this study. Moreover, patients who, by virtue of an order issued by judicial or administrative authorities, are committed to an institution or those who cannot take part in clinical trials are excluded from this study.",
         "summary_de": "Schwere Erkrankungen nach Arzturteil oder behördliche Unterbringung",
         "category": "other",
@@ -1074,12 +1161,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "investigator_judgment",
         "patient_question_de": "Sind Sie aufgrund einer gerichtlichen oder behördlichen Anordnung in einer Einrichtung untergebracht?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E22",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "History of significant neurological or psychiatric disorders including psychotic disorders, dementia, or seizures that would prohibit the understanding and giving of informed consent.",
         "summary_de": "Neurologische oder psychische Erkrankung, die Einwilligung verhindert",
         "category": "comorbidity",
@@ -1089,12 +1177,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E23",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Unable or unwilling to avoid medications, supplements (e.g., St. John's wort), or foods (e.g., grapefruit, pomegranate, pomelos, star fruit, Seville oranges and their juices) that are moderate/strong inhibitors or inducers of CYP3A4 activity. Participation will be allowed if the medication, supplements, or foods are discontinued for at least 14 days prior to study entry and for the duration of the study.",
         "summary_de": "Bestimmte Medikamente/Lebensmittel (CYP3A4) können nicht gemieden werden",
         "category": "concomitant_medication",
@@ -1104,12 +1193,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Können Sie bestimmte Medikamente, Johanniskraut oder Lebensmittel wie Grapefruit nicht ab 14 Tage vor Studienbeginn meiden?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E24",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Concurrent treatment with other experimental drugs. Participation in another clinical trial with any investigational not marketed drug within 30 days prior to study entry.",
         "summary_de": "Prüfmedikament in den letzten 30 Tagen oder gleichzeitig",
         "category": "study_participation",
@@ -1133,18 +1223,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E25",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Receipt of live attenuated vaccination within 30 days prior to study entry. COVID-19 vaccines that do not contain live viruses are allowed (at least one week prior to study entry).",
         "summary_de": "Lebendimpfung in den letzten 30 Tagen",
         "category": "concomitant_medication",
@@ -1168,13 +1260,15 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       }
     ],
     "trial_notes": "Inclusion items 2 (female or male) and 3 (age >= 18) only repeat registry fields and were omitted, so inclusion IDs do not match source numbering. The male-patient paragraph under inclusion item 11 was extracted as separate criterion I10. Exclusion item 4 (organ function) was split into sub-bullets E4-E10, shifting subsequent exclusion IDs. ALT/AST liver-metastasis exception and Gilbert exception for bilirubin are not encoded."
@@ -1194,6 +1288,7 @@
       "cache_creation_input_tokens": 0,
       "cache_read_input_tokens": 8884
     },
-    "cost_usd": 0.5354
+    "cost_usd": 0.5354,
+    "migration_notes": []
   }
 }

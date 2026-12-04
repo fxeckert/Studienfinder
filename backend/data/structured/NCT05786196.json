@@ -2,19 +2,22 @@
   "nct_id": "NCT05786196",
   "ok": true,
   "rule_set": {
-    "schema_version": "0.1.0",
+    "schema_version": "0.2.0",
     "nct_id": "NCT05786196",
     "criteria_hash": "455a29ff1b933243",
     "generator": {
       "model": "claude-opus-5-5",
       "effort": "high",
-      "generated_at": "2026-12-04T20:07:25+00:00"
+      "generated_at": "2026-12-04T20:07:25+00:00",
+      "prompt_version": "v1",
+      "migrated_from": "0.1.0"
     },
+    "cohorts": [],
     "criteria": [
       {
         "id": "S1",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Registry: age limits",
         "summary_de": "Mindestalter 22 Jahre",
         "category": "demographics",
@@ -33,12 +36,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I1",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Diagnosed with mild to moderate primary open angle glaucoma",
         "summary_de": "Leichtes bis mittelschweres primäres Offenwinkelglaukom",
         "category": "primary_diagnosis",
@@ -57,18 +61,22 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Wurde Ihr Glaukom als leicht oder mittelschwer eingestuft?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I2",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Candidate for canaloplasty surgery: i.e., catheterization of Schlemm's canal and subsequent viscodilation of Schlemm's canal, without trabeculotomy",
         "summary_de": "Für eine Kanaloplastik geeignet",
         "category": "other",
@@ -78,12 +86,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "investigator_judgment",
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I3",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Intolerance to medical therapy OR need/willingness to reduce medications",
         "summary_de": "Unverträglichkeit der Glaukom-Medikamente oder Wunsch nach weniger Medikamenten",
         "category": "prior_therapy",
@@ -104,18 +113,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "intolerant"
+            "outcome": "intolerant",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Vertragen Sie Ihre Glaukom-Medikamente nicht oder möchten bzw. müssen Sie deren Anzahl reduzieren?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "I4",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "At the Screening Visit, IOP of ≤ 30 mmHg while on 1-4 ocular hypotensive medications",
         "summary_de": "Augeninnendruck höchstens 30 mmHg unter 1–4 drucksenkenden Medikamenten",
         "category": "clinical_measurement",
@@ -147,18 +158,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "protocol_procedure_or_logistics",
         "patient_question_de": "Verwenden Sie derzeit 1 bis 4 verschiedene drucksenkende Augenmedikamente?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "I5",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "At the Baseline Visit, unmedicated IOP ≥ 21mmHg and ≤ 36 mmHg, and ≥ 3mmHg higher than medicated IOP",
         "summary_de": "Augeninnendruck ohne Medikamente 21–36 mmHg bei Studienbeginn",
         "category": "clinical_measurement",
@@ -168,12 +181,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "protocol_procedure_or_logistics",
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I6",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Shaffer grade of ≥ 3 in all four quadrants",
         "summary_de": "Offener Kammerwinkel (Shaffer-Grad mindestens 3) in allen Quadranten",
         "category": "clinical_measurement",
@@ -193,12 +207,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "I7",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Central corneal thickness ≥ 480µm and ≤ 620 µm",
         "summary_de": "Hornhautdicke zwischen 480 und 620 µm",
         "category": "clinical_measurement",
@@ -220,12 +235,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I8",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Able and willing to comply with the study procedures and attend all follow-up visits",
         "summary_de": "Bereit, Studienablauf und alle Nachuntersuchungen einzuhalten",
         "category": "consent_compliance",
@@ -235,12 +251,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Sind Sie bereit und in der Lage, alle Studienvorgaben und Nachuntersuchungstermine einzuhalten?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I9",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Understands and signs the informed consent",
         "summary_de": "Einwilligungserklärung verstanden und unterschrieben",
         "category": "consent_compliance",
@@ -250,12 +267,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Sind Sie bereit, die Einwilligungserklärung zu unterschreiben?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E1",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Any of the following prior treatments for glaucoma (study eye): 1. Laser trabeculoplasty i. Selective Laser Trabeculoplasty (SLT) conducted within 6-months of the Screening Visit ii. Prior Argon Laser Trabeculoplasty 2. iStent or iStent Inject within 180 days of the Screening Visit 3. Endocyclophotocoagulation (ECP) or Micropulse laser 4. Trabeculectomy or other bleb forming procedure including Xen, Express, and glaucoma draining device/valve 5. Prior canaloplasty (ab interno and ab externo) 6. Prior goniotomy, or trabeculotomy (ab externo and ab interno) 7. Hydrus microstent 8. Suprachoroidal stent (e.g., Cypass, iStent Supra, MINIject) 9. Concurrent IOP-lowering procedure other than use of the iTrack Advance canaloplasty device OR the OMNI Surgical System at the time of surgery (e.g., ECP, CPC, etc.)",
         "summary_de": "Bestimmte frühere Glaukom-Eingriffe am Studienauge",
         "category": "prior_therapy",
@@ -279,7 +297,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -293,7 +312,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -312,7 +332,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -326,7 +347,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -340,7 +362,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -354,7 +377,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -368,7 +392,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -382,7 +407,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -396,18 +422,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "protocol_procedure_or_logistics",
         "patient_question_de": "Ist bei der Studienoperation ein zusätzlicher drucksenkender Eingriff am Auge geplant?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E2",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Acute angle closure, traumatic, congenital, malignant, uveitic or neovascular glaucoma, pigmentary glaucoma or pseudoexfoliative glaucoma",
         "summary_de": "Andere Glaukomformen (z. B. Winkelblock-, Pigment-, Pseudoexfoliationsglaukom)",
         "category": "comorbidity",
@@ -426,7 +454,10 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -440,7 +471,10 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -454,7 +488,10 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -462,7 +499,10 @@
             "label": "Malignant glaucoma (aqueous misdirection)",
             "codes": [],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -476,7 +516,10 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -484,7 +527,10 @@
             "label": "Neovascular glaucoma",
             "codes": [],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -492,7 +538,10 @@
             "label": "Pigmentary glaucoma",
             "codes": [],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -500,18 +549,22 @@
             "label": "Pseudoexfoliative glaucoma",
             "codes": [],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E3",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Cataract surgery within 6 months of the Screening Visit in the study eye",
         "summary_de": "Grauer-Star-Operation am Studienauge in den letzten 6 Monaten",
         "category": "prior_therapy",
@@ -535,18 +588,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Wurde an dem zu behandelnden Auge in den letzten 6 Monaten eine Grauer-Star-Operation durchgeführt?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E4",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "History of fellow eye with cataract surgery within 30 days of Screening",
         "summary_de": "Grauer-Star-Operation am anderen Auge in den letzten 30 Tagen",
         "category": "prior_therapy",
@@ -570,18 +625,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Wurde an Ihrem anderen (nicht zu behandelnden) Auge in den letzten 30 Tagen eine Grauer-Star-Operation durchgeführt?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E5",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Subjects at significant risk by a washout of ocular hypotensive medication, and/or subjects where the unmedicated IOP is expected to exceed the upper limit of 36 mmHg",
         "summary_de": "Erhebliches Risiko durch Absetzen der Glaukom-Medikamente",
         "category": "other",
@@ -591,12 +648,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "investigator_judgment",
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E6",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Use of systemic medications (either current, within 30 calendar days of Screening exam, or anticipated) that may cause an increase in IOP, (e.g., systemic steroids including inhaled and oral steroids used on a regular basis)",
         "summary_de": "Medikamente, die den Augendruck erhöhen können (z. B. Kortison)",
         "category": "concomitant_medication",
@@ -620,18 +678,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "vague_or_subjective",
         "patient_question_de": "Nehmen Sie regelmäßig Medikamente, die den Augendruck erhöhen können (z. B. Kortison als Tablette oder Inhalation), oder ist dies geplant bzw. in den letzten 30 Tagen erfolgt?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E7",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Ocular and/or systemic diseases that could affect the corneal endothelium (such as corneal endothelial dystrophy, intraocular inflammation and infection, or congenital abnormalities)",
         "summary_de": "Erkrankungen, die die Hornhautinnenschicht schädigen können",
         "category": "comorbidity",
@@ -650,7 +710,10 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -658,7 +721,10 @@
             "label": "Intraocular inflammation",
             "codes": [],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -666,7 +732,10 @@
             "label": "Intraocular infection",
             "codes": [],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -674,18 +743,22 @@
             "label": "Congenital abnormality of the cornea/anterior segment",
             "codes": [],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "vague_or_subjective",
         "patient_question_de": "Haben Sie eine Augen- oder Allgemeinerkrankung, die die Hornhaut des Auges schädigen kann?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E8",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "History of penetrating keratoplasty or another corneal transplant",
         "summary_de": "Frühere Hornhauttransplantation",
         "category": "prior_therapy",
@@ -704,7 +777,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "condition",
@@ -718,18 +792,22 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E9",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "BCVA of 20/200 or worse in the fellow eye not due to cataract",
         "summary_de": "Sehschärfe am anderen Auge 20/200 oder schlechter (nicht durch Katarakt)",
         "category": "clinical_measurement",
@@ -751,12 +829,13 @@
         "remainder_logic": "and",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Sehen Sie auf dem anderen Auge auch mit Brille sehr schlecht (20/200 bzw. 10 % oder weniger), ohne dass dies am Grauen Star liegt?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E10",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Previous treatment with OMNI or iTrack (Note: permitted if fellow eye only was treated)",
         "summary_de": "Frühere Behandlung des Studienauges mit OMNI oder iTrack",
         "category": "prior_therapy",
@@ -775,18 +854,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Wurde das zu behandelnde Auge bereits mit OMNI oder iTrack behandelt?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E11",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "BCVA of 20/50 or worse in the study eye not due to posterior capsular opacification",
         "summary_de": "Sehschärfe am Studienauge 20/50 oder schlechter (nicht durch Nachstar)",
         "category": "clinical_measurement",
@@ -808,7 +889,8 @@
         "remainder_logic": "and",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Sehen Sie auf dem zu behandelnden Auge auch mit Brille schlecht (20/50 bzw. 40 % oder weniger), ohne dass dies an einem Nachstar liegt?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       }
     ],
     "trial_notes": "The inclusion bullet 'Male or female subjects, 22 years or older at the time of surgery' only repeats the registry age/sex fields and was not extracted. Many criteria refer to the 'study eye' or 'fellow eye'; laterality is usually not available in structured profiles, so these were marked partial. Visual acuity thresholds were converted from Snellen to decimal (20/200 = 0.1, 20/50 = 0.4). Baseline unmedicated IOP requires a protocol washout and is not checkable in advance."
@@ -828,6 +910,7 @@
       "cache_creation_input_tokens": 0,
       "cache_read_input_tokens": 8884
     },
-    "cost_usd": 0.3304
+    "cost_usd": 0.3304,
+    "migration_notes": []
   }
 }
