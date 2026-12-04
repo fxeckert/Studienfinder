@@ -1,0 +1,152 @@
+{
+  "reviewer": "batch-c",
+  "trials": [
+    {
+      "nct_id": "NCT06351592",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "G12.2 (Motoneuron-Krankheit) etwas breiter als ALS (G12.21), durch SOD1-Bedingung und Rest 'and' unkritisch; ORPHA 803 korrekt."},
+        {"id": "I2", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I3", "verdict": "correct", "error_types": [], "note": "LOINC 39156-5 korrekt."},
+        {"id": "I4", "verdict": "minor", "error_types": ["bad_patient_question"], "note": "none vertretbar (bedingte Regel). Frage ist für Nicht-Anwender von Riluzol/Edaravon nicht sinnvoll beantwortbar, 'Nein' würde den Einschluss fälschlich verneinen. Teilformalisierung (nicht laufend ODER laufend seit >= 4 Wochen) wäre möglich gewesen."},
+        {"id": "I5", "verdict": "correct", "error_types": [], "note": "50.000/µL = 50 x 10^9/L korrekt."},
+        {"id": "I6", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E1", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E2", "verdict": "correct", "error_types": [], "note": "Tracheostoma korrekt als Zustand (Z93.0), clinical_status any passt zu 'has had'."},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": "F00-F03 korrekt; Rest 'or' passend (Prüfarzt kann zusätzlich Demenz feststellen)."},
+        {"id": "E4", "verdict": "minor", "error_types": ["missing_condition"], "note": "'Unbehandelte Major Depression' fehlt als Bedingung; Psychose/Suizidgedanken uncodiert (F20-F29, R45.8 möglich), daher stets offen. Logik any und Rest 'or' korrekt."},
+        {"id": "E5", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E6", "verdict": "correct", "error_types": [], "note": "Z98.2 (Liquordrainage vorhanden) korrekt, Shunt als Zustand modelliert."},
+        {"id": "E7", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E8", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E9", "verdict": "correct", "error_types": [], "note": "within_past 6 Monate korrekt."}
+      ],
+      "trial_comment": "Sauber strukturiert, Codes plausibel, Tracheostoma und Liquor-Shunt korrekt als Zustand. Schwächen nur bei der bedingten Riluzol-Regel (Frage) und der unvollständigen Psychiatrie-Liste."
+    },
+    {
+      "nct_id": "NCT07137598",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "M05/M06 korrekt; Gelenkzahlen nur als 'other' (offen), Rest 'and' angemessen."},
+        {"id": "I2", "verdict": "correct", "error_types": [], "note": "more_than_ago 3 Monate korrekt für 'seit >= 3 Monaten'; ACR/EULAR als Rest 'and'."},
+        {"id": "I3", "verdict": "minor", "error_types": ["wrong_kind_or_field"], "note": "csDMARD nur als drug_class_other ohne Wirkstoffe/ATC (Methotrexat, Leflunomid, Sulfasalazin, Hydroxychloroquin), daher immer offen."},
+        {"id": "E1", "verdict": "correct", "error_types": [], "note": "ATC L04AB (TNF-alpha) und L04AF (JAK, ATC 2024) korrekt; '>2' über lines, Rest 'and' für 'failed' passend."},
+        {"id": "E2", "verdict": "correct", "error_types": [], "note": "Funktionsklasse nach Hochberg als OTHER = 4 korrekt."},
+        {"id": "E3", "verdict": "minor", "error_types": ["wrong_kind_or_field"], "note": "Andere bDMARDs ohne Wirkstoffe/ATC (Abatacept, Tocilizumab, Sarilumab, Anakinra …), nicht prüfbar und trotzdem 'full'; Rituximab L01FA01 korrekt."},
+        {"id": "E4", "verdict": "correct", "error_types": [], "note": "Rest 'or' korrekt: 4 Wochen hinreichend, 5 Halbwertszeiten ggf. länger."},
+        {"id": "E5", "verdict": "correct", "error_types": [], "note": "M08 korrekt; Rest 'or' passend."},
+        {"id": "E6", "verdict": "minor", "error_types": ["overclaimed_full"], "note": "Applikationsweg (i.a./i.m./i.v.) nicht abbildbar, Klasse ohne Wirkstoffe, daher stets offen; 'full' überzogen. Richtig: bewusst nicht systemic_corticosteroids (orale Steroide erlaubt)."},
+        {"id": "E7", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E8", "verdict": "major", "error_types": ["wrong_remainder_logic"], "note": "Label 'Major surgery' lässt die Engine jede OP zählen; mit Rest 'or' wird jede kleine OP (z. B. Karpaltunnel) in den letzten 6 Wochen zum sicheren Ausschluss. 'Major' ist eine UND-Einschränkung; die geplante OP gehört in die Frage."},
+        {"id": "E9", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E10", "verdict": "correct", "error_types": [], "note": "C00-C97 mit Rest 'and' fängt die Ausnahmen (C44 offen, D06 außerhalb) korrekt ab; eine Selbstauskunftsfrage hätte geholfen."},
+        {"id": "E11", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E12", "verdict": "minor", "error_types": ["missing_condition"], "note": "Codes korrekt, bei 'full' aber unvollständig: Z21 (asymptomatische HIV-Infektion) und B18.0 fehlen, so codierte Patienten würden nicht ausgeschlossen."},
+        {"id": "E13", "verdict": "minor", "error_types": ["wrong_code"], "note": "Z94 umfasst auch Gewebe (Haut Z94.5, Knochen Z94.6, Hornhaut Z94.7) und Stammzellen (Z94.8); 'organ transplant' wäre Z94.0-Z94.4. Selten ergebnisrelevant."},
+        {"id": "E14", "verdict": "correct", "error_types": [], "note": "D80-D84 korrekt, Rest 'or' für HIV u. a. erworbene Formen."},
+        {"id": "E15", "verdict": "correct", "error_types": [], "note": ""}
+      ],
+      "trial_comment": "Überwiegend gut, ATC-Codes korrekt. Ein schwerer Fehler (E8, Rest 'or' bei 'major surgery'). Wiederholt Wirkstoffklassen ohne Wirkstoffe/ATC (csDMARD, bDMARD, Kortison-Injektionen), die nur offen ergeben; Z94 zu breit, Z21 fehlt."
+    },
+    {
+      "nct_id": "NCT07413939",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "C50 + advanced + HER2 positiv; 'inoperabel' und Zentrallabor als Rest 'and' korrekt."},
+        {"id": "I2", "verdict": "major", "error_types": ["wrong_cohort"], "note": "Kohorte 'Stage 1' ohne Gegenstück 'Stage 2': Die Engine wählt die einzige Kohorte immer, daher werden Patienten mit nicht messbarer Erkrankung (z. B. nur Knochenmetastasen) sicher ausgeschlossen, obwohl Stage 2 sie zulässt. Besser ohne Kohorte als partial mit Rest 'or'."},
+        {"id": "I3", "verdict": "correct", "error_types": [], "note": "Mehrdeutig (vermutlich Erlaubnis statt Pflicht); partial/'or' mit niedriger Konfidenz schließt niemanden fälschlich aus. C79.3 korrekt."},
+        {"id": "I4", "verdict": "minor", "error_types": ["wrong_kind_or_field"], "note": "Anti-HER2-Therapie nur als targeted_therapy ohne Wirkstoffe/ATC (Trastuzumab, Pertuzumab; L01FD, L01EH); auch Nicht-HER2-Zielsubstanzen (CDK4/6-Hemmer, Everolimus) würden als Linie zählen. Selten ergebnisrelevant."},
+        {"id": "I5", "verdict": "correct", "error_types": [], "note": "L01FD04 (T-DXd) und L01FD03 (T-DM1) korrekt; Rest 'or' passend."},
+        {"id": "I6", "verdict": "major", "error_types": ["wrong_kind_or_field"], "note": "'TKI' nur als targeted_therapy ohne Wirkstoffe/ATC (Lapatinib, Neratinib, Tucatinib; L01EH). Über ATC L01FD trifft die Klasse auch Trastuzumab/Pertuzumab/T-DM1, daher schließt die negierte Bedingung praktisch jeden nach I4 geeigneten Patienten fälschlich aus."},
+        {"id": "I7", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I8", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I9", "verdict": "correct", "error_types": [], "note": "LOINC 10230-1 korrekt."},
+        {"id": "E1", "verdict": "minor", "error_types": ["wrong_time_window"], "note": "'Concurrent' meint während der Studienbehandlung; timing 'current' am Profilstichtag schließt Patienten unter laufender (bei Progress ohnehin endender) Therapie aus. 28-Tage-Fenster für Prüfpräparate korrekt."},
+        {"id": "E2", "verdict": "correct", "error_types": [], "note": "HBV/HCV-Codes korrekt; chronische Lebererkrankung uncodiert (offen)."},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": "Beispiele per 'including' hinreichend, Rest 'or' korrekt; I20-I25, I42.0, I20.0, NYHA >= 2 korrekt."},
+        {"id": "E4", "verdict": "minor", "error_types": ["wrong_kind_or_field"], "note": "Familienanamnese als eigene Diagnose des Patienten modelliert (uncodiert, daher folgenlos). E87.6 korrekt; Hypomagnesiämie/-kalzämie hätten E83.4/E83.5."},
+        {"id": "E5", "verdict": "correct", "error_types": [], "note": "B01AA (Vitamin-K-Antagonisten) korrekt; CYP-Eigenschaften sind bekannte Formatgrenze."}
+      ],
+      "trial_comment": "Zwei schwere Fehler: I6 ('TKI' als grobe Klasse, die über L01FD auch Anti-HER2-Antikörper trifft) schließt praktisch alle Zielpatienten aus; I2 setzt die Messbarkeit über eine einzelne Kohorte immer durch. Sonst gute Codes (C50, C79.3, L01FD03/04, B01AA)."
+    },
+    {
+      "nct_id": "NCT06767514",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I2", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I3", "verdict": "correct", "error_types": [], "note": "C34 + Stadium IV/IVA/IVB korrekt."},
+        {"id": "I4", "verdict": "minor", "error_types": ["overclaimed_full"], "note": "Nur C34 ohne Histologie: ein kleinzelliges Karzinom würde I4 erfüllen. 'full' überzogen (ICD-O-3-M oder partial), auch wenn das Prompt-Beispiel ähnlich verfährt; E1 fängt SCLC teilweise ab."},
+        {"id": "I5", "verdict": "minor", "error_types": ["wrong_kind_or_field"], "note": "Assay in variant ('TPS (22C3)') und result 'high' statt 'positive' mit Schwelle, daher praktisch immer offen. Schwelle '>50 %' wortgetreu."},
+        {"id": "I6", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I7", "verdict": "correct", "error_types": [], "note": "Negation korrekt (entspricht Prompt-Beispiel)."},
+        {"id": "E1", "verdict": "correct", "error_types": [], "note": "8041/3 korrekt; Rest 'and' konservativ; Testpflicht ist Prozedur."},
+        {"id": "E2", "verdict": "minor", "error_types": ["wrong_kind_or_field"], "note": "Klasse 'other' ohne Wirkstoffe, daher trotz 'full' stets offen; besser systemic_anticancer_therapy/radiotherapy mit setting metastatic."},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E4", "verdict": "correct", "error_types": [], "note": "Liste der Erstlinien-Treiber (EGFR, ALK, ROS1, BRAF V600E, RET, NTRK, MET ex14) fachlich passend; Rest 'or' korrekt."},
+        {"id": "E5", "verdict": "minor", "error_types": ["wrong_kind_or_field"], "note": "Bestrahlung ohne Ortsangabe (nur im Label 'CNS'); maschinell zählt die Klasse jede Strahlentherapie. Nur die Label-Heuristik der Engine verhindert, dass z. B. eine Knochenbestrahlung sicher ausschließt. ZNS-Metastasen >= 1,5 cm nicht erfasst (Rest 'or' ok)."},
+        {"id": "E6", "verdict": "minor", "error_types": ["underformalized", "bad_patient_question"], "note": "'none' zu konservativ: C00-C97 within_past 3 Jahre mit Rest 'and' wäre möglich (Engine nimmt die Grunderkrankung aus). Frage verfehlt den Fall 'kurativ behandelt, aber noch keine 3 Jahre rezidivfrei'."},
+        {"id": "E7", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E8", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E9", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E10", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E11", "verdict": "minor", "error_types": ["wrong_remainder_logic"], "note": "Rest 'and' macht auch eine aktuelle ILD (J84, für sich hinreichend) nur offen; die Steroid-Bedingung steckt bereits im uncodierten Label. Unnötig offen."}
+      ],
+      "trial_comment": "Keine schweren Fehler. Wiederholt zweckentfremdete Felder (Assay in variant, Klasse 'other'), fehlende Histologie, E6 zu konservativ. Hinweis zur Engine (kein LLM-Fehler): setting wird nicht ausgewertet, daher würde das negierte I7 auch eine adjuvante Chemotherapie als Vortherapie werten."
+    },
+    {
+      "nct_id": "NCT07220564",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "LOINC 29463-7 korrekt."},
+        {"id": "I2", "verdict": "correct", "error_types": [], "note": "D66 korrekt; FVIII-Aktivität als 'other' (offen)."},
+        {"id": "E1", "verdict": "minor", "error_types": ["wrong_kind_or_field"], "note": "Prophylaxe als Klasse 'other' ohne Wirkstoffe/ATC (Emicizumab B02BX06, FVIII-Konzentrate B02BD02 …), daher stets offen; Rest 'and' für 5 Halbwertszeiten korrekt."},
+        {"id": "E2", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": "Rest 'or' korrekt; Familienanamnese nur über die Frage, richtig."},
+        {"id": "E4", "verdict": "correct", "error_types": [], "note": "I26/I80/I82/I74 korrekt; I80 enthält oberflächliche Thrombophlebitis (grenzwertig)."},
+        {"id": "E5", "verdict": "correct", "error_types": [], "note": "D67, D68.0, D65 korrekt; bewusster Verzicht auf D68 (enthält Inhibitoren D68.31) gut begründet."},
+        {"id": "E6", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E7", "verdict": "correct", "error_types": [], "note": ""}
+      ],
+      "trial_comment": "Sehr sauber, alle Codes korrekt. Einzige Schwäche: Prophylaxe ohne konkrete Wirkstoffe."
+    },
+    {
+      "nct_id": "NCT07422480",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I2", "verdict": "correct", "error_types": [], "note": "D46 + IPSS-R über stage OTHER; Zentralbefundung ist Prozedur."},
+        {"id": "I3", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I4", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I5", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I6", "verdict": "correct", "error_types": [], "note": "LOINC 718-7 korrekt."},
+        {"id": "I7", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E1", "verdict": "minor", "error_types": ["wrong_time_window", "wrong_kind_or_field"], "note": "Struktur (any + 'and') regelkonform, ATC korrekt (B03XA01/02, L04AX02/04/06, L01BC07/08). Aber 'initiated within' (Eisenchelation, B12/Folat) als Anwendungsfenster; Androgene ohne Wirkstoffe; G-CSF ohne L03AA/Lipegfilgrastim. Durch 'and' nur offen."},
+        {"id": "E2", "verdict": "correct", "error_types": [], "note": "del(5q) als Biomarker vertretbar; ICD-10-GM D46.6 wäre zusätzlich möglich."},
+        {"id": "E3", "verdict": "minor", "error_types": ["missing_condition"], "note": "Nur C92.0; AML auch C92.4-C92.8 (v. a. C92.8 mit multilineärer Dysplasie), C93.0, C94.0, C94.2. Bei 'full' fällt so codierte AML durch."},
+        {"id": "E4", "verdict": "correct", "error_types": [], "note": "D50-D52, D56, D58, D59 korrekt; Rest 'or'."},
+        {"id": "E5", "verdict": "correct", "error_types": [], "note": "NYHA >= 3, QTc > 500 ms, I21, I20.0 korrekt; Rest 'or' für Arrhythmie."},
+        {"id": "E6", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E7", "verdict": "minor", "error_types": ["missing_condition"], "note": "Hämorrhagischer Insult nur I61 (I60 Subarachnoidalblutung fehlt); G45 schließt auch G45.4 transiente globale Amnesie ein. Tiefe Venenthrombose bewusst uncodiert (I80 enthielte erlaubte oberflächliche Thrombophlebitis), gut."},
+        {"id": "E8", "verdict": "correct", "error_types": [], "note": "LOINC 8480-6/8462-4 korrekt; Rest 'and' für 'wiederholt trotz Therapie'."},
+        {"id": "E9", "verdict": "minor", "error_types": ["missing_condition"], "note": "C00-C97 within_past 3 Jahre + 'and' fängt Ausnahmen gut ab, aber 'Behandlung inkl. Erhaltung abgeschlossen' fehlt: Brustkrebs vor > 3 Jahren unter laufender Antihormontherapie würde fälschlich nicht ausgeschlossen."},
+        {"id": "E10", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E11", "verdict": "correct", "error_types": [], "note": "J01 + Rest 'and' (aktive Infektion, Applikationsweg) korrekt."},
+        {"id": "E12", "verdict": "correct", "error_types": [], "note": "Codes inkl. Z21 korrekt."},
+        {"id": "E13", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E14", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E15", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E16", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E17", "verdict": "correct", "error_types": [], "note": "D60 korrekt."},
+        {"id": "E18", "verdict": "correct", "error_types": [], "note": "Schwellen/Einheiten korrekt (0,5 und 50/800 x 10^9/L, xULN, eGFR); 'and' wegen Gilbert-Ausnahme vertretbar. Durch uncodierte Analyte (Ferritin, Folat, B12) praktisch immer offen."},
+        {"id": "E19", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E20", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E21", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E22", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E23", "verdict": "correct", "error_types": [], "note": "'and' wegen Stillbereitschaft nötig; Schwangerschaft dadurch nur offen, im flachen Format nicht besser lösbar."},
+        {"id": "E24", "verdict": "minor", "error_types": ["wrong_cohort", "bad_patient_question"], "note": "Länderregel als Kohorte 'France': einzige Kohorte, wird daher immer gewählt; die Frage richtet sich auch an deutsche Patienten (Betreuung) und kann fälschlich einen Ausschluss signalisieren."}
+      ],
+      "trial_comment": "Umfangreich und überwiegend korrekt; Sammelkriterien regelkonform mit any und konservativem 'and', ATC-Codes korrekt. Schwächen: 'initiated within' als Anwendungsfenster, unvollständige Codelisten bei 'full' (C92.0, I60), Malignom-Kriterium ohne laufende Erhaltungstherapie, Frankreich-Regel als Kohorte."
+    }
+  ]
+}

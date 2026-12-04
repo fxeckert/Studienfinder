@@ -1,0 +1,1205 @@
+{
+ "verdicts": [
+  {
+   "nct_id": "NCT06667076",
+   "id": "E2",
+   "batch": "batch-a",
+   "lens": "text",
+   "verdict": "minor",
+   "still_wrong_with_current_engine": "no",
+   "reason": "Der Befund trägt nicht. Im Label der Therapie-Bedingung stehen „major“ und beide Ausnahmen ausdrücklich („Major surgery (excluding vascular access placement or tumor biopsy)“). Das Schema hat kein Feld für „groß“, und die Engine ist genau dafür gebaut: Bei OP und Bestrahlung ohne Codes gilt ein nicht-generisches Label nicht als „jede OP“ (_generic_procedure, Kommentar „Major surgery zählt nicht“). Rest-or passt zu den echten Zusatz-Alternativen „not fully recovered“ und „surgery planned“; die Selbstauskunftsfrage ist richtig gepolt, und logic any sowie das 4-Wochen-Fenster stimmen. Ich habe die Engine nachgespielt: Portanlage vor 2 Wochen, Tumorbiopsie vor 1 Woche und Lobektomie vor 2 Wochen ergeben jeweils core=UNKNOWN und met=UNKNOWN, also „offen“ und kein falscher Ausschluss (die Verletzung ist ohne Code ohnehin immer UNKNOWN). Es bleibt nur eine strukturelle Ungenauigkeit: Ein einziges remainder_logic kann die Einschränkung „major“ (eigentlich and) und die Alternativen (or) nicht gleichzeitig ausdrücken. Das kostet höchstens Treffer, deshalb minor."
+  },
+  {
+   "nct_id": "NCT06667076",
+   "id": "E2",
+   "batch": "batch-a",
+   "lens": "patient",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "no",
+   "reason": "Den Regelinhalt kann ich nicht entlasten. Der Kern „therapy_class surgery innerhalb von 4 Wochen“ ist breiter als der Text, und Rest-or erklärt ihn für hinreichend. Beispiel: Eine Patientin mit EGFR-L858R-NSCLC bekommt vor dem Amivantamab-plus-Platin-Arm einen Port, 2 Wochen vor der ersten Gabe. Im Profil steht das als OP, also schließt die Regel sie wörtlich sicher aus, obwohl der Text die Portanlage ausdrücklich ausnimmt. Dasselbe gilt für eine EBUS-Biopsie vor 3 Wochen, und kein anderes Kriterium fängt das auf. Die aktuelle Engine erzeugt diesen Fehler aber nicht mehr. Das Label „Major surgery (excluding …)“ gilt nicht als generisch, deshalb liefert _therapy_matches nur UNKNOWN (Fall „maybe“), und die Verletzungsbedingung ohne Code bleibt ebenfalls UNKNOWN. Ein Testlauf mit Port, Biopsie, Lobektomie und ohne OP ergab für E2 in allen vier Fällen „offen“, nie ein sicheres Ergebnis."
+  },
+  {
+   "nct_id": "NCT06142760",
+   "id": "E4",
+   "batch": "batch-a",
+   "lens": "text",
+   "verdict": "minor",
+   "still_wrong_with_current_engine": "no",
+   "reason": "Die Regel bildet \"previous radiotherapy of the pelvic region\" inhaltlich richtig ab: Bestrahlung, prior, Ausschluss, nicht invertiert, und das Becken steht im präzisen Label (\"Prior pelvic radiotherapy\"). Das Therapie-Schema hat kein Feld für die Körperregion. Eingriffe werden deshalb, wie bei E5 (Hysterektomie, ebenfalls full), über das Label bestimmt. setting=\"pelvis\" ist zwar das falsche Feld (wrong_kind_or_field), schadet aber nicht: setting_groups() übergeht Körperregionen ausdrücklich, und _therapy_matches() liefert bei radiotherapy ohne Codes und mit nicht-generischem Label höchstens UNKNOWN. Beispiel: Eine Patientin mit adjuvanter Brustbestrahlung vor 8 Jahren erhält bei E4 \"offen\" und wird nicht ausgeschlossen. Eine Patientin nach Beckenbestrahlung (z. B. Rektum) erhält ebenfalls nur \"offen\" statt \"Ausschluss greift\". Es entsteht also nie ein falsches sicheres Ergebnis, höchstens ein unnötiges \"offen\", und das ist nach Rubrik minor."
+  },
+  {
+   "nct_id": "NCT06142760",
+   "id": "E4",
+   "batch": "batch-a",
+   "lens": "patient",
+   "verdict": "minor",
+   "still_wrong_with_current_engine": "no",
+   "reason": "Die Feldwahl ist tatsächlich falsch: Laut Spezifikation ist setting der Behandlungskontext. Das Schema hat für Therapien aber gar kein Feld für die Körperregion, und Eingriffe sind ohnehin nicht codiert. Die Beschränkung auf das Becken steckt im Label („Prior pelvic radiotherapy“) und ist im Freitext von setting erhalten. Das gleiche Muster ist bei E5 (Hysterektomie, full, nur Label) akzeptiert. Als Testfall habe ich eine 58-jährige Patientin mit Zervixkarzinom FIGO IIB durchgerechnet. Sie hatte 2016 ein Mammakarzinom mit adjuvanter Brustbestrahlung, das liegt außerhalb des 5-Jahres-Fensters von E10, und ihre Therapien sind als vollständig bestätigt. Die aktuelle Engine wertet E4 für sie als UNKNOWN („selbe Klasse, ob gemeint, ist offen“), die Studie bleibt „möglicherweise passend“. Grund: setting_groups(\"pelvis\") liefert eine leere Menge, und _generic_procedure trifft auf das Label mit Organangabe nicht zu, deshalb wird der Treffer auf „unbekannt“ herabgestuft. Bei Beckenbestrahlung (z. B. wegen Rektumkarzinom) ergibt sich ebenfalls nur „offen“, ohne jede Bestrahlung korrekt „Ausschluss greift nicht“. Ein falsches sicheres Ergebnis lässt sich also nicht konstruieren, höchstens ein unnötiges „offen“. Das ist minor (wrong_kind_or_field, partial/and wäre präziser), kein major."
+  },
+  {
+   "nct_id": "NCT06142760",
+   "id": "E5",
+   "batch": "batch-a",
+   "lens": "text",
+   "verdict": "minor",
+   "still_wrong_with_current_engine": "no",
+   "reason": "Die Prämisse des Erstprüfers stimmt nicht. Die Regel ist nicht „surgery ohne Spezifik“, denn das Label „Prior total or partial hysterectomy“ legt den Eingriff fest. Die Engine wertet eine OP nur dann als „jede OP“, wenn das Label generisch ist (_generic_procedure); bei einem spezifischen Label ergibt jede andere OP der Klasse „surgery“ nur UNKNOWN. Nachgeprüft mit einer Patientin mit Kaiserschnitt oder Konisation und als vollständig bestätigten Therapien: E5 bleibt „offen“ und schließt nicht fälschlich aus. Ohne OP wird E5 korrekt als erfüllt gewertet. Inhaltlich gibt die Regel den Text vollständig wieder, denn das Schema hat kein Feld für Prozedurcodes. Der Vorschlag Z90.7 wäre sogar schlechter: Der Code steht in ICD-10-GM für erworbenes Fehlen beliebiger Genitalorgane und würde z. B. nach einer reinen Adnexektomie fälschlich ausschließen. Höchstens minor: Auch eine dokumentierte Hysterektomie ergibt nur „offen“, und weil E5 als full markiert ist, gibt es keine Selbstauskunftsfrage, mit der sich das klären ließe. Das kostet Treffer, liefert aber kein falsches sicheres Ergebnis."
+  },
+  {
+   "nct_id": "NCT06142760",
+   "id": "E5",
+   "batch": "batch-a",
+   "lens": "patient",
+   "verdict": "minor",
+   "still_wrong_with_current_engine": "no",
+   "reason": "Laut Schema (criteria-rules.schema.json, therapy = „Vor- oder Begleittherapie (… OP …)“) ist eine OP als therapy_class „surgery“ abgebildet; das ist kein falscher Typ, und das Label „Prior total or partial hysterectomy“ nennt den Eingriff. Strukturell lässt sich die Art der OP aber nicht ausdrücken, „full“ ist also etwas zu viel behauptet. Ich habe das mit der aktuellen Engine durchgespielt: Eine Patientin mit C53, Konisation 09/2026 oder Kaiserschnitt 2015 und als vollständig bestätigten Therapien bekommt bei E5 nur „unbekannt“, keinen falschen Ausschluss. Der Grund: _generic_procedure greift beim spezifischen Label nicht, deshalb liefert _therapy_matches UNKNOWN. Eine Patientin mit erfasster suprazervikaler Hysterektomie wird nur „offen“ statt ausgeschlossen, eine Patientin ohne OP richtig zugelassen. Ein falsches sicheres Ergebnis ergibt sich nur, wenn das Profil widersprüchlich ist: Hysterektomie nur als Z90.7 erfasst, Therapien aber als vollständig bestätigt. Das ist kein Fehler der Regel, also minor und nicht major."
+  },
+  {
+   "nct_id": "NCT05384626",
+   "id": "I1",
+   "batch": "batch-b",
+   "lens": "text",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Inhaltlich gibt I1 den Text richtig wieder: Alter ≥18 gilt überall außer in Kohorte 2f und DDI G/H. Comparator, Wert und „full“ stimmen, und als Beschreibung für Menschen ist die Kohortenangabe korrekt. Laut Spezifikation ist cohort aber der kurze Name einer echten Kohorte, und gleiche Kohorten sollen gleich heißen. „All cohorts except …“ passt zu keiner anderen Regel; richtig wäre gewesen, die Altersregel auf „Phase 1“ und „Phase 2 (except Cohort 2f)“ (sowie „DDI sub-study“) aufzuteilen, wie es mit I1–I3 ja schon geschah. Ich habe die aktuelle Engine mit einer 13-Jährigen (38 kg) mit metastasiertem ALK-Fusions-Tumor (IMT) laufen lassen: Sie wählt „Phase 1“, I1 fällt weg, angezeigt wird nur S1 „Mindestalter 12 Jahre erfüllt“, und das Ergebnis ist „möglicherweise passend“. Richtig wäre „nicht passend“, weil sie in Phase 1 an ≥18 und in 2f an >40 kg scheitert. Der Erstprüfer übertreibt nur mit „passend“, denn I11 und E2 bleiben immer offen. Am Urteil ändert das nichts: Eine hart prüfbare Altersgrenze wird stillschweigend als erfüllt behandelt, das ist „major“."
+  },
+  {
+   "nct_id": "NCT05384626",
+   "id": "I1",
+   "batch": "batch-b",
+   "lens": "patient",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Der Befund hält, auch wenn ihn das Ein-Kohorten-Schema mitverursacht. Die Kohorte „All cohorts except …“ legt keine Erkrankung fest, deshalb verwirft match_trial sie. I1 fehlt so in jeder Auswahl, und als Altersprüfung erscheint nur noch S1 (≥12) mit ✓. Beispiel: eine 15-Jährige mit 36 kg und metastasiertem ALK-Fusions-NSCLC (C34.1). Ich habe sie mit der aktuellen Engine durchgerechnet: Kohorte „Phase 2 (except Cohort 2f)“, I5 erfüllt, Status „möglicherweise passend“. Steht dieselbe ≥18-Regel in den Kohorten Phase 1, Phase 2 (except 2f) und DDI, lautet das Ergebnis „nicht passend“ (2f scheitert an >40 kg); bei einem ALK-positiven IMT (C49.4) ist es genauso. Die harte Altersgrenze wird stillschweigend wie erfüllt behandelt. Andere Kriterien fangen das nicht ab: I11 und E2 stehen nur deshalb immer auf „offen“, weil sie nicht formalisierbar sind, und sie sagen nichts über das Alter."
+  },
+  {
+   "nct_id": "NCT05384626",
+   "id": "I8",
+   "batch": "batch-b",
+   "lens": "text",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Die ALK-TKI-Bedingung mit L01ED01–05 (Crizotinib, Ceritinib, Alectinib, Brigatinib, Lorlatinib) stimmt. Die negierte Bedingung trägt aber nur das Label „targeting ALK“, ohne Wirkstoff oder ATC-Code. _therapy_matches gleicht deshalb allein die Klasse investigational_agent ab, und das Label hilft nicht: Jedes frühere Prüfpräparat zählt als Treffer. Ich habe eine Patientin mit Alectinib (L01ED03) und danach einem Anti-TIGIT-Prüfpräparat aus einer Studie (Klassen immunotherapy und investigational_agent, Therapien als vollständig bestätigt) durch die aktuelle Engine laufen lassen: I8 kommt sicher als „nicht erfüllt“ heraus, ohne das Prüfpräparat als „erfüllt“. Der Text erlaubt diese Patientin aber ausdrücklich („any number of prior … immunotherapy“). Richtig wäre partial mit remainder_logic „or“ gewesen. Eine Lesart, unter der „full“ trägt, gibt es nicht. Andere Kriterien fangen den Fehler im Inhalt nicht auf. Auf Studienebene bleibt er aber meist folgenlos, weil die Kohortenwahl dann z. B. „Phase 2 (except Cohort 2f)“ nimmt. Nur die DDI-Kohorte wird fälschlich verneint."
+  },
+  {
+   "nct_id": "NCT05384626",
+   "id": "I8",
+   "batch": "batch-b",
+   "lens": "patient",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Beispiel: Patientin, 55 Jahre, ALK-fusioniertes metastasiertes NSCLC. Sie bekam erst Alectinib (L01ED03) und danach in einer Studie Carboplatin/Pemetrexed mit einem nicht ALK-gerichteten Prüfpräparat (z. B. anti-TIGIT oder ein ADC wie in TROPION-Lung05). Im Profil steht diese Therapie mit der Klasse investigational_agent. Laut Text erfüllt sie I8, denn verboten sind nur ALK-gerichtete Prüfpräparate. Die negierte Bedingung „investigational_agent“ kennt aber keinen ALK-Bezug, und das Kriterium ist als full markiert. Deshalb wird I8 sicher „nicht erfüllt“, und keine andere Regel der DDI-Kohorte fängt das ab. In engine.py (_therapy_matches und condition() mit Negation) habe ich diesen Fall nachgerechnet: I8 = „nicht erfüllt“. Einschränkung: Am Studienstatus ändert das nichts. match_trial wählt immer die Kohorte „Phase 2 (except Cohort 2f)“, weil ihr einziges Kriterium I5 inhaltlich gleich I7 ist und sie daher nie schlechter abschneidet als die DDI-Kohorte. Das Ergebnis war „möglicherweise passend“, und I8 wird der Patientin nicht angezeigt."
+  },
+  {
+   "nct_id": "NCT05384626",
+   "id": "I10",
+   "batch": "batch-b",
+   "lens": "text",
+   "verdict": "minor",
+   "still_wrong_with_current_engine": "no",
+   "reason": "Inhaltlich gibt I10 den Text genau wieder: Die Kohorte „Phase 2“ steht wörtlich so im Quelltext und umfasst beide Phase-2-Gruppen, measurable_disease nach RECIST mit full/all ist richtig. Fehlerhaft ist nur, dass der Name nicht zum flachen Kohortenmodell passt. In engine.py wird I10 deshalb tatsächlich nie ausgewertet (nachgerechnet): Eine Patientin mit metastasiertem ALK-positivem NSCLC (C34.1) und measurable_disease=false landet in „Phase 2 (except Cohort 2f)“. Dasselbe Ergebnis „möglicherweise passend“ bekommt sie aber auch, wenn I10 richtig beiden Phase-2-Kohorten zugeordnet ist, nur über Phase 1 (dort genügt auswertbare Erkrankung) oder die DDI-Kohorte (keine Anforderung an messbare Erkrankung). Anders geht es nur im seltenen Fall aus, dass auswertbare Erkrankung ausdrücklich verneint ist und die Patientin nie einen ALK-Hemmer bekommen hat; dann steht „möglicherweise passend“ statt „nicht passend“. Ein sicheres „passend“ kann nie herauskommen, weil I11 (formalizability none) immer offen bleibt. Es gibt also kein falsches sicheres Ergebnis, nur eine falsch angezeigte Kohorte und eine andere Rangfolge, und das ist nach Rubrik minor (wrong_cohort)."
+  },
+  {
+   "nct_id": "NCT05384626",
+   "id": "I10",
+   "batch": "batch-b",
+   "lens": "patient",
+   "verdict": "minor",
+   "still_wrong_with_current_engine": "no",
+   "reason": "Der Inhalt von I10 stimmt (messbare Erkrankung nach RECIST 1.1). Fehlerhaft ist nur die Kohortenbezeichnung „Phase 2“, die zu keiner anderen Kohorte passt und gegen die Vorgabe identischer Kohortennamen verstößt. match_trial verwirft I10 deshalb: Es berücksichtigt nur Kohorten, die eine Erkrankung festlegen. In der Simulation mit einer 62-jährigen Patientin mit ALK-positivem, metastasiertem NSCLC ohne messbare Läsionen (z. B. nur Knochenmetastasen) wählt die Engine „Phase 2 (except Cohort 2f)“. Das Ergebnis ist aber nur „möglicherweise passend“, weil I11 (Organfunktion, nicht formalisierbar) immer offen bleibt. Ein falsches „passend“ ist also ausgeschlossen. Laut Text kommt sie über Phase 1 ohnehin infrage, da dort eine beurteilbare Erkrankung genügt. Fälschlich offen statt „nicht passend“ wäre das Ergebnis nur bei einer Patientin ohne jede beurteilbare Erkrankung und ohne vorherigen ALK-Hemmer. Dieser Fall ist kaum plausibel und kostet nur Präzision: Die Engine verliert die Prüfung, liefert aber kein falsches sicheres Ergebnis."
+  },
+  {
+   "nct_id": "NCT04928846",
+   "id": "I4",
+   "batch": "batch-b",
+   "lens": "text",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Ich finde keine Lesart, unter der die Regel stimmt. „Non-squamous“ steht nur im Label, und die Engine wertet Labels nicht aus. Codiert ist allein C34, ohne 8140/3 und ohne negiertes 8070/3, trotzdem ist die Regel als „full“ markiert. Ich habe das an der aktuellen Engine nachgerechnet: Eine Patientin mit metastasiertem Plattenepithel-NSCLC (C34.1 + ICD-O-3 8070/3, Stadium IVA) bekommt I4 als sicher erfüllt, als Begründung erscheint „non-squamous: im Profil“. Außerdem zählt die Diagnose dadurch als bestätigt und hebt die Studie im Ranking. E3 fängt das nicht ab: Dort stehen nur adenosquamöse, neuroendokrine und sarkomatoide Histologien, und bei 8070/3 kommt nur „unbekannt“ heraus. Mildernd ist, dass das Beispiel im SYSTEM_PROMPT genau diese fehlerhafte Codierung vorgibt; der Fehler liegt also eher in der Spezifikation als beim Modell. Nach der Rubrik bleibt es trotzdem ein falsches sicheres „erfüllt“ und damit major."
+  },
+  {
+   "nct_id": "NCT04928846",
+   "id": "I4",
+   "batch": "batch-b",
+   "lens": "patient",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Konkretes Beispiel: 69-jährige Patientin mit metastasiertem Plattenepithelkarzinom der Lunge (C34.1, ICD-O-3 8070/3), c-Met-IHC überexprimiert, EGFR-Wildtyp. I4 hat nur C34, ist als \"full\" markiert und hat keine Morphologie-Achse. Die aktuelle Engine wertet I4 deshalb als sicher erfüllt (TRUE) und setzt diagnosis_confirmed=True. Die Studie erscheint als \"möglicherweise passend\" mit bestätigter Diagnose und wird entsprechend hoch eingeordnet, statt mit \"Grunderkrankung passt nicht\" aussortiert zu werden. Das habe ich mit match_trial auf data/structured/NCT04928846.json nachgeprüft. Kein anderes Kriterium fängt das ab: E3 schließt nur adenosquamöse, neuroendokrine und sarkomatoide Histologie aus und liefert hier nur UNKNOWN. I2 prüft ebenfalls nur C34. Ein Einwand bleibt: Das gekürzte Beispiel im SYSTEM_PROMPT zeigt genau dieses Muster (nur C34 bei \"full\"). Es widerspricht aber der Spezifikation, die ICD-O-3-M ausdrücklich für \"squamous vs non-squamous\" fordert und \"full\" nur bei vollständig erfasster Bedeutung erlaubt. Nach der ergebnisbasierten Rubrik bleibt ein fälschlich sicheres \"erfüllt\" ein major-Fehler."
+  },
+  {
+   "nct_id": "NCT05254171",
+   "id": "E9",
+   "batch": "batch-b",
+   "lens": "text",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Die Regel ist nur korrekt, wenn sich „that occurs during screening“ allein auf „other thromboembolic event“ bezieht. Diese Lesart hält nicht: Der EU-CTR-Eintrag 2021-005790-60 formuliert „Occurrence of DVT … or other thromboembolic event … during screening“, die Zeitangabe gilt also für die ganze Liste. Damit ist „clinical_status active“ mit remainder or ein Kern, der hinreichend sein soll, aber nicht hinreichend ist; richtig wäre partial/and. Die Engine bestätigt das: Eine Patientin mit metastasiertem duktalem Adenokarzinom der Bauchspeicheldrüse, TVT vor 6 Wochen (I80.28, active, unter niedermolekularem Heparin) oder tumorbedingter Pfortaderthrombose (I81, active) erhält bei E9 met=FALSE, also „nicht passend“, statt „offen“. Andere Kriterien fangen das nicht auf, E4 ist none. Bei einer solchen Patientin ist eine Thrombose häufig. I80 umfasst zusätzlich die oberflächliche Thrombophlebitis I80.0, die ebenfalls sicher ausschließt; das ist aber nur ein Nebenpunkt."
+  },
+  {
+   "nct_id": "NCT05254171",
+   "id": "E9",
+   "batch": "batch-b",
+   "lens": "patient",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Ich konnte das Urteil nicht widerlegen. „Other thromboembolic event“ fasst die ganze Aufzählung zusammen, deshalb bezieht sich „that occurs during screening“ auf alle Ereignisse. So liest es auch das LLM selbst in Zusammenfassung und Patientenfrage, die Bedingungen setzen aber „aktiv“ ohne Zeitbezug als hinreichend (Rest: or). Beispiel: Eine 64-jährige Patientin mit metastasiertem duktalem Pankreas-Adenokarzinom (PDAC), Erstdiagnose vor 6 Wochen. Im Staging-CT fiel nebenbei eine Lungenembolie auf (I26.9, im Profil „aktiv“), seitdem bekommt sie Enoxaparin. Das Ereignis lag vor dem Screening, nach dem Quelltext greift dieser Ausschluss also nicht (offen bliebe höchstens das ärztliche Ermessen in E4). Ich habe die aktuelle Engine mit diesem Profil und der gespeicherten Regel laufen lassen: core=TRUE, t_or mit dem offenen Rest bleibt TRUE, das Kriterium gilt sicher als nicht erfüllt (met=FALSE) und die Studie damit als „nicht passend“. Kein anderes Kriterium und keine Kohortenwahl fängt das auf. Dasselbe gilt für einen tumorbedingten Pfortaderverschluss (I81, aktiv) und für eine oberflächliche Thrombophlebitis (I80.0, aktiv), die der zu weite Code I80 ebenfalls trifft."
+  },
+  {
+   "nct_id": "NCT07137598",
+   "id": "E8",
+   "batch": "batch-c",
+   "lens": "text",
+   "verdict": "minor",
+   "still_wrong_with_current_engine": "no",
+   "reason": "Die Regel gibt den Text richtig wieder. Der Kern ist „Major surgery“ (surgery, within_past 6 Wochen), und das Wort „major“ steht im Label, wo der Prompt die genaue Bedeutung ablegen lässt. Der Rest „or“ passt genau zur Alternative „or a major surgery planned during the study“, und die Selbstauskunftsfrage deckt diesen Teil richtig gepolt ab. Die Annahme des Erstprüfers stimmt für die aktuelle Engine nicht: _generic_procedure erkennt „Major surgery“ ausdrücklich nicht als generische OP. Eine OP im Profil zählt deshalb nur als „maybe“, also UNKNOWN. Ich habe das mit engine.py nachgerechnet: Eine Patientin mit Katarakt-OP vor 2 Wochen, eine mit Hüft-TEP vor 10 Wochen und eine ohne OP bei vollständigem Profil bekommen alle das Ergebnis „offen“, nie einen sicheren Ausschluss. Es bleiben nur kleine Ungenauigkeiten ohne Einfluss aufs Ergebnis: Bezugspunkt „enrollment“ statt „screening“ und Kategorie „prior_therapy“ für eine Operation."
+  },
+  {
+   "nct_id": "NCT07137598",
+   "id": "E8",
+   "batch": "batch-c",
+   "lens": "patient",
+   "verdict": "minor",
+   "still_wrong_with_current_engine": "no",
+   "reason": "Die Regel gibt den Text richtig wieder. Die Bedingung heißt ausdrücklich „Major surgery“ innerhalb von 6 Wochen. Der nicht prüfbare Teil, eine während der Studie geplante große OP, ist eine weitere Alternative, also ist Rest „or“ richtig. Ungenau sind nur zwei Punkte: Die Einschränkung „major“ steckt allein im Label, und der Bezugspunkt ist „enrollment“ statt „screening“. Die aktuelle Engine wertet „Major surgery“ nicht als allgemeinen OP-Begriff, weil _generic_procedure nur Labels wie „Surgery“ oder „Operation“ erkennt. Deshalb macht _therapy_matches aus jeder OP im Profil nur ein UNKNOWN. Ich habe das mit der Engine nachgeprüft: Für eine Patientin mit Knie-Arthroskopie vor 3 Wochen oder Zahnextraktion vor 2 Wochen ist E8 „unbekannt“ und kein sicherer Ausschluss, ebenso bei Hüft-TEP. Ohne OP und mit Therapien als vollständig bestätigt bleibt E8 wegen des „or“-Rests ebenfalls „unbekannt“. Ein falsches sicheres Ergebnis entsteht also nicht."
+  },
+  {
+   "nct_id": "NCT07413939",
+   "id": "I2",
+   "batch": "batch-c",
+   "lens": "text",
+   "verdict": "correct",
+   "still_wrong_with_current_engine": "no",
+   "reason": "Die Regel gibt den Quelltext genau wieder. Gemeint sind Studienstufen, nicht Tumorstadien. Messbarkeit nach RECIST 1.1 wird nur in Stufe 1 verlangt, und genau so ist I2 der Kohorte „Stage 1“ zugeordnet, wie prompt.py es vorschreibt. In Stufe 2 ist nicht messbare Erkrankung „allowed“, das ist also keine Anforderung, und das Regelformat kann eine leere Kohorte „Stage 2“ gar nicht darstellen. Die aktuelle engine.py fängt den befürchteten Fehler ab: I1 (primary_diagnosis) gehört zu den gemeinsamen Kriterien, und es gibt nur eine benannte Kohorte, deshalb wird `None: []` als Kandidat ergänzt. Beispiel: Eine Patientin mit HER2-positivem Mammakarzinom, nur Knochenmetastasen und disease_status.measurable_disease=false. „Stage 1“ hat die Badness (1,0), der unbenannte Rest (0,0). Die Engine wählt also den Rest, lässt I2 weg und schließt die Patientin nicht fälschlich aus. Ein falsches „passend“ ist ebenfalls ausgeschlossen, weil I6 (partial/and) und I7 (none) immer „offen“ bleiben."
+  },
+  {
+   "nct_id": "NCT07413939",
+   "id": "I2",
+   "batch": "batch-c",
+   "lens": "patient",
+   "verdict": "correct",
+   "still_wrong_with_current_engine": "no",
+   "reason": "I2 hält sich an die Spezifikation in prompt.py: Die Anforderung „messbar nach RECIST 1.1“ gilt nur in Stufe 1 und ist der Kohorte „Stage 1“ zugeordnet. Stufe 2 bringt keine eigene Anforderung mit („non-measurable allowed“), deshalb braucht sie keine Gegenregel. Für eine HER2-positive Patientin mit metastasiertem Brustkrebs und nur nicht messbaren Knochenmetastasen wählt die aktuelle match_trial-Funktion so: I1 (Diagnose) liegt ohne Kohorte vor, und es gibt nur eine benannte Kohorte. Daher kommt eine Kohorte None mit leerer Kriterienliste als Kandidat hinzu (Bewertung (0,0)), und sie schlägt „Stage 1“, wenn I2 nicht erfüllt ist (Bewertung (1,0)). I2 fällt dann weg, die Patientin wird nicht fälschlich ausgeschlossen. Das zeigen der Test test_single_named_cohort_is_not_forced und ein eigener Lauf mit dem echten Regelsatz (measurable=False führt zu Kohorte None, I2 nicht unter den gewählten Kriterien). Ein falsches „passend“ ist ebenfalls ausgeschlossen, weil I7 immer offen bleibt. Der Befund des Erstprüfers betraf das alte Verhalten der Engine, nicht den Inhalt der Regel."
+  },
+  {
+   "nct_id": "NCT07413939",
+   "id": "I6",
+   "batch": "batch-c",
+   "lens": "text",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Ich konnte das Urteil nicht widerlegen, der Befund hält. I6 enthält nur die negierte Klasse targeted_therapy (setting LAI/metastatisch) und nennt weder Wirkstoffe noch ATC-Codes. Gemeint sind aber nur TKI wie Lapatinib, Neratinib und Tucatinib (L01EH). Die Engine ordnet über ATC_CLASS_PREFIXES L01FD als targeted_therapy ein, deshalb zählen auch Trastuzumab, Pertuzumab, T-DM1 und T-DXd als Treffer. Genau diese Vortherapie verlangen I4 und I5 aber von jeder geeigneten Patientin. Simulation mit engine.py: eine HER2-positive MBC-Patientin nach Trastuzumab+Pertuzumab+Docetaxel (L01FD01/02) in der 1. Linie und T-DXd (L01FD04) in der 2. Linie, ohne jeden TKI, erhält für I6 \"nicht erfüllt\" (FALSE, nicht nur offen). Das gilt auch, wenn ihre Therapieliste als unvollständig markiert ist. Weil der Kern notwendig ist (remainder \"and\"), wird die Studie damit sicher \"nicht passend\", und kein anderes Kriterium fängt das auf. Eine Lesart, unter der die Regel stimmt, gibt es nicht: TKI sind nur eine Teilmenge der zielgerichteten Therapien, die verneinte Oberklasse schließt also zu viel aus."
+  },
+  {
+   "nct_id": "NCT07413939",
+   "id": "I6",
+   "batch": "batch-c",
+   "lens": "patient",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Ich konnte das Urteil nicht widerlegen. Gemeint ist ein Verbot von HER2-TKI (Lapatinib, Neratinib, Tucatinib) im fortgeschrittenen Stadium. Die Regel prüft aber nur „NICHT targeted_therapy, prior, Setting fortgeschritten“, ohne Wirkstoffe oder ATC L01EH. Damit widerspricht sie I4 (Anti-HER2-Therapie in derselben Klasse targeted_therapy mit metastasiertem Setting) und I5 (Vor-ADC), denn wer I4 erfüllt, scheitert zwangsläufig an I6. Als Beispiel habe ich eine Patientin mit HER2-positivem metastasiertem Mammakarzinom durch die aktuelle engine.py laufen lassen: 1. Linie Pertuzumab+Trastuzumab+Docetaxel, 2. Linie T-DXd, nie ein TKI. Ergebnis: I4 und I5 „erfüllt“, I6 sicher „nicht erfüllt“, die Studie also „nicht passend“. Grund ist, dass Trastuzumab bzw. T-DXd über die ATC-Gruppe L01FD als targeted_therapy zählt und die Negation dann FALSE ergibt; der Rest mit remainder_logic „and“ rettet das nicht. Das gleiche falsche Ergebnis kommt auch heraus, wenn im Profil nur T-DXd eingetragen ist."
+  },
+  {
+   "nct_id": "NCT06119581",
+   "id": "I2",
+   "batch": "batch-d",
+   "lens": "text",
+   "verdict": "minor",
+   "still_wrong_with_current_engine": "no",
+   "reason": "Der Code C34 ist richtig. \"Überwiegend nicht-plattenepithelial\" ist eine Negativklasse und lässt sich mit keinem einzelnen ICD-O-3-M-Code positiv ausdrücken. Das Beispiel in SYSTEM_PROMPT kodiert \"non-squamous NSCLC\" selbst nur mit C34 und \"full\". Das overclaimed_full ist also real (korrekt wäre partial/and), aber spezifikationskonform. Isoliert ergibt I2 für eine Patientin mit Plattenepithelkarzinom (C34.1 + 8070/3) zwar TRUE. Das Komplement E4 steht aber in derselben Kohorte \"Part B\" und liefert dann FALSE, bei 8071/3 oder ohne Morphologiecode UNKNOWN, nie TRUE. Teil B kann für sie also nie \"passend\" werden, schlimmstenfalls nur unnötig \"offen\". Mit der aktuellen Engine geprüft (Plattenepithel-Varianten 8070/3, 8071/3 und ohne Code, jeweils mit und ohne PD-L1): Gewählt wird immer Teil A (ihr steht ja Teil A oder C offen), Status \"möglicherweise passend\". Teil B wird nie ausgewählt, und es entsteht kein falsches sicheres Ergebnis."
+  },
+  {
+   "nct_id": "NCT06119581",
+   "id": "I2",
+   "batch": "batch-d",
+   "lens": "patient",
+   "verdict": "minor",
+   "still_wrong_with_current_engine": "no",
+   "reason": "Es stimmt, dass I2 für sich ungenau ist. Eine Patientin mit Plattenepithelkarzinom der Lunge im Stadium IV, KRAS G12C, kodiert als C34.1 mit 8070/3 oder 8071/3 oder ganz ohne Morphologie, bekommt für I2 „erfüllt“. Ein falsches sicheres Ergebnis für Teil B entsteht trotzdem nicht. E4 ist in derselben Kohorte das genaue Gegenstück: Mit 8070/3 greift der Ausschluss, Teil B ist dann richtig „nicht erfüllt“. Bei einem anderen Plattenepithel-Code (8071/3) oder ohne Morphologie liefert E4 nur „unbekannt“, nie „nicht zutreffend“, und Teil B bleibt offen. Das ist nach Rubrik minor. Zudem kodiert das Beispiel im SYSTEM_PROMPT „non-squamous NSCLC“ selbst als bloßes C34 mit full. In der aktuellen Engine habe ich neun Profile simuliert (Morphologie 8070/3, 8071/3 oder keine, jeweils mit PD-L1 20 %, 60 % und ohne Angabe). Die Kohortenwahl nimmt Teil B nie, weil I5 (result „other“, between ohne Obergrenze) und E6 (none) Teil B immer schlechter stellen als A oder C. Außerdem machen die gemeinsamen none-Kriterien I9–I12 ein „passend“ für die ganze Studie unmöglich. Ergebnis war jedes Mal „möglicherweise passend“ mit Kohorte Part A."
+  },
+  {
+   "nct_id": "NCT06119581",
+   "id": "E3",
+   "batch": "batch-d",
+   "lens": "text",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "C79.3 ist für sich genommen kein falscher Code: ICD-10-GM kodiert Meningeosis carcinomatosa unter C79.3. Der Code ist aber nicht trennscharf, weil Hirnmetastasen denselben Code tragen. Zusammen mit clinical_status \"any\", logic any und Formalisierung full wird aus der zweiten Bedingung faktisch \"jemals Hirnmetastasen\". Damit wird der Zusatz \"active\" aus dem Quelltext ausgehebelt. Ich habe das mit der Engine nachgeprüft: Eine Patientin mit KRAS-G12C-NSCLC (C34.1) und radiochirurgisch behandelten, stabilen Hirnmetastasen (C79.3, Status resolved oder inactive) wird bei E3 sicher als \"nicht erfüllt\" gewertet. Grund: Bedingung 1 greift zwar richtigerweise nicht, aber Bedingung 2 schlägt mit \"im Profil (Hirnmetastasen)\" an. Fehlt der Status ganz, ist das Ergebnis ebenfalls sicher statt \"offen\". Keine andere Regel der Studie fängt das auf. Liest man \"active\" auch auf die Meningitis bezogen, wäre zusätzlich \"any\" falsch. Eine Lesart, unter der die Regel korrekt ist, gibt es also nicht."
+  },
+  {
+   "nct_id": "NCT06119581",
+   "id": "E3",
+   "batch": "batch-d",
+   "lens": "patient",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Ein Beispiel, das den Fehler zeigt: Eine Patientin hat NSCLC im Stadium IV mit KRAS G12C, noch keine Vortherapie und Hirnmetastasen, die stereotaktisch bestrahlt wurden und jetzt stabil sind. Im Profil stehen sie als C79.3 mit clinical_status \"inactive\", \"remission\" oder \"resolved\". Der Text schließt nur aktive ZNS-Metastasen und Meningeosis aus, diese Patientin wäre also erlaubt. Die erste Bedingung (C79.3, active) ergibt korrekt FALSE. Die zweite Bedingung (Meningeosis als C79.3, \"any\") trifft aber jede Hirnmetastase in jedem Status, weil _clinical_status_ok bei \"any\" immer TRUE liefert. Die Engine prüft ICD hierarchisch, und C79.3 trennt Hirnparenchym nicht von den Hirnhäuten. Ich habe das mit der aktuellen engine.py für alle drei Status nachgerechnet: E3 ist jeweils met=FALSE. E3 gilt ohne Kohorte für alle Studienteile, deshalb gibt match_trial sicher \"nicht passend\" aus. Kein anderes Kriterium der Studie fängt das ab. Die Patientin wird also fälschlich sicher ausgeschlossen, und das Urteil \"major\" hält."
+  },
+  {
+   "nct_id": "NCT06696183",
+   "id": "I1",
+   "batch": "batch-d",
+   "lens": "text",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Den Befund kann ich nicht widerlegen. C92.0 ist zwar ein richtiger Code für AML o.n.A. bzw. M0–M2. In der ICD-10-GM stehen AML M4 (C92.5), AML mit 11q23 (C92.6), AML mit multilineärer Dysplasie (C92.8), M5 (C93.0), M6 (C94.0) und M7 (C94.2) aber unter eigenen Codes. Die Engine prüft hierarchisch per Präfix und behandelt die Codeliste als abschließend. Eine Lesart, unter der „AML nach WHO/ICC 2022“ nur C92.0 meint, gibt es also nicht. Durchgespielt mit der aktuellen Engine: Eine 76-jährige, nicht intensiv behandelbare Patientin mit FLT3-ITD-positiver monozytärer AML (C93.00) oder AML mit Myelodysplasie (C92.80) und bestätigter Vollständigkeit der Diagnosen bekommt bei I1 „nicht erfüllt“ und die Studie „nicht relevant – Grunderkrankung passt nicht“. Diese Subtypen sind in der Zielgruppe häufig (FLT3-ITD gehäuft bei M4/M5, AML mit Myelodysplasie bei Älteren), und kein anderes Kriterium fängt das auf. Nur ohne Vollständigkeitsbestätigung ergibt sich bloß „offen“."
+  },
+  {
+   "nct_id": "NCT06696183",
+   "id": "I1",
+   "batch": "batch-d",
+   "lens": "patient",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Ich konnte das Urteil nicht widerlegen. Beispielpatientin: 76 Jahre, neu diagnostizierte AML mit monozytärer Differenzierung (FAB M5), NPM1 mutiert, FLT3-ITD, nicht fit für intensive Chemotherapie, ein Zyklus Venetoclax plus Azacitidin. Über die Alpha-ID-Suche ist sie mit C93.00 codiert; C92.50 (M4) und C92.80 (myelodysplasie-bezogene AML, häufig bei älteren, nicht fitten Patienten) verhalten sich gleich. Sie gehört genau zur Zielgruppe, denn FLT3-ITD ist bei NPM1-mutierter M4/M5-AML angereichert. Ich habe die aktuelle Engine mit den echten Regeln laufen lassen: icd_matches('C92.0','C93.00') ist falsch. Die Diagnosen sind als vollständig bestätigt, wie in allen Fixture-Profilen und im Architekturkonzept vorgesehen. Damit liefert _condition ein angenommenes FALSE, I1.core wird FALSE, und match_trial setzt die Studie auf „nicht relevant“ mit dem Hinweis „Grunderkrankung passt nicht“. Kein anderes Kriterium fängt das auf. Nur wenn die Patientin ihre Diagnoseliste nicht als vollständig bestätigt, wird I1 „offen“. Die zu enge Code-Liste ist also kein harmlos fehlender Code, sondern schließt die Patientin fälschlich sicher aus."
+  },
+  {
+   "nct_id": "NCT06128629",
+   "id": "I1",
+   "batch": "batch-d",
+   "lens": "text",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Der Code E85 ist nicht falsch, denn ATTR gehört dazu. Er umfasst aber alle Amyloidosen: hATTR-Polyneuropathie (E85.1), AA (E85.3), organbegrenzte (E85.4) und AL/sonstige (E85.8/E85.9). Die Herzbeteiligung („with cardiomyopathy“) ist gar nicht kodiert. Die Bedingungen erfassen also nur einen notwendigen, nicht hinreichenden Kern, und „full“ widerspricht dem eigenen Modellhinweis („E85 is broader than ATTR“); richtig wäre partial/and. Ich habe die aktuelle Engine mit einer plausiblen Patientin mit kardialer AL-Amyloidose laufen lassen (Profil E85.8 aktiv plus I43.1). Sie liefert für I1 met=TRUE mit dem Text „im Profil (AL-Amyloidose mit Herzbeteiligung)“, und auch diagnosis_confirmed ist wahr, die Studie wird also höher eingestuft. Keine andere Regel der Studie unterscheidet AL von ATTR: I2 (I50) und I4 (NT-proBNP) sind bei AL-Herzbeteiligung ebenfalls erfüllt. Die Studie landet deshalb nur wegen I3/E9/E10 bei „möglicherweise passend“, während das Kriterium selbst fälschlich als sicher erfüllt angezeigt wird."
+  },
+  {
+   "nct_id": "NCT06128629",
+   "id": "I1",
+   "batch": "batch-d",
+   "lens": "patient",
+   "verdict": "major",
+   "still_wrong_with_current_engine": "yes",
+   "reason": "Ich konnte den Befund nicht widerlegen, er hält. Beispiel: eine 70-jährige Patientin mit systemischer AL-Amyloidose und Herzbeteiligung. Sie hat E85.8, I43.1, Herzinsuffizienz I50, MGUS D47.2, NT-proBNP 3.500 pg/mL, NYHA II und kein C-Code. Weil I1 nur E85 mit „full“ codiert, wird es per Präfix-Treffer sicher „erfüllt“. Die anderen Kriterien fangen das nicht auf: I2 und I4 bestätigen sie sogar, und E4 (C00-C97) greift ohne Myelom nicht. Ich habe diese Patientin mit der aktuellen Engine durchgerechnet (match_trial, keine Datei geändert): I1 ist TRUE, diagnosis_confirmed ist True, Status „möglicherweise passend“. Die ATTR-Studie erscheint also mit bestätigter Grunderkrankung weit oben, obwohl Transthyretin-Herkunft und Kardiomyopathie nie geprüft wurden. Richtig wäre „partial“ mit remainder_logic „and“ gewesen."
+  }
+ ],
+ "second": [
+  {
+   "set": 0,
+   "ncts": [
+    "NCT06667076",
+    "NCT06429176"
+   ],
+   "trials": [
+    {
+     "nct_id": "NCT06667076",
+     "missed_bullets": [],
+     "criteria": [
+      {
+       "id": "I1",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "NSCLC (C34) + advanced korrekt; 'nicht kurativ behandelbar' als Rest 'and' angemessen. Histologie nur über das Label, C34 allein würde SCLC mitzählen, das bleibt durch partial/and aber nur 'offen'."
+      },
+      {
+       "id": "I2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "EGFR Ex19del/L858R richtig. Die Anforderungen an das Testlabor sind Logistik, deshalb ist full vertretbar."
+      },
+      {
+       "id": "I3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Messbare Erkrankung nach RECIST, 'nicht vorbestrahlt' als Rest 'and', korrekt."
+      },
+      {
+       "id": "I4",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Toxizitätsgrad nach CTCAE samt Ausnahmen ist ohne klinische Beurteilung nicht prüfbar, none vertretbar. Bei therapienaiven Patientinnen wird es unnötig 'offen'."
+      },
+      {
+       "id": "I5",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "ECOG ≤1 korrekt."
+      },
+      {
+       "id": "E1",
+       "verdict": "minor",
+       "error_types": [
+        "wrong_remainder_logic"
+       ],
+       "note": "ILD J84 und Strahlenpneumonitis J70.0 sind passend kodiert. Mit Rest 'and' ergibt aktive ILD nur 'offen' statt Ausschluss. Bei abgeheilter Strahlenpneumonitis (laut Text Einzelfallentscheidung) kommt sicher 'kein Ausschluss' heraus. 'or' wäre treffender gewesen."
+      },
+      {
+       "id": "E2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "OP/Trauma innerhalb 4 Wochen, logic any, Rest 'or' für 'nicht erholt'/'OP geplant', die Frage ist richtig gepolt. 'Major' und die Ausnahmen (Port, Biopsie) stehen nur im Label, nicht strukturiert unterscheidbar. Geringes Risiko."
+      },
+      {
+       "id": "E3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Nicht formalisierbar, Selbstauskunftsfrage richtig gepolt."
+      },
+      {
+       "id": "E4",
+       "verdict": "minor",
+       "error_types": [
+        "wrong_remainder_logic"
+       ],
+       "note": "'Aktuell in Prüfstudie eingeschrieben' ist eine eigene Alternative. Mit Rest 'and' kommt ohne erfasstes Prüfpräparat sicher 'kein Ausschluss' heraus, die Selbstauskunftsfrage wird dann nicht wirksam. Der Hauptfall (Prüfpräparat erhalten) bleibt 'offen', das ist korrekt."
+      },
+      {
+       "id": "E5",
+       "verdict": "minor",
+       "error_types": [
+        "wrong_code"
+       ],
+       "note": "C00-C97 schließt die Studienerkrankung C34 ein und trifft damit bei jeder Patientin zu. Wegen Rest 'and' immer nur 'offen', also unnötig offen, kein sicherer Fehlausschluss."
+      }
+     ]
+    },
+    {
+     "nct_id": "NCT06429176",
+     "missed_bullets": [],
+     "criteria": [
+      {
+       "id": "I1",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "E84 und ORPHA 586 korrekt, CFTR 3849+10kb C>T korrekt. Zweite Mutation und Labornachweis als Rest 'and', die Frage ist richtig gepolt."
+      },
+      {
+       "id": "I2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "BMI ≥17, LOINC 39156-5 korrekt."
+      },
+      {
+       "id": "I3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "FEV1 %Soll zwischen 40 und 90 korrekt."
+      },
+      {
+       "id": "I4",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Rauchstatus nicht im Profil, none mit richtig gepolter Selbstauskunftsfrage."
+      },
+      {
+       "id": "E1",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Wirkstoffe und ATC-Codes (R07AX02/30/31/32) sowie 30-Tage-Fenster korrekt. Hinweis: Über Tezacaftor würden auch Alyftrek-Nutzerinnen ausgeschlossen. Nicht wörtlich im Text, entspricht aber der Absicht (Kohorte ohne Modulator)."
+      },
+      {
+       "id": "E2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Prüfpräparat innerhalb 30 Tagen ist hinreichend, das Prüf-Medizinprodukt läuft als Rest 'or', korrekt."
+      },
+      {
+       "id": "E3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Systemische Steroide im letzten Monat sind hinreichend. 3-Monats-Gebrauch und inhalatives Steroid als Rest 'or' über die Frage abgedeckt, richtig gepolt."
+      },
+      {
+       "id": "E4",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Stabilitätsanforderung als none mit Frage. 'Ja' (geändert) bedeutet, dass der Ausschluss greift, richtig gepolt."
+      },
+      {
+       "id": "E5",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Akute obere (J00-J06) und untere Atemwegsinfektionen (J20-J22) sowie Exazerbation innerhalb 14 Tagen, any, Rest 'or' für weitere Infektionen und Therapieänderungen, korrekt. Fehlender Pneumonie-Code ist zulässig."
+      },
+      {
+       "id": "E6",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Hämoptoe (R04.2) innerhalb 6 Monaten ist notwendig, aber nicht hinreichend, daher Rest 'and' korrekt."
+      },
+      {
+       "id": "E7",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "K74 und K76.6 passend. Rest 'and' macht dokumentierte portale Hypertonie nur 'offen'. Bei diesem Mischfall ist das konservativ und im Schema kaum besser darstellbar."
+      },
+      {
+       "id": "E8",
+       "verdict": "minor",
+       "error_types": [
+        "wrong_code"
+       ],
+       "note": "Z94 schließt Gewebetransplantate ein (Haut Z94.5, Knochen Z94.6, Hornhaut Z94.7, Stammzellen Z94.8). Mit full führt das z. B. bei Hornhauttransplantat zu sicherem Fehlausschluss, in dieser Population selten. Besser Z94.0-Z94.4."
+      },
+      {
+       "id": "E9",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "U07.1 innerhalb 4 Wochen korrekt."
+      },
+      {
+       "id": "I5",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Wie I1, Kohorte 4 korrekt zugeordnet."
+      },
+      {
+       "id": "I6",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "BMI ≥17 korrekt."
+      },
+      {
+       "id": "I7",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "FEV1 zwischen 40 und 80 % korrekt (abweichende Grenze für Kohorte 4)."
+      },
+      {
+       "id": "I8",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Wie I4."
+      },
+      {
+       "id": "I9",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Aktuelle Einnahme von ETI (R07AX32) oder Alyftrek, any, Dauer und Adhärenz als Rest 'and' über die Frage abgedeckt, korrekt."
+      },
+      {
+       "id": "E10",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Frühere Teilnahme an SPL84-002 nur per Selbstauskunft, richtig gepolt."
+      },
+      {
+       "id": "E11",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Wie E2."
+      },
+      {
+       "id": "E12",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Wie E3."
+      },
+      {
+       "id": "E13",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Wie E4."
+      },
+      {
+       "id": "E14",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Wie E5."
+      },
+      {
+       "id": "E15",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Wie E6."
+      },
+      {
+       "id": "E16",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Wie E7."
+      },
+      {
+       "id": "E17",
+       "verdict": "minor",
+       "error_types": [
+        "wrong_code"
+       ],
+       "note": "Wie E8: Z94 umfasst auch Gewebetransplantate, selten sicherer Fehlausschluss."
+      },
+      {
+       "id": "E18",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Wie E9."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "set": 1,
+   "ncts": [
+    "NCT04928846",
+    "NCT07412756"
+   ],
+   "trials": [
+    {
+     "nct_id": "NCT04928846",
+     "missed_bullets": [],
+     "criteria": [
+      {
+       "id": "I1",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Lebenserwartung ist nicht formalisierbar, none/requires_clinical_assessment ist korrekt."
+      },
+      {
+       "id": "I2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "NSCLC (C34) plus MET-Überexpression sind der notwendige Kern, die zentrale AbbVie-Testung bleibt als Rest (and). Korrekt und konservativ."
+      },
+      {
+       "id": "I3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Logistik, daher none. Der Unterpunkt (Material aus M14-239) ist eine Erlaubnis und darf im selben Kriterium stehen. Frage richtig gepolt."
+      },
+      {
+       "id": "I4",
+       "verdict": "major",
+       "error_types": [
+        "missing_condition",
+        "overclaimed_full"
+       ],
+       "note": "'Nicht-plattenepithelial' steht nur im Label. Ohne ICD-O-3-M-Morphologie trifft C34 auch Plattenepithel-NSCLC oder SCLC, die Regel ist dann fälschlich erfüllt. Richtig wäre Morphologie oder partial/and. Entspricht allerdings dem Prompt-Beispiel."
+      },
+      {
+       "id": "I5",
+       "verdict": "minor",
+       "error_types": [
+        "underformalized"
+       ],
+       "note": "Negierte aktivierende EGFR-Mutation ist korrekt. 'Status bekannt' ist durch einen negativen EGFR-Befund schon belegt, full wäre also möglich. So bleiben EGFR-Wildtyp-Patienten (die Zielgruppe) unnötig offen."
+      },
+      {
+       "id": "I6",
+       "verdict": "minor",
+       "error_types": [
+        "split_error"
+       ],
+       "note": "Nur eine Klarstellung ohne Anforderung, also kein Kriterium. Als none-Kriterium erzeugt es nur unnötig 'offen'."
+      },
+      {
+       "id": "I7",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Messbare Erkrankung nach RECIST 1.1, korrekt."
+      },
+      {
+       "id": "I8",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "ECOG zwischen 0 und 1, korrekt."
+      },
+      {
+       "id": "I9",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Höchstens 1 Chemotherapie-Linie (le 1) im lokal fortgeschrittenen/metastasierten Setting, korrekt."
+      },
+      {
+       "id": "I10",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Mindestens 1 Linie mit Progress (ge 1, progressed) im fortgeschrittenen Setting, korrekt. Die Unterpunkte stehen separat in I11/I12."
+      },
+      {
+       "id": "I11",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Die bedingte Anforderung mit 'oder ungeeignet' lässt sich im flachen Schema nicht abbilden. none plus passend gepolte Frage ist vertretbar."
+      },
+      {
+       "id": "I12",
+       "verdict": "minor",
+       "error_types": [
+        "bad_patient_question"
+       ],
+       "note": "Der eingerückte Unterpunkt ist zu Recht eingebunden. Die Frage lässt aber die ICI-Anforderung bei Alterationen mit ICI-Standard weg und ebenso die Einschränkung 'ICI nicht Standard'."
+      },
+      {
+       "id": "I13",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Arzteinschätzung, none/investigator_judgment ist korrekt."
+      },
+      {
+       "id": "I14",
+       "verdict": "minor",
+       "error_types": [
+        "underformalized"
+       ],
+       "note": "Ohne ZNS-Metastasen ist das Kriterium erfüllt. Mit einer negierten ZNS-Metastasen-Bedingung (partial/or) wäre das prüfbar, so ist es für alle unnötig offen. Die Frage lässt Antikonvulsiva und eine abnehmende Dosis weg."
+      },
+      {
+       "id": "E1",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "ZNS-Metastasen (C79.3) aktiv sind der notwendige Kern, 'neu/unbehandelt/progredient' bleibt als Rest (and). Korrekt, Frage richtig gepolt."
+      },
+      {
+       "id": "E2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Leptomeningeale Erkrankung aktiv. Code fehlt (zulässig), Semantik korrekt."
+      },
+      {
+       "id": "E3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "ICD-O-3-Codes korrekt (8560/3, 8246/3, 8013/3, 8033/3). Weitere neuroendokrine oder sarkomatoide Formen sind über remainder 'or' abgedeckt."
+      },
+      {
+       "id": "E4",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Aktivierende EGFR-Mutation, nicht invertiert, korrekt."
+      },
+      {
+       "id": "E5",
+       "verdict": "minor",
+       "error_types": [
+        "bad_patient_question"
+       ],
+       "note": "Bedingungen korrekt (alle genannten Vedotine sind MMAE-Konjugate), partial/or passt. Die Frage fragt grammatisch nach jedem ADC (z. B. T-DXd, Dato-DXd) und ist damit zu breit."
+      },
+      {
+       "id": "E6",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Docetaxel (L01CD02) als Vortherapie, korrekt."
+      },
+      {
+       "id": "E7",
+       "verdict": "minor",
+       "error_types": [
+        "bad_patient_question"
+       ],
+       "note": "Die Regel stimmt (C00-C97 any, partial/and, Ausnahmen im Rest). Die Frage lässt die laufende Anti-Krebs- oder Erhaltungstherapie weg (z. B. adjuvante Hormontherapie nach Brustkrebs)."
+      },
+      {
+       "id": "E8",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Alle Lungenerkrankungen und die Pneumonektomie sind erfasst, any/full korrekt. Codes fehlen (zulässig)."
+      },
+      {
+       "id": "E9",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "AE-Grade sind nicht im Profil, none ist korrekt. Frage richtig gepolt."
+      },
+      {
+       "id": "E10",
+       "verdict": "minor",
+       "error_types": [
+        "overclaimed_full"
+       ],
+       "note": "'Major' ist nicht prüfbar und gehört in partial/and. Die Engine wertet das Label 'Major surgery' ohnehin als offen, daher kein falsches sicheres Ergebnis."
+      },
+      {
+       "id": "E11",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Verweis aufs Protokoll, none ist korrekt."
+      }
+     ]
+    },
+    {
+     "nct_id": "NCT07412756",
+     "missed_bullets": [],
+     "criteria": [
+      {
+       "id": "I1",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "MDD als F32/F33 aktiv ist eine sinnvolle Abbildung, full vertretbar."
+      },
+      {
+       "id": "I2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Aktuelles Antidepressivum (N06A) ist der notwendige Kern, 'stabil/Standard' bleibt als Rest (and). Frage richtig gepolt."
+      },
+      {
+       "id": "I3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Bereitschaft und Compliance, none. Die 'such as'-Unterpunkte sind zu Recht zusammengefasst, die Frage passt."
+      },
+      {
+       "id": "E1",
+       "verdict": "minor",
+       "error_types": [
+        "overclaimed_full",
+        "wrong_code"
+       ],
+       "note": "F20-F29 deckt nicht alle psychotischen Störungen ab (z. B. substanzinduziert F1x.5, organisch F06.2), eher partial/or. F60.3 umfasst auch den impulsiven Typ (F60.30), präzise wäre F60.31. Betrifft nur seltene Randfälle."
+      },
+      {
+       "id": "E2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "E10 korrekt. Ketoazidose und hyperosmolarer Zustand ohne Code (zulässig), any/full korrekt."
+      },
+      {
+       "id": "E3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "F10-F19 im 180-Tage-Fenster ist der notwendige Kern, der Schweregrad bleibt als Rest (and). Korrekt. Bezug 'enrollment' statt 'screening' ist unerheblich."
+      },
+      {
+       "id": "E4",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Aktive Suizidalität ist hinreichend, die Risikoeinschätzung bleibt als Rest (or). Korrekt, die Frage entspricht aktiven Suizidgedanken."
+      },
+      {
+       "id": "E5",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Ein Prüfmedikament innerhalb von 90 Tagen reicht sicher aus, weil die längere Frist gilt. Der Rest mit 5 Halbwertszeiten bzw. 'unbekannt ob aktiv' als 'or' ist korrekt."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "set": 2,
+   "ncts": [
+    "NCT07413939",
+    "NCT06351592"
+   ],
+   "trials": [
+    {
+     "nct_id": "NCT07413939",
+     "missed_bullets": [],
+     "criteria": [
+      {
+       "id": "I1",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "C50, advanced und HER2 positiv bilden einen notwendigen Kern. 'Inoperabel' und die zentrale Bestätigung stecken im Rest (and). Kern nein ergibt sicher nein, das ist korrekt."
+      },
+      {
+       "id": "I2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Messbare Erkrankung nach RECIST, richtig auf die Kohorte 'Stage 1' (Studienstufe) beschränkt. Der Satz zu Stufe 2 ist nur eine Erlaubnis."
+      },
+      {
+       "id": "I3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Mehrdeutig (Erlaubnis oder Anforderung) und konservativ gelöst: Mit ZNS-/LM-Metastasen ist das Kriterium erfüllt, sonst offen. C79.3 deckt Gehirn und Hirnhäute ab. In keiner Lesart entsteht ein falsches sicheres Ergebnis."
+      },
+      {
+       "id": "I4",
+       "verdict": "major",
+       "error_types": [
+        "wrong_kind_or_field",
+        "overclaimed_full"
+       ],
+       "note": "'Anti-HER2' wird nur als therapy_class targeted_therapy abgebildet, ohne Wirkstoffe oder ATC (L01FD/L01EH). Damit zählt jede zielgerichtete Therapie im fortgeschrittenen Setting, z. B. ET+CDK4/6i bei HR+/HER2+ oder nach HER2-Konversion. Folge: fälschlich erfüllt, obwohl der Rest als full markiert ist."
+      },
+      {
+       "id": "I5",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Die ADC-Vortherapie (T-DXd, T-DM1) ist ein hinreichender Kern. Die ATC-Codes L01FD04/L01FD03 stimmen. Die Ausnahmen (kein Zugang, Kontraindikation) liegen richtig im Rest (or)."
+      },
+      {
+       "id": "I6",
+       "verdict": "major",
+       "error_types": [
+        "wrong_kind_or_field"
+       ],
+       "note": "'TKI' ist als targeted_therapy ohne Wirkstoffe oder ATC (L01EH) codiert. Trastuzumab und Pertuzumab (L01FD) zählen damit auch als targeted_therapy. Praktisch jede Patientin hat laut I4 eine Anti-HER2-Therapie im metastasierten Setting erhalten, also wird NICHT(...) falsch. Bei partial/and folgt daraus sicher 'nicht erfüllt': ein Massen-Fehlausschluss."
+      },
+      {
+       "id": "I7",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Organfunktion 'laut Protokoll' ohne Zahlen, daher zu Recht none."
+      },
+      {
+       "id": "I8",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "ECOG ≤ 1 korrekt."
+      },
+      {
+       "id": "I9",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "LVEF ≥ 50 % korrekt, LOINC 10230-1 passt."
+      },
+      {
+       "id": "E1",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Laufende systemische Krebstherapie oder Prüfpräparat innerhalb von 28 Tagen, mit any verknüpft. Vertretbar. Dass 'concurrent' als 'aktuell laufend' gelesen wird, ist die übliche Lesart."
+      },
+      {
+       "id": "E2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "HBV- und HCV-Codes stimmen, Status active. Die chronische Lebererkrankung ist uncodiert und bleibt dadurch immer offen. Das kostet Treffer, ergibt aber kein falsches sicheres Ergebnis."
+      },
+      {
+       "id": "E3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Die aufgezählten Beispiele (NYHA ≥ II, KHK I20-I25, DCM I42.0, instabile AP I20.0) sind ein hinreichender Kern, der Rest steht korrekt als or. Vage Teile (Arrhythmie, Hypertonie) liegen im Rest. Die Frage ist richtig gepolt."
+      },
+      {
+       "id": "E4",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Die e.g.-Liste ist als or-Rest umgesetzt, E87.6 stimmt. Die Frage zur Familienanamnese ist richtig gepolt."
+      },
+      {
+       "id": "E5",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Die CYP-Eigenschaften sind nicht prüfbar (bleiben offen). Cumarine über B01AA mit Wirkstoffen. Der or-Kern ist korrekt (B01AA umfasst zusätzlich Indandione, vernachlässigbar). Die Frage ist richtig gepolt."
+      }
+     ]
+    },
+    {
+     "nct_id": "NCT06351592",
+     "missed_bullets": [],
+     "criteria": [
+      {
+       "id": "I1",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "ALS (G12.2, ORPHA 803) und SOD1 mutated bilden einen notwendigen Kern. Pathogenität und Protokolldefinition liegen im and-Rest. Die Frage ist richtig gepolt."
+      },
+      {
+       "id": "I2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "SVC ≥ 50 % des Solls korrekt. Aufrechte Messposition und SVC vs. FVC sind nur Katalogdetails."
+      },
+      {
+       "id": "I3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "BMI ≤ 35 kg/m², LOINC 39156-5 korrekt."
+      },
+      {
+       "id": "I4",
+       "verdict": "minor",
+       "error_types": [
+        "underformalized",
+        "bad_patient_question"
+       ],
+       "note": "Formalisierbar als any: NICHT laufendes Riluzol/Edaravon ODER laufend mit Beginn > 4 Wochen (current + more_than_ago, steht so in der Architektur), Rest and. Mit none wird es nur unnötig offen. Die 'Falls'-Frage passt nicht für Patientinnen ohne Riluzol/Edaravon: Ein 'Nein' wäre falsch gepolt."
+      },
+      {
+       "id": "I5",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "> 50.000/µL entspricht > 50 x10^9/L, korrekt."
+      },
+      {
+       "id": "I6",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Normaler Blutdruck 'laut Protokoll', daher zu Recht none. Die Frage ist vertretbar."
+      },
+      {
+       "id": "E1",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Studienteilnahme ist nicht strukturiert prüfbar. Die Frage ist richtig gepolt."
+      },
+      {
+       "id": "E2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Tracheostoma als Zustand Z93.0 mit Status any. Passend, das Rubrikbeispiel PEG gilt analog."
+      },
+      {
+       "id": "E3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Eine dokumentierte Demenz (F00-F03) reicht für den Ausschluss. Die Prüfarzt-Einschätzung kann zusätzlich eine Demenz finden, daher ist or richtig."
+      },
+      {
+       "id": "E4",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Psychose und Suizidgedanken mit 30-Tage-Fenster, beide uncodiert und daher faktisch offen. Kein falsches Ergebnis. Die Frage ist richtig gepolt."
+      },
+      {
+       "id": "E5",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Die Störung der LP ist eine klinische Einschätzung, daher none. Die Frage ist richtig gepolt."
+      },
+      {
+       "id": "E6",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Liquor-Shunt Z98.2 oder ZNS-Katheter (uncodiert), any korrekt."
+      },
+      {
+       "id": "E7",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Prüfarzt-Ermessen, none."
+      },
+      {
+       "id": "E8",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Krankenhausaufenthalt ist nicht im Profil, daher none mit passender, richtig gepolter Frage."
+      },
+      {
+       "id": "E9",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Tofersen, within_past 6 Monate, prior_or_current korrekt."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "set": 3,
+   "ncts": [
+    "NCT06119581",
+    "NCT06128629"
+   ],
+   "trials": [
+    {
+     "nct_id": "NCT06119581",
+     "missed_bullets": [],
+     "criteria": [
+      {
+       "id": "I1",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "NSCLC C34 (wie im Spec-Beispiel), Stadien IIIB–IVB vollständig; 'nicht kurativ behandelbar' korrekt als partial/and mit passend gepolter Frage."
+      },
+      {
+       "id": "I2",
+       "verdict": "major",
+       "error_types": [
+        "overclaimed_full",
+        "missing_condition"
+       ],
+       "note": "Nur C34 ohne Morphologie, aber als full markiert. Die Engine wertet nur Codes aus, daher gilt I2 bei einer Patientin mit Plattenepithel-NSCLC in Teil B fälschlich als erfüllt. Richtig wäre partial oder eine negierte Plattenepithel-Bedingung (8070/3). Auf Studienebene fängt E4 das ab."
+      },
+      {
+       "id": "I3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "KRAS mutiert, Variante G12C – korrekt."
+      },
+      {
+       "id": "I4",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "PD-L1 ≥50 %, Teil A; result 'high' passend. Ein als 'positive' gespeicherter Befund ergibt höchstens 'offen'."
+      },
+      {
+       "id": "I5",
+       "verdict": "minor",
+       "error_types": [
+        "wrong_threshold_unit"
+       ],
+       "note": "'between' ohne Obergrenze 100 (fehlerhafte Schwelle). Mit result 'other' ergibt sich meist nur 'offen'. Falls ein Profil doch 'other' plus Wert hat, liefert compare('between', vh=None) immer 'nicht erfüllt'. Gemeint ist nur 'PD-L1 bekannt'."
+      },
+      {
+       "id": "I6",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "PD-L1 <50 %, Teil C. result 'other' mangels passendem Enum-Wert vertretbar und führt höchstens zu 'offen'."
+      },
+      {
+       "id": "I7",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Messbare Erkrankung nach RECIST – korrekt."
+      },
+      {
+       "id": "I8",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "ECOG ≤1 – korrekt."
+      },
+      {
+       "id": "I9",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Lebenserwartung als nicht formalisierbar markiert, nach Spezifikation."
+      },
+      {
+       "id": "I10",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Kapseln schlucken: none mit passender Selbstauskunftsfrage."
+      },
+      {
+       "id": "I11",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "'Adequate laboratory parameters' ohne Zahlen, daher none – korrekt."
+      },
+      {
+       "id": "I12",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Verhütung: none/consent_or_willingness mit Frage, nach Spezifikation."
+      },
+      {
+       "id": "I13",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Nicht schwanger als Kern, Test als and-Rest. Die Einschränkung auf gebärfähige Frauen fehlt in den Bedingungen, ändert wegen partial/and aber kein Ergebnis."
+      },
+      {
+       "id": "I14",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Nicht stillend plus Bereitschaftsfrage, partial/and; Polung stimmt."
+      },
+      {
+       "id": "E1",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Treiberliste mit any und such-as-Rest 'or' korrekt. Varianten bzw. Fusionen passend (BRAF V600E, MET Exon 14, ALK/ROS1/RET/NTRK als Fusion, HER2 als ERBB2-Mutation). Frage richtig gepolt."
+      },
+      {
+       "id": "E2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Systemische Vortherapie im fortgeschrittenen Setting. Wegen der 1-Zyklus-Ausnahme korrekt partial/and. Frage nach mehr als einem Zyklus sinnvoll; 'klinisch indiziert' nicht abgebildet, aber unerheblich."
+      },
+      {
+       "id": "E3",
+       "verdict": "major",
+       "error_types": [
+        "wrong_code"
+       ],
+       "note": "'Karzinomatöse Meningitis' bekommt denselben Code C79.3 wie Hirnmetastasen, mit Status 'any'. Damit greift der Ausschluss bei jeder Patientin mit vorbehandelten, inaktiven Hirnmetastasen (C79.3 resolved), obwohl nur aktive ausgeschlossen sind."
+      },
+      {
+       "id": "E4",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Plattenepithel-NSCLC (C34 und 8070/3), Teil B. Die Engine verknüpft ICD-10 und Morphologie mit UND, deshalb kein Fehlausschluss bei Adenokarzinom."
+      },
+      {
+       "id": "E5",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Niereninsuffizienz (ohne Code) als notwendiger Kern, NSAR-Verzicht als and-Rest mit korrekt gepolter Frage; Teil B."
+      },
+      {
+       "id": "E6",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Folsäure/B12: none mit Frage, Ja bedeutet Ausschluss; Teil B."
+      }
+     ]
+    },
+    {
+     "nct_id": "NCT06128629",
+     "missed_bullets": [],
+     "criteria": [
+      {
+       "id": "I1",
+       "verdict": "major",
+       "error_types": [
+        "overclaimed_full"
+       ],
+       "note": "Nur E85 (alle Amyloidosen), aber full. Bei AL-Amyloidose mit Herzbeteiligung oder bei ATTR-Polyneuropathie ohne Kardiomyopathie gilt I1 fälschlich als erfüllt. Spezifischer codieren (z. B. E85.0–E85.2) oder partial markieren."
+      },
+      {
+       "id": "I2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Herzinsuffizienz I50, Status any – korrekt."
+      },
+      {
+       "id": "I3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Klinische Stabilität nicht formalisierbar; Frage richtig gepolt."
+      },
+      {
+       "id": "I4",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "NT-proBNP ≥600 und <10000 pg/mL als zwei Bedingungen mit all; LOINC 33762-6 korrekt."
+      },
+      {
+       "id": "E1",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "NYHA = 4 – korrekt."
+      },
+      {
+       "id": "E2",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "PND-Score IV als OTHER = 4; vertretbar."
+      },
+      {
+       "id": "E3",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "HBV, HCV, HIV aktiv mit any; Codes korrekt. Fehlende Codes (B18.0, Z21) sind zulässig."
+      },
+      {
+       "id": "E4",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Malignom C00-C97, any, innerhalb 3 Jahren: gibt 'aktiv innerhalb von 3 Jahren' sinnvoll wieder."
+      },
+      {
+       "id": "E5",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Patisiran, Inotersen, Eplontersen innerhalb 12 Monaten ODER Vutrisiran jemals; logic any korrekt."
+      },
+      {
+       "id": "E6",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "'Neubeginn in 56 Tagen' nicht exakt abbildbar, daher korrekt partial/and. Laufende Langzeittherapie ergibt nur 'offen' und wird über die Frage geklärt."
+      },
+      {
+       "id": "E7",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "eGFR <30 mL/min/1,73 m² – Analyt und Einheit korrekt."
+      },
+      {
+       "id": "E8",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "K70-K77, any, partial/or (Virushepatitis, Lebertumoren u. a. nicht abgedeckt); Frage richtig gepolt."
+      },
+      {
+       "id": "E9",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Unkontrollierter Blutdruck: none mit Frage. 'Trotz Behandlung' engt leicht ein, ist aber unkritisch."
+      },
+      {
+       "id": "E10",
+       "verdict": "correct",
+       "error_types": [],
+       "note": "Vitamin-A-Einnahme: none mit Frage, Ja bedeutet Ausschluss."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

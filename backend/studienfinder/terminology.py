@@ -12,8 +12,8 @@ werden sie gegen die offizielle LOINC-Tabelle geprüft und um Alternativcodes er
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 
 @dataclass(frozen=True)

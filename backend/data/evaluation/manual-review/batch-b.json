@@ -1,0 +1,148 @@
+{
+  "reviewer": "batch-b",
+  "trials": [
+    {
+      "nct_id": "NCT07322003",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "G12.2 umfasst auch PLS/PBP; ORPHA 803 korrekt. Durch partial/and (El-Escorial-Kategorie) wird das nur offen, nie falsch erfüllt."},
+        {"id": "I2", "verdict": "minor", "error_types": ["wrong_time_window"], "note": "Zeitfenster within_past am aktiven ALS-Eintrag bildet den Symptombeginn nicht ab. Bei aktiver Erkrankung ist es laut Engine immer erfüllt, der Kern ist also wirkungslos. Durch Rest and und Frage bleibt es nur offen."},
+        {"id": "I3", "verdict": "correct", "error_types": [], "note": "Analyt vital_capacity_percent_predicted fasst FVC/SVC zusammen (Katalog), vertretbar."},
+        {"id": "I4", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I5", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E1", "verdict": "minor", "error_types": ["overclaimed_full"], "note": "Tracheostoma richtig als Zustand Z93.0. Z99.1 umfasst aber auch nicht dauerhafte Heimbeatmung (z. B. nächtliche NIV); das Merkmal 'permanent' ist nicht abgebildet. Besser partial/and."},
+        {"id": "E2", "verdict": "minor", "error_types": ["bad_patient_question"], "note": "Partial/or vertretbar. I47.2 umfasst auch nicht anhaltende VT, ist aber als hinreichend gesetzt (möglicher Fehlausschluss bei NSVT). Die Frage nach 'Herzrhythmusstörungen' ist viel breiter als 'klinisch bedeutsame'."},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E4", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E5", "verdict": "correct", "error_types": [], "note": "QT-verlängernde Wirkstoffe sind laut Architektur bewusst nicht formalisierbar; Frage richtig gepolt."},
+        {"id": "E6", "verdict": "minor", "error_types": ["overclaimed_full"], "note": "ASO nur als drug_class_other ohne Wirkstoffe (z. B. tofersen), daher nie prüfbar, trotzdem full. Engine liefert dafür offen."},
+        {"id": "E7", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E8", "verdict": "correct", "error_types": [], "note": ""}
+      ],
+      "trial_comment": "Insgesamt sauber. Schwächen: Symptombeginn-Fenster nicht abbildbar (I2), Z99.1/I47.2 gröber als der Text, ASO ohne Wirkstoffliste. Kein falsches sicheres Ergebnis zu erwarten, außer bei nächtlicher NIV mit Z99.1 im Profil."
+    },
+    {
+      "nct_id": "NCT07412756",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "F32/F33 als Abbildung der MDD vertretbar."},
+        {"id": "I2", "verdict": "correct", "error_types": [], "note": "N06A als notwendiger Kern mit Rest and passt. Randfall: reine Lithium- oder Quetiapin-Therapie wäre fälschlich nein."},
+        {"id": "I3", "verdict": "correct", "error_types": [], "note": "Unterpunkte sind Beispiele, Zusammenlegung zulässig."},
+        {"id": "E1", "verdict": "minor", "error_types": ["wrong_code"], "note": "F60.3 umfasst auch den impulsiven Typ (F60.30); Borderline ist F60.31 (ICD-10-GM). Bei full fehlen substanzinduzierte und organische Psychosen (F1x.5, F06.2). Sonst F20-F29, F31, F50 korrekt."},
+        {"id": "E2", "verdict": "correct", "error_types": [], "note": "Ketoazidose und hyperosmolares Koma ohne Code (möglich wären E1x.1/E1x.0), daher nur offen; fehlender Code ist zulässig. Eine Selbstauskunft wäre sinnvoll."},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": "F10-F19 schließt Tabak (F17) ein; durch Rest and nur offen."},
+        {"id": "E4", "verdict": "minor", "error_types": ["bad_patient_question"], "note": "Die Frage 'Gedanken, sich das Leben zu nehmen' ist breiter als 'aktiv suizidal / signifikantes Risiko'. Bei MDD-Patienten würde 'Ja' häufig einen Ausschluss suggerieren."},
+        {"id": "E5", "verdict": "correct", "error_types": [], "note": "90 Tage als hinreichender Kern mit Rest or richtig ('whichever is longer')."}
+      ],
+      "trial_comment": "Gut strukturiert, Polung und and/or durchgehend richtig. Kleinere Unschärfen bei F60.3 und bei der Suizidfrage."
+    },
+    {
+      "nct_id": "NCT06324357",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "Verfeinert das Registeralter um das landesrechtliche Mündigkeitsalter; Frage richtig gepolt."},
+        {"id": "I2", "verdict": "minor", "error_types": ["missing_condition"], "note": "Histologie Adenokarzinom (ICD-O-3 8140/3) fehlt; C15 ließe ein HER2-positives Plattenepithelkarzinom des Ösophagus als erfüllt durch (selten). Kohortenzuordnung korrekt."},
+        {"id": "I3", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I4", "verdict": "minor", "error_types": ["wrong_cohort"], "note": "'Phase II' ist keine Kohorte, sondern überlappt alle Kohorten. Das Kriterium definiert keine Erkrankung und fällt bei der Kohortenwahl weg (da none, geht nur ein offener Punkt verloren). Besser cohort leer."},
+        {"id": "I5", "verdict": "correct", "error_types": [], "note": "Text verkürzt; Vortherapie mit Progress als notwendiger Kern mit Rest and vertretbar. Gleicher Kohortenname wie I2."},
+        {"id": "I6", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I7", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I8", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E1", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E2", "verdict": "correct", "error_types": [], "note": "Beispiele aus der Liste als hinreichend mit Rest or; Familienanamnese per Frage, richtig gepolt. Long-QT ohne Code (I45.81 möglich), zulässig."},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E4", "verdict": "correct", "error_types": [], "note": ""}
+      ],
+      "trial_comment": "Kohortentrennung A–K/O/P vs. L/M/N gelungen. 'Phase II' als Pseudo-Kohorte, und die Adenokarzinom-Histologie fehlt bei mGEAC."
+    },
+    {
+      "nct_id": "NCT05384626",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "major", "error_types": ["wrong_cohort"], "note": "Die Pseudo-Kohorte 'All cohorts except …' überlappt die echten Kohorten und definiert keine Erkrankung, die Engine wählt sie also nie. Damit entfällt Alter ≥18 für Phase 1, Phase 2 und DDI. Beispiel: Eine 13-Jährige unter 40 kg erscheint über Phase 1 als passend. Richtig wären eigene Kriterien in den Kohorten 'Phase 1' und 'Phase 2 (except Cohort 2f)'."},
+        {"id": "I2", "verdict": "correct", "error_types": [], "note": "Gewicht >40 kg, LOINC 29463-7 korrekt."},
+        {"id": "I3", "verdict": "minor", "error_types": ["wrong_cohort"], "note": "Der Kohortenname 'DDI sub-study Cohorts G and H' weicht von 'DDI sub-study' (I7/I8) ab, daher wird 18–60 nie mit der DDI-Kohorte ausgewertet. Über 60-Jährige passen ohnehin über Phase 2, deshalb nur minor."},
+        {"id": "I4", "verdict": "correct", "error_types": [], "note": "Solider Tumor ohne Code, daher nie erfüllt (nur offen); zulässig. Rest or für die ALK-Mutation richtig."},
+        {"id": "I5", "verdict": "correct", "error_types": [], "note": "Nur C34 ohne Morphologie; ALK+ SCLC ist praktisch irrelevant."},
+        {"id": "I6", "verdict": "correct", "error_types": [], "note": "Wie I4."},
+        {"id": "I7", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I8", "verdict": "major", "error_types": ["overclaimed_full"], "note": "ALK-TKI mit ATC L01ED01-05 korrekt. Die negierte Bedingung 'investigational_agent' hat aber keinen ALK-Bezug: Jede frühere Studienmedikation (z. B. eine experimentelle Immuntherapie) macht das Kriterium fälschlich 'nicht erfüllt'. Der Text verbietet nur ALK-gerichtete Prüfpräparate."},
+        {"id": "I9", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I10", "verdict": "major", "error_types": ["wrong_cohort"], "note": "'Phase 2' überlappt 'Phase 2 (except Cohort 2f)' und 'Phase 2 Cohort 2f' und definiert keine Erkrankung, wird also nie ausgewertet. Die messbare Erkrankung wird für die Phase-2-Kohorten nicht geprüft; z. B. ein Patient in kompletter Remission erscheint als passend."},
+        {"id": "I11", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E1", "verdict": "minor", "error_types": ["missing_condition"], "note": "EGFR ohne Variante 'activating': Jede EGFR-Variante (auch eine VUS) schließt sicher aus. Dass NTRK nur über NTRK1 erfasst ist, fängt Rest or ab. Polung der Frage richtig."},
+        {"id": "E2", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": "'Major' nicht prüfbar, daher richtig partial/and."},
+        {"id": "E4", "verdict": "correct", "error_types": [], "note": "Text abgeschnitten; laufende systemische Therapie als hinreichender Kern mit Rest or plausibel."},
+        {"id": "E5", "verdict": "correct", "error_types": [], "note": ""}
+      ],
+      "trial_comment": "Inhaltlich meist korrekt, aber die Kohortenstruktur ist fehlerhaft. Die Pseudo-Kohorten 'All cohorts except …' (I1) und 'Phase 2' (I10) sowie der abweichende DDI-Name (I3) führen dazu, dass Alters- und Messbarkeitsanforderungen nie ausgewertet werden. I8 schließt jede frühere Studienmedikation aus."
+    },
+    {
+      "nct_id": "NCT04928846",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I2", "verdict": "correct", "error_types": [], "note": "Zentrallabor als Rest and richtig."},
+        {"id": "I3", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I4", "verdict": "major", "error_types": ["overclaimed_full", "missing_condition"], "note": "'Nicht-plattenepithelial' fehlt (keine ICD-O-3-Morphologie wie 8140/3 und kein negiertes 8070/3). Ein Plattenepithel-NSCLC (häufig) gilt fälschlich als sicher erfüllt. Das Prompt-Beispiel modelliert ähnlich, ist dort aber durch die EGFR-Mutation abgesichert."},
+        {"id": "I5", "verdict": "minor", "error_types": ["underformalized"], "note": "Polung richtig, Variantenklasse 'activating' wird von der Engine aufgelöst. Ein vorhandener EGFR-Befund belegt den bekannten Status bereits; partial/and macht EGFR-Wildtyp unnötig offen."},
+        {"id": "I6", "verdict": "correct", "error_types": [], "note": "Erlaubnissatz ohne eigene Anforderung, bleibt dauerhaft offen; harmlos."},
+        {"id": "I7", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I8", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I9", "verdict": "correct", "error_types": [], "note": "LLM-seitig korrekt (setting gesetzt). Die Engine wertet setting nicht aus, adjuvante Chemo würde mitgezählt."},
+        {"id": "I10", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I11", "verdict": "correct", "error_types": [], "note": "none vertretbar (bedingte Anforderung mit 'oder ungeeignet'); Frage richtig gepolt."},
+        {"id": "I12", "verdict": "minor", "error_types": ["bad_patient_question"], "note": "Die Frage deckt den zusammengelegten Unter-Unterpunkt nicht ab: Bei Alterationen, für die ICI Standard ist, ist zusätzlich Progress unter ICI nötig."},
+        {"id": "I13", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I14", "verdict": "minor", "error_types": ["underformalized"], "note": "'Keine Hirnmetastasen' (negiertes C79.3) wäre als hinreichender Kern mit partial/or einfach prüfbar. So bleibt es für die meisten Patienten unnötig offen."},
+        {"id": "E1", "verdict": "correct", "error_types": [], "note": "C79.3 als notwendiger Kern mit Rest and richtig."},
+        {"id": "E2", "verdict": "correct", "error_types": [], "note": "Ohne Code nie prüfbar (zulässig); eine Selbstauskunft wäre sinnvoll."},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": "ICD-O-3 8560/3, 8246/3, 8013/3, 8033/3 korrekt; Rest or."},
+        {"id": "E4", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E5", "verdict": "minor", "error_types": ["bad_patient_question"], "note": "MMAE-ADC-Liste korrekt. Die Frage nach 'einem Antikörper-Wirkstoff-Konjugat' ist zu breit: T-DXd oder Dato-DXd würden fälschlich mit 'Ja' (Ausschluss) beantwortet."},
+        {"id": "E6", "verdict": "correct", "error_types": [], "note": "L01CD02 korrekt."},
+        {"id": "E7", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E8", "verdict": "correct", "error_types": [], "note": "Alle Diagnosen ohne Code, daher praktisch immer offen (zulässig); Pneumonektomie richtig als Eingriff."},
+        {"id": "E9", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E10", "verdict": "minor", "error_types": ["overclaimed_full"], "note": "'Major' ist nicht prüfbar. Mit full zählt jede OP der letzten 21 Tage (z. B. Port-Anlage) als sicherer Ausschluss. In NCT05384626 E3 steht dasselbe richtig als partial/and."},
+        {"id": "E11", "verdict": "correct", "error_types": [], "note": ""}
+      ],
+      "trial_comment": "Sorgfältig, gute Aufteilung der Vortherapie-Unterpunkte. Hauptfehler: 'nicht-plattenepithelial' nur über C34 (I4). Engine-Hinweis: setting (I9/I10) wird nicht ausgewertet."
+    },
+    {
+      "nct_id": "NCT05254171",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "C25 plus 8500/3 korrekt."},
+        {"id": "I2", "verdict": "correct", "error_types": [], "note": "LLM-seitig korrekt (negiert, setting metastatic, Rest and). Die Engine ignoriert setting: Eine adjuvante Chemo nach Whipple, die der Text ausdrücklich erlaubt, würde fälschlich ausschließen (Engine-Fehler)."},
+        {"id": "I3", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I4", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I5", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I6", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I7", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I8", "verdict": "correct", "error_types": [], "note": "QTc ≤470 ist für beide Geschlechter notwendig; Rest and korrekt."},
+        {"id": "I9", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E1", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E2", "verdict": "correct", "error_types": [], "note": "A10BA02 korrekt; Rest and (Absetzen möglich) richtig, Frage richtig gepolt."},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": "H33 korrekt; Familienanamnese per Frage; Rest or."},
+        {"id": "E4", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E5", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E6", "verdict": "minor", "error_types": ["overclaimed_full"], "note": "C25.4 und 8150/3 werden als Achsen mit UND verknüpft; pNET mit 8240/3/8249/3 oder anderer Lokalisation werden nicht erfasst. Wegen I1 (8500/3) und der MiNEN-Bedingung bleibt es nur offen."},
+        {"id": "E7", "verdict": "correct", "error_types": [], "note": "C79.4 (Rückenmark) fehlt; praktisch irrelevant."},
+        {"id": "E8", "verdict": "correct", "error_types": [], "note": "LOINC 1751-7 korrekt."},
+        {"id": "E9", "verdict": "major", "error_types": ["wrong_time_window", "wrong_remainder_logic", "wrong_code"], "note": "Der Bezug 'occurs during screening' fehlt; aktive Thrombose bzw. Lungenembolie ist als hinreichend gesetzt (or). Eine bekannte, antikoagulierte TVT oder tumorbedingter Pfortaderverschluss (bei PDAC häufig) schließt fälschlich sicher aus. I80 umfasst zudem oberflächliche Thrombophlebitis. Richtig wäre partial/and."},
+        {"id": "E10", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E11", "verdict": "minor", "error_types": ["overclaimed_full"], "note": "Codes korrekt, aber Z21 (asymptomatische HIV-Infektion) und B18.0 fehlen. Bei full könnte das zu fälschlich 'kein Ausschluss' führen."},
+        {"id": "E12", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E13", "verdict": "correct", "error_types": [], "note": "I21 im Fenster, I20.0, NYHA ≥3 richtig; Rest or."},
+        {"id": "E14", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E15", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E16", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E17", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E18", "verdict": "correct", "error_types": [], "note": "P01BA02 korrekt."}
+      ],
+      "trial_comment": "Sehr sorgfältig. Hauptfehler E9 (Screening-Bezug ignoriert, I80 zu breit). Engine-Hinweis: setting in I2 wird nicht ausgewertet, sodass Patienten mit adjuvanter Vortherapie fälschlich ausgeschlossen würden."
+    }
+  ]
+}

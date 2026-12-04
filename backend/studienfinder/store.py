@@ -10,8 +10,8 @@ from __future__ import annotations
 import datetime as dt
 import json
 import sqlite3
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 from .config import DB_PATH, TRIALS_JSONL
 
@@ -57,7 +57,7 @@ def connect(path: Path = DB_PATH) -> sqlite3.Connection:
 
 def replace_all(con: sqlite3.Connection, trials: Iterable[dict], raw_dir: Path, total_count: int | None) -> dict:
     """Ersetzt den Bestand vollständig (Snapshot-Semantik: nicht mehr rekrutierende Studien fallen raus)."""
-    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    now = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
     trials = list(trials)
     with con:
         con.execute("DELETE FROM sites")

@@ -7,7 +7,14 @@ import pytest
 
 from studienfinder.config import FIXTURES_DIR
 from studienfinder.matching.engine import (
-    TV, Evaluator, evaluate_criterion, icd_matches, stage_matches, t_and, t_not, t_or,
+    TV,
+    Evaluator,
+    evaluate_criterion,
+    icd_matches,
+    stage_matches,
+    t_and,
+    t_not,
+    t_or,
 )
 
 REF = dt.date(2026, 12, 4)
@@ -282,8 +289,33 @@ def test_uncoded_procedures_and_her2_low():
     recent = crit("exclusion", [{**therapy("surgery", tw={"relation": "within_past", "amount": 4, "unit": "weeks", "reference": "enrollment"}),
                                  "label": "Gastric bypass surgery"}])
     assert run(p, recent).met is TV.TRUE  # OP 2019 liegt außerhalb des Fensters
-    major = crit(conditions=[{**therapy("surgery"), "label": "Major surgery"}])
-    assert run(p, major).met is TV.TRUE
+    any_surgery = crit(conditions=[{**therapy("surgery"), "label": "Prior surgery"}])
+    assert run(p, any_surgery).met is TV.TRUE
+    major = crit("exclusion", [{**therapy("surgery", tw={"relation": "within_past", "amount": 4, "unit": "weeks", "reference": "enrollment"}),
+                                "label": "Major surgery"}])
+    assert run(p, major).met is TV.TRUE  # einzige OP 2019 → außerhalb des Fensters
+    p["therapies"].append({"label": "Port-Anlage", "therapy_classes": ["surgery"], "start_date": "2026-11-20", "end_date": "2026-11-20"})
+    assert run(p, major).met is TV.UNKNOWN  # kleine OP vor 2 Wochen: „major“ nicht entscheidbar
     her2pos = crit(conditions=[{"kind": "biomarker", "negated": False, "label": "HER2", "marker": "HER2", "result": "positive",
                                 "variant": None, "comparator": None, "value": None, "unit": None}])
     assert run(p, her2pos).met is TV.FALSE
+
+
+def test_therapy_setting_is_respected():
+    p = profile("P2-mamma-hr-pos")  # Chemo nur adjuvant 2019; Letrozol + Ribociclib metastasiert
+    chemo_adv = {**therapy("chemotherapy", lines=("le", 0)), "setting": "locally advanced or metastatic"}
+    assert run(p, crit(conditions=[chemo_adv])).met is TV.TRUE  # adjuvante Chemo zählt nicht als Linie
+    endo_met = {**therapy("endocrine_therapy"), "setting": "metastatic"}
+    assert run(p, crit(conditions=[endo_met])).met is TV.TRUE
+    route = {**therapy("chemotherapy"), "setting": "intravenous"}  # kein Setting im engeren Sinn → ignoriert
+    assert run(p, crit(conditions=[route])).met is TV.TRUE
+
+
+def test_single_named_cohort_is_not_forced():
+    from studienfinder.matching.engine import match_trial
+    p = profile("P2-mamma-hr-pos")
+    trial = {"nct_id": "NCTY", "title": "x", "mesh_terms": [], "mesh_ancestors": ["Neoplasms"], "sites_de": []}
+    breast = crit(conditions=[cond([{"system": "ICD-10-GM", "code": "C50", "display": ""}])], category="primary_diagnosis")
+    stage1_only = {**crit(conditions=[obs("hemoglobin", "ge", 20, "g/dL")]), "id": "I2", "cohort": "Stage 1"}
+    m = match_trial(p, trial, {"criteria": [breast, stage1_only]}, REF)
+    assert m.status != "nicht passend" and m.cohort is None

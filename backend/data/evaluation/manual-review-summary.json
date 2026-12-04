@@ -1,0 +1,286 @@
+{
+  "n_reviewed_criteria": 394,
+  "verdicts": {
+    "correct": 321,
+    "minor": 58,
+    "major": 15
+  },
+  "verdicts_pct": {
+    "correct": 81.5,
+    "minor": 14.7,
+    "major": 3.8
+  },
+  "by_formalizability": {
+    "partial": {
+      "correct": 116,
+      "minor": 25,
+      "major": 4
+    },
+    "full": {
+      "correct": 116,
+      "minor": 25,
+      "major": 11
+    },
+    "none": {
+      "correct": 89,
+      "minor": 8
+    }
+  },
+  "by_confidence": {
+    "medium": {
+      "correct": 131,
+      "minor": 45,
+      "major": 10
+    },
+    "high": {
+      "correct": 187,
+      "minor": 13,
+      "major": 5
+    },
+    "low": {
+      "correct": 3
+    }
+  },
+  "by_stratum": {
+    "als": {
+      "correct": 30,
+      "minor": 7
+    },
+    "andere": {
+      "correct": 70,
+      "minor": 17,
+      "major": 1
+    },
+    "mammakarzinom": {
+      "correct": 65,
+      "minor": 8,
+      "major": 2
+    },
+    "nsclc": {
+      "correct": 65,
+      "minor": 17,
+      "major": 7
+    },
+    "onkologie_sonstige": {
+      "correct": 46,
+      "major": 4,
+      "minor": 5
+    },
+    "selten_sonstige": {
+      "correct": 45,
+      "minor": 4,
+      "major": 1
+    }
+  },
+  "by_category": {
+    "allergy_intolerance": {
+      "correct": 5
+    },
+    "biomarker": {
+      "correct": 15,
+      "minor": 4
+    },
+    "clinical_measurement": {
+      "correct": 27
+    },
+    "comorbidity": {
+      "correct": 51,
+      "minor": 19,
+      "major": 1
+    },
+    "concomitant_medication": {
+      "correct": 15,
+      "minor": 6
+    },
+    "consent_compliance": {
+      "correct": 15
+    },
+    "demographics": {
+      "correct": 3,
+      "major": 1,
+      "minor": 1
+    },
+    "disease_stage_status": {
+      "correct": 25,
+      "minor": 2,
+      "major": 3
+    },
+    "infection": {
+      "correct": 12,
+      "minor": 3
+    },
+    "laboratory": {
+      "correct": 22
+    },
+    "lifestyle_substance": {
+      "correct": 4
+    },
+    "other": {
+      "correct": 21,
+      "minor": 3
+    },
+    "performance_functional_status": {
+      "correct": 17
+    },
+    "primary_diagnosis": {
+      "correct": 29,
+      "minor": 3,
+      "major": 4
+    },
+    "prior_therapy": {
+      "minor": 14,
+      "correct": 35,
+      "major": 6
+    },
+    "reproductive": {
+      "correct": 12,
+      "minor": 2
+    },
+    "study_participation": {
+      "correct": 13,
+      "minor": 1
+    }
+  },
+  "error_types": {
+    "wrong_kind_or_field": 17,
+    "overclaimed_full": 15,
+    "missing_condition": 12,
+    "wrong_code": 9,
+    "wrong_remainder_logic": 8,
+    "bad_patient_question": 8,
+    "wrong_cohort": 7,
+    "wrong_time_window": 4,
+    "underformalized": 3,
+    "wrong_threshold_unit": 1,
+    "wrong_logic": 1
+  },
+  "missed_bullets": [],
+  "major": [
+    {
+      "nct_id": "NCT06667076",
+      "id": "E2",
+      "error_types": [
+        "wrong_remainder_logic"
+      ],
+      "note": "therapy_class surgery deckt jede OP ab, auch die ausdrücklich ausgenommene Portanlage oder Tumorbiopsie. Rest-or erklärt diesen Kern für hinreichend, sodass z. B. ein Port vor 2 Wochen fälschlich ausschließt. „Major“ bzw. die Ausnahmen sind eine zusätzliche Anforderung. Die aktuelle Engine-Label-Heuristik entschärft das derzeit zu offen."
+    },
+    {
+      "nct_id": "NCT06142760",
+      "id": "E4",
+      "error_types": [
+        "wrong_kind_or_field",
+        "overclaimed_full"
+      ],
+      "note": "setting ist für den Behandlungskontext gedacht (adjuvant/metastatisch), nicht für die Körperregion. Die Beschränkung auf das Becken ist damit strukturell nicht erfasst, trotzdem steht full. Folge: Bestrahlung anderswo (z. B. Brust) schließt aus, oder bei strenger Auswertung von setting greift eine Beckenbestrahlung nie. Richtig wäre partial/and. Die Engine-Heuristik entschärft das derzeit zu offen."
+    },
+    {
+      "nct_id": "NCT06142760",
+      "id": "E5",
+      "error_types": [
+        "overclaimed_full",
+        "wrong_kind_or_field"
+      ],
+      "note": "surgery/prior ohne Spezifik heißt strukturell „jede frühere OP“, und das als full. Konisation, Kaiserschnitt oder Appendektomie würden fälschlich ausschließen. Besser als Zustand (Z90.7) oder partial/and. Die Engine-Heuristik entschärft das derzeit zu offen."
+    },
+    {
+      "nct_id": "NCT05384626",
+      "id": "I1",
+      "error_types": [
+        "wrong_cohort"
+      ],
+      "note": "Die Pseudo-Kohorte 'All cohorts except …' überlappt die echten Kohorten und definiert keine Erkrankung, die Engine wählt sie also nie. Damit entfällt Alter ≥18 für Phase 1, Phase 2 und DDI. Beispiel: Eine 13-Jährige unter 40 kg erscheint über Phase 1 als passend. Richtig wären eigene Kriterien in den Kohorten 'Phase 1' und 'Phase 2 (except Cohort 2f)'."
+    },
+    {
+      "nct_id": "NCT05384626",
+      "id": "I8",
+      "error_types": [
+        "overclaimed_full"
+      ],
+      "note": "ALK-TKI mit ATC L01ED01-05 korrekt. Die negierte Bedingung 'investigational_agent' hat aber keinen ALK-Bezug: Jede frühere Studienmedikation (z. B. eine experimentelle Immuntherapie) macht das Kriterium fälschlich 'nicht erfüllt'. Der Text verbietet nur ALK-gerichtete Prüfpräparate."
+    },
+    {
+      "nct_id": "NCT05384626",
+      "id": "I10",
+      "error_types": [
+        "wrong_cohort"
+      ],
+      "note": "'Phase 2' überlappt 'Phase 2 (except Cohort 2f)' und 'Phase 2 Cohort 2f' und definiert keine Erkrankung, wird also nie ausgewertet. Die messbare Erkrankung wird für die Phase-2-Kohorten nicht geprüft; z. B. ein Patient in kompletter Remission erscheint als passend."
+    },
+    {
+      "nct_id": "NCT04928846",
+      "id": "I4",
+      "error_types": [
+        "overclaimed_full",
+        "missing_condition"
+      ],
+      "note": "'Nicht-plattenepithelial' fehlt (keine ICD-O-3-Morphologie wie 8140/3 und kein negiertes 8070/3). Ein Plattenepithel-NSCLC (häufig) gilt fälschlich als sicher erfüllt. Das Prompt-Beispiel modelliert ähnlich, ist dort aber durch die EGFR-Mutation abgesichert."
+    },
+    {
+      "nct_id": "NCT05254171",
+      "id": "E9",
+      "error_types": [
+        "wrong_time_window",
+        "wrong_remainder_logic",
+        "wrong_code"
+      ],
+      "note": "Der Bezug 'occurs during screening' fehlt; aktive Thrombose bzw. Lungenembolie ist als hinreichend gesetzt (or). Eine bekannte, antikoagulierte TVT oder tumorbedingter Pfortaderverschluss (bei PDAC häufig) schließt fälschlich sicher aus. I80 umfasst zudem oberflächliche Thrombophlebitis. Richtig wäre partial/and."
+    },
+    {
+      "nct_id": "NCT07137598",
+      "id": "E8",
+      "error_types": [
+        "wrong_remainder_logic"
+      ],
+      "note": "Label 'Major surgery' lässt die Engine jede OP zählen; mit Rest 'or' wird jede kleine OP (z. B. Karpaltunnel) in den letzten 6 Wochen zum sicheren Ausschluss. 'Major' ist eine UND-Einschränkung; die geplante OP gehört in die Frage."
+    },
+    {
+      "nct_id": "NCT07413939",
+      "id": "I2",
+      "error_types": [
+        "wrong_cohort"
+      ],
+      "note": "Kohorte 'Stage 1' ohne Gegenstück 'Stage 2': Die Engine wählt die einzige Kohorte immer, daher werden Patienten mit nicht messbarer Erkrankung (z. B. nur Knochenmetastasen) sicher ausgeschlossen, obwohl Stage 2 sie zulässt. Besser ohne Kohorte als partial mit Rest 'or'."
+    },
+    {
+      "nct_id": "NCT07413939",
+      "id": "I6",
+      "error_types": [
+        "wrong_kind_or_field"
+      ],
+      "note": "'TKI' nur als targeted_therapy ohne Wirkstoffe/ATC (Lapatinib, Neratinib, Tucatinib; L01EH). Über ATC L01FD trifft die Klasse auch Trastuzumab/Pertuzumab/T-DM1, daher schließt die negierte Bedingung praktisch jeden nach I4 geeigneten Patienten fälschlich aus."
+    },
+    {
+      "nct_id": "NCT06119581",
+      "id": "I2",
+      "error_types": [
+        "overclaimed_full",
+        "missing_condition"
+      ],
+      "note": "Nur C34 kodiert, 'überwiegend nicht-plattenepithelial' fehlt, trotzdem full. Ein Patient mit Plattenepithelkarzinom gilt für Teil B als 'erfüllt'. E4 (8070/3) fängt das nur teilweise auf; hätte partial/and sein müssen."
+    },
+    {
+      "nct_id": "NCT06119581",
+      "id": "E3",
+      "error_types": [
+        "wrong_code"
+      ],
+      "note": "Meningeosis mit C79.3 und clinical_status 'any' kodiert; C79.3 umfasst auch Hirnmetastasen. Patienten mit behandelten/inaktiven Hirnmetastasen (laut Text erlaubt) würden sicher ausgeschlossen. Der Code hätte entfallen oder der Status 'active' sein müssen."
+    },
+    {
+      "nct_id": "NCT06696183",
+      "id": "I1",
+      "error_types": [
+        "wrong_code"
+      ],
+      "note": "C92.0 deckt nur einen Teil der AML ab; es fehlen AML M4/M5 (C92.5, C93.0), AML mit multilineärer Dysplasie (C92.8), C92.6, C94.0 und C94.2. Gerade FLT3-/NPM1-AML ist oft monozytär; diese Patienten würden als 'nicht relevant' ausgeblendet. APL-Ausschluss mit negated korrekt."
+    },
+    {
+      "nct_id": "NCT06128629",
+      "id": "I1",
+      "error_types": [
+        "overclaimed_full"
+      ],
+      "note": "E85 umfasst alle Amyloidosen (auch AL/AA), die Kardiomyopathie ist nicht kodiert. Das Modell merkt das selbst an, setzt aber full. Ein Patient mit kardialer AL-Amyloidose gilt als 'erfüllt'; hätte partial/and sein müssen."
+    }
+  ]
+}
