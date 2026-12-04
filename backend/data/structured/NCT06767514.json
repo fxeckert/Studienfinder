@@ -179,7 +179,8 @@
             "variant": "TPS (22C3)",
             "comparator": "gt",
             "value": 50,
-            "unit": "%"
+            "unit": "%",
+            "value_high": null
           }
         ],
         "remainder_logic": "and",
@@ -340,7 +341,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -351,7 +353,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -362,7 +365,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -373,7 +377,8 @@
             "variant": "V600E",
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -384,7 +389,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -395,7 +401,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -406,7 +413,8 @@
             "variant": "exon 14 skipping",
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           }
         ],
         "remainder_logic": "or",

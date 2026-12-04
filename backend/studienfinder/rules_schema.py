@@ -133,7 +133,8 @@ CONDITION_KINDS = {
     }, "Krankheitsstatus der Grunderkrankung (metastasiert, rezidiviert, messbar nach RECIST …)."),
     "biomarker": _kind("biomarker", {
         "label": _s("string"), "marker": _s("string"), "result": _enum(BIOMARKER_RESULTS), "variant": STR_OR_NULL,
-        "comparator": _enum(COMPARATORS, nullable=True), "value": NUM_OR_NULL, "unit": STR_OR_NULL,
+        "comparator": _enum(COMPARATORS, nullable=True), "value": NUM_OR_NULL, "value_high": NUM_OR_NULL,
+        "unit": STR_OR_NULL,
     }, "Molekularer/immunhistochemischer Marker. marker = HGNC-Gensymbol oder etablierter Name (PD-L1, HER2, MSI, TMB)."),
     "observation": _kind("observation", {
         "label": _s("string"), "analyte": _enum(ANALYTE_KEYS), "loinc": STR_OR_NULL,
@@ -353,7 +354,8 @@ def _condition_from_transport(t: dict) -> dict:
     if k == "biomarker":
         return {**base, "label": t["label"], "marker": t.get("marker") or t["label"],
                 "result": _none(t.get("biomarker_result")) or "other", "variant": _none(t.get("variant")),
-                "comparator": _none(t.get("comparator")), "value": value, "unit": _none(t.get("unit"))}
+                "comparator": _none(t.get("comparator")), "value": value, "value_high": value_high,
+                "unit": _none(t.get("unit"))}
     if k == "observation":
         return {**base, "label": t["label"], "analyte": _none(t.get("analyte")) or "other", "loinc": _none(t.get("loinc")),
                 "comparator": _none(t.get("comparator")) or "eq", "value": value if value is not None else 0,

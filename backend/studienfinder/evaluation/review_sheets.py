@@ -16,7 +16,7 @@ SHEETS_DIR = EVAL_DIR / "review-sheets"
 
 def _cond(c: dict) -> str:
     skip = {"kind", "negated", "label"}
-    parts = [f"{k}={json.dumps(v, ensure_ascii=False)}" for k, v in c.items() if k not in skip and v not in (None, [], "")]
+    parts = [f"{k}={json.dumps(v, ensure_ascii=False)}" for k, v in c.items() if k not in skip and v not in (None, [], "") and v is not False]
     neg = "NICHT " if c.get("negated") else ""
     return f"{neg}{c['kind']} „{c.get('label', '')}“ " + ", ".join(parts)
 
@@ -37,6 +37,7 @@ def render(trial: dict, data: dict) -> str:
         "",
         f"## Erzeugte Regeln ({len(rs['criteria'])})",
         "",
+        f"Kohortenkatalog: {'; '.join(f'{k['id']} = {k['label']}' for k in rs.get('cohorts', [])) or '–'}",
         f"Hinweise des Modells: {rs.get('trial_notes') or '–'}",
         f"Automatische Befunde: {'; '.join(data.get('validation_issues', [])) or '–'}",
         "",
@@ -46,8 +47,9 @@ def render(trial: dict, data: dict) -> str:
         if c["formalizability"] != "full":
             head += f" ({c['not_formalized_reason']}, Rest: {c['remainder_logic']})"
         head += f" · Logik {c['logic']} · Konfidenz {c['confidence']}"
-        if c.get("cohort"):
-            head += f" · Kohorte „{c['cohort']}“"
+        if c.get("cohorts"):
+            labels = {k["id"]: k["label"] for k in rs.get("cohorts", [])}
+            head += " · Kohorte " + ", ".join(f"„{labels.get(k, k)}“" for k in c["cohorts"])
         out += [head, "", f"> {c['original_text']}", "", f"- Zusammenfassung: {c['summary_de']}"]
         if c.get("patient_question_de"):
             out.append(f"- Selbstauskunft: {c['patient_question_de']}")

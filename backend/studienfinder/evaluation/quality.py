@@ -148,7 +148,7 @@ def run_evaluation() -> dict:
             "n_full": sum(c["formalizability"] == "full" for c in crits),
             "n_partial": sum(c["formalizability"] == "partial" for c in crits),
             "n_none": sum(c["formalizability"] == "none" for c in crits),
-            "n_cohort_specific": sum(1 for c in crits if c.get("cohort")),
+            "n_cohort_specific": sum(1 for c in crits if c.get("cohorts")),
             "fidelity_min": round(min(fids), 2) if fids else None,
             "bullets": len(bullets),
             "uncovered": len(unc_real),

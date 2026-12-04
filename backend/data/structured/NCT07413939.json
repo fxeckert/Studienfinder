@@ -87,7 +87,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           }
         ],
         "remainder_logic": "and",

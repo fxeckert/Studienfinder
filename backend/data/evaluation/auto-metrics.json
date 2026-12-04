@@ -121,10 +121,9 @@
     "ICD-10-GM": 183,
     "ATC": 48,
     "LOINC": 22,
-    "ICD-O-3-M": 11,
     "ORPHA": 5
   },
-  "conditions_without_codes": "67/232",
+  "conditions_without_codes": "74/232",
   "loinc_analyte_mismatch": [],
   "validation_issue_types": {
     "between": 1

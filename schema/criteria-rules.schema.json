@@ -684,6 +684,12 @@
             "null"
           ]
         },
+        "value_high": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
         "unit": {
           "type": [
             "string",
@@ -700,6 +706,7 @@
         "variant",
         "comparator",
         "value",
+        "value_high",
         "unit"
       ],
       "additionalProperties": false,

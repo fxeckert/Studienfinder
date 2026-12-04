@@ -7,6 +7,7 @@ v0.1.0 → v0.2.0:
 - ICD-O-3-Morphologie → eigene Histologie-Kategorien (``histology_include``); SNOMED CT/MeSH entfallen.
 - „anderes Malignom“: bisher Engine-Heuristik, jetzt explizit ``other_malignancy`` (dieselbe Regel).
 - Therapie: ``substances_scope = unspecified`` (entspricht dem v0.1-Verhalten).
+- Biomarker: neues Feld ``value_high`` (Bereiche wie „PD-L1 1–49 %“).
 - ``review_status = unreviewed``.
 """
 
@@ -50,6 +51,10 @@ def migrate_condition_v01(cond: dict, category: str) -> tuple[dict, list[str]]:
         c["histology_exclude"] = []
     elif c["kind"] == "therapy":
         c["substances_scope"] = "unspecified"
+    elif c["kind"] == "biomarker":
+        c["value_high"] = None  # v0.1 kannte keine Obergrenze bei Biomarkern
+        if c.get("comparator") == "between":
+            notes.append(f"Biomarker {c.get('marker')}: Bereich ohne Obergrenze (v0.1) – Regel bleibt als Befund markiert")
     return c, notes
 
 

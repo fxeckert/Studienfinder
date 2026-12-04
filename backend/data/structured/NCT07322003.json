@@ -420,7 +420,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -431,7 +432,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -442,7 +444,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           }
         ],
         "remainder_logic": null,

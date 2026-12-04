@@ -4,6 +4,8 @@ Der Prompt ist bewusst statisch (keine Zeitstempel, keine studienspezifischen Te
 damit er per Prompt Caching über alle Studien hinweg wiederverwendet wird.
 """
 
+PROMPT_VERSION = "v1"
+
 SYSTEM_PROMPT = """\
 You convert the free-text eligibility criteria of a clinical trial into machine-checkable rules.
 The rules are evaluated later on the patient's own smartphone against a structured health profile

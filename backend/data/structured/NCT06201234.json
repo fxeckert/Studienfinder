@@ -97,7 +97,8 @@
             "variant": null,
             "comparator": "ge",
             "value": 10,
-            "unit": "%"
+            "unit": "%",
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -108,7 +109,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           }
         ],
         "remainder_logic": null,
@@ -136,7 +138,8 @@
             "variant": "germline deleterious or suspected deleterious",
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -147,7 +150,8 @@
             "variant": "germline deleterious or suspected deleterious",
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           }
         ],
         "remainder_logic": null,
@@ -1139,7 +1143,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           }
         ],
         "remainder_logic": "or",

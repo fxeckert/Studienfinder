@@ -29,7 +29,7 @@ from ..rules_schema import (
     write_schema_file,
 )
 from ..sample import load_sample
-from .prompt import SYSTEM_PROMPT, build_user_message
+from .prompt import PROMPT_VERSION, SYSTEM_PROMPT, build_user_message
 
 MODEL = "claude-opus-5-5"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
@@ -73,7 +73,7 @@ def registry_criteria(trial: dict, llm_criteria: list[dict]) -> list[dict]:
     Nur ergänzt, wenn das LLM keine eigene Bedingung dieser Art aus dem Text erzeugt hat.
     """
     elig = trial["eligibility"]
-    kinds = {cond["kind"] for c in llm_criteria for cond in c.get("conditions", []) if not c.get("cohort")}
+    kinds = {cond["kind"] for c in llm_criteria for cond in c.get("conditions", []) if not c.get("cohorts")}
     out: list[dict] = []
     lo, hi = elig.get("min_age_years"), elig.get("max_age_years")
     if "age" not in kinds and (lo is not None or hi is not None):
@@ -96,9 +96,10 @@ def registry_criteria(trial: dict, llm_criteria: list[dict]) -> list[dict]:
 
 def _registry_criterion(cid: str, text: str, summary: str, cond: dict) -> dict:
     return {
-        "id": cid, "type": "inclusion", "cohort": None, "original_text": text, "summary_de": summary,
+        "id": cid, "type": "inclusion", "cohorts": [], "original_text": text, "summary_de": summary,
         "category": "demographics", "formalizability": "full", "logic": "all", "conditions": [cond],
         "remainder_logic": None, "not_formalized_reason": None, "patient_question_de": None, "confidence": "high",
+        "review_status": "unreviewed",
     }
 
 
@@ -140,7 +141,8 @@ def structure_trial(client: anthropic.Anthropic, trial: dict, effort: str) -> di
         return {"nct_id": trial["nct_id"], "ok": False, "error": "max_tokens", "meta": meta}
 
     text = next(b.text for b in message.content if b.type == "text")
-    llm_criteria, trial_notes, conversion_notes = from_transport(json.loads(text))
+    structured, conversion_notes = from_transport(json.loads(text))
+    llm_criteria = structured["criteria"]
     criteria = registry_criteria(trial, llm_criteria) + llm_criteria
     rule_set = {
         "schema_version": SCHEMA_VERSION,
@@ -149,10 +151,12 @@ def structure_trial(client: anthropic.Anthropic, trial: dict, effort: str) -> di
         "generator": {
             "model": message.model,
             "effort": effort,
+            "prompt_version": PROMPT_VERSION,
             "generated_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
         },
+        "cohorts": structured["cohorts"],
         "criteria": criteria,
-        "trial_notes": trial_notes,
+        "trial_notes": structured["trial_notes"],
     }
     issues = conversion_notes + validate_rule_set(rule_set)
     return {"nct_id": trial["nct_id"], "ok": True, "rule_set": rule_set, "validation_issues": issues, "meta": meta}

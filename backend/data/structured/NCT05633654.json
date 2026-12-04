@@ -122,7 +122,8 @@
             "variant": null,
             "comparator": "le",
             "value": 10,
-            "unit": "%"
+            "unit": "%",
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -133,7 +134,8 @@
             "variant": null,
             "comparator": "le",
             "value": 10,
-            "unit": "%"
+            "unit": "%",
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -144,7 +146,8 @@
             "variant": null,
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           }
         ],
         "remainder_logic": null,
@@ -457,7 +460,8 @@
             "variant": "germline",
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           },
           {
             "kind": "biomarker",
@@ -468,7 +472,8 @@
             "variant": "germline",
             "comparator": null,
             "value": null,
-            "unit": null
+            "unit": null,
+            "value_high": null
           }
         ],
         "remainder_logic": null,

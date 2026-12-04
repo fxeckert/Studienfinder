@@ -467,7 +467,7 @@ class Evaluator:
                 return CondResult(TV.UNKNOWN, f"{label}: Messwert fehlt", f"Messwert {c['marker']}")
             if (term.normalize_unit(b.get("unit")) or "") != (term.normalize_unit(c.get("unit")) or ""):
                 return CondResult(TV.UNKNOWN, f"{label}: Einheit {b.get('unit')} ≠ {c.get('unit')}", f"Messwert {c['marker']} ({c.get('unit')})")
-            ok = compare(c["comparator"], b["value"], c["value"], None)
+            ok = compare(c["comparator"], b["value"], c["value"], c.get("value_high"))
             return CondResult(TV.TRUE if ok else TV.FALSE, f"{label}: {b['value']:g} {b.get('unit') or ''}, gefordert {fmt_threshold(c)}")
         return CondResult(TV.TRUE, f"{label}: {b['result']}{' (' + b['variant'] + ')' if b.get('variant') else ''}")
 
@@ -860,8 +860,12 @@ def match_trial(profile: dict, trial: dict, rule_set: dict, ref_date: dt.date, d
     chosen_cohort = None
     selected = common
     if cohorts:
-        def badness(rs: list[CriterionResult]) -> tuple[int, int]:
-            return (sum(r.met is TV.FALSE for r in rs), sum(r.met is TV.UNKNOWN for r in rs))
+        def badness(rs: list[CriterionResult]) -> tuple[int, int, int]:
+            # Zuerst zählt, ob die Diagnose-Regel der Kohorte im Kern verneint ist. Sonst gewinnt eine Kohorte mit
+            # falscher Grunderkrankung, nur weil ihr ungeprüftes „nein“ zu „offen“ herabgestuft wurde.
+            refuted = sum(1 for r in rs if r.criterion["type"] == "inclusion"
+                          and r.criterion["category"] == "primary_diagnosis" and r.core is TV.FALSE)
+            return (refuted, sum(r.met is TV.FALSE for r in rs), sum(r.met is TV.UNKNOWN for r in rs))
 
         def defines_disease(rs: list[CriterionResult]) -> bool:
             return any(r.criterion["type"] == "inclusion" and r.criterion["category"] == "primary_diagnosis" for r in rs)
