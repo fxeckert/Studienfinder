@@ -252,10 +252,9 @@
       ? E4   Schwere psychische Erkrankung oder Demenz                    „Dementia“: laut Profil ausgeschlossen
 
 [möglicherweise passend] NCT06617884 – Home-based Gait and Balance Training in Patients With Movement Disorders
-    Beste passende Kohorte: Parkinson patients on medication
-    Sie erfüllen 1 von 11 Kriterien
-    Klärt das Studienzentrum (10): Diagnose Kleinhirn-Ataxie oder idiopathisches Parkinson-Syndrom; Zu Hause vier Meter ungehindert gehbar; Keine anderen Erkrankungen, die die Motorik beeinträchtigen …
-    Selbstauskunft (7 Fragen), z. B.: Gibt es bei Ihnen zu Hause eine Strecke von vier Metern, die Sie ungehindert gehen können?
+    Sie erfüllen 1 von 10 Kriterien
+    Klärt das Studienzentrum (9): Diagnose Kleinhirn-Ataxie oder idiopathisches Parkinson-Syndrom; Zu Hause vier Meter ungehindert gehbar; Keine anderen Erkrankungen, die die Motorik beeinträchtigen …
+    Selbstauskunft (6 Fragen), z. B.: Gibt es bei Ihnen zu Hause eine Strecke von vier Metern, die Sie ungehindert gehen können?
     Nächstes rekrutierendes Zentrum: Universitätsklinikum Düsseldorf, Institut für Klinische Neurowissenschaften und Medizinische Psychologie (Düsseldorf), ca. 486 km
       ✓ S1   Alter 18–75 Jahre                                            Alter 58 Jahre, gefordert 18–75 Jahre
       ? I1   Diagnose Kleinhirn-Ataxie oder idiopathisches Parkinson-Synd „Cerebellar ataxia“ ohne Codierung – nicht automatisch prüfbar; „Idiopathic Parkinson's disease“: nicht im Pro (angenommen)
@@ -267,7 +266,6 @@
       ? E5   Kein schlechter Allgemeinzustand                             requires_clinical_assessment
       ? E6   Kein erhöhtes Sturzrisiko (z. B. mindestens ein Sturz pro Wo requires_clinical_assessment
       ? E7   Einwilligungsfähigkeit erforderlich, keine gesetzliche Betre consent_or_willingness
-      ? E8   Parkinson-Patienten: Messung muss in der On-Phase möglich se protocol_procedure_or_logistics
 
 (22 weitere Studien ausgeblendet: 5× Grunderkrankung passt nicht, 17× anderer Krankheitsbereich laut Register)
 ```

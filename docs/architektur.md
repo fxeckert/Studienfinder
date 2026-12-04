@@ -277,7 +277,7 @@ Referenzimplementierung: `backend/studienfinder/matching/engine.py`. Reine Funkt
 
 | Risiko | Gegenmaßnahme |
 |---|---|
-| Fehler in der Matching-Engine (wirken wie LLM-Fehler) | Konformitäts-Testsuite Python ↔ Swift, jede gefundene Fehlentscheidung wird ein Testfall (Stufe 1 fand sieben solche Fälle) |
+| Fehler in der Matching-Engine (wirken wie LLM-Fehler) | Konformitäts-Testsuite Python ↔ Swift, jede gefundene Fehlentscheidung wird ein Testfall (Stufe 1 fand zehn solche Fälle) |
 | LLM-Fehlinterpretation führt zu falschem Ausschluss | konservative Prompt-Regeln, `partial`/`none` statt erfundener Struktur, Qualitätsmetriken, Review-Warteschlange; App zeigt „nicht passend“ immer mit Begründung und Originaltext |
 | Halluzinierte Codes | amtliche Kataloge im Backend prüfen; ICD-10 hat Vorrang vor SNOMED, solange keine Hierarchie vorliegt |
 | CTIS-Schnittstelle ändert sich oder wird gesperrt | eigener Adapter, Contract-Tests, CT.gov bleibt tragfähige Basis |

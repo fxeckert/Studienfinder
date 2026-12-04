@@ -20,7 +20,6 @@ import statistics
 from .. import store
 from ..config import EVAL_DIR, STRUCTURED_DIR
 from ..sample import load_sample
-from ..structuring.structurer import cost_usd
 from ..terminology import LOINC_TO_ANALYTE
 
 BULLET_RE = re.compile(r"^\s*(?:[*\-•]|\d{1,2}[.)]|[a-z][.)]|\([a-z0-9]{1,3}\))\s+(.*)$", re.IGNORECASE)
@@ -127,12 +126,11 @@ def run_evaluation() -> dict:
                 kinds[cond["kind"]] += 1
                 for code in cond.get("codes", []):
                     code_systems[code["system"]] += 1
-                if cond["kind"] == "observation":
-                    if cond.get("loinc"):
-                        code_systems["LOINC"] += 1
-                        mapped = LOINC_TO_ANALYTE.get(cond["loinc"])
-                        if mapped and mapped != cond["analyte"]:
-                            loinc_mismatch.append((nct, cond["loinc"], f"{cond['analyte']}≠{mapped}"))
+                if cond["kind"] == "observation" and cond.get("loinc"):
+                    code_systems["LOINC"] += 1
+                    mapped = LOINC_TO_ANALYTE.get(cond["loinc"])
+                    if mapped and mapped != cond["analyte"]:
+                        loinc_mismatch.append((nct, cond["loinc"], f"{cond['analyte']}≠{mapped}"))
                 if cond["kind"] == "therapy":
                     code_systems["ATC"] += len(cond.get("atc_codes", []))
                 if cond["kind"] == "condition" and not cond.get("codes"):

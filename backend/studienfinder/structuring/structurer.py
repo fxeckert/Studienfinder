@@ -21,7 +21,13 @@ import anthropic
 from dotenv import load_dotenv
 
 from ..config import BACKEND_DIR, STRUCTURED_DIR
-from ..rules_schema import SCHEMA_VERSION, from_transport, llm_transport_schema, validate_rule_set, write_schema_file
+from ..rules_schema import (
+    SCHEMA_VERSION,
+    from_transport,
+    llm_transport_schema,
+    validate_rule_set,
+    write_schema_file,
+)
 from ..sample import load_sample
 from .prompt import SYSTEM_PROMPT, build_user_message
 
@@ -42,7 +48,7 @@ def _client() -> anthropic.Anthropic:
     load_dotenv(BACKEND_DIR / ".env", override=False)
     try:
         return anthropic.Anthropic(max_retries=4)
-    except Exception as e:  # SDK findet keinerlei Zugangsdaten
+    except Exception as e:  # noqa: BLE001 – SDK findet keinerlei Zugangsdaten (Fehlertyp je nach Version)
         print(
             f"Keine Zugangsdaten für die Claude API gefunden ({e}).\n"
             "Entweder einmalig `ant auth login` ausführen (Browser-Anmeldung an der Claude Console)\n"
@@ -143,7 +149,7 @@ def structure_trial(client: anthropic.Anthropic, trial: dict, effort: str) -> di
         "generator": {
             "model": message.model,
             "effort": effort,
-            "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "generated_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
         },
         "criteria": criteria,
         "trial_notes": trial_notes,

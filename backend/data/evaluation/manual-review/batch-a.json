@@ -1,0 +1,129 @@
+{
+  "reviewer": "batch-a",
+  "trials": [
+    {
+      "nct_id": "NCT06877143",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "G12.2 und ORPHA:803 korrekt. G12.2 umfasst auch PLS/PMA, partial/and fängt das ab (offen statt fälschlich erfüllt)."},
+        {"id": "I2", "verdict": "correct", "error_types": [], "note": "Abgeleitete Progressionsrate als score OTHER mit Formel im Label, Schwelle ≥ 0,33 richtig."},
+        {"id": "I3", "verdict": "minor", "error_types": ["wrong_kind_or_field"], "note": "PEG ist ein Zustand (z. B. Z93.1 Vorhandensein eines Gastrostomas), keine Therapie. therapy_class other ohne Wirkstoff ist nie prüfbar, das Ergebnis bleibt also immer offen; der Selbstauskunftstext ist korrekt gepolt."},
+        {"id": "I4", "verdict": "correct", "error_types": [], "note": "any aus „Riluzol seit ≥ 4 Wochen“ und „kein Riluzol“ ist sinnvoll. Rest-and macht den Zweig ohne Riluzol unnötig offen, lässt sich im Schema aber nicht trennen."},
+        {"id": "I5", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E1", "verdict": "correct", "error_types": [], "note": "Prüfpräparat in den letzten 4 Wochen ist hinreichend, Rest-or richtig."},
+        {"id": "E2", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E4", "verdict": "correct", "error_types": [], "note": "F00-F03 für Demenz korrekt; psychiatrische Erkrankung über Rest-or abgedeckt."}
+      ],
+      "trial_comment": "Insgesamt sauber. Einziger Fehler: PEG als Therapie statt als Zustand."
+    },
+    {
+      "nct_id": "NCT06617884",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "G20 korrekt. Zerebelläre Ataxie ist uncodiert (erlaubt) und bleibt deshalb offen."},
+        {"id": "I2", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E1", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E2", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": "F10.2 passend. Drogenabhängigkeit ist uncodiert und führt höchstens zu offen."},
+        {"id": "E4", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E5", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E6", "verdict": "correct", "error_types": [], "note": "Frage deckt den prüfbaren Teil ab (≥ 1 Sturz pro Woche), Polung richtig."},
+        {"id": "E7", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E8", "verdict": "minor", "error_types": ["wrong_cohort"], "note": "„PD-Patienten mit Medikation“ ist eine bedingte Anwendbarkeit, keine Kohorte/kein Arm. Als einzige Kohorte wird sie für alle Patienten gewählt. Hier folgenlos, weil das Kriterium none ist; die Frage ist umständlich, aber richtig gepolt."}
+      ],
+      "trial_comment": "Fast nur vage Kriterien, korrekt als none mit passenden Fragen. Kleine Unsauberkeit bei der Kohorte."
+    },
+    {
+      "nct_id": "NCT06667076",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "C34 + advanced, Rest-and für „nicht kurativ“ richtig. ICD-O-3-Morphologie für NSCLC (z. B. 8046/3) fehlt; ein SCLC-Patient landet dadurch bei offen statt nicht erfüllt."},
+        {"id": "I2", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I3", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I4", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I5", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E1", "verdict": "minor", "error_types": ["wrong_remainder_logic"], "note": "Aktive ILD/Strahlenpneumonitis reicht für den Ausschluss. Der ungeprüfte Teil (Einzelfallprüfung bei früherer Pneumonitis, weitere ILD-Formen über „including“) ist eine weitere Alternative, also wäre or richtig. Mit and wird aktive ILD (J84) nur offen statt ausgeschlossen. J84 und J70.0 sind korrekt."},
+        {"id": "E2", "verdict": "major", "error_types": ["wrong_remainder_logic"], "note": "therapy_class surgery deckt jede OP ab, auch die ausdrücklich ausgenommene Portanlage oder Tumorbiopsie. Rest-or erklärt diesen Kern für hinreichend, sodass z. B. ein Port vor 2 Wochen fälschlich ausschließt. „Major“ bzw. die Ausnahmen sind eine zusätzliche Anforderung. Die aktuelle Engine-Label-Heuristik entschärft das derzeit zu offen."},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E4", "verdict": "correct", "error_types": [], "note": "Prüfpräparat jemals als notwendiger Kern mit Rest-and ist vertretbar. Der Zweig „aktuell in Studie ohne Prüfpräparat“ ist nicht abgedeckt, aber selten."},
+        {"id": "E5", "verdict": "correct", "error_types": [], "note": "C00-C97 mit Rest-and (Einfluss auf Endpunkte) richtig."}
+      ],
+      "trial_comment": "Gute Codes. Schwachstelle sind Rest-Logik und OP-Klasse: E2 schließt Patienten mit ausgenommenen Kleineingriffen fälschlich aus."
+    },
+    {
+      "nct_id": "NCT06142760",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "C53 korrekt; seltene Histologien werden über E3 ausgeschlossen."},
+        {"id": "I2", "verdict": "correct", "error_types": [], "note": "FIGO-Unterstadien IB1–3 und IIA1–2 sinnvoll ergänzt."},
+        {"id": "I3", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I4", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I5", "verdict": "correct", "error_types": [], "note": "Verfeinert das Registerhöchstalter auf 80 Jahre, zu Recht extrahiert."},
+        {"id": "I6", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E1", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E2", "verdict": "correct", "error_types": [], "note": "Uncodiert (z. B. C77.2 oder FIGO IIIC2 wäre möglich), bleibt deshalb nur offen."},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": "8041/3 und 8720/3 korrekt, Rest-or für „other rare cancers“ richtig."},
+        {"id": "E4", "verdict": "major", "error_types": ["wrong_kind_or_field", "overclaimed_full"], "note": "setting ist für den Behandlungskontext gedacht (adjuvant/metastatisch), nicht für die Körperregion. Die Beschränkung auf das Becken ist damit strukturell nicht erfasst, trotzdem steht full. Folge: Bestrahlung anderswo (z. B. Brust) schließt aus, oder bei strenger Auswertung von setting greift eine Beckenbestrahlung nie. Richtig wäre partial/and. Die Engine-Heuristik entschärft das derzeit zu offen."},
+        {"id": "E5", "verdict": "major", "error_types": ["overclaimed_full", "wrong_kind_or_field"], "note": "surgery/prior ohne Spezifik heißt strukturell „jede frühere OP“, und das als full. Konisation, Kaiserschnitt oder Appendektomie würden fälschlich ausschließen. Besser als Zustand (Z90.7) oder partial/and. Die Engine-Heuristik entschärft das derzeit zu offen."},
+        {"id": "E6", "verdict": "correct", "error_types": [], "note": "setting neoadjuvant ist spezifikationsgemäß. Hinweis: Die Engine wertet setting nicht aus, eine frühere Chemo anderer Indikation würde also ausschließen."},
+        {"id": "E7", "verdict": "correct", "error_types": [], "note": "Z95.0 korrekt, Rest-or richtig."},
+        {"id": "E8", "verdict": "correct", "error_types": [], "note": "F40.2 ist der zutreffende (wenn auch breite) Code für Klaustrophobie."},
+        {"id": "E9", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E10", "verdict": "correct", "error_types": [], "note": "Logik richtig. Ohne Code (C00-C97 wäre möglich) ist das Kriterium aber immer offen."},
+        {"id": "E11", "verdict": "minor", "error_types": ["bad_patient_question"], "note": "Der Frage fehlt die Einschränkung „die das Ergebnis beeinflussen könnte“. „Ja“ bedeutet daher nicht sicher, dass der Ausschluss greift (z. B. bei einem Beobachtungsregister)."}
+      ],
+      "trial_comment": "Prozeduren (Beckenbestrahlung, Hysterektomie) als generische Therapieklasse mit full: im Feldinhalt fälschlich ausschließend. setting wird als Körperregion missbraucht."
+    },
+    {
+      "nct_id": "NCT06429176",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "E84, ORPHA:586 und CFTR-Variante korrekt; Rest-and für den Laborbefund richtig."},
+        {"id": "I2", "verdict": "correct", "error_types": [], "note": "LOINC 39156-5 korrekt."},
+        {"id": "I3", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I4", "verdict": "correct", "error_types": [], "note": "Frage richtig gepolt."},
+        {"id": "E1", "verdict": "correct", "error_types": [], "note": "ATC R07AX02/30/31/32 korrekt. Über den Einzelwirkstoff tezacaftor wird auch Alyftrek getroffen, das im Text nicht genannt ist (klinisch vermutlich gewollt)."},
+        {"id": "E2", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E3", "verdict": "correct", "error_types": [], "note": "Kern „systemische Steroide im letzten Monat“ hinreichend, die übrigen Alternativen gehen über Rest-or und Frage."},
+        {"id": "E4", "verdict": "correct", "error_types": [], "note": "Als Anforderung formulierter Ausschluss, Frage korrekt gepolt (Änderung = Ausschluss)."},
+        {"id": "E5", "verdict": "correct", "error_types": [], "note": "J00-J06 und J20-J22 korrekt, Rest-or deckt Pneumonie und Therapieänderungen ab."},
+        {"id": "E6", "verdict": "correct", "error_types": [], "note": "R04.2 innerhalb von 6 Monaten als notwendiger Kern, Rest-and richtig."},
+        {"id": "E7", "verdict": "correct", "error_types": [], "note": "K74 und K76.6 korrekt. Rest-and macht dokumentierte portale Hypertonie nur offen (konservativ)."},
+        {"id": "E8", "verdict": "minor", "error_types": ["wrong_code"], "note": "Z94 umfasst auch Gewebe (Haut, Knochen, Hornhaut Z94.5–Z94.7) und ist für „Organtransplantation“ zu breit, trotzdem steht full. Präziser wären Z94.0–Z94.4 und Z94.8."},
+        {"id": "E9", "verdict": "correct", "error_types": [], "note": "U07.1 passt zu „documented“."},
+        {"id": "I5", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I6", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I7", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I8", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "I9", "verdict": "minor", "error_types": ["missing_condition"], "note": "Die Mindestdauer (≥ 3 Monate bzw. 1 Monat) wäre über timing current + more_than_ago formalisierbar. Zudem trifft der Einzelwirkstoffabgleich (ivacaftor/tezacaftor) auch Kalydeco oder Symkevi. Wegen Rest-and folgt daraus nur offen."},
+        {"id": "E10", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E11", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E12", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E13", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E14", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E15", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E16", "verdict": "correct", "error_types": [], "note": ""},
+        {"id": "E17", "verdict": "minor", "error_types": ["wrong_code"], "note": "Wie E8: Z94 ist zu breit (schließt Gewebetransplantate ein)."},
+        {"id": "E18", "verdict": "correct", "error_types": [], "note": ""}
+      ],
+      "trial_comment": "Kohortenaufteilung (1–3 vs. 4) sauber und konsistent, Codes durchweg korrekt. Kleine Ungenauigkeiten bei Z94 und der Dauer in I9."
+    },
+    {
+      "nct_id": "NCT04108936",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "C78.6 hinreichend, Verdacht als Rest-or richtig; Frage korrekt gepolt."}
+      ],
+      "trial_comment": "„<18 years“ ist durch S1 abgedeckt."
+    },
+    {
+      "nct_id": "NCT06302777",
+      "missed_bullets": [],
+      "criteria": [
+        {"id": "I1", "verdict": "correct", "error_types": [], "note": "Prozedurales Kriterium, none vertretbar."}
+      ],
+      "trial_comment": "Leerer Ausschlussabschnitt korrekt ignoriert."
+    }
+  ]
+}

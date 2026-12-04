@@ -207,9 +207,7 @@ def disease_code_match(crit_codes: list[dict], prof_codes: list[dict]) -> TV | N
     axis: TV | None = None
     if not has_disease_axis:
         axis = TV.TRUE  # Kriterium schränkt nur die Histologie ein
-    elif c_orpha and p_orpha and set(map(_orpha, c_orpha)) & set(map(_orpha, p_orpha)):
-        axis = TV.TRUE
-    elif c_snomed & p_snomed:
+    elif c_orpha and p_orpha and set(map(_orpha, c_orpha)) & set(map(_orpha, p_orpha)) or c_snomed & p_snomed:
         axis = TV.TRUE
     elif c_icd and p_icd:
         axis = TV.TRUE if any(icd_matches(c, p) for c in c_icd for p in p_icd) else TV.FALSE
@@ -498,6 +496,13 @@ class Evaluator:
                 continue
             if c.get("outcome") not in (None, "any") and t.get("outcome") != c["outcome"]:
                 continue
+            want = setting_groups(c.get("setting"))
+            if want:
+                have = setting_groups(t.get("setting"))
+                if have and not (have & want):
+                    continue  # z. B. adjuvante Chemo zählt nicht als Linie „im metastasierten Stadium“
+                if not have:
+                    hit = TV.UNKNOWN if hit is TV.TRUE else hit
             (matching if hit is TV.TRUE else maybe).append(t)
         # maybe: gleiche Therapieklasse, aber nicht sicher die gemeinte (andere Wirkstoffe der Klasse oder
         # Eingriff ohne Codes, z. B. „Magenbypass“ vs. Brust-OP) – ergibt höchstens „unbekannt“
@@ -596,14 +601,31 @@ class Evaluator:
         return CondResult(TV.UNKNOWN, f"{names[status]}: keine Angabe", names[status])
 
 
+_SETTING_ADVANCED = ("metasta", "advanced", "unresectable", "inoperable", "recurren", "relapse", "palliativ", "refractory")
+_SETTING_EARLY = ("adjuvant", "neoadjuvant", "perioperativ", "curative", "early", "localized", "kurativ")
+
+
+def setting_groups(text: str | None) -> set[str]:
+    """Behandlungs-Setting grob: „advanced“ (metastasiert, lokal fortgeschritten, palliativ) oder „early“
+    (neo-/adjuvant, kurativ). Andere Angaben (Applikationsweg, Körperregion) werden ignoriert."""
+    t = (text or "").lower()
+    out = set()
+    if any(k in t for k in _SETTING_ADVANCED):
+        out.add("advanced")
+    if any(k in t for k in _SETTING_EARLY):
+        out.add("early")
+    return out
+
+
 PROCEDURE_CLASSES = {"surgery", "radiotherapy"}
 _GENERIC_PROCEDURE_RE = re.compile(
-    r"^\s*(any\s+|prior\s+|previous\s+|recent\s+)?(major\s+)?(surgery|surgical procedure|operation|radiotherapy|"
+    r"^\s*(any\s+|prior\s+|previous\s+|recent\s+)?(surgery|surgical procedure|operation|radiotherapy|"
     r"radiation( therapy)?|irradiation)\s*$", re.IGNORECASE)
 
 
 def _generic_procedure(label: str) -> bool:
-    """„Major surgery“, „Radiotherapy“ – ohne Organ/Art; dann zählt jede OP bzw. Bestrahlung."""
+    """„Surgery“, „Radiotherapy“ – ohne Organ/Art/Größe; dann zählt jede OP bzw. Bestrahlung.
+    „Major surgery“ zählt nicht: ob eine OP „groß“ war, steht nicht im Profil."""
     return bool(_GENERIC_PROCEDURE_RE.match(label or ""))
 
 
@@ -791,6 +813,10 @@ def match_trial(profile: dict, trial: dict, rule_set: dict, ref_date: dt.date) -
             # Legen nur die Kohorten die Grunderkrankung fest, zählen auch nur solche Kohorten. Sonst gewinnt eine
             # „Kohorte“, die bloß eine Altersgrenze ändert (z. B. „All cohorts except 2f“), und die Studie wirkt passend.
             candidates = {k: v for k, v in cohorts.items() if defines_disease(v)} or cohorts
+        elif len(cohorts) == 1:
+            # Nur eine benannte Teilkohorte („nur Stage 1: messbare Erkrankung“): Patienten können auch zum
+            # nicht benannten Rest gehören – dann gelten nur die gemeinsamen Kriterien.
+            candidates = {**cohorts, None: []}
         chosen_cohort, cohort_results = min(candidates.items(), key=lambda kv: badness(kv[1]))
         selected = common + cohort_results
 

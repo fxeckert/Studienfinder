@@ -17,8 +17,9 @@ import hashlib
 import json
 import re
 import time
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 import httpx
 
@@ -67,7 +68,7 @@ def fetch_pages(out_dir: Path | None = None, pause_s: float = 0.5) -> Path:
     meta = {
         "source": CTGOV_API,
         "params": SEARCH_PARAMS,
-        "fetched_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "fetched_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
         "total_count": total,
         "pages": page,
     }

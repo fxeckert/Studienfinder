@@ -95,10 +95,9 @@
     Nächstes rekrutierendes Zentrum: Ulm Universita, Department of Neurology (Ulm), ca. 121 km
 
 [möglicherweise passend] NCT06617884 – Home-based Gait and Balance Training in Patients With Movement Disorders
-    Beste passende Kohorte: Parkinson patients on medication
-    Sie erfüllen 1 von 11 Kriterien
-    Klärt das Studienzentrum (10): Diagnose Kleinhirn-Ataxie oder idiopathisches Parkinson-Syndrom; Zu Hause vier Meter ungehindert gehbar; Keine anderen Erkrankungen, die die Motorik beeinträchtigen …
-    Selbstauskunft (7 Fragen), z. B.: Gibt es bei Ihnen zu Hause eine Strecke von vier Metern, die Sie ungehindert gehen können?
+    Sie erfüllen 1 von 10 Kriterien
+    Klärt das Studienzentrum (9): Diagnose Kleinhirn-Ataxie oder idiopathisches Parkinson-Syndrom; Zu Hause vier Meter ungehindert gehbar; Keine anderen Erkrankungen, die die Motorik beeinträchtigen …
+    Selbstauskunft (6 Fragen), z. B.: Gibt es bei Ihnen zu Hause eine Strecke von vier Metern, die Sie ungehindert gehen können?
     Nächstes rekrutierendes Zentrum: Universitätsklinikum Düsseldorf, Institut für Klinische Neurowissenschaften und Medizinische Psychologie (Düsseldorf), ca. 486 km
 
 (22 weitere Studien ausgeblendet: 5× Grunderkrankung passt nicht, 17× anderer Krankheitsbereich laut Register)
