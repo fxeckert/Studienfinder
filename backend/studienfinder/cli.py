@@ -8,14 +8,17 @@
     uv run studienfinder evaluate          # automatische Qualitätsmetriken der Strukturierung
     uv run studienfinder match             # Matching-Demo mit fiktiven Testpatienten
     uv run studienfinder migrate           # Regelpakete und Testprofile auf das aktuelle Format heben
+    uv run studienfinder publish           # signiertes Release (Manifest, Pakete, NOTICE) erzeugen
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
 import collections
 import json
 import sys
+from pathlib import Path
 
 
 def cmd_ingest(args: argparse.Namespace) -> None:
@@ -120,6 +123,21 @@ def cmd_migrate(args: argparse.Namespace) -> None:
         f.write_text(json.dumps(p, ensure_ascii=False, indent=2) + "\n")
 
 
+def cmd_publish(args: argparse.Namespace) -> None:
+    from pathlib import Path
+
+    from .publish import DEV_KEY_PATH, build_release, key_id, load_or_create_dev_key, public_key_raw
+
+    key = load_or_create_dev_key(Path(args.key) if args.key else DEV_KEY_PATH)
+    res = build_release(Path(args.out), key, shards=args.shards)
+    m = res["manifest"]
+    print(f"Release {m['sequence']} → {args.out}: {m['trial_count']} Studien in {len(m['packs'])} Paketen, "
+          f"{m['places']['count']} Orte, gültig bis {m['expires_at']}")
+    print(f"Schlüssel {key_id(key)}; öffentlicher Schlüssel (Base64): {base64.b64encode(public_key_raw(key)).decode()}")
+    for p in res["problems"]:
+        print("  nicht veröffentlicht:", p)
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="studienfinder", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -148,6 +166,12 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--patient", nargs="*", help="nur diese Profil-IDs")
     p.add_argument("--verbose", "-v", action="store_true", help="alle Kriterien je Studie zeigen")
     p.set_defaults(func=cmd_match)
+
+    p = sub.add_parser("publish", help="signiertes Release erzeugen")
+    p.add_argument("--out", default=str(Path(__file__).resolve().parent.parent / "dist" / "release"))
+    p.add_argument("--key", default=None, help="PEM-Datei des privaten Ed25519-Schlüssels (Standard: Entwicklungsschlüssel)")
+    p.add_argument("--shards", type=int, default=16)
+    p.set_defaults(func=cmd_publish)
 
     p = sub.add_parser("migrate", help="Regelpakete/Testprofile auf das aktuelle Format heben")
     p.set_defaults(func=cmd_migrate)

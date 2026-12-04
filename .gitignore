@@ -19,3 +19,7 @@ backend/data/trials.jsonl
 .DS_Store
 xcuserdata/
 DerivedData/
+
+# Signierschlüssel und Releases
+backend/secrets/
+backend/dist/
