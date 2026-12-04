@@ -44,7 +44,7 @@ def source_bullets(text: str) -> list[str]:
             continue
         bullets.append(body)
     if not bullets:  # Fließtext ohne Spiegelstriche
-        bullets = [l.strip() for l in text.splitlines() if l.strip() and not HEADING_RE.search(l)]
+        bullets = [ln.strip() for ln in text.splitlines() if ln.strip() and not HEADING_RE.search(ln)]
     return bullets
 
 
@@ -107,7 +107,7 @@ def run_evaluation() -> dict:
         src = trial["eligibility"]["criteria_text"]
         src_norm = _norm(src)
         fids = [fidelity(c["original_text"], src_norm) for c in crits]
-        for c, fi in zip(crits, fids):
+        for c, fi in zip(crits, fids, strict=True):
             if fi < 0.9:
                 low_fidelity.append((nct, c["id"], round(fi, 2)))
         bullets = source_bullets(src)
@@ -199,7 +199,7 @@ def cost_projection(per_trial: list[dict]) -> dict:
     outs = [t["output_tokens"] for t in per_trial]
     mx, my = statistics.fmean(xs), statistics.fmean(ys)
     sxx = sum((x - mx) ** 2 for x in xs)
-    b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx if sxx else 0.0
+    b = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / sxx if sxx else 0.0
     a = my - b * mx
     con = store.connect()
     pop_all = store.load_trials(con)
