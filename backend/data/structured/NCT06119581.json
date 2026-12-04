@@ -1,0 +1,664 @@
+{
+  "nct_id": "NCT06119581",
+  "ok": true,
+  "rule_set": {
+    "schema_version": "0.1.0",
+    "nct_id": "NCT06119581",
+    "criteria_hash": "de82925720d61106",
+    "generator": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "generated_at": "2026-12-04T20:02:04+00:00"
+    },
+    "criteria": [
+      {
+        "id": "S1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Registry: age limits",
+        "summary_de": "Mindestalter 18 Jahre",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "ge",
+            "value": 18.0,
+            "value_high": null,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Histologically or cytologically confirmed NSCLC with Stage IIIB-IIIC or Stage IV disease, not suitable for curative intent radical surgery or radiation therapy.",
+        "summary_de": "Nicht-kleinzelliger Lungenkrebs Stadium IIIB–IV, nicht heilbar operier- oder bestrahlbar",
+        "category": "primary_diagnosis",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Non-small cell lung cancer",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C34",
+                "display": "Malignant neoplasm of bronchus and lung"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "stage",
+            "negated": false,
+            "label": "NSCLC stage IIIB-IIIC or IV",
+            "system": "UICC_AJCC",
+            "values": [
+              "IIIB",
+              "IIIC",
+              "IV",
+              "IVA",
+              "IVB"
+            ]
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Wurde Ihnen gesagt, dass eine heilende Operation oder Bestrahlung bei Ihnen nicht möglich ist?",
+        "confidence": "high"
+      },
+      {
+        "id": "I2",
+        "type": "inclusion",
+        "cohort": "Part B",
+        "original_text": "Part B and Safety Lead-In Part B: the histology of the tumor must be predominantly non-squamous (in line with pemetrexed label).",
+        "summary_de": "Überwiegend nicht-plattenepithelialer Tumor (Teil B)",
+        "category": "primary_diagnosis",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Non-small cell lung cancer, predominantly non-squamous histology",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C34",
+                "display": "Malignant neoplasm of bronchus and lung"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I3",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Must have disease with evidence of KRAS G12C mutation.",
+        "summary_de": "Nachgewiesene KRAS-G12C-Mutation im Tumor",
+        "category": "biomarker",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "KRAS G12C mutation",
+            "marker": "KRAS",
+            "result": "mutated",
+            "variant": "G12C",
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I4",
+        "type": "inclusion",
+        "cohort": "Part A",
+        "original_text": "Part A: Greater than or equal to (≥)50 percent (%).",
+        "summary_de": "PD-L1-Expression mindestens 50 % (Teil A)",
+        "category": "biomarker",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "PD-L1 expression >= 50%",
+            "marker": "PD-L1",
+            "result": "high",
+            "variant": null,
+            "comparator": "ge",
+            "value": 50,
+            "unit": "%"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I5",
+        "type": "inclusion",
+        "cohort": "Part B",
+        "original_text": "Part B: 0% to 100%.",
+        "summary_de": "Bekannter PD-L1-Wert, beliebige Höhe (Teil B)",
+        "category": "biomarker",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "Known PD-L1 expression (0-100%)",
+            "marker": "PD-L1",
+            "result": "other",
+            "variant": null,
+            "comparator": "between",
+            "value": 0,
+            "unit": "%"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I6",
+        "type": "inclusion",
+        "cohort": "Part C",
+        "original_text": "Part C: <50%.",
+        "summary_de": "PD-L1-Expression unter 50 % (Teil C)",
+        "category": "biomarker",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "PD-L1 expression < 50%",
+            "marker": "PD-L1",
+            "result": "other",
+            "variant": null,
+            "comparator": "lt",
+            "value": 50,
+            "unit": "%"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I7",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Must have measurable disease per RECIST v1.1.",
+        "summary_de": "Messbare Tumorerkrankung nach RECIST 1.1",
+        "category": "disease_stage_status",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Measurable disease per RECIST v1.1",
+            "status": "measurable_disease"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I8",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Must have an ECOG performance status of 0 or 1.",
+        "summary_de": "ECOG-Leistungsstatus 0 oder 1",
+        "category": "performance_functional_status",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "score",
+            "negated": false,
+            "label": "ECOG performance status 0-1",
+            "scale": "ECOG",
+            "comparator": "le",
+            "value": 1,
+            "value_high": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I9",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Estimated life expectancy ≥12 weeks.",
+        "summary_de": "Lebenserwartung mindestens 12 Wochen",
+        "category": "other",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I10",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Ability to swallow capsules.",
+        "summary_de": "Kapseln schlucken können",
+        "category": "other",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "other",
+        "patient_question_de": "Können Sie Kapseln schlucken?",
+        "confidence": "high"
+      },
+      {
+        "id": "I11",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Must have adequate laboratory parameters.",
+        "summary_de": "Ausreichende Laborwerte",
+        "category": "laboratory",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I12",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Contraceptive use should be consistent with local regulations for those participating in clinical studies.",
+        "summary_de": "Verhütung gemäß lokalen Vorschriften",
+        "category": "reproductive",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "consent_or_willingness",
+        "patient_question_de": "Sind Sie bereit, während der Studie eine sichere Verhütungsmethode anzuwenden?",
+        "confidence": "high"
+      },
+      {
+        "id": "I13",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Have a negative pregnancy test.",
+        "summary_de": "Frauen im gebärfähigen Alter: negativer Schwangerschaftstest",
+        "category": "reproductive",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "reproductive_status",
+            "negated": true,
+            "status": "pregnant"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "protocol_procedure_or_logistics",
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I14",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Not be breastfeeding during treatment",
+        "summary_de": "Frauen im gebärfähigen Alter: kein Stillen während der Behandlung",
+        "category": "reproductive",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "reproductive_status",
+            "negated": true,
+            "status": "breastfeeding"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "consent_or_willingness",
+        "patient_question_de": "Sind Sie bereit, während der Behandlung nicht zu stillen?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E1",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Have a documented additional validated targetable oncogenic driver mutation or alteration in genes such as epidermal growth factor receptor (EGFR), anaplastic lymphoma kinase (ALK), BRAF (V600E), human epidermal growth factor receptor 2 (HER2), MET (exon 14), ROS1, rearranged during transfection (RET), or neurotrophic tyrosine receptor kinase (NTRK)1/2/3.",
+        "summary_de": "Weitere behandelbare Treibermutation (z. B. EGFR, ALK, ROS1)",
+        "category": "biomarker",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "EGFR targetable alteration",
+            "marker": "EGFR",
+            "result": "mutated",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "ALK rearrangement",
+            "marker": "ALK",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "BRAF V600E mutation",
+            "marker": "BRAF",
+            "result": "mutated",
+            "variant": "V600E",
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "HER2 (ERBB2) targetable alteration",
+            "marker": "ERBB2",
+            "result": "mutated",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "MET exon 14 skipping alteration",
+            "marker": "MET",
+            "result": "mutated",
+            "variant": "exon 14 skipping",
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "ROS1 rearrangement",
+            "marker": "ROS1",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "RET rearrangement",
+            "marker": "RET",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "NTRK1 fusion",
+            "marker": "NTRK1",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "NTRK2 fusion",
+            "marker": "NTRK2",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "NTRK3 fusion",
+            "marker": "NTRK3",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "vague_or_subjective",
+        "patient_question_de": "Wurde bei Ihrem Tumor neben KRAS G12C eine weitere behandelbare Genveränderung festgestellt?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E2",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Have had any of the following prior to randomization: -- Prior systemic therapy (chemotherapy, immunotherapy, targeted therapy, or biological therapy) for advanced or metastatic NSCLC. --- 1 cycle of standard-of-care treatment prior to study enrollment will be allowed for cases where immediate treatment is clinically indicated:",
+        "summary_de": "Vorherige systemische Therapie für fortgeschrittenen Lungenkrebs (max. 1 Zyklus erlaubt)",
+        "category": "prior_therapy",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Prior systemic therapy for advanced or metastatic NSCLC",
+            "therapy_class": "systemic_anticancer_therapy",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": "advanced or metastatic",
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "too_complex",
+        "patient_question_de": "Haben Sie für Ihren fortgeschrittenen Lungenkrebs bereits mehr als einen Zyklus einer systemischen Therapie (z. B. Chemo-, Immun- oder zielgerichtete Therapie) erhalten?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E3",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Have known active central nervous system metastases and/or carcinomatous meningitis.",
+        "summary_de": "Aktive Hirnmetastasen oder Hirnhautbefall durch Krebs",
+        "category": "disease_stage_status",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Central nervous system metastases",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C79.3",
+                "display": "Secondary malignant neoplasm of brain and cerebral meninges"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Carcinomatous meningitis (leptomeningeal carcinomatosis)",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C79.3",
+                "display": "Secondary malignant neoplasm of brain and cerebral meninges"
+              }
+            ],
+            "clinical_status": "any",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "E4",
+        "type": "exclusion",
+        "cohort": "Part B",
+        "original_text": "Have predominantly squamous cell histology for NSCLC",
+        "summary_de": "Überwiegend Plattenepithelkarzinom der Lunge (Teil B)",
+        "category": "primary_diagnosis",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Squamous cell non-small cell lung cancer",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C34",
+                "display": "Malignant neoplasm of bronchus and lung"
+              },
+              {
+                "system": "ICD-O-3-M",
+                "code": "8070/3",
+                "display": "Squamous cell carcinoma, NOS"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E5",
+        "type": "exclusion",
+        "cohort": "Part B",
+        "original_text": "Only for participants with mild to moderate renal insufficiency: Unable to avoid aspirin, ibuprofen, or other nonsteroidal anti-inflammatory drugs (NSAIDs) two days before (5 days for long acting NSAIDs), day of, and two days after administration of pemetrexed",
+        "summary_de": "Bei Nierenschwäche: Schmerzmittel (NSAR) rund um Pemetrexed nicht vermeidbar",
+        "category": "concomitant_medication",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Mild to moderate renal insufficiency",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "consent_or_willingness",
+        "patient_question_de": "Können Sie Aspirin, Ibuprofen oder andere entzündungshemmende Schmerzmittel einige Tage rund um die Pemetrexed-Gabe nicht weglassen?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E6",
+        "type": "exclusion",
+        "cohort": "Part B",
+        "original_text": "Is unable or unwilling to take folic acid or vitamin B12 supplementation.",
+        "summary_de": "Keine Einnahme von Folsäure oder Vitamin B12 möglich (Teil B)",
+        "category": "consent_compliance",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "consent_or_willingness",
+        "patient_question_de": "Sind Sie nicht bereit oder nicht in der Lage, Folsäure oder Vitamin B12 einzunehmen?",
+        "confidence": "high"
+      }
+    ],
+    "trial_notes": "Study has Parts A, B (incl. Safety Lead-In Part B, pemetrexed/platinum) and C; cohort name 'Part B' covers both Part B and Safety Lead-In Part B. PD-L1 thresholds differ per part (A ≥50 %, B any known value, C <50 %); the parent bullet 'Must have known PD-L1 expression' is represented by the per-part sub-criteria. Pregnancy/breastfeeding criteria apply only to women of childbearing potential. Exception in E2 (one cycle of standard-of-care treatment allowed) cannot be checked automatically."
+  },
+  "validation_issues": [
+    "I5: between ohne value_high"
+  ],
+  "meta": {
+    "request_id": "req_011ChhHCe8oRAD1SYcwnKqh5",
+    "model_requested": "claude-opus-5-5",
+    "model_served": "claude-opus-5-5",
+    "fallback_ran": false,
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "duration_s": 91.6,
+    "usage": {
+      "input_tokens": 1153,
+      "output_tokens": 12826,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8884
+    },
+    "cost_usd": 0.2629
+  }
+}

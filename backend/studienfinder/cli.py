@@ -83,9 +83,13 @@ def cmd_structure(args: argparse.Namespace) -> None:
 
 
 def cmd_evaluate(args: argparse.Namespace) -> None:
-    from .evaluation.quality import run_evaluation
+    from .evaluation.quality import run_evaluation, summarize_manual_review
+    from .evaluation.review_sheets import SHEETS_DIR, write_sheets
 
     run_evaluation()
+    summarize_manual_review()
+    n = len(write_sheets())
+    print(f"Prüfbögen für die manuelle Prüfung: {n} unter {SHEETS_DIR}")
 
 
 def cmd_match(args: argparse.Namespace) -> None:

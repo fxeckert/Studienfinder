@@ -1,0 +1,645 @@
+{
+  "nct_id": "NCT07413939",
+  "ok": true,
+  "rule_set": {
+    "schema_version": "0.1.0",
+    "nct_id": "NCT07413939",
+    "criteria_hash": "140259d3074e717d",
+    "generator": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "generated_at": "2026-12-04T20:03:44+00:00"
+    },
+    "criteria": [
+      {
+        "id": "S1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Registry: age limits",
+        "summary_de": "Mindestalter 18 Jahre",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "ge",
+            "value": 18.0,
+            "value_high": null,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Pathologically documented locally advanced inoperable (LAI) or metastatic breast cancer (MBC) with confirmed HER2-positive status by central laboratory.",
+        "summary_de": "HER2-positiver Brustkrebs, lokal fortgeschritten inoperabel oder metastasiert",
+        "category": "primary_diagnosis",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Breast cancer",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C50",
+                "display": "Malignant neoplasm of breast"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Locally advanced or metastatic disease",
+            "status": "advanced"
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "HER2-positive",
+            "marker": "HER2",
+            "result": "positive",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "protocol_procedure_or_logistics",
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I2",
+        "type": "inclusion",
+        "cohort": "Stage 1",
+        "original_text": "Measurable disease as per by RECIST v1.1 in stage 1. Non-measurable disease allowed in stage 2.",
+        "summary_de": "Messbare Tumorherde nach RECIST 1.1 (nur Studienstufe 1)",
+        "category": "disease_stage_status",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Measurable disease per RECIST 1.1",
+            "status": "measurable_disease"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I3",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Previously treated (stable or progressive) or previously untreated CNS metastases, or leptomeningeal metastases.",
+        "summary_de": "Hirnmetastasen oder Hirnhautmetastasen (behandelt oder unbehandelt)",
+        "category": "disease_stage_status",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "CNS (brain) metastases",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C79.3",
+                "display": "Secondary malignant neoplasm of brain and cerebral meninges"
+              }
+            ],
+            "clinical_status": "any",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Leptomeningeal metastases",
+            "codes": [],
+            "clinical_status": "any",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": null,
+        "confidence": "low"
+      },
+      {
+        "id": "I4",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "At least one prior line of anti-HER2-based therapy for LAI or metastatic disease.",
+        "summary_de": "Mindestens eine Vortherapie gegen HER2 im fortgeschrittenen Stadium",
+        "category": "prior_therapy",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Anti-HER2-based therapy",
+            "therapy_class": "targeted_therapy",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": null,
+            "lines_comparator": "ge",
+            "lines_value": 1,
+            "setting": "locally advanced inoperable or metastatic",
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I5",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Prior anti-HER2 antibody-drug conjugate (ADC), such as trastuzumab-deruxtecan (T-DXd) or trastuzumab emtansine (T-DM1), in any treatment setting. Participants without prior ADC therapy may only be enrolled if approved standard-of-care (SOC) anti-HER2 ADC is not locally accessible at screening, or if there is a prospectively documented clinical contraindication.",
+        "summary_de": "Vorbehandlung mit Anti-HER2-Antikörper-Wirkstoff-Konjugat (z. B. T-DXd, T-DM1)",
+        "category": "prior_therapy",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Anti-HER2 antibody-drug conjugate",
+            "therapy_class": "antibody_drug_conjugate",
+            "substances": [
+              "trastuzumab deruxtecan",
+              "trastuzumab emtansine"
+            ],
+            "atc_codes": [
+              "L01FD04",
+              "L01FD03"
+            ],
+            "timing": "prior",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "protocol_procedure_or_logistics",
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I6",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Prior tyrosine kinase inhibitor (TKI) in the (neo)adjuvant setting provided completion is \\> 12 months ahead of LAI occurrence. Prior treatment with TKIs for LAI/MBC is not permitted.",
+        "summary_de": "Keine Tyrosinkinasehemmer im fortgeschrittenen Stadium; adjuvant nur mit Abstand",
+        "category": "prior_therapy",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": true,
+            "label": "Tyrosine kinase inhibitor for locally advanced or metastatic disease",
+            "therapy_class": "targeted_therapy",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": "locally advanced inoperable or metastatic",
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "too_complex",
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I7",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Has protocol-defined adequate organ and bone marrow function.",
+        "summary_de": "Ausreichende Organ- und Knochenmarkfunktion laut Protokoll",
+        "category": "laboratory",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I8",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Eastern Cooperative Oncology Group (ECOG) performance status 0 or 1.",
+        "summary_de": "ECOG-Leistungsstatus 0 oder 1",
+        "category": "performance_functional_status",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "score",
+            "negated": false,
+            "label": "ECOG performance status",
+            "scale": "ECOG",
+            "comparator": "le",
+            "value": 1,
+            "value_high": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I9",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Baseline left ventricular ejection fraction (LVEF) ≥ 50%.",
+        "summary_de": "Herzpumpleistung (LVEF) mindestens 50 %",
+        "category": "clinical_measurement",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "Left ventricular ejection fraction",
+            "analyte": "lvef",
+            "loinc": "10230-1",
+            "comparator": "ge",
+            "value": 50,
+            "value_high": null,
+            "unit": "%"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E1",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Concurrent anti-cancer treatment, or treatment with investigational therapy within 28 days prior to initiation of study treatment.",
+        "summary_de": "Laufende Krebstherapie oder Prüfpräparat in den letzten 28 Tagen",
+        "category": "prior_therapy",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Concurrent anti-cancer treatment",
+            "therapy_class": "systemic_anticancer_therapy",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "current",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          },
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Investigational therapy within 28 days",
+            "therapy_class": "investigational_agent",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior_or_current",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 28,
+              "unit": "days",
+              "reference": "first_dose"
+            },
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "E2",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Known active/untreated hepatitis B or C or chronic liver disease.",
+        "summary_de": "Aktive Hepatitis B oder C oder chronische Lebererkrankung",
+        "category": "infection",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Hepatitis B infection",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "B16",
+                "display": "Acute hepatitis B"
+              },
+              {
+                "system": "ICD-10-GM",
+                "code": "B18.1",
+                "display": "Chronic viral hepatitis B without delta-agent"
+              },
+              {
+                "system": "ICD-10-GM",
+                "code": "B18.0",
+                "display": "Chronic viral hepatitis B with delta-agent"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Hepatitis C infection",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "B17.1",
+                "display": "Acute hepatitis C"
+              },
+              {
+                "system": "ICD-10-GM",
+                "code": "B18.2",
+                "display": "Chronic viral hepatitis C"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Chronic liver disease",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "E3",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Clinically significant cardiovascular disease or risk, including heart failure (New York Heart Association (NYHA) ≥ II), ischemic heart disease or recent coronary events/interventions, clinically significant arrhythmias or electrocardiogram (ECG) abnormalities, QT prolongation or risk of ventricular dysrhythmias, poorly controlled hypertension, peripheral arterial disease, dilated cardiomyopathy, or unstable angina.",
+        "summary_de": "Keine bedeutsame Herz-Kreislauf-Erkrankung (z. B. Herzschwäche, KHK)",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "score",
+            "negated": false,
+            "label": "Heart failure NYHA class II or higher",
+            "scale": "NYHA",
+            "comparator": "ge",
+            "value": 2,
+            "value_high": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Ischemic heart disease",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "I20-I25",
+                "display": "Ischaemic heart diseases"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "QT prolongation",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Peripheral arterial disease",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Dilated cardiomyopathy",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "I42.0",
+                "display": "Dilated cardiomyopathy"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Unstable angina",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "I20.0",
+                "display": "Unstable angina"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "vague_or_subjective",
+        "patient_question_de": "Haben Sie eine bedeutsame Herz-Kreislauf-Erkrankung, z. B. Herzrhythmusstörungen oder schlecht eingestellten Bluthochdruck?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E4",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Clinically significant electrolyte abnormalities (e.g., hypokalemia, hypomagnesemia, hypocalcemia), or family history of sudden unexplained death or long QT syndrome.",
+        "summary_de": "Deutliche Elektrolytstörungen oder familiärer plötzlicher Herztod/Long-QT",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Hypokalemia",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "E87.6",
+                "display": "Hypokalaemia"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Hypomagnesemia",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Hypocalcemia",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Family history of sudden unexplained death or long QT syndrome",
+            "codes": [],
+            "clinical_status": "any",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "vague_or_subjective",
+        "patient_question_de": "Gab es in Ihrer Familie plötzliche ungeklärte Todesfälle oder ein Long-QT-Syndrom?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E5",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Concomitant use of any drug or herbal medicine known to strongly inhibit or induce CYP3A4 or CYP2C8 activity, oral coumarin-derivative anticoagulants.",
+        "summary_de": "Starke CYP3A4/CYP2C8-Hemmer/-Induktoren oder Cumarin-Blutverdünner",
+        "category": "concomitant_medication",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Strong CYP3A4 inhibitor or inducer (drug or herbal)",
+            "therapy_class": "drug_class_other",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "current",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          },
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Strong CYP2C8 inhibitor or inducer (drug or herbal)",
+            "therapy_class": "drug_class_other",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "current",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          },
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Oral coumarin-derivative anticoagulants (vitamin K antagonists)",
+            "therapy_class": "anticoagulants",
+            "substances": [
+              "warfarin",
+              "phenprocoumon",
+              "acenocoumarol"
+            ],
+            "atc_codes": [
+              "B01AA"
+            ],
+            "timing": "current",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": "Nehmen Sie Medikamente oder pflanzliche Mittel ein, die die Leberenzyme CYP3A4 oder CYP2C8 stark beeinflussen (z. B. Johanniskraut)?",
+        "confidence": "medium"
+      }
+    ],
+    "trial_notes": "Two study stages: measurable disease (RECIST 1.1) required only in stage 1; non-measurable disease allowed in stage 2, so I2 is restricted to cohort 'Stage 1'. I3 (CNS/leptomeningeal metastases) is ambiguous: it may be a permissive statement (such patients are allowed) rather than a requirement; formalized as partial with 'or' remainder and low confidence. I5 allows patients without prior ADC under logistic/clinical exceptions not checkable from structured data. I6 permits (neo)adjuvant TKI if completed >12 months before LAI occurrence; only the prohibition of TKI for LAI/MBC is formalized."
+  },
+  "validation_issues": [],
+  "meta": {
+    "request_id": "req_011ChhHKNqjmN1LYf5axvRDT",
+    "model_requested": "claude-opus-5-5",
+    "model_served": "claude-opus-5-5",
+    "fallback_ran": false,
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "duration_s": 99.4,
+    "usage": {
+      "input_tokens": 1122,
+      "output_tokens": 13809,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8884
+    },
+    "cost_usd": 0.2824
+  }
+}

@@ -82,7 +82,7 @@ Dieselbe Studie steht oft in mehreren Registern. Schlüssel sind die **Sekundär
 
 ## 4. Das Kriterien-Schema (Regelformat v0.1.0)
 
-Quelle der Wahrheit: `backend/studienfinder/rules_schema.py`. Daraus wird das JSON-Schema `schema/criteria-rules.schema.json` erzeugt. Es dient als Structured-Output-Schema für Claude und als Vorlage für die Swift-Codable-Typen.
+Quelle der Wahrheit: `backend/studienfinder/rules_schema.py`. Daraus wird das JSON-Schema `schema/criteria-rules.schema.json` erzeugt. Es ist die Vorlage für die Swift-Codable-Typen und prüft jedes Regelpaket vor der Veröffentlichung. Das LLM füllt ein eigenes, flacheres **Transportformat** aus (siehe 4.1).
 
 ### 4.1 Aufbau
 
@@ -101,6 +101,12 @@ Regelpaket (pro Studie)
 
 **Bewusst flach:** Ein Kriterium enthält Bedingungen, die mit `all` oder `any` verknüpft sind, aber keine tieferen Bäume. Das hat zwei Gründe. Structured Outputs unterstützt keine rekursiven Schemas. Und die Einheit, die der Patient versteht, ist der Spiegelstrich („11 von 13 Kriterien erfüllt“). Was tiefer verschachtelt ist, wird auf mehrere Kriterien verteilt oder als `partial` markiert.
 
+**Transportformat vs. Regelformat.** Structured Outputs übersetzt das Schema in eine Grammatik, und die hat harte Grenzen: höchstens 16 Felder mit Union-Typ (`anyOf` oder nullable) und eine interne Größengrenze. Das typisierte Regelformat (zehn Bedingungsarten als `anyOf`, viele nullable Felder) scheitert daran mit „compiled grammar is too large“. Deshalb gibt es zwei Formate:
+- **Transport (LLM):** ein einziges flaches Bedingungsobjekt mit *allen* Feldern aller Arten, ohne jede Union. Leere Werte sind `""`, `"none"` oder `[]`, Schwellen eine Liste `[wert]` bzw. `[von, bis]`. Das Schema kompiliert sicher (geprüft mit einer Minimalanfrage), kostet aber rund 8.900 Tokens System-Prompt plus Schema, die gecacht werden.
+- **Regel (App):** typisiert und mit `null`. `from_transport()` wandelt um, danach prüft `validate_rule_set()` gegen das kanonische Schema. Was nicht umwandelbar ist (z. B. `between` mit nur einer Zahl), landet als Befund im Ergebnis statt stillschweigend im Paket.
+
+Die App sieht das Transportformat nie. Ändern sich die Grammatik-Limits, kann das LLM-Format nachziehen, ohne dass sich das Regelformat ändert.
+
 **Bedingungen beschreiben den Text, nicht das Ergebnis.** Bei Ausschlusskriterien wird nicht invertiert. „Aktive Hirnmetastasen“ (Ausschluss) wird zur Bedingung *Hirnmetastasen, aktiv*; die Engine kehrt um. `negated` steht nur, wo der Text selbst verneint („keine vorherige systemische Therapie“). So muss das LLM keine doppelten Verneinungen auflösen, die häufigste Fehlerquelle.
 
 ### 4.2 Bedingungsarten und Codierung
@@ -117,7 +123,7 @@ Regelpaket (pro Studie)
 | `therapy` | Therapieklasse (hierarchisch), Wirkstoffe (INN), Timing prior/current, Zeitfenster, Anzahl Linien, Ansprechen (Progress unter …) | **ATC** (Präfix-Hierarchie, Version ab 2024) |
 | `reproductive_status` | schwanger, stillend, gebärfähig, postmenopausal | Enum |
 
-- **Zeitbezüge:** `time_window {relation: within_past | more_than_ago, amount, unit, reference}`. „Innerhalb der letzten 6 Monate“ wird `within_past 6 months`. „Mindestens 4 Wochen seit letzter Chemotherapie“ wird `more_than_ago 4 weeks`, mit Auswasch-Semantik: Das ist auch erfüllt, wenn nie eine Chemotherapie gegeben wurde.
+- **Zeitbezüge:** `time_window {relation: within_past | more_than_ago, amount, unit, reference}`. „Innerhalb der letzten 6 Monate“ wird `within_past 6 months`. „Mindestens 4 Wochen seit letzter Chemotherapie“ wird `more_than_ago 4 weeks`, mit Auswasch-Semantik: Das ist auch erfüllt, wenn nie eine Chemotherapie gegeben wurde. Bei `timing: current` bedeutet dasselbe Fenster dagegen Mindestdauer („stabile Riluzol-Dosis seit ≥ 4 Wochen“): Die laufende Therapie muss vor dem Fenster begonnen haben.
 - **Schwellenwerte:** Vergleichsoperatoren `lt le gt ge eq between`. Die Engine rechnet in die kanonische Einheit je Analyt um (z. B. Hb mmol/L → g/dL, Kreatinin µmol/L → mg/dL, Thrombozyten /µL → 10⁹/L, HbA1c mmol/mol → %).
 - **Kontrollierte Vokabulare statt Freitext:** Für Analyte, Therapieklassen, Skalen und Status wählt das LLM aus Enums. Das macht das Matching robust: Ob das LLM für Hämoglobin LOINC 718-7 oder 30313-1 wählt, ist egal, der Schlüssel `hemoglobin` ist eindeutig.
 
@@ -140,7 +146,8 @@ Regelpaket (pro Studie)
   - Mehrstufige Verschachtelung
   - Rechenregeln wie ALSFRS-R-Verlust pro Monat oder Cockcroft-Gault
   - Pharmakologische Eigenschaften („starke CYP3A4-Inhibitoren“), weil ATC das nicht abbildet. Lösung in Stufe 2: Wirkstofflisten pro Eigenschaft im Backend.
-  - Kohortenstrukturen werden nur einstufig abgebildet (`cohort` = Name).
+  - Kohortenstrukturen werden nur einstufig abgebildet (`cohort` = Name). In der Praxis entstehen dadurch Pseudo-Kohorten („All cohorts except 2f“). v0.2 braucht einen Kohortenkatalog pro Studie, auf den Kriterien per ID verweisen.
+  - Therapieklassen sind teils zu grob („TKI“ ⊂ `targeted_therapy` trifft auch CDK4/6-Hemmer). v0.2 fordert für engere Gruppen Wirkstoffe oder ATC-Ebene 4 und unterscheidet vollständige Wirkstofflisten von Beispielen.
 
 ### 4.4 Qualitätssicherung der LLM-Ausgabe
 
@@ -149,9 +156,11 @@ Regelpaket (pro Studie)
   - Plausibilitätsprüfung: ICD-10-, ATC- und ORPHA-Format, **LOINC-Prüfziffer**, LOINC passt zum Analyt
   - Wortgetreue von `original_text` gegen die Quelle (fängt erfundene Kriterien)
   - Abdeckung aller Spiegelstriche (fängt vergessene Kriterien)
+- **Stichprobenprüfung (Stufe 1):** Prüfbögen mit Quelltext und Regeln nebeneinander (`evaluate` erzeugt sie), Urteil pro Kriterium nach fester Rubrik (`backend/data/evaluation/manual-review-rubric.md`): korrekt, kleiner Fehler oder großer Fehler (falsches *sicheres* Ergebnis). Ergebnisse stehen im Ergebnisbericht.
 - **Später (Stufe 2):**
+  - Die geprüften Studien werden zum Eval-Set. Jede Prompt-, Schema- oder Modelländerung läuft dagegen.
   - Codes gegen die amtlichen Kataloge prüfen (ICD-10-GM, Alpha-ID, ORPHA, LOINC, ATC)
-  - Kriterien mit `confidence: low` in eine Review-Warteschlange für medizinisches Fachpersonal
+  - Kriterien mit `confidence: low` und teilweise formalisierte Diagnosekriterien in eine Review-Warteschlange für medizinisches Fachpersonal
 
 ## 5. Patientenprofil auf dem Gerät
 
@@ -193,22 +202,29 @@ Referenzimplementierung: `backend/studienfinder/matching/engine.py`. Reine Funkt
    - ICD-10-GM hierarchisch per Präfix und Bereich, ORPHA exakt.
    - SNOMED CT nur über vorab im Backend berechnete Hierarchien. Ohne sie zählt nur ein exakter Treffer als positiver Beleg.
    - Histologie (ICD-O-3) ist eine eigene Achse und wird mit UND verknüpft.
+   - „Anderes Malignom“: Steht ein breiter Tumorbereich (z. B. `C00-C97`) in einem Kriterium, das nicht die Grunderkrankung beschreibt, zählen die eigene Primärdiagnose und ihre Metastasen (C77–C79) nicht mit. Sonst schlösse fast jede Onkologie-Studie ihre eigenen Zielpatienten aus.
    - ATC per Präfix. Therapieklassen hierarchisch: Checkpoint-Inhibitor ⊂ Immuntherapie ⊂ systemische Tumortherapie; ATC L01FF wird zur Klasse Checkpoint-Inhibitor.
+   - Nennt ein Kriterium Wirkstoffe oder ATC-Codes und keiner trifft, ist ein bloßer Klassentreffer nur *unbekannt*. Sonst wäre Ribociclib („zielgerichtet“) ein „PARP-Hemmer“. Dasselbe gilt für nicht codierte Eingriffe: „Magenbypass“ und „Brust-OP“ sind beide `surgery`. Nur generische Angaben wie „größere Operation“ zählen jede OP. Das Zeitfenster wird vorher angewandt, eine OP von 2019 erfüllt „OP in den letzten 4 Wochen“ also sicher nicht.
+   - Variantenklassen: „aktivierende/sensitivierende EGFR-Mutation“ wird über kleine Tabellen aufgelöst (Exon-19-Deletion und L858R sind aktivierend). Was nicht gelistet ist, bleibt *unbekannt*, statt wörtlich verglichen und verneint zu werden.
+   - HER2-low gilt nicht als HER2-positiv, wohl aber als HER2-negativ (ASCO/CAP).
    - ECOG ↔ Karnofsky über Intervall-Abbildung (ECOG 1 ≙ KPS 70–80). „KPS ≥ 80“ bei ECOG 1 ist daher *unbekannt*, nicht *nein*.
 4. **Veraltete Werte:** Labor- und Score-Werte, die älter als 180 Tage sind, zählen als unbekannt („bitte aktualisieren“).
 5. **Kohorten:** Die gemeinsamen Kriterien werden mit der *besten* Kohorte kombiniert (wenigste Nein, dann wenigste Unbekannt).
 6. **Relevanz und Status je Studie:**
-   - **nicht relevant**: Ein Einschlusskriterium der Kategorie Grunderkrankung ist nicht erfüllt. Diese Studien werden ausgeblendet.
+   - **nicht relevant**, wird ausgeblendet:
+     - Der prüfbare Kern eines Einschlusskriteriums der Kategorie Grunderkrankung ist verneint. Das gilt auch, wenn ein nicht prüfbarer Rest („Verdacht auf …“) das Kriterium formal offen ließe.
+     - Oder der **Krankheitsbereich** passt nicht. Die Studie bringt MeSH-Oberbegriffe aus dem Register mit (z. B. *Neoplasms*, *Nervous System Diseases*), das Profil ICD-10-Kapitel seiner aktiven Diagnosen. Haben beide keinen Bereich gemeinsam, ist die Studie nicht relevant. Ist eine Seite unbekannt, wird nicht gefiltert. Ohne diesen Vorfilter sah ein ALS-Patient ein Koronar-Register und eine Peritonealkarzinose-Studie, weil deren Kriterien die Erkrankung nicht prüfbar festlegen.
+   - **Kohorten** zählen nur, wenn sie die Grunderkrankung festlegen, sofern die gemeinsamen Kriterien das nicht tun. Sonst gewinnt eine „Kohorte“, die bloß eine Altersgrenze ändert.
    - **nicht passend**: Ein anderes Kriterium ist nicht erfüllt. Die Studie wird mit Grund angezeigt, z. B. „Thrombozyten zu niedrig“.
    - **möglicherweise passend**: kein Nein, aber offene Punkte.
    - **passend**: alles erfüllt (selten, weil fast jede Studie nicht formalisierbare Kriterien hat).
-7. **Ranking:** Status, dann Anteil erfüllter Kriterien, dann Entfernung zum nächsten *rekrutierenden* Zentrum (Haversine, auf dem Gerät).
+7. **Ranking:** Status, dann *Diagnose bestätigt* (eine Grunderkrankungs-Regel trifft das Profil positiv), dann Anteil erfüllter Kriterien, dann Entfernung zum nächsten *rekrutierenden* Zentrum (Haversine, auf dem Gerät). Ohne die zweite Stufe stünde ein Register mit „1 von 2 Kriterien“ vor einer passenden Therapiestudie mit „5 von 11“.
 8. **Erklärung:** „Sie erfüllen 11 von 13 Kriterien; offen: ECOG-Status, HbA1c < 8 %.“ Offene Punkte werden getrennt nach
    - *fehlende Angaben*: Der Patient kann sie ergänzen; die App zeigt das konkrete Feld.
    - *klärt das Studienzentrum*: nicht formalisierbar.
    - *Selbstauskunft*: Ja/Nein-Fragen.
 
-**Aufwand:** Bei rund 2.600 Studien mit je etwa 20 Kriterien ergeben sich ~50.000 Bedingungsprüfungen, auf einem iPhone weit unter einer Sekunde. Der Katalog ist komprimiert wenige MB groß (Messung im Ergebnisbericht). Aktualisiert wird per Manifest mit Versionen und Hashes, die App lädt nur geänderte Pakete.
+**Aufwand:** Bei rund 2.600 Studien mit je etwa 20 Kriterien ergeben sich ~50.000 Bedingungsprüfungen, auf einem iPhone weit unter einer Sekunde. Gemessen: Ein Regelpaket ist im Mittel 13,9 KB groß (gzip 3,5 KB, maximal 9 KB). Hochgerechnet auf die 2.586 sichtbaren Studien ergibt das rund **5,3 MB** komprimiert. Das ist als Erstdownload unkritisch, danach kommen nur Änderungen. Aktualisiert wird per Manifest mit Versionen und Hashes, die App lädt nur geänderte Pakete.
 
 **Kontakt-Vorlage:** Sie wird auf dem Gerät erzeugt. Der Patient wählt selbst, welche Angaben hineinkommen, und versendet sie über seine eigene Mail-App. Das Backend sieht davon nichts.
 
@@ -261,6 +277,7 @@ Referenzimplementierung: `backend/studienfinder/matching/engine.py`. Reine Funkt
 
 | Risiko | Gegenmaßnahme |
 |---|---|
+| Fehler in der Matching-Engine (wirken wie LLM-Fehler) | Konformitäts-Testsuite Python ↔ Swift, jede gefundene Fehlentscheidung wird ein Testfall (Stufe 1 fand sieben solche Fälle) |
 | LLM-Fehlinterpretation führt zu falschem Ausschluss | konservative Prompt-Regeln, `partial`/`none` statt erfundener Struktur, Qualitätsmetriken, Review-Warteschlange; App zeigt „nicht passend“ immer mit Begründung und Originaltext |
 | Halluzinierte Codes | amtliche Kataloge im Backend prüfen; ICD-10 hat Vorrang vor SNOMED, solange keine Hierarchie vorliegt |
 | CTIS-Schnittstelle ändert sich oder wird gesperrt | eigener Adapter, Contract-Tests, CT.gov bleibt tragfähige Basis |

@@ -1,0 +1,254 @@
+{
+  "nct_id": "NCT06617884",
+  "ok": true,
+  "rule_set": {
+    "schema_version": "0.1.0",
+    "nct_id": "NCT06617884",
+    "criteria_hash": "d8420c3c935ee141",
+    "generator": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "generated_at": "2026-12-04T20:05:31+00:00"
+    },
+    "criteria": [
+      {
+        "id": "S1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Registry: age limits",
+        "summary_de": "Alter 18–75 Jahre",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "between",
+            "value": 18.0,
+            "value_high": 75.0,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "clinical diagnosis of cerebellar ataxia or idiopathic Parkinson's syndrome",
+        "summary_de": "Diagnose Kleinhirn-Ataxie oder idiopathisches Parkinson-Syndrom",
+        "category": "primary_diagnosis",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Cerebellar ataxia",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Idiopathic Parkinson's disease",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "G20",
+                "display": "Parkinson disease"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I2",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "opportunity to walk a distance of four meters unhindered at home",
+        "summary_de": "Zu Hause vier Meter ungehindert gehbar",
+        "category": "other",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "protocol_procedure_or_logistics",
+        "patient_question_de": "Gibt es bei Ihnen zu Hause eine Strecke von vier Metern, die Sie ungehindert gehen können?",
+        "confidence": "high"
+      },
+      {
+        "id": "E1",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "other diseases with an impact on motor skills",
+        "summary_de": "Keine anderen Erkrankungen, die die Motorik beeinträchtigen",
+        "category": "comorbidity",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "vague_or_subjective",
+        "patient_question_de": "Haben Sie eine andere Erkrankung, die Ihre Beweglichkeit oder Motorik beeinträchtigt?",
+        "confidence": "high"
+      },
+      {
+        "id": "E2",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "severe primary psychiatric illnesses",
+        "summary_de": "Keine schweren psychiatrischen Erkrankungen",
+        "category": "comorbidity",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "vague_or_subjective",
+        "patient_question_de": "Haben Sie eine schwere psychiatrische Erkrankung?",
+        "confidence": "high"
+      },
+      {
+        "id": "E3",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "current drug or alcohol addiction",
+        "summary_de": "Keine aktuelle Drogen- oder Alkoholabhängigkeit",
+        "category": "lifestyle_substance",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Alcohol dependence",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "F10.2",
+                "display": "Mental and behavioural disorders due to use of alcohol: dependence syndrome"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Drug dependence (illicit or prescription drugs)",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "E4",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "consumptive diseases",
+        "summary_de": "Keine auszehrenden (konsumierenden) Erkrankungen",
+        "category": "comorbidity",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "vague_or_subjective",
+        "patient_question_de": "Haben Sie eine auszehrende Erkrankung, z. B. mit starkem ungewolltem Gewichtsverlust?",
+        "confidence": "high"
+      },
+      {
+        "id": "E5",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "poor general condition",
+        "summary_de": "Kein schlechter Allgemeinzustand",
+        "category": "performance_functional_status",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E6",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "increased risk of falling (anamnestic fall frequency of ≥ 1x per week or as assessed by the attending physician)",
+        "summary_de": "Kein erhöhtes Sturzrisiko (z. B. mindestens ein Sturz pro Woche)",
+        "category": "clinical_measurement",
+        "formalizability": "none",
+        "logic": "any",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Stürzen Sie durchschnittlich einmal pro Woche oder häufiger?",
+        "confidence": "high"
+      },
+      {
+        "id": "E7",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "incapacitated patients in official or court custody or patients unable to give consent",
+        "summary_de": "Einwilligungsfähigkeit erforderlich, keine gesetzliche Betreuung",
+        "category": "consent_compliance",
+        "formalizability": "none",
+        "logic": "any",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "consent_or_willingness",
+        "patient_question_de": "Stehen Sie unter gesetzlicher Betreuung oder können Sie nicht selbst in die Teilnahme einwilligen?",
+        "confidence": "high"
+      },
+      {
+        "id": "E8",
+        "type": "exclusion",
+        "cohort": "Parkinson patients on medication",
+        "original_text": "for PD patients taking medication: not being able to carry out the measurement in the on-phase of the medication",
+        "summary_de": "Parkinson-Patienten: Messung muss in der On-Phase möglich sein",
+        "category": "other",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "protocol_procedure_or_logistics",
+        "patient_question_de": "Ist es Ihnen nicht möglich, die Messungen während der On-Phase Ihrer Parkinson-Medikation durchzuführen?",
+        "confidence": "high"
+      }
+    ],
+    "trial_notes": "Two diagnostic groups (cerebellar ataxia, Parkinson's disease); E8 applies only to Parkinson patients taking medication. Cerebellar ataxia left uncoded because no single ICD-10 category covers all forms. Most exclusion criteria are vague and not formalizable."
+  },
+  "validation_issues": [],
+  "meta": {
+    "request_id": "req_011ChhHYGeXeNMZWcEkypS6G",
+    "model_requested": "claude-opus-5-5",
+    "model_served": "claude-opus-5-5",
+    "fallback_ran": false,
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "duration_s": 32.1,
+    "usage": {
+      "input_tokens": 417,
+      "output_tokens": 4058,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8884
+    },
+    "cost_usd": 0.0846
+  }
+}

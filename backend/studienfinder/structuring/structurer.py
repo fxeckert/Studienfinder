@@ -14,7 +14,6 @@ from __future__ import annotations
 import concurrent.futures as cf
 import datetime as dt
 import json
-import os
 import sys
 import time
 
@@ -22,7 +21,7 @@ import anthropic
 from dotenv import load_dotenv
 
 from ..config import BACKEND_DIR, STRUCTURED_DIR
-from ..rules_schema import SCHEMA_VERSION, llm_output_schema, validate_rule_set, write_schema_file
+from ..rules_schema import SCHEMA_VERSION, from_transport, llm_transport_schema, validate_rule_set, write_schema_file
 from ..sample import load_sample
 from .prompt import SYSTEM_PROMPT, build_user_message
 
@@ -38,18 +37,19 @@ PRICE_CACHE_READ = 0.20
 
 
 def _client() -> anthropic.Anthropic:
+    """Zugangsdaten in der Reihenfolge des SDK: ANTHROPIC_API_KEY (Umgebung oder backend/.env),
+    ANTHROPIC_AUTH_TOKEN oder ein per `ant auth login` angelegtes Profil."""
     load_dotenv(BACKEND_DIR / ".env", override=False)
-    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
+    try:
+        return anthropic.Anthropic(max_retries=4)
+    except Exception as e:  # SDK findet keinerlei Zugangsdaten
         print(
-            "Kein API-Key gefunden.\n"
-            "Bitte backend/.env anlegen (Vorlage: backend/.env.example) mit\n"
-            "    ANTHROPIC_API_KEY=sk-ant-...\n"
-            "oder die Variable nur für diesen Aufruf setzen:\n"
-            "    ANTHROPIC_API_KEY=... uv run studienfinder structure",
+            f"Keine Zugangsdaten für die Claude API gefunden ({e}).\n"
+            "Entweder einmalig `ant auth login` ausführen (Browser-Anmeldung an der Claude Console)\n"
+            "oder backend/.env anlegen (Vorlage: backend/.env.example) mit ANTHROPIC_API_KEY=sk-ant-...",
             file=sys.stderr,
         )
         sys.exit(2)
-    return anthropic.Anthropic(max_retries=4)
 
 
 def cost_usd(usage: dict) -> float:
@@ -105,9 +105,10 @@ def structure_trial(client: anthropic.Anthropic, trial: dict, effort: str) -> di
         fallbacks="default",
         system=[{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
         messages=[{"role": "user", "content": build_user_message(trial)}],
-        output_config={"effort": effort, "format": {"type": "json_schema", "schema": llm_output_schema()}},
+        output_config={"effort": effort, "format": {"type": "json_schema", "schema": llm_transport_schema()}},
     ) as stream:
         message = stream.get_final_message()
+        request_id = getattr(stream, "request_id", None) or getattr(message, "_request_id", None)
     duration = time.monotonic() - t0
 
     usage = {
@@ -116,7 +117,7 @@ def structure_trial(client: anthropic.Anthropic, trial: dict, effort: str) -> di
     }
     fallback_ran = any(getattr(it, "type", None) == "fallback_message" for it in (message.usage.iterations or []))
     meta = {
-        "request_id": message._request_id,
+        "request_id": request_id,
         "model_requested": MODEL,
         "model_served": message.model,
         "fallback_ran": fallback_ran,
@@ -133,8 +134,8 @@ def structure_trial(client: anthropic.Anthropic, trial: dict, effort: str) -> di
         return {"nct_id": trial["nct_id"], "ok": False, "error": "max_tokens", "meta": meta}
 
     text = next(b.text for b in message.content if b.type == "text")
-    parsed = json.loads(text)
-    criteria = registry_criteria(trial, parsed["criteria"]) + parsed["criteria"]
+    llm_criteria, trial_notes, conversion_notes = from_transport(json.loads(text))
+    criteria = registry_criteria(trial, llm_criteria) + llm_criteria
     rule_set = {
         "schema_version": SCHEMA_VERSION,
         "nct_id": trial["nct_id"],
@@ -145,9 +146,9 @@ def structure_trial(client: anthropic.Anthropic, trial: dict, effort: str) -> di
             "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         },
         "criteria": criteria,
-        "trial_notes": parsed.get("trial_notes", ""),
+        "trial_notes": trial_notes,
     }
-    issues = validate_rule_set(rule_set)
+    issues = conversion_notes + validate_rule_set(rule_set)
     return {"nct_id": trial["nct_id"], "ok": True, "rule_set": rule_set, "validation_issues": issues, "meta": meta}
 
 
@@ -172,6 +173,12 @@ def structure_sample(only: list[str] | None = None, force: bool = False, effort:
             result = {"nct_id": trial["nct_id"], "ok": False, "error": f"Verbindung: {e}", "meta": {}}
         except (json.JSONDecodeError, StopIteration) as e:
             result = {"nct_id": trial["nct_id"], "ok": False, "error": f"Antwort nicht lesbar: {e}", "meta": {}}
+        except anthropic.AnthropicError as e:
+            result = {"nct_id": trial["nct_id"], "ok": False, "error": f"Zugangsdaten: {e}", "meta": {}}
+        except TypeError as e:  # SDK: "Could not resolve authentication method"
+            if "authentication method" not in str(e):
+                raise
+            result = {"nct_id": trial["nct_id"], "ok": False, "error": "Zugangsdaten: keine gefunden", "meta": {}}
         (STRUCTURED_DIR / f"{trial['nct_id']}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2))
         m = result.get("meta", {})
         status = "ok" if result["ok"] else f"FEHLER ({result['error']})"
@@ -185,8 +192,13 @@ def structure_sample(only: list[str] | None = None, force: bool = False, effort:
 
     # Erste Anfrage allein, damit der System-Prompt im Cache liegt, bevor die parallelen starten.
     results = [run(todo[0])]
-    if results[0].get("error", "").startswith("API 401"):
-        sys.exit("Authentifizierung fehlgeschlagen – API-Key prüfen.")
+    err = results[0].get("error") or ""
+    if err.startswith(("API 401", "API 403", "Zugangsdaten")) or "credit balance" in err:
+        (STRUCTURED_DIR / f"{todo[0]['nct_id']}.json").unlink(missing_ok=True)
+        sys.exit(
+            f"Abbruch: {err}\n"
+            "Zugangsdaten: `ant auth login` oder ANTHROPIC_API_KEY in backend/.env; Guthaben: Claude Console → Billing."
+        )
     with cf.ThreadPoolExecutor(max_workers=workers) as pool:
         results += list(pool.map(run, todo[1:]))
     total = sum(r.get("meta", {}).get("cost_usd", 0) for r in results)

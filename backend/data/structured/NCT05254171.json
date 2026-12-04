@@ -1,0 +1,963 @@
+{
+  "nct_id": "NCT05254171",
+  "ok": true,
+  "rule_set": {
+    "schema_version": "0.1.0",
+    "nct_id": "NCT05254171",
+    "criteria_hash": "b851f610fa8dc33f",
+    "generator": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "generated_at": "2026-12-04T20:04:10+00:00"
+    },
+    "criteria": [
+      {
+        "id": "S1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Registry: age limits",
+        "summary_de": "Mindestalter 18 Jahre",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "ge",
+            "value": 18.0,
+            "value_high": null,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Histologically or cytologically confirmed metastatic pancreatic ductal adenocarcinoma.",
+        "summary_de": "Gesichertes metastasiertes duktales Adenokarzinom der Bauchspeicheldrüse",
+        "category": "primary_diagnosis",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Pancreatic ductal adenocarcinoma",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C25",
+                "display": "Malignant neoplasm of pancreas"
+              },
+              {
+                "system": "ICD-O-3-M",
+                "code": "8500/3",
+                "display": "Infiltrating duct carcinoma"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Metastatic disease",
+            "status": "metastatic"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I2",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Is previously untreated for metastatic pancreatic ductal adenocarcinoma; metastatic disease must have been diagnosed within the past 3 months; and subject is expected to receive standard treatment with gemcitabine and nab-paclitaxel. Subjects who have had planned or prior surgery, such as a Whipple procedure, with or without neo-adjuvant/or adjuvant chemotherapy may be included.",
+        "summary_de": "Keine Vorbehandlung der Metastasierung; Metastasen seit höchstens 3 Monaten bekannt",
+        "category": "prior_therapy",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": true,
+            "label": "Prior systemic anticancer therapy for metastatic pancreatic cancer",
+            "therapy_class": "systemic_anticancer_therapy",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": "metastatic",
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": "Wurden die Metastasen bei Ihnen innerhalb der letzten 3 Monate festgestellt?",
+        "confidence": "medium"
+      },
+      {
+        "id": "I3",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Life expectancy ≥ 3 months.",
+        "summary_de": "Lebenserwartung mindestens 3 Monate",
+        "category": "other",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I4",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Measurable disease on computed tomography (CT) or magnetic resonance imaging (MRI) scan by RECIST v1.1 criteria.",
+        "summary_de": "Messbare Tumorherde in CT oder MRT nach RECIST 1.1",
+        "category": "disease_stage_status",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Measurable disease per RECIST v1.1",
+            "status": "measurable_disease"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I5",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Eastern Cooperative Oncology Group (ECOG) Performance Status 0-1.",
+        "summary_de": "ECOG-Leistungsstatus 0 oder 1",
+        "category": "performance_functional_status",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "score",
+            "negated": false,
+            "label": "ECOG performance status 0-1",
+            "scale": "ECOG",
+            "comparator": "le",
+            "value": 1,
+            "value_high": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I6",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Females of child-bearing potential must have a negative serum pregnancy test within 14 days prior to start of study treatment and must use an adequate method of contraception from 2 weeks before the first administration of SBP-101 until 6 months after the last administration of study drug (i.e., last dose of any of the three drugs in the regimen). Female subjects are considered to be of childbearing potential unless they are postmenopausal (at least 12 months of consecutive amenorrhea, without other known or suspected cause) and over 55 years old or have been sterilized surgically (i.e., bilateral tubal ligation, hysterectomy, or bilateral oophorectomy, all with surgery at least one month before dosing).",
+        "summary_de": "Gebärfähige Frauen: negativer Schwangerschaftstest und sichere Verhütung",
+        "category": "reproductive",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "consent_or_willingness",
+        "patient_question_de": "Falls Sie schwanger werden können: Sind Sie bereit, von 2 Wochen vor bis 6 Monate nach der Behandlung sicher zu verhüten?",
+        "confidence": "high"
+      },
+      {
+        "id": "I7",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Adequate bone marrow, hepatic and renal function as outlined in protocol.",
+        "summary_de": "Ausreichende Knochenmark-, Leber- und Nierenfunktion",
+        "category": "laboratory",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I8",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "QTc interval ≤ 470 ms (for women) and ≤ 450 ms (for men) on the ECG at baseline calculated by either the Fridericia or Framingham formula.",
+        "summary_de": "QTc-Zeit im EKG höchstens 470 ms (Frauen) bzw. 450 ms (Männer)",
+        "category": "clinical_measurement",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "QTc interval <= 470 ms (women; men <= 450 ms)",
+            "analyte": "qtc",
+            "loinc": null,
+            "comparator": "le",
+            "value": 470,
+            "value_high": null,
+            "unit": "ms"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "too_complex",
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I9",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Willing and able to provide written informed consent: voluntary agreement to participate in the study following disclosure of risks and procedures required.",
+        "summary_de": "Schriftliche Einwilligung zur Studienteilnahme",
+        "category": "consent_compliance",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "consent_or_willingness",
+        "patient_question_de": "Sind Sie bereit, schriftlich in die Studienteilnahme einzuwilligen?",
+        "confidence": "high"
+      },
+      {
+        "id": "E1",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "When results of germline or somatic testing done prior to screening are known, subjects known to have mutations of the BRCA 1/2 (Breast Cancer gene) are excluded.",
+        "summary_de": "Bekannte BRCA1- oder BRCA2-Mutation",
+        "category": "biomarker",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "BRCA1 mutation (germline or somatic)",
+            "marker": "BRCA1",
+            "result": "mutated",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "BRCA2 mutation (germline or somatic)",
+            "marker": "BRCA2",
+            "result": "mutated",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E2",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Concomitant metformin administration. Diabetic subjects on treatment with metformin, or any other derivative thereof, must discontinue it at least 5 days prior to C1D1 and not take metformin while on study (other diabetic medications are allowed).",
+        "summary_de": "Einnahme von Metformin während der Studie",
+        "category": "concomitant_medication",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Current metformin or derivative",
+            "therapy_class": "specific_substance",
+            "substances": [
+              "metformin"
+            ],
+            "atc_codes": [
+              "A10BA02"
+            ],
+            "timing": "current",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "consent_or_willingness",
+        "patient_question_de": "Nehmen Sie Metformin ein und können es nicht mindestens 5 Tage vor Studienbeginn und während der Studie absetzen?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E3",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Any history of retinopathy or at risk for retinal detachment (personal or family history of retinal detachment, extreme myopia [-6.0 diopters or approximately 20/500], eye surgery <6 months prior to C1D1, or history of a severe eye injury. Subjects with findings of retinopathy on baseline ophthalmology exams will be excluded.",
+        "summary_de": "Netzhauterkrankung oder Risiko für Netzhautablösung",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Retinopathy",
+            "codes": [],
+            "clinical_status": "any",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Retinal detachment (personal history)",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "H33",
+                "display": "Retinal detachments and breaks"
+              }
+            ],
+            "clinical_status": "any",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Extreme myopia (-6.0 diopters or worse)",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Eye surgery within 6 months before first dose",
+            "therapy_class": "surgery",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 6,
+              "unit": "months",
+              "reference": "first_dose"
+            },
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "History of severe eye injury",
+            "codes": [],
+            "clinical_status": "any",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "protocol_procedure_or_logistics",
+        "patient_question_de": "Gab es in Ihrer Familie Fälle von Netzhautablösung?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E4",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Evidence of severe or uncontrolled systemic disease or any concurrent condition that, in the opinion of the Investigator or Medical Monitor, makes it undesirable for the subject to participate in the study or that would jeopardize compliance with the protocol. Subjects with pre-existing well-controlled diabetes are not excluded.",
+        "summary_de": "Schwere oder unkontrollierte Begleiterkrankung nach ärztlicher Einschätzung",
+        "category": "comorbidity",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "investigator_judgment",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E5",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Medical or psychiatric conditions that compromise the subject's ability to give informed consent or to complete the protocol or a history of non-compliance.",
+        "summary_de": "Erkrankungen, die Einwilligung oder Studientreue beeinträchtigen",
+        "category": "consent_compliance",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "investigator_judgment",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E6",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Presence of islet-cell or pancreatic neuroendocrine tumor or mixed adenocarcinoma-neuroendocrine carcinoma.",
+        "summary_de": "Neuroendokriner Tumor der Bauchspeicheldrüse oder Mischtumor",
+        "category": "primary_diagnosis",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Islet-cell / pancreatic neuroendocrine tumor",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C25.4",
+                "display": "Malignant neoplasm: Endocrine pancreas"
+              },
+              {
+                "system": "ICD-O-3-M",
+                "code": "8150/3",
+                "display": "Pancreatic endocrine tumor, malignant"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Mixed adenoneuroendocrine carcinoma",
+            "codes": [
+              {
+                "system": "ICD-O-3-M",
+                "code": "8244/3",
+                "display": "Mixed adenoneuroendocrine carcinoma"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "E7",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Symptomatic central nervous system (CNS) malignancy or metastasis. Screening of asymptomatic subjects without history of CNS metastases is not required.",
+        "summary_de": "Tumor oder Metastasen im Gehirn/Rückenmark mit Beschwerden",
+        "category": "disease_stage_status",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "CNS metastases",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C79.3",
+                "display": "Secondary malignant neoplasm of brain and cerebral meninges"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Primary CNS malignancy",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C70-C72",
+                "display": "Malignant neoplasms of meninges, brain and other parts of central nervous system"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Haben Sie Beschwerden durch einen Tumor oder Metastasen im Gehirn oder Rückenmark?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E8",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Serum albumin < 30 g/L (3.0 g/dL).",
+        "summary_de": "Albumin im Blut unter 3,0 g/dL",
+        "category": "laboratory",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "Serum albumin < 3.0 g/dL",
+            "analyte": "albumin",
+            "loinc": "1751-7",
+            "comparator": "lt",
+            "value": 3.0,
+            "value_high": null,
+            "unit": "g/dL"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E9",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Deep vein thrombosis (DVT) or portal vein occlusion, pulmonary embolism (PE), or other thromboembolic event that occurs during screening.",
+        "summary_de": "Thrombose oder Embolie während der Voruntersuchungsphase",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Deep vein thrombosis",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "I80",
+                "display": "Phlebitis and thrombophlebitis"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Portal vein occlusion/thrombosis",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "I81",
+                "display": "Portal vein thrombosis"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Pulmonary embolism",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "I26",
+                "display": "Pulmonary embolism"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "vague_or_subjective",
+        "patient_question_de": "Ist bei Ihnen während der Voruntersuchungen eine Thrombose oder Embolie aufgetreten?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E10",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Presence of known active bacterial, fungal, or viral infection requiring systemic therapy.",
+        "summary_de": "Aktive Infektion, die systemisch behandelt werden muss",
+        "category": "infection",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Active bacterial, fungal or viral infection",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Haben Sie derzeit eine Infektion, die mit Tabletten oder Infusionen (z. B. Antibiotika) behandelt werden muss?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E11",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Known active infection with human immunodeficiency virus (HIV), hepatitis B or C.",
+        "summary_de": "Aktive HIV-, Hepatitis-B- oder Hepatitis-C-Infektion",
+        "category": "infection",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "HIV infection",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "B20-B24",
+                "display": "Human immunodeficiency virus [HIV] disease"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Hepatitis B infection",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "B16",
+                "display": "Acute hepatitis B"
+              },
+              {
+                "system": "ICD-10-GM",
+                "code": "B18.1",
+                "display": "Chronic viral hepatitis B without delta-agent"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Hepatitis C infection",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "B17.1",
+                "display": "Acute hepatitis C"
+              },
+              {
+                "system": "ICD-10-GM",
+                "code": "B18.2",
+                "display": "Chronic viral hepatitis C"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E12",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Presence of interstitial lung disease, pulmonary fibrosis, or pulmonary hypersensitivity reaction.",
+        "summary_de": "Interstitielle Lungenerkrankung, Lungenfibrose oder allergische Lungenreaktion",
+        "category": "comorbidity",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Interstitial lung disease",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "J84",
+                "display": "Other interstitial pulmonary diseases"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Pulmonary fibrosis",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "J84.1",
+                "display": "Other interstitial pulmonary diseases with fibrosis"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Pulmonary hypersensitivity reaction",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "E13",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Myocardial infarction within the last 12 months, severe/unstable angina, symptomatic congestive heart failure New York Heart Association (NYHA) class III or IV.",
+        "summary_de": "Herzinfarkt in 12 Monaten, instabile Angina oder Herzschwäche NYHA III–IV",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Myocardial infarction within last 12 months",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "I21",
+                "display": "Acute myocardial infarction"
+              }
+            ],
+            "clinical_status": "any",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 12,
+              "unit": "months",
+              "reference": "enrollment"
+            }
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Unstable angina",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "I20.0",
+                "display": "Unstable angina"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "score",
+            "negated": false,
+            "label": "Congestive heart failure NYHA class III or IV",
+            "scale": "NYHA",
+            "comparator": "ge",
+            "value": 3,
+            "value_high": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "vague_or_subjective",
+        "patient_question_de": "Leiden Sie an schwerer Angina pectoris (Brustenge)?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E14",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Pregnant or lactating.",
+        "summary_de": "Schwangerschaft oder Stillzeit",
+        "category": "reproductive",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "reproductive_status",
+            "negated": false,
+            "status": "pregnant"
+          },
+          {
+            "kind": "reproductive_status",
+            "negated": false,
+            "status": "breastfeeding"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E15",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Major surgery within 4 weeks prior to the start of study drug treatment, without complete recovery.",
+        "summary_de": "Größere Operation in den letzten 4 Wochen ohne vollständige Erholung",
+        "category": "prior_therapy",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Major surgery within 4 weeks before first dose",
+            "therapy_class": "surgery",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 4,
+              "unit": "weeks",
+              "reference": "first_dose"
+            },
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Hatten Sie in den letzten 4 Wochen eine größere Operation, von der Sie sich noch nicht vollständig erholt haben?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E16",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Known hypersensitivity to any component of study treatments.",
+        "summary_de": "Bekannte Überempfindlichkeit gegen Studienmedikamente",
+        "category": "allergy_intolerance",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": "Ist bei Ihnen eine Unverträglichkeit gegen Gemcitabin, nab-Paclitaxel oder SBP-101 bekannt?",
+        "confidence": "high"
+      },
+      {
+        "id": "E17",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Participation in any other clinical investigation within 4 weeks of receiving the first dose of study drug.",
+        "summary_de": "Teilnahme an anderer Studie in den letzten 4 Wochen",
+        "category": "study_participation",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Investigational agent within 4 weeks before first dose",
+            "therapy_class": "investigational_agent",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior_or_current",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 4,
+              "unit": "weeks",
+              "reference": "first_dose"
+            },
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": "Haben Sie in den letzten 4 Wochen an einer anderen klinischen Studie teilgenommen?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E18",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Any history of hydroxychloroquine use (Plaquenil® and other brand names).",
+        "summary_de": "Frühere oder aktuelle Einnahme von Hydroxychloroquin",
+        "category": "prior_therapy",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Hydroxychloroquine use (ever)",
+            "therapy_class": "specific_substance",
+            "substances": [
+              "hydroxychloroquine"
+            ],
+            "atc_codes": [
+              "P01BA02"
+            ],
+            "timing": "prior_or_current",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      }
+    ],
+    "trial_notes": "Inclusion bullet 'Adult, age ≥ 18 years, male or female' omitted because it duplicates the registry age/sex fields; subsequent inclusion IDs are shifted accordingly. QTc limit differs by sex (women ≤470 ms, men ≤450 ms); only the less strict 470 ms limit is formalized. The 3-month window since diagnosis of metastatic disease is not formalized because the PDAC diagnosis date may predate metastasis."
+  },
+  "validation_issues": [],
+  "meta": {
+    "request_id": "req_011ChhHKR5gaDuVNSroEFrET",
+    "model_requested": "claude-opus-5-5",
+    "model_served": "claude-opus-5-5",
+    "fallback_ran": false,
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "duration_s": 125.1,
+    "usage": {
+      "input_tokens": 1824,
+      "output_tokens": 18051,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8884
+    },
+    "cost_usd": 0.3701
+  }
+}

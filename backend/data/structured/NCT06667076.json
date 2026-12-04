@@ -1,0 +1,358 @@
+{
+  "nct_id": "NCT06667076",
+  "ok": true,
+  "rule_set": {
+    "schema_version": "0.1.0",
+    "nct_id": "NCT06667076",
+    "criteria_hash": "34049e8ad8a91052",
+    "generator": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "generated_at": "2026-12-04T20:01:24+00:00"
+    },
+    "criteria": [
+      {
+        "id": "S1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Registry: age limits",
+        "summary_de": "Mindestalter 18 Jahre",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "ge",
+            "value": 18.0,
+            "value_high": null,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Have histologically or cytologically confirmed advanced or metastatic non-small cell lung cancer (NSCLC) that is not amenable to curative intent therapy",
+        "summary_de": "Fortgeschrittener oder metastasierter nicht-kleinzelliger Lungenkrebs, nicht heilbar behandelbar",
+        "category": "primary_diagnosis",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Non-small cell lung cancer, histologically or cytologically confirmed",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C34",
+                "display": "Malignant neoplasm of bronchus and lung"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Advanced (locally advanced or metastatic) disease",
+            "status": "advanced"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I2",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Epidermal growth factor resistance-mutation (EGFRm) must be an Ex19del or Ex21 L858R substitution, as detected by food and drug administration (FDA)-approved or other validated test in a clinical laboratory improvement amendments (CLIA)-certified laboratory (sites in the US), or an accredited local laboratory (sites outside of the US) in accordance with site standard of care. In the European union (EU), the local test must be Conformité Européenne (CE)-marked or an in-house laboratory-developed test from health institutions in the EU in accordance with Article 5(5) of the in vitro diagnostic regulations (IVDR ) 2071/746, as amended",
+        "summary_de": "EGFR-Mutation: Exon-19-Deletion oder L858R",
+        "category": "biomarker",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "EGFR exon 19 deletion or exon 21 L858R mutation",
+            "marker": "EGFR",
+            "result": "mutated",
+            "variant": "exon 19 deletion or L858R",
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I3",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Have at least 1 measurable lesion, according to RECIST version (v)1.1, that has not been previously irradiated",
+        "summary_de": "Mindestens ein messbarer, nicht bestrahlter Tumorherd",
+        "category": "disease_stage_status",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Measurable disease per RECIST 1.1",
+            "status": "measurable_disease"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I4",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Any toxicities from prior systemic anticancer therapy must have resolved to national cancer institute common terminology criteria for adverse events (NCI-CTCAE) version 5.0 grade 1 or baseline level (except for alopecia \\[any grade\\], grade \\<=2 peripheral neuropathy, or grade \\<=2 hypothyroidism stable on hormone replacement)",
+        "summary_de": "Nebenwirkungen früherer Krebstherapie weitgehend abgeklungen",
+        "category": "prior_therapy",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I5",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Have an eastern cooperative oncology group (ECOG) performance status of 0 to 1",
+        "summary_de": "ECOG-Leistungsstatus 0 oder 1",
+        "category": "performance_functional_status",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "score",
+            "negated": false,
+            "label": "ECOG performance status 0-1",
+            "scale": "ECOG",
+            "comparator": "le",
+            "value": 1,
+            "value_high": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E1",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Medical history of active interstitial lung disease (ILD), including drug-induced ILD or radiation pneumonitis. Participants with medical history of radiation pneumonitis, including radiation pneumonitis which required steroid treatment, should consult with the medical monitor and eligibility be assessed on a case-by-case basis",
+        "summary_de": "Aktive interstitielle Lungenerkrankung oder Strahlenpneumonitis",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Interstitial lung disease",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "J84",
+                "display": "Other interstitial pulmonary diseases"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Drug-induced interstitial lung disease",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Radiation pneumonitis",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "J70.0",
+                "display": "Acute pulmonary manifestations due to radiation"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "investigator_judgment",
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "E2",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Had major surgery excluding placement of vascular access or tumor biopsy or had significant traumatic injury within 4 weeks before the first dose of anticancer treatments or will not have fully recovered from surgery, or has surgery planned during the time the participant is expected to participate in the study",
+        "summary_de": "Größere Operation oder schwere Verletzung in den letzten 4 Wochen",
+        "category": "prior_therapy",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Major surgery (excluding vascular access placement or tumor biopsy)",
+            "therapy_class": "surgery",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 4,
+              "unit": "weeks",
+              "reference": "first_dose"
+            },
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Significant traumatic injury",
+            "codes": [],
+            "clinical_status": "any",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 4,
+              "unit": "weeks",
+              "reference": "first_dose"
+            }
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Sind Sie von einer Operation noch nicht vollständig erholt oder ist während der Studie eine Operation geplant?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E3",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Participant has uncontrolled tumor-related pain (symptomatic lesions amenable to palliative radiotherapy should be treated prior to first dosing)",
+        "summary_de": "Unkontrollierte tumorbedingte Schmerzen",
+        "category": "comorbidity",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Haben Sie tumorbedingte Schmerzen, die nicht ausreichend unter Kontrolle sind?",
+        "confidence": "high"
+      },
+      {
+        "id": "E4",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Received an investigational treatment that has not been cleared (based on at least 5 half lives of any pharmaceutical treatment) before the planned first dose of study treatment or is currently enrolled in an investigational study",
+        "summary_de": "Kürzliche Prüftherapie oder aktuelle Teilnahme an anderer Studie",
+        "category": "study_participation",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Investigational treatment not yet cleared (within 5 half-lives)",
+            "therapy_class": "investigational_agent",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior_or_current",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": "Nehmen Sie derzeit an einer anderen klinischen Studie teil oder haben Sie kürzlich ein Prüfmedikament erhalten?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E5",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Has a prior or concurrent second malignancy (other than the disease under study) which natural history or treatment could likely interfere with any study endpoints of safety or the efficacy of the study treatment(s)",
+        "summary_de": "Andere Krebserkrankung, die die Studie beeinflussen könnte",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Second malignancy other than NSCLC",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C00-C97",
+                "display": "Malignant neoplasms"
+              }
+            ],
+            "clinical_status": "any",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "investigator_judgment",
+        "patient_question_de": null,
+        "confidence": "medium"
+      }
+    ],
+    "trial_notes": "Single eligibility set for all arms (amivantamab + lazertinib or amivantamab + platinum chemotherapy). E5 code range C00-C97 must exclude the primary NSCLC (C34) when evaluated."
+  },
+  "validation_issues": [],
+  "meta": {
+    "request_id": "req_011ChhHCdEEQVaEJwS75GYks",
+    "model_requested": "claude-opus-5-5",
+    "model_served": "claude-opus-5-5",
+    "fallback_ran": false,
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "duration_s": 50.7,
+    "usage": {
+      "input_tokens": 1159,
+      "output_tokens": 7014,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8884
+    },
+    "cost_usd": 0.1467
+  }
+}
