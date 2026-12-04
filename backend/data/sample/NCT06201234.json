@@ -1,0 +1,686 @@
+{
+  "nct_id": "NCT06201234",
+  "registry_ids": {
+    "nct": [
+      "NCT06201234"
+    ]
+  },
+  "title": "Evaluating the Addition of Elacestrant (Oral SERD) to Olaparib (PARP-inhibitor) in Patients With Advanced/Metastatic HR+/HER2- Breast Cancer",
+  "official_title": "Phase II Study Evaluating the Addition of Elacestrant, an Oral Selective Estrogen Receptor Degrader (SERD), to Standard-of-care Olaparib in Patients With Hormone Receptor (HR)-Positive, HER2-negative Locally Advanced or Metastatic Breast Cancer With gBRCA1/2 Mutations",
+  "acronym": "ELEMENT",
+  "overall_status": "RECRUITING",
+  "start_date": "2024-12-13",
+  "last_update": "2025-12-01",
+  "study_type": "INTERVENTIONAL",
+  "phases": [
+    "PHASE2"
+  ],
+  "conditions": [
+    "Hormone Receptor Positive HER-2 Negative Breast Cancer",
+    "Advanced or Metastatic Breast Cancer",
+    "BRCA1 Mutation",
+    "BRCA2 Mutation"
+  ],
+  "keywords": [
+    "Elacestrant",
+    "Olaparib",
+    "Breast cancer",
+    "Metastases",
+    "Palliative therapy"
+  ],
+  "mesh_terms": [
+    "Breast Neoplasms",
+    "Neoplasm Metastasis"
+  ],
+  "mesh_ancestors": [
+    "Neoplasms by Site",
+    "Neoplasms",
+    "Breast Diseases",
+    "Skin Diseases",
+    "Skin and Connective Tissue Diseases",
+    "Neoplastic Processes",
+    "Pathologic Processes",
+    "Pathological Conditions, Signs and Symptoms"
+  ],
+  "interventions": [
+    {
+      "type": "DRUG",
+      "name": "Olaparib + Elacestrant"
+    },
+    {
+      "type": "DRUG",
+      "name": "Olaparib"
+    }
+  ],
+  "sponsor": "GBG Forschungs GmbH",
+  "sponsor_class": "OTHER",
+  "brief_summary": "Trial design:\n\nPhase II, prospective, multi-center, randomized, open label, parallel group study in patients with HR-positive, HER2-negative locally advanced or metastatic breast cancer with gBRCA1/2 mutation, with 2:1 randomization into Arm A (olaparib + elacestrant) or arm B (olaparib). Treatment in either arm will be given until disease progression, unacceptable toxicity, withdrawal of patient´s consent to study participation, or end of study.\n\nTrial population:\n\nPatients with HR-positive, HER2-negative locally advanced or metastatic breast cancer with gBRCA1/2 mutation, with an indication for standard-of-care PARP inhibitor therapy and planned treatment with olaparib, an ECOG performance status of 0-2 and life expectancy of \\> 6 months, with normal bone marrow and kidney functions and no active or newly diagnosed central nervous system (CNS) metastases or symptomatic metastatic visceral disease at risk of life-threatening complications.\n\nInterventions:\n\nPatients randomized to Arm A will receive 600 mg olaparib daily and 400 mg elacestrant daily, while patients randomized to Arm B will receive 600 mg olaparib daily. Blood tests (hematology, biochemistry) will be performed at the beginning of every cycle, and imaging for tumor assessment (chest and abdominopelvic imaging) as well as QoL assessments will be performed every three months and in case of suspicion of progression/end of study.",
+  "eligibility": {
+    "criteria_text": "Inclusion Criteria:\n\nPatients will be eligible for study participation only if they comply with the following criteria:\n\n1. Written informed consent prior to beginning specific protocol procedures, including expected cooperation of the patients for scheduled visit, the treatment and follow-up, must be obtained and documented according to the local regulatory requirements.\n2. Female or male patients.\n3. Age at study entry of at least 18 years.\n4. Locally advanced or metastatic breast cancer that is HR-positive (ER and/or PgR ≥ 10% of stained cells at IHC) and HER2-negative (IHC 0 or 1+, or 2+ and ISH negative according to ASCO/CAP guidelines).\n5. Patients with deleterious or suspected deleterious gBRCA1/2 mutation detected upon local testing.\n6. Willingness and ability to provide archived formalin fixed paraffin embedded tissue (FFPE) block or a partial block from archived tumor or metastasis.\n7. Indication for standard-of-care PARP inhibitor therapy and planned treatment with olaparib.\n8. Eastern Cooperative Oncology Group (ECOG) performance status (PS) 0-2.\n9. Resolution of all acute toxic effects of prior anti-cancer therapy including endocrine therapy or surgical procedures to NCI CTCAE version 5.0 grade ≤ 1 (except alopecia or other toxicities not considered a safety risk for the patient at investigator's discretion).\n10. Life-expectancy \\> 6 months.\n11. For female patients: patients of childbearing potential (defined as not post-menopausal and not permanently sterile \\[latter defined as having undergone hysterectomy, bilateral salpingectomy, or bilateral oophorectomy\\]) require a negative serum or urinary pregnancy test within 72 hours before starting treatment in this study (in this case, patients need to use highly effective non-hormonal contraceptive methods as specified in the protocol).\n\nFor male patients: during the intervention period and for at least 120 days after the last dose of elacestrant, patients should refrain from heterosexual intercourse or use a condom (and should also be advised of the benefit for a female partner to use a highly effective method of contraception as a condom may break or leak), and they should refrain from donating sperm.\n\nExclusion Criteria:\n\nPatients will be ineligible for study participation if they fulfill any of the following criteria:\n\n1. Known hypersensitivity reaction to one of the compounds, excipients, or substances used in this protocol.\n2. Active or newly diagnosed CNS metastases, including leptomeningeal carcinomatosis, carcinomatous meningitis, or radiographic signs of CNS hemorrhage. Note: Patients with stable brain metastases are allowed. Radiotherapeutic treatment must be completed 1 week before planned day 1 of study therapy.\n3. Presence of symptomatic metastatic visceral disease that are at risk of life-threatening complications in the short term, including but not confined to massive uncontrolled effusions (peritoneal, pleural, pericardial), pulmonary lymphangitis, or fulminant liver involvement.\n4. Inadequate organ function prior to enrolment including:\n\n   * Hemoglobin \\< 9 g/dL (\\< 5.6 mmol/L)\n   * Absolute neutrophil count (ANC) \\< 1500/mm³ (\\< 1.5 x 109/L)\n   * Platelets \\< 100,000/mm³ (\\< 100 x 109/L)\n   * Alanine aminotransferase (ALT/SGPT) and/or aspartate aminotransferase (AST/SGOT) \\> 3 x upper normal limits (ULN). If the patient has liver metastases, ALT and AST should not be ≥ 5 x ULN.\n   * Alkaline phosphatase (ALP) \\> 2.5 x ULN\n   * Total serum bilirubin \\> 1.5 x ULN (exception: patients with Gilbert's syndrome permitted up to ≤ 3 x ULN)\n   * Serum creatinine \\> 1.5 x ULN or estimated creatinine clearance \\< 50 mL/min as calculated using the standard method for the institution.\n5. Existing contraindication against the use of the elacestrant or olaparib.\n6. Prior treatment with PARP inhibitors.\n7. Female patients: pregnancy or lactation at the time of randomization or intention to become pregnant during the study and for a predefined period after the end of treatment (as described in protocol).\n\n   Male patients: intention to get a child during the study and for a predefined period after the end of treatment (as described in protocol).\n\n   According to the treatment received during the study, required contraception timelines for female and male patients are described in the study protocol.\n8. Any of the following within 6 months prior to enrolment: myocardial infarction, severe/unstable angina, ongoing grade ≥ 2 cardiac dysrhythmias, prolonged QT corrected by Fridericia's formula (QTcF) grade ≥ 2, uncontrolled atrial fibrillation of any grade, coronary/peripheral artery bypass graft, heart failure of New York Heart Association (NYHA) Class II or greater, or cerebrovascular accident including transient ischemic attack.\n9. Uncontrolled hypertension at the time of screening (systolic BP \\> 140 mmHg or diastolic BP \\> 90 mmHg that has not been adequately treated or controlled).\n10. Active and current anticoagulation for treatment purposes of thrombotic events occurring \\< 6 months before enrolment is not allowed (prophylactic anticoagulation, however, is acceptable). Treatment with an anticoagulant for a thrombotic event occurring \\> 6 months before enrolment, or for an otherwise stable and allowed medical condition (e.g., well controlled atrial fibrillation) is acceptable, provided dose and coagulation parameters (as defined by local standard of care) are stable for at least 28 days prior to the first dose of study drug.\n11. Known difficulty in tolerating oral medications or conditions which would impair absorption of oral medications such as: uncontrolled nausea or vomiting (i.e., CTCAE ≥ grade 3 despite antiemetic therapy), ongoing gastrointestinal obstruction/motility disorder, malabsorption syndrome, or prior gastric bypass.\n12. History of endometrial intraepithelial neoplasia in patients who have not undergone a hysterectomy.\n13. Malignant disease other than breast cancer, active or being disease-free for less than 5 years (except carcinoma in situ of the cervix, DCIS, and non-melanomatous skin cancer adequately treated).\n14. Uncontrolled significant active infections including HBV, HCV, and/or HIV. Patients with a positive hepatitis B surface antigen result or a positive hepatitis C antibody test result at screening or within 3 months before first dose of study treatment are excluded, except for the following:\n\n    * Participants with positive anti-HBs antibody titer and confirmatory negative hepatitis B DNA polymerase chain reaction.\n    * Participants with positive hepatitis C antibody due to prior resolved disease can be enrolled only if they have both completed curative therapy and have a hepatitis C viral load \\< quantifiable limit.\n15. Any severe, acute, uncontrolled, or chronic medical or psychiatric condition or laboratory abnormality that may increase the risk associated with study participation or investigational or non-investigational products administration, or may interfere with the interpretation of study results, and, in the judgment of the investigator, would make the patient inappropriate for entry into this study. Moreover, patients who, by virtue of an order issued by judicial or administrative authorities, are committed to an institution or those who cannot take part in clinical trials are excluded from this study.\n16. History of significant neurological or psychiatric disorders including psychotic disorders, dementia, or seizures that would prohibit the understanding and giving of informed consent.\n17. Unable or unwilling to avoid medications, supplements (e.g., St. John's wort), or foods (e.g., grapefruit, pomegranate, pomelos, star fruit, Seville oranges and their juices) that are moderate/strong inhibitors or inducers of CYP3A4 activity. Participation will be allowed if the medication, supplements, or foods are discontinued for at least 14 days prior to study entry and for the duration of the study.\n18. Concurrent treatment with other experimental drugs. Participation in another clinical trial with any investigational not marketed drug within 30 days prior to study entry.\n19. Receipt of live attenuated vaccination within 30 days prior to study entry. COVID-19 vaccines that do not contain live viruses are allowed (at least one week prior to study entry).",
+    "criteria_hash": "0a640a19b2cb8281",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": null,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Laura Steinmann",
+      "role": "CONTACT",
+      "phone": "+49 61027480",
+      "email": "element@gbg.de"
+    },
+    {
+      "name": "Stefan Schoeffel",
+      "role": "CONTACT",
+      "phone": "+49 61027480",
+      "email": "element@gbg.de"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "Vinzenz Von Paul Kliniken gGmbH - Marienhospital",
+      "city": "Stuttgart",
+      "zip": null,
+      "state": "Baden-Wurttemberg",
+      "status": "RECRUITING",
+      "lat": 48.78232,
+      "lon": 9.17702,
+      "contacts": [
+        {
+          "name": "Manfred Hofmann, PD Dr.",
+          "role": "CONTACT",
+          "email": "manfred.hofmann@vinzenz.de"
+        }
+      ]
+    },
+    {
+      "facility": "University Hospital Tübingen",
+      "city": "Tübingen",
+      "zip": "72076",
+      "state": "Baden-Wurttemberg",
+      "status": "RECRUITING",
+      "lat": 48.52266,
+      "lon": 9.05222,
+      "contacts": [
+        {
+          "name": "Andreas Hartkopf, Prof. Dr.",
+          "role": "CONTACT",
+          "email": "theresa.link@uniklinikum-dresden.de"
+        }
+      ]
+    },
+    {
+      "facility": "Rems-Murr-Klinik-Winnenden",
+      "city": "Winnenden",
+      "zip": null,
+      "state": "Baden-Wurttemberg",
+      "status": "RECRUITING",
+      "lat": 48.87563,
+      "lon": 9.39819,
+      "contacts": [
+        {
+          "name": "Hans-Joachim Strittmatter, Prof Dr.",
+          "role": "CONTACT",
+          "email": "Hans-Joachim.Strittmatter@rems-murr-kliniken.de"
+        }
+      ]
+    },
+    {
+      "facility": "GRN Klinik Weinheim",
+      "city": "Weinheim",
+      "zip": "69469",
+      "state": "Baden-Württembergs",
+      "status": "RECRUITING",
+      "lat": 49.54887,
+      "lon": 8.66697,
+      "contacts": [
+        {
+          "name": "Dr. med. Lelia-Eveline Bauer",
+          "role": "CONTACT",
+          "phone": "00496201892701",
+          "email": "lelia.bauer@grn.de"
+        }
+      ]
+    },
+    {
+      "facility": "Hämatologie-Onkologie im Zentrum MVZ GmbH",
+      "city": "Augsburg",
+      "zip": "86150",
+      "state": "Bavaria",
+      "status": "RECRUITING",
+      "lat": 48.37154,
+      "lon": 10.89851,
+      "contacts": [
+        {
+          "name": "Bernhard Heinrich, MD",
+          "role": "CONTACT",
+          "email": "bernhard.heinrich@hop-augsburg.de"
+        }
+      ]
+    },
+    {
+      "facility": "Klinikum Bayreuth",
+      "city": "Bayreuth",
+      "zip": null,
+      "state": "Bavaria",
+      "status": "RECRUITING",
+      "lat": 49.94782,
+      "lon": 11.57893,
+      "contacts": [
+        {
+          "name": "Chritsoph Mundhenke, Prof. Dr.",
+          "role": "CONTACT",
+          "email": "christoph.mundhenke@klinikum-bayreuth.de"
+        }
+      ]
+    },
+    {
+      "facility": "Schwerpunktpraxis der Gynäkologie und Onkologie",
+      "city": "Fürstenwalde",
+      "zip": "15517",
+      "state": "Brandenburg",
+      "status": "RECRUITING",
+      "lat": 52.36067,
+      "lon": 14.06185,
+      "contacts": [
+        {
+          "name": "Georg Heinrich, Dr.",
+          "role": "CONTACT",
+          "email": "g.heinrich@bngo.de"
+        }
+      ]
+    },
+    {
+      "facility": "Agaplesion Frankfurter Diakonie Kliniken gGmbH",
+      "city": "Frankfurt am Main",
+      "zip": "60431",
+      "state": "Hesse",
+      "status": "RECRUITING",
+      "lat": 50.11552,
+      "lon": 8.68417,
+      "contacts": [
+        {
+          "name": "Marc Thill, Prof. Dr.",
+          "role": "CONTACT",
+          "phone": "00496995332228",
+          "email": "marc.thill@agaplesion.de"
+        },
+        {
+          "name": "Marc Thill, Prof. Dr.",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Klinikum der J. W. Goethe Universität",
+      "city": "Frankfurt am Main",
+      "zip": "60590",
+      "state": "Hesse",
+      "status": "RECRUITING",
+      "lat": 50.11552,
+      "lon": 8.68417,
+      "contacts": [
+        {
+          "name": "Christine Solbach, Prof.",
+          "role": "CONTACT",
+          "email": "Solbach@med.uni-frankfurt.de"
+        }
+      ]
+    },
+    {
+      "facility": "Klinikum Kassel GmbH - Frauenklinik",
+      "city": "Kassel",
+      "zip": "34125",
+      "state": "Hesse",
+      "status": "RECRUITING",
+      "lat": 51.31667,
+      "lon": 9.5,
+      "contacts": [
+        {
+          "name": "Lydia Dautzenberg, Dr. med.",
+          "role": "CONTACT",
+          "phone": "00495619800",
+          "email": "lydia.dautzenberg@gnh.net"
+        }
+      ]
+    },
+    {
+      "facility": "St. Josefs-Hospital, Gynäkologie und Geburtshilfe",
+      "city": "Wiesbaden",
+      "zip": "65189",
+      "state": "Hesse",
+      "status": "RECRUITING",
+      "lat": 50.08601,
+      "lon": 8.24435,
+      "contacts": [
+        {
+          "name": "Antje Lehnert, Dr.",
+          "role": "CONTACT",
+          "email": "alehnert@joho.de"
+        }
+      ]
+    },
+    {
+      "facility": "Studien GbR Braunschweig",
+      "city": "Braunschweig",
+      "zip": "38100",
+      "state": "Lower Saxony",
+      "status": "RECRUITING",
+      "lat": 52.26594,
+      "lon": 10.52673,
+      "contacts": [
+        {
+          "name": "Janine Kreiss-Sender, Dr.",
+          "role": "CONTACT",
+          "email": "Kreiss-Sender@frauenaerzte-casparistr.de"
+        }
+      ]
+    },
+    {
+      "facility": "MVZ Onkologische Kooperation Harz GbR",
+      "city": "Goslar",
+      "zip": null,
+      "state": "Lower Saxony",
+      "status": "RECRUITING",
+      "lat": 51.90425,
+      "lon": 10.42766,
+      "contacts": [
+        {
+          "name": "Mark-Oliver Zahn, Dr.",
+          "role": "CONTACT",
+          "email": "m-o.zahn@onkologie-goslar.de"
+        }
+      ]
+    },
+    {
+      "facility": "Medizinische Hochschule Hannover",
+      "city": "Hanover",
+      "zip": null,
+      "state": "Lower Saxony",
+      "status": "RECRUITING",
+      "lat": 52.37052,
+      "lon": 9.73322,
+      "contacts": [
+        {
+          "name": "Won Park-Simon, Prof. Dr.",
+          "role": "CONTACT",
+          "email": "Park-Simon.Tjoung-Won@mh-hannover.de"
+        }
+      ]
+    },
+    {
+      "facility": "Universitätsklinik Köln",
+      "city": "Cologne",
+      "zip": null,
+      "state": "North Rhine-Westphalia",
+      "status": "NOT_YET_RECRUITING",
+      "lat": 50.93333,
+      "lon": 6.95,
+      "contacts": [
+        {
+          "name": "Kerstin Rhiem, Prof. Dr.",
+          "role": "CONTACT",
+          "email": "kerstin.rhiem@uk-koeln.de"
+        }
+      ]
+    },
+    {
+      "facility": "Heinrich-Heine-Universität Düsseldorf",
+      "city": "Düsseldorf",
+      "zip": "40225",
+      "state": "North Rhine-Westphalia",
+      "status": "RECRUITING",
+      "lat": 51.22319,
+      "lon": 6.77927,
+      "contacts": [
+        {
+          "name": "Tanja Fehm, Prof",
+          "role": "CONTACT",
+          "phone": "00492118118483",
+          "email": "tanja.fehm@med.uni-duesseldorf.de"
+        }
+      ]
+    },
+    {
+      "facility": "Zentrum für Gynäkologische Onkologie am MVZ Medical Center Düsseldorf GmbH",
+      "city": "Düsseldorf",
+      "zip": "40235",
+      "state": "North Rhine-Westphalia",
+      "status": "RECRUITING",
+      "lat": 51.22319,
+      "lon": 6.77927,
+      "contacts": [
+        {
+          "name": "Dr. med. Athina Kostara",
+          "role": "CONTACT",
+          "phone": "004921144773368",
+          "email": "athina.kostara@gynonco.de"
+        }
+      ]
+    },
+    {
+      "facility": "KEM Kliniken Essen-Mitte GmbH",
+      "city": "Essen",
+      "zip": "45136",
+      "state": "North Rhine-Westphalia",
+      "status": "RECRUITING",
+      "lat": 51.45657,
+      "lon": 7.01228,
+      "contacts": [
+        {
+          "name": "Johanna Frindte",
+          "role": "CONTACT",
+          "email": "J.Frindte@kem-med.com"
+        }
+      ]
+    },
+    {
+      "facility": "Marienhospital Witten",
+      "city": "Witten",
+      "zip": "58452",
+      "state": "North Rhine-Westphalia",
+      "status": "RECRUITING",
+      "lat": 51.44362,
+      "lon": 7.35258,
+      "contacts": [
+        {
+          "name": "Monika Graeser, PD Dr.",
+          "role": "CONTACT",
+          "email": "Monika.Graeser@elisabethgruppe.de"
+        }
+      ]
+    },
+    {
+      "facility": "Helios Universitätsklinikum Wuppertal",
+      "city": "Wuppertal",
+      "zip": "42283",
+      "state": "North Rhine-Westphalia",
+      "status": "RECRUITING",
+      "lat": 51.25627,
+      "lon": 7.14816,
+      "contacts": [
+        {
+          "name": "Vesna Bjelic-Radisic, Prof",
+          "role": "CONTACT",
+          "email": "Vesna.Bjelic-Radisic@helios-gesundheit.de"
+        }
+      ]
+    },
+    {
+      "facility": "Universitaetsmedizin der Johannes Gutenberg-Universitaet Mainz KöR",
+      "city": "Mainz",
+      "zip": "55131",
+      "state": "Rhineland-Palatinate",
+      "status": "RECRUITING",
+      "lat": 49.98185,
+      "lon": 8.28008,
+      "contacts": [
+        {
+          "name": "Marcus Schmidt, Prof. Dr.",
+          "role": "CONTACT",
+          "email": "marcus.schmidt@unimedizin-mainz.de"
+        }
+      ]
+    },
+    {
+      "facility": "Institut für Versorgungsforschung Mayen",
+      "city": "Mayen",
+      "zip": null,
+      "state": "Rhineland-Palatinate",
+      "status": "RECRUITING",
+      "lat": 50.32797,
+      "lon": 7.22277,
+      "contacts": [
+        {
+          "name": "Michael Maasberg, Dr.",
+          "role": "CONTACT",
+          "email": "mail@dr-maasberg.de"
+        }
+      ]
+    },
+    {
+      "facility": "Caritas Traegergesellschaft Saarbruecken mbH (CTS)",
+      "city": "Saarbrücken",
+      "zip": "66113",
+      "state": "Saarland",
+      "status": "RECRUITING",
+      "lat": 49.23262,
+      "lon": 7.00982,
+      "contacts": [
+        {
+          "name": "Mustafa Deryal, Dr.",
+          "role": "CONTACT",
+          "phone": "00496814061301",
+          "email": "m.deryal@caritasklinikum.de"
+        }
+      ]
+    },
+    {
+      "facility": "University Hospital Carl Gustav Carus",
+      "city": "Dresden",
+      "zip": "01307",
+      "state": "Saxony",
+      "status": "RECRUITING",
+      "lat": 51.05089,
+      "lon": 13.73832,
+      "contacts": [
+        {
+          "name": "Theresa Link, Dr.",
+          "role": "CONTACT",
+          "email": "theresa.link@uniklinikum-dresden.de"
+        }
+      ]
+    },
+    {
+      "facility": "Gemeinschaftspraxis Dr.Illmer, Dr. Wolf, Dr. Jacobasch, Dr. Freiberg-Richter",
+      "city": "Dresden",
+      "zip": null,
+      "state": "Saxony",
+      "status": "RECRUITING",
+      "lat": 51.05089,
+      "lon": 13.73832,
+      "contacts": [
+        {
+          "name": "Thomas Illmer, Dr.",
+          "role": "CONTACT",
+          "email": "illmer@onkologie-dresden.net"
+        }
+      ]
+    },
+    {
+      "facility": "Universität Leipzig",
+      "city": "Leipzig",
+      "zip": null,
+      "state": "Saxony",
+      "status": "RECRUITING",
+      "lat": 51.33962,
+      "lon": 12.37129,
+      "contacts": [
+        {
+          "name": "Dirk Forstmeyer, Dr.",
+          "role": "CONTACT",
+          "email": "Forstmeyer.Studienmails@medizin.uni-leipzig.de"
+        }
+      ]
+    },
+    {
+      "facility": "MediOnko-Institut GbR",
+      "city": "Berlin",
+      "zip": "10367",
+      "state": "State of Berlin",
+      "status": "RECRUITING",
+      "lat": 52.52437,
+      "lon": 13.41053,
+      "contacts": [
+        {
+          "name": "Gülten Oskay-Öczelik, PD Dr.",
+          "role": "CONTACT",
+          "email": "studienoskay@medionko.de"
+        }
+      ]
+    },
+    {
+      "facility": "Das Brust Zentrum - Die Frauenärzte",
+      "city": "Berlin",
+      "zip": "12623",
+      "state": "State of Berlin",
+      "status": "RECRUITING",
+      "lat": 52.52437,
+      "lon": 13.41053,
+      "contacts": [
+        {
+          "name": "Dr. med. Antje Müller",
+          "role": "CONTACT",
+          "phone": "00491735447450",
+          "email": "studienmueller@dasbrustzentrum.de"
+        }
+      ]
+    },
+    {
+      "facility": "Marienhospital Bottrop gGmbH",
+      "city": "Bottrop",
+      "zip": "46236",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.52392,
+      "lon": 6.9285,
+      "contacts": [
+        {
+          "name": "Hans-Christian Kolberg, MD",
+          "role": "CONTACT",
+          "email": "hans-christian.kolberg@mhb-bottrop.de"
+        }
+      ]
+    },
+    {
+      "facility": "Universitätsklinikum Essen - Klinik für Frauenheilkunde und Geburtshilfe",
+      "city": "Essen",
+      "zip": "45147",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.45657,
+      "lon": 7.01228,
+      "contacts": [
+        {
+          "name": "Ann-Kathrin Bittner, Prof. Dr.",
+          "role": "CONTACT",
+          "phone": "00492017230",
+          "email": "Ann-Kathrin.Bittner@uk-essen.de"
+        }
+      ]
+    },
+    {
+      "facility": "National Center for Tumor Diseases Heidelberg",
+      "city": "Heidelberg",
+      "zip": "69120",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.40768,
+      "lon": 8.69079,
+      "contacts": [
+        {
+          "name": "Laura Michel, PD Dr.",
+          "role": "CONTACT",
+          "email": "Laura.michel@med.uni-heidelberg.de"
+        }
+      ]
+    },
+    {
+      "facility": "Universitätsklinikum des Saarlandes - Frauenklinik",
+      "city": "Homburg",
+      "zip": "66424",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.32637,
+      "lon": 7.33867,
+      "contacts": [
+        {
+          "name": "Julia Radosa, Prof.Dr.",
+          "role": "CONTACT",
+          "phone": "004968411628000",
+          "email": "julia.radosa@uks.eu"
+        }
+      ]
+    },
+    {
+      "facility": "Rotkreuzklinikum München",
+      "city": "München",
+      "zip": "80634",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.60698,
+      "lon": 13.31243,
+      "contacts": [
+        {
+          "name": "Claus A Hanusch, Dr.",
+          "role": "CONTACT",
+          "email": "claus.hanusch@swmbrk.de"
+        }
+      ]
+    },
+    {
+      "facility": "Studienzentrum Onkologie Ravensburg",
+      "city": "Ravensburg",
+      "zip": "88212",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 47.78198,
+      "lon": 9.61062,
+      "contacts": [
+        {
+          "name": "Thomas Decker, Prof. Dr.",
+          "role": "CONTACT",
+          "phone": "004907513661970",
+          "email": "Thomas.Decker@onkonet.eu"
+        },
+        {
+          "name": "Thomas Decker, Prof. Dr.",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Robert Bosch Gesellschaft fuer medizinische Forschung mbH",
+      "city": "Stuttgart",
+      "zip": null,
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 48.78232,
+      "lon": 9.17702,
+      "contacts": [
+        {
+          "name": "Lena Pfaff, Dr.",
+          "role": "CONTACT",
+          "email": "Lena.Pfaff@rbk.de"
+        }
+      ]
+    },
+    {
+      "facility": "Klinikum Worms",
+      "city": "Worms",
+      "zip": "67550",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.63278,
+      "lon": 8.35916,
+      "contacts": [
+        {
+          "name": "Dr. med. Sebastian Züfle",
+          "role": "CONTACT",
+          "email": "sebastian.zuefle@klinikum-worms.de"
+        }
+      ]
+    }
+  ],
+  "n_sites_de": 36,
+  "n_recruiting_sites_de": 35,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "mammakarzinom"
+}

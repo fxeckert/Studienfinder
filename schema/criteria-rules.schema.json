@@ -1,0 +1,930 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://studienfinder.example/schema/criteria-rules/0.1.0",
+  "title": "Studienfinder – strukturierte Ein- und Ausschlusskriterien einer Studie",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "0.1.0"
+    },
+    "nct_id": {
+      "type": "string"
+    },
+    "criteria_hash": {
+      "type": "string",
+      "description": "SHA-256-Präfix des Quelltextes; ändert er sich, wird neu strukturiert."
+    },
+    "generator": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "effort": {
+          "type": "string"
+        },
+        "generated_at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "effort",
+        "generated_at"
+      ],
+      "additionalProperties": false
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/criterion"
+      }
+    },
+    "trial_notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "nct_id",
+    "criteria_hash",
+    "generator",
+    "criteria",
+    "trial_notes"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "criterion": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "I1, I2 … für Einschluss, E1, E2 … für Ausschluss (Reihenfolge wie im Text)."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "inclusion",
+            "exclusion"
+          ]
+        },
+        "cohort": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Kohorte/Teil, für den das Kriterium gilt; null = alle Teilnehmenden."
+        },
+        "original_text": {
+          "type": "string",
+          "description": "Wortgetreuer Text des Spiegelstrichs aus dem Register."
+        },
+        "summary_de": {
+          "type": "string",
+          "description": "Kurze, laienverständliche deutsche Fassung (max. ~12 Wörter)."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "demographics",
+            "primary_diagnosis",
+            "disease_stage_status",
+            "biomarker",
+            "prior_therapy",
+            "concomitant_medication",
+            "laboratory",
+            "clinical_measurement",
+            "performance_functional_status",
+            "comorbidity",
+            "infection",
+            "reproductive",
+            "allergy_intolerance",
+            "consent_compliance",
+            "study_participation",
+            "lifestyle_substance",
+            "other"
+          ]
+        },
+        "formalizability": {
+          "type": "string",
+          "enum": [
+            "full",
+            "partial",
+            "none"
+          ]
+        },
+        "logic": {
+          "type": "string",
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/age"
+              },
+              {
+                "$ref": "#/$defs/sex"
+              },
+              {
+                "$ref": "#/$defs/condition"
+              },
+              {
+                "$ref": "#/$defs/stage"
+              },
+              {
+                "$ref": "#/$defs/disease_status"
+              },
+              {
+                "$ref": "#/$defs/biomarker"
+              },
+              {
+                "$ref": "#/$defs/observation"
+              },
+              {
+                "$ref": "#/$defs/score"
+              },
+              {
+                "$ref": "#/$defs/therapy"
+              },
+              {
+                "$ref": "#/$defs/reproductive_status"
+              }
+            ]
+          }
+        },
+        "remainder_logic": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "and",
+                "or"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "not_formalized_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "investigator_judgment",
+                "consent_or_willingness",
+                "protocol_procedure_or_logistics",
+                "vague_or_subjective",
+                "requires_clinical_assessment",
+                "too_complex",
+                "insufficient_information",
+                "other"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "patient_question_de": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "cohort",
+        "original_text",
+        "summary_de",
+        "category",
+        "formalizability",
+        "logic",
+        "conditions",
+        "remainder_logic",
+        "not_formalized_reason",
+        "patient_question_de",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "code": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "type": "string",
+          "enum": [
+            "ICD-10-GM",
+            "ICD-O-3-M",
+            "SNOMED-CT",
+            "ORPHA",
+            "MeSH",
+            "OTHER"
+          ]
+        },
+        "code": {
+          "type": "string"
+        },
+        "display": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "system",
+        "code",
+        "display"
+      ],
+      "additionalProperties": false
+    },
+    "time_window": {
+      "type": "object",
+      "properties": {
+        "relation": {
+          "type": "string",
+          "enum": [
+            "within_past",
+            "more_than_ago"
+          ]
+        },
+        "amount": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "days",
+            "weeks",
+            "months",
+            "years"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "enum": [
+            "enrollment",
+            "first_dose",
+            "randomization",
+            "diagnosis",
+            "other"
+          ]
+        }
+      },
+      "required": [
+        "relation",
+        "amount",
+        "unit",
+        "reference"
+      ],
+      "additionalProperties": false,
+      "description": "Zeitbezug. within_past = Ereignis liegt höchstens amount zurück; more_than_ago = liegt mindestens amount zurück (Auswaschphase)."
+    },
+    "age": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "age"
+        },
+        "negated": {
+          "type": "boolean"
+        },
+        "comparator": {
+          "type": "string",
+          "enum": [
+            "lt",
+            "le",
+            "gt",
+            "ge",
+            "eq",
+            "between"
+          ]
+        },
+        "value": {
+          "type": "number"
+        },
+        "value_high": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "years",
+            "months"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "negated",
+        "comparator",
+        "value",
+        "value_high",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "description": "Alter des Patienten."
+    },
+    "sex": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "sex"
+        },
+        "negated": {
+          "type": "boolean"
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "female",
+              "male"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "negated",
+        "values"
+      ],
+      "additionalProperties": false,
+      "description": "Biologisches Geschlecht."
+    },
+    "condition": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "condition"
+        },
+        "negated": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        },
+        "codes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/code"
+          }
+        },
+        "clinical_status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "any",
+            "resolved"
+          ]
+        },
+        "time_window": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/time_window"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "negated",
+        "label",
+        "codes",
+        "clinical_status",
+        "time_window"
+      ],
+      "additionalProperties": false,
+      "description": "Diagnose/Erkrankung (Grunderkrankung oder Komorbidität). active = derzeit bestehend; any = jemals/Vorgeschichte."
+    },
+    "stage": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "stage"
+        },
+        "negated": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        },
+        "system": {
+          "type": "string",
+          "enum": [
+            "UICC_AJCC",
+            "TNM_T",
+            "TNM_N",
+            "TNM_M",
+            "ANN_ARBOR",
+            "FIGO",
+            "ISS_RISS",
+            "BCLC",
+            "BARCELONA",
+            "RAI_BINET",
+            "GLEASON_ISUP",
+            "CHILD_PUGH_CLASS",
+            "CKD_STAGE",
+            "GOLD",
+            "OTHER"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "negated",
+        "label",
+        "system",
+        "values"
+      ],
+      "additionalProperties": false,
+      "description": "Stadium nach einem Klassifikationssystem; values = zulässige Stadien (z. B. ['III','IV'])."
+    },
+    "disease_status": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "disease_status"
+        },
+        "negated": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "metastatic",
+            "locally_advanced",
+            "advanced",
+            "unresectable",
+            "recurrent_or_relapsed",
+            "refractory",
+            "progressive",
+            "measurable_disease",
+            "evaluable_disease",
+            "newly_diagnosed",
+            "in_remission",
+            "symptomatic",
+            "other"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "negated",
+        "label",
+        "status"
+      ],
+      "additionalProperties": false,
+      "description": "Krankheitsstatus der Grunderkrankung (metastasiert, rezidiviert, messbar nach RECIST …)."
+    },
+    "biomarker": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "biomarker"
+        },
+        "negated": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        },
+        "marker": {
+          "type": "string"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "positive",
+            "negative",
+            "mutated",
+            "wildtype",
+            "amplified",
+            "fusion_rearrangement",
+            "overexpressed",
+            "low",
+            "high",
+            "deleted",
+            "other"
+          ]
+        },
+        "variant": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "comparator": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "lt",
+                "le",
+                "gt",
+                "ge",
+                "eq",
+                "between"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "negated",
+        "label",
+        "marker",
+        "result",
+        "variant",
+        "comparator",
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "description": "Molekularer/immunhistochemischer Marker. marker = HGNC-Gensymbol oder etablierter Name (PD-L1, HER2, MSI, TMB)."
+    },
+    "observation": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "observation"
+        },
+        "negated": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        },
+        "analyte": {
+          "type": "string",
+          "enum": [
+            "albumin",
+            "alkaline_phosphatase",
+            "alt",
+            "anc",
+            "aptt",
+            "ast",
+            "bilirubin_total",
+            "bmi",
+            "body_weight",
+            "calcium",
+            "cd4_count",
+            "creatinine",
+            "creatinine_clearance",
+            "crp",
+            "diastolic_bp",
+            "egfr",
+            "fev1_percent_predicted",
+            "glucose_fasting",
+            "hba1c",
+            "hbv_dna",
+            "heart_rate",
+            "hemoglobin",
+            "hiv_viral_load",
+            "inr",
+            "ldh",
+            "ldl_cholesterol",
+            "lipase",
+            "lvef",
+            "lymphocytes_abs",
+            "m_protein_serum",
+            "magnesium",
+            "nt_probnp",
+            "oxygen_saturation",
+            "platelets",
+            "potassium",
+            "psa",
+            "qtc",
+            "sodium",
+            "systolic_bp",
+            "testosterone",
+            "triglycerides",
+            "tsh",
+            "uacr",
+            "vital_capacity_percent_predicted",
+            "wbc",
+            "other"
+          ]
+        },
+        "loinc": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "comparator": {
+          "type": "string",
+          "enum": [
+            "lt",
+            "le",
+            "gt",
+            "ge",
+            "eq",
+            "between"
+          ]
+        },
+        "value": {
+          "type": "number"
+        },
+        "value_high": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "negated",
+        "label",
+        "analyte",
+        "loinc",
+        "comparator",
+        "value",
+        "value_high",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "description": "Laborwert, Vitalparameter oder Messung. unit in UCUM; 'xULN'/'xLLN' für Vielfache der Norm-Ober-/Untergrenze."
+    },
+    "score": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "score"
+        },
+        "negated": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        },
+        "scale": {
+          "type": "string",
+          "enum": [
+            "ECOG",
+            "KARNOFSKY",
+            "LANSKY",
+            "NYHA",
+            "ALSFRS_R",
+            "EDSS",
+            "MMSE",
+            "MOCA",
+            "CDR",
+            "CHILD_PUGH_SCORE",
+            "MELD",
+            "HAMD",
+            "MADRS",
+            "PHQ9",
+            "CHA2DS2_VASC",
+            "MRC_DYSPNEA",
+            "OTHER"
+          ]
+        },
+        "comparator": {
+          "type": "string",
+          "enum": [
+            "lt",
+            "le",
+            "gt",
+            "ge",
+            "eq",
+            "between"
+          ]
+        },
+        "value": {
+          "type": "number"
+        },
+        "value_high": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "negated",
+        "label",
+        "scale",
+        "comparator",
+        "value",
+        "value_high"
+      ],
+      "additionalProperties": false,
+      "description": "Leistungsstatus oder klinischer Score (ECOG, Karnofsky, NYHA als 1–4, ALSFRS-R …)."
+    },
+    "therapy": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "therapy"
+        },
+        "negated": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        },
+        "therapy_class": {
+          "type": "string",
+          "enum": [
+            "systemic_anticancer_therapy",
+            "chemotherapy",
+            "immunotherapy",
+            "immune_checkpoint_inhibitor",
+            "targeted_therapy",
+            "endocrine_therapy",
+            "antibody_drug_conjugate",
+            "cell_therapy",
+            "bispecific_antibody",
+            "radiotherapy",
+            "surgery",
+            "stem_cell_transplant",
+            "autologous_stem_cell_transplant",
+            "allogeneic_stem_cell_transplant",
+            "investigational_agent",
+            "systemic_corticosteroids",
+            "immunosuppressants",
+            "anticoagulants",
+            "gene_therapy",
+            "specific_substance",
+            "drug_class_other",
+            "other"
+          ]
+        },
+        "substances": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "atc_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "timing": {
+          "type": "string",
+          "enum": [
+            "prior",
+            "current",
+            "prior_or_current"
+          ]
+        },
+        "time_window": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/time_window"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lines_comparator": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "lt",
+                "le",
+                "gt",
+                "ge",
+                "eq",
+                "between"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lines_value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "setting": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "any",
+            "progressed",
+            "intolerant",
+            "responded"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "negated",
+        "label",
+        "therapy_class",
+        "substances",
+        "atc_codes",
+        "timing",
+        "time_window",
+        "lines_comparator",
+        "lines_value",
+        "setting",
+        "outcome"
+      ],
+      "additionalProperties": false,
+      "description": "Vor- oder Begleittherapie (Medikamente, Bestrahlung, OP, Transplantation). substances = INN-Namen."
+    },
+    "reproductive_status": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "reproductive_status"
+        },
+        "negated": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pregnant",
+            "breastfeeding",
+            "childbearing_potential",
+            "postmenopausal"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "negated",
+        "status"
+      ],
+      "additionalProperties": false,
+      "description": "Schwangerschaft, Stillzeit, Gebärfähigkeit, Postmenopause."
+    }
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "nct_id": "NCT07412756",
+  "registry_ids": {
+    "eu_ct": [
+      "2025-522308-25-00"
+    ],
+    "nct": [
+      "NCT07412756"
+    ]
+  },
+  "title": "A Study of Brenipatide in Adult Participants With Major Depressive Disorder",
+  "official_title": "A Phase 3, Multicenter, Randomized, Double-Blind, Parallel-Arm Study to Investigate the Efficacy and Safety of Adjunctive Treatment With Brenipatide in Delaying Time to Relapse Compared With Placebo in Adult Participants With Major Depressive Disorder (RENEW-MDD 1)",
+  "acronym": "RENEW-MDD-1",
+  "overall_status": "RECRUITING",
+  "start_date": "2026-02-09",
+  "last_update": "2026-12-04",
+  "study_type": "INTERVENTIONAL",
+  "phases": [
+    "PHASE3"
+  ],
+  "conditions": [
+    "Depressive Disorder, Major"
+  ],
+  "keywords": [
+    "Major Depressive Episode",
+    "Mood Disorders",
+    "Depression",
+    "Depressive Disorder"
+  ],
+  "mesh_terms": [
+    "Depressive Disorder, Major",
+    "Mood Disorders",
+    "Depression",
+    "Depressive Disorder"
+  ],
+  "mesh_ancestors": [
+    "Mental Disorders",
+    "Behavioral Symptoms",
+    "Behavior"
+  ],
+  "interventions": [
+    {
+      "type": "DRUG",
+      "name": "Brenipatide"
+    },
+    {
+      "type": "DRUG",
+      "name": "Placebo"
+    }
+  ],
+  "sponsor": "Eli Lilly and Company",
+  "sponsor_class": "INDUSTRY",
+  "brief_summary": "This study evaluates the safety and efficacy of brenipatide when administered with standard of care (SoC) compared to placebo plus SoC in delaying the return of major depressive symptoms.\n\nThe trial is divided into four periods as follows: a screening period that will last approximately 1 month, a treatment period with a potential post treatment period that combined will last a minimum of 12 months, and the follow up period that will last approximately 2 months.",
+  "eligibility": {
+    "criteria_text": "Inclusion Criteria:\n\n* Meet the diagnostic criteria for major depressive disorder\n* Are on a stable standard of care medication for major depressive disorder\n* Are reliable and willing to make themselves available for the duration of the study and attend required study visits, and are willing and able to follow study procedures as required, such as\n\n  * self-inject study intervention\n  * store and use the provided blinded study intervention, as directed\n  * maintain electronic and paper study diaries, as applicable, and\n  * complete the required questionnaires\n\nExclusion Criteria:\n\n* Have a lifetime history or current diagnosis of the following:\n\n  * schizophrenia or other psychotic disorder\n  * bipolar disorder\n  * borderline personality disorder, or\n  * any eating disorder.\n* Have type 1 diabetes mellitus, or a history of\n\n  * ketoacidosis, or\n  * hyperosmolar state or coma.\n* Evidence of moderate or severe substance or alcohol use disorder within 180 days of screening\n* Are actively suicidal or deemed a significant risk for suicide\n* Have participated in a clinical study and received active treatment, or unknown if they received active treatment, within 90 days or 5 half-lives (whichever is longer) before screening",
+    "criteria_hash": "fd2a3281b84d4f1e",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": 75.0,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Trial questions or participation questions: 1-877-CTLILLY (1-877-285-4559) or",
+      "role": "CONTACT",
+      "phone": "1-317-615-4559",
+      "email": "LillyTrials@Lilly.com"
+    },
+    {
+      "name": "Physicians interested in becoming principal investigators please contact",
+      "role": "CONTACT",
+      "email": "clinical_inquiry_hub@lilly.com"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "Universitätsklinikum Aachen",
+      "city": "Aachen",
+      "zip": "52074",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.77664,
+      "lon": 6.08342,
+      "contacts": [
+        {
+          "name": "Thomas Frodl",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "FutureMeds Berlin",
+      "city": "Berlin",
+      "zip": "10629",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.52437,
+      "lon": 13.41053,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "0049 30 4397410"
+        },
+        {
+          "name": "Erik Lauterbach",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Neurozentrum Bielefeld",
+      "city": "Bielefeld",
+      "zip": "33647",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.03333,
+      "lon": 8.53333,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "49521443060"
+        },
+        {
+          "name": "Judith Katzmann",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Pharmakologisches Studienzentrum Chemnitz",
+      "city": "Chemnitz",
+      "zip": "09111",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.8357,
+      "lon": 12.92922,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "0800 - 1600"
+        },
+        {
+          "name": "Ralf Bodenschatz",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Universitätsmedizin Johannes Gutenberg Universität Mainz",
+      "city": "Mainz",
+      "zip": "55131",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.98185,
+      "lon": 8.28008,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "+49 6131 17-2920"
+        },
+        {
+          "name": "Susanne Englisch",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "ISPG - Institut für Studien zur Psychischen Gesundheit",
+      "city": "Mannheim",
+      "zip": "68165",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.4891,
+      "lon": 8.46694,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "4962140046190"
+        },
+        {
+          "name": "Georg Adler",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Somni bene",
+      "city": "Schwerin",
+      "zip": "19053",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 53.62937,
+      "lon": 11.41316,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "0049 385207980"
+        },
+        {
+          "name": "Heike Benes",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "ZNS Siegen",
+      "city": "Siegen",
+      "zip": "57076",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.87481,
+      "lon": 8.02431,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "4927131393710"
+        },
+        {
+          "name": "Eugen Schlegel",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    }
+  ],
+  "n_sites_de": 8,
+  "n_recruiting_sites_de": 8,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "andere"
+}

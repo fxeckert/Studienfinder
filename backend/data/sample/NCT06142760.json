@@ -1,0 +1,91 @@
+{
+  "nct_id": "NCT06142760",
+  "registry_ids": {
+    "nct": [
+      "NCT06142760"
+    ]
+  },
+  "title": "MR-guidance in Chemoradiotherapy for Cervical Cancer",
+  "official_title": "Daily AI-based Treatment Adaptation Under Weekly Offline MR-guidance in Chemoradiotherapy for Cervical Cancer 1 AIM-C1",
+  "acronym": "AIM-C1",
+  "overall_status": "RECRUITING",
+  "start_date": "2023-11-15",
+  "last_update": "2026-12-02",
+  "study_type": "INTERVENTIONAL",
+  "phases": [
+    "NA"
+  ],
+  "conditions": [
+    "Cervical Cancer"
+  ],
+  "keywords": [],
+  "mesh_terms": [
+    "Uterine Cervical Neoplasms"
+  ],
+  "mesh_ancestors": [
+    "Uterine Neoplasms",
+    "Genital Neoplasms, Female",
+    "Urogenital Neoplasms",
+    "Neoplasms by Site",
+    "Neoplasms",
+    "Uterine Cervical Diseases",
+    "Uterine Diseases",
+    "Genital Diseases, Female",
+    "Female Urogenital Diseases",
+    "Female Urogenital Diseases and Pregnancy Complications",
+    "Urogenital Diseases",
+    "Genital Diseases"
+  ],
+  "interventions": [
+    {
+      "type": "RADIATION",
+      "name": "MR-guided radiation"
+    }
+  ],
+  "sponsor": "Juergen Debus",
+  "sponsor_class": "OTHER",
+  "brief_summary": "Concurrent chemoradiotherapy (CCRT), consisting of external beam radiotherapy (EBRT) and chemotherapy, followed by brachytherapy (BT) is the standard of care for patients with locally advanced cervical carcinoma. In current clinical practice, conventionally, one radiotherapy plan based on the initial planning computed tomography (CT) and magnetic resonance imaging (MRI) scan of the pelvis is applied for the complete 5-6 weeks of EBRT. However, there is a high degree of cervix and uterus motion in the pelvis due to different fillings of the bladder and the bowel. Consequently, large safety margins are required to compensate for organ movement, potentially leading to higher toxicity. Lately, daily high-quality cone-beam CT (CBCT) guided adaptive radiotherapy, aided by artificial intelligence (AI), became clinically available. Due to the improved soft-tissue contrast, the treatment plan can now be online adapted to the current position of the tumor and the adjacent organs-at-risk (OAR), while the patient is lying on the treatment couch. Moreover, the German Research Cancer Center offers the unique possibility of additional weekly magnetic resonance imaging (MRI) in treatment position using a shuttle system. Daily CBCT-adapted EBRT in combination with weekly MRI in treatment position might therefore offer superior sparing of surrounding OAR and consequently reduction of treatment-associated side-effects.\n\nHowever, to the investigators knowledge, no toxicity data for daily CBCT/AI adaptive EBRT of locally advanced cervical cancer with additional MR-guidance exists. The AIM-C1 trial therefore aims to assess the potential of daily CBCT adaptive and AI aided EBRT combined with additional weekly offline MR-guidance in treatment position using a shuttle system.",
+  "eligibility": {
+    "criteria_text": "Inclusion Criteria:\n\n* biopsy-proven cervical cancer including squamous-cell carcinoma, adenocarcinoma or adeno-squamous cell carcinoma\n* FIGO stage IB, IIA, IIB, IIIA, IIIB, IIIC1\n* indication and eligibility for definitive chemoradiotherapy including brachytherapy discussed in an interdisciplinary tumor board\n* Karnofsky performance score ≥ 70%\n* 18-80 years of age\n* Capacity of the patient to consent to participation in the study\n\nExclusion Criteria:\n\n* FIGO stage IIIC2 and IV\n* Paraaortic lymphatic node metastases\n* small cell neuroendocrine cancer, melanoma and other rare cancers of the cervix\n* previous radiotherapy of the pelvic region\n* previous total or partial hysterectomy\n* neoadjuvant chemotherapy\n* contraindications against performing contrast-enhanced MRI scans (pacemakers, other implants making MRI impossible, allergy to gadolinium (GD)-based contrast agent)\n* claustrophobia\n* pregnant or lactating women\n* other primary malignancies within 5 years before except carcinoma in situ of the cervix and basal cell carcinoma of the skin\n* patient is enrolled in another study, that could influence the outcome of the presented study",
+    "criteria_hash": "ccd9d29d2cd4ee52",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": null,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Juliane Hörner-Rieber, MD",
+      "role": "CONTACT",
+      "phone": "+496221 56",
+      "email": "Juliane.hoerner-rieber@med.uni-heidelbeg.de"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "University Hospital of Heidelberg, Radiation Oncology",
+      "city": "Heidelberg",
+      "zip": "69120",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.40768,
+      "lon": 8.69079,
+      "contacts": [
+        {
+          "name": "Juliane Hörner-Rieber, MD",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    }
+  ],
+  "n_sites_de": 1,
+  "n_recruiting_sites_de": 1,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "onkologie_sonstige"
+}

@@ -1,0 +1,184 @@
+{
+  "nct_id": "NCT07422480",
+  "registry_ids": {
+    "eu_ct": [
+      "2025-523544-12-00"
+    ],
+    "nct": [
+      "NCT07422480"
+    ]
+  },
+  "title": "A Study to Compare Elritercept With Epoetin Alfa to Treat Anemia in Adults With Lower Risk Myelodysplastic Syndromes (LR-MDS) Who Need Regular Blood Transfusions",
+  "official_title": "A Phase 3, Multicenter, Open-Label, Randomized Trial to Compare the Efficacy and Safety of Elritercept Versus Epoetin Alfa for the Treatment of Anemia Due to IPSS-R Very Low, Low, or Intermediate Risk Myelodysplastic Syndromes in ESA-naïve Adult Participants Who Require Red Blood Cell Transfusions",
+  "acronym": "ELRiSE MDS",
+  "overall_status": "RECRUITING",
+  "start_date": "2026-05-21",
+  "last_update": "2026-11-06",
+  "study_type": "INTERVENTIONAL",
+  "phases": [
+    "PHASE3"
+  ],
+  "conditions": [
+    "Myelodysplastic Syndrome",
+    "Anemia"
+  ],
+  "keywords": [
+    "TAK-226",
+    "Drug therapy"
+  ],
+  "mesh_terms": [
+    "Myelodysplastic Syndromes",
+    "Anemia"
+  ],
+  "mesh_ancestors": [
+    "Bone Marrow Diseases",
+    "Hematologic Diseases",
+    "Hemic and Lymphatic Diseases"
+  ],
+  "interventions": [
+    {
+      "type": "DRUG",
+      "name": "Elritercept"
+    },
+    {
+      "type": "DRUG",
+      "name": "Epoetin Alfa"
+    }
+  ],
+  "sponsor": "Takeda",
+  "sponsor_class": "INDUSTRY",
+  "brief_summary": "The main aim of this study is to assess how much elritercept reduces the need for RBC (red blood cell) transfusions and improves hemoglobin blood values in addition to how safe elritercept is when compared with epoetin alfa. Other key aims are to learn how much elritercept improves tiredness and quality of life as reported by participants compared with epoetin alfa; to assess what risks (side effects) and how often they occur with elritercept compared with epoetin alfa. The study will also collect information for researchers to see how the disease in the bone marrow or other body areas may be affected by elritercept compared with epoetin alfa to try to learn how to better treat this disease.",
+  "eligibility": {
+    "criteria_text": "Inclusion Criteria\n\n1. Male or female participants aged ≥ 18 years or older at time of signing the informed consent form (ICF).\n2. Able to understand the purpose and risks of the trial and voluntarily sign an ICF prior to any trial-related procedures being conducted and authorization to use protected health information and personal data in accordance to national and local privacy regulations.\n3. Documented diagnosis of myelodysplastic syndrome(s) (MDS) according to WHO 2016 classification that meets International Prognostic Scoring System - Revised (IPSS-R) classification of very low-, low-, or intermediate-risk disease, confirmed by central laboratory independent reviewer prior to randomization. Hemoglobin (HgB), platelet, and absolute neutrophil count (ANC) values should be collected greater than (\\>) 14 days after red blood cell (RBC) transfusion or \\> 7 days after platelet transfusion, unless otherwise considered to be pretransfusion values.\n4. Bone marrow less than (\\<) 5% blasts in an evaluable bone marrow collected at screening and confirmed by central pathology independent reviewer.\n5. Endogenous serum erythropoietin (EPO) level of \\<500 units per liter (U/L). Should be results from blood samples collected \\>14 days following an RBC transfusion to evaluate for eligibility unless considered pretransfusion values.\n6. Participant requires RBC transfusion, as documented by the following criteria. A transfusion requirement of 2 to 6 pRBCs units/8 weeks confirmed for a minimum of 8 weeks immediately preceding randomization.\n\n   * Hgb levels at the time of or within 3 days prior to administration of a RBC transfusion must have been less than or equal to (≤) 9.0 grams per deciliter (g/dL) (5.6 millimoles per liter (mmol/L)) with symptoms of anemia (or ≤7 g/dL \\[4.3 mmol/L\\] in the absence of symptoms) in order for the transfusion to be counted towards meeting eligibility criteria.\n   * RBC transfusions administered when hemoglobin (Hgb) levels were \\>9.0 g/dL (or \\>7 g/dL in the absence of symptoms) and/or RBC transfusions administered for elective surgery, infections or bleeding events will not qualify as a required transfusion for the purpose of meeting eligibility criteria or stratification.\n7. Hgb \\<11.0 g/dL (6.8 mmol/L) before randomization. Local laboratory is acceptable to facilitate randomization.\n8. Eastern Cooperative Oncology Group score of 0, 1, or 2.\n\nExclusion Criteria\n\n1. Prior therapy with any of the following:\n\n   1. Epoetin alfa\n\n      • At the investigator's discretion in consultation with the medical monitor, may be allowed if received no more than 2 doses of only epoetin alfa ≥8 weeks prior to randomization.\n   2. Darbepoetin\n\n      • At the investigator's discretion in consultation with the medical monitor, may be allowed if received no more than 1 dose of only darbepoetin ≥8 weeks prior to randomization.\n   3. Granulocyte colony-stimulating factor or granulocyte-macrophage colony-stimulating factor administered ≤8 weeks (56 days) prior to randomization unless given for treatment of febrile neutropenia.\n   4. Immunomodulatory drug (IMiDs) including lenalidomide\n\n      • At the investigator's discretion in consultation with the medical monitor may be allowed if received ≤1 week of an IMiD ≥8 weeks prior to randomization.\n   5. Hypomethylating agent\n\n      • At the investigator's discretion, in consultation with the medical monitor may be allowed if received no more than 2 doses ≥8 weeks prior to randomization.\n   6. Luspatercept, sotatercept, imetelstat, or elritercept\n   7. Immunosuppressive therapy for the disease under study.\n   8. Hematopoeitic cell transplant\n   9. Iron chelation if initiated ≤8 weeks prior to randomization. Participants on stable or decreasing doses of iron chelation therapy for ≥8 weeks are allowed.\n   10. Vitamin B12 or folate therapy initiated within 4 weeks prior to randomization. Participants on stable or decreasing replacement doses for ≥4 weeks and without ongoing concurrent vitamin B12 or folate deficiency are allowed.\n   11. Androgen use within 8 weeks before randomization. Participants on stable androgen dosing for hypogonadism for ≥8 weeks are allowed\n   12. High-dose systemic corticosteroid use within 4 weeks before randomization. Participants on stable chronic steroid doses of prednisone ≤10 millligrams per day (mg/day) or corticosteroid equivalent for ≥4 weeks are allowed. Other disease modifying treatments for autoimmune diseases may be allowed upon medical monitor review.\n   13. Investigational agent or any other agent intended for MDS treatment\n2. Diagnosed to have MDS with presence of del(5q) cytogenetic abnormality or MDS unclassifiable according to WHO 2016 classification or secondary MDS.\n3. Known history of diagnosis of acute myeloid leukemia (AML).\n4. Anemia due to any other known cause including but not limited to thalassemia; hypothyroidism, autoimmune or hereditary hemolytic anemia, any type of known clinically significant bleeding or sequestration or drug induced anemia, hemolytic anemia, bleeding events, or other deficiencies (that is, iron, folate, or vitamin B12).\n5. Clinically significant cardiovascular disease defined as:\n\n   1. New York Heart Association heart disease class III or IV\n   2. Fridericia corrected QT (QTcF) interval \\>500 milliseconds during screening\n   3. Uncontrolled arrhythmia, myocardial infarction, or unstable angina within 6 months before screening\n6. Known ejection fraction \\<35%, confirmed by a local echocardiogram performed during screening, or a previously performed echocardiogram if collected within 6 months before screening.\n7. Medical history of thromboembolic events within 6 months before screening, including history of cerebrovascular accident (including ischemic, embolic, and hemorrhagic cerebrovascular accident), transient ischemic attack, deep venous thrombosis (DVT; including proximal and distal), pulmonary or arterial embolism, arterial thrombosis or other venous thrombosis. Participants with prior superficial thrombophlebitis are allowed.\n8. Uncontrolled hypertension, defined as repeated elevations of systolic blood pressure of ≥160 millimeters of mercury (mmHg) and/or diastolic blood pressure ≥100 mmHg despite adequate treatment.\n9. Prior history of malignancies, other than MDS. Participants who are free of other malignant disease for ≥3 years and have completed treatment, including maintenance are allowed. Participants with a history or concurrent diagnosis of the following conditions are allowed if not requiring systemic therapy:\n\n   1. Basal or squamous cell carcinoma of the skin;\n   2. Carcinoma in situ of the cervix;\n   3. Carcinoma in situ of the breast;\n   4. Incidental histologic finding of prostate cancer (T1a or T1b using the tumor, node, metastasis \\[TNM\\] or early papillary thyroid cancer (Stage I \\[T1-T2, N0, M0\\]) clinical staging system).\n10. History of solid organ or bone marrow transplantation.\n11. Active infection requiring intravenous antibiotics within 28 days or oral antibiotics within 14 days before randomization.\n12. Known positive for human immunodeficiency virus (HIV), active infectious hepatitis B virus (HBV), or active infectious hepatitis C virus (HCV). Participants without known positive history of HIV, HBV, and/or HCV do not require further testing, unless testing is mandated per local guidelines.\n13. Body mass index ≥ 40 kilograms per square meter (kg/m\\^2).\n14. Major surgery within 28 days before randomization.\n15. New-onset seizures or poorly controlled seizures within 12 weeks prior to randomization are excluded from trial participation.\n16. History of allergy/anaphylaxis to investigational product (including epoetin alfa) excipients (refer to the current elritercept investigator's brochure for a list of excipients) or recombination proteins.\n17. History of pure red cell aplasia and/or antibody against erythropoietin (EPO).\n18. Any of the following laboratory abnormalities:\n\n    1. ANC \\<500/microliter (μL) (0.5×10\\^9/liter \\[L\\]).\n    2. Platelet count \\<50,000/μL (50×10\\^9/L) or ≥800,000/μL (800×10\\^9/L).\n    3. Serum aspartate aminotransferase (AST) or alanine aminotransferase (ALT) ≥3× upper limit of the normal (ULN).\n    4. Total bilirubin ≥2×ULN. Participants with known history of Gilbert syndrome with unconjugated bilirubin \\<3×ULN are allowed. Higher levels if attributed to active RBC precursor destruction within the bone marrow (ineffective erythropoiesis) may be allowed upon medical monitor review.\n    5. Estimated glomerular filtration rate \\<30 milliliters per minute per 1.73 square meters (mL/min/1.73 m\\^2) as determined by the Chronic Kidney Disease Epidemiology (CKD-EPI) collaboration equation.\n    6. Ferritin ≤50 micrograms per liter (μg/L).\n    7. Folate ≤2.0 nanograms per milliliter (ng/mL).\n    8. Vitamin B12 ≤200 picograms per milliliter (pg/mL).\n19. Ongoing participation in another interventional clinical trial or use of any other investigational medicinal product within 5 times the half-life.\n20. Participant is unwilling or in the opinion of the investigator the participant is unable to comply with the requirements of the protocol.\n21. Is a participant of childbearing potential (POCBP) but does not agree to use at least 1 form of highly effective contraception from the time of signing the ICF until at least 60 days after the last dose of trial intervention.\n22. Participants of male birth who are fertile and who have partners of childbearing potential, who do not agree to use acceptable barrier contraception, that is, a male condom during the entire trial intervention period until at least 60 days after the last dose of trial intervention.\n23. If applicable, participant with a positive serum pregnancy test during the screening period or known to be pregnant or a lactating participant who does not agree to forego breastfeeding during the entire trial intervention period until at least 60 days after the last dose of trial intervention.\n24. For Participants in France: Persons under court protection, persons not affiliated with a social security system, and protected adults.",
+    "criteria_hash": "efc66c4296d795a9",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": null,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Takeda Contact",
+      "role": "CONTACT",
+      "phone": "+1-877-825-3327",
+      "email": "medinfoUS@takeda.com"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "Universitatsklinikum Bayreuth, Med. Klinik IV",
+      "city": "Bayreuth",
+      "zip": "95445",
+      "state": "Bavaria",
+      "status": "RECRUITING",
+      "lat": 49.94782,
+      "lon": 11.57893,
+      "contacts": [
+        {
+          "name": "Site Contact",
+          "role": "CONTACT",
+          "phone": "00499214006302",
+          "email": "alexander.kiani@klinikum-bayreuth.de"
+        },
+        {
+          "name": "Alexander Kiani",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Gemeinschaftspraxis fuer Haematologie und Onkologie - Praxis Steinfurter Strasse",
+      "city": "Münster",
+      "zip": "48153",
+      "state": "North Rhine-Westphalia",
+      "status": "RECRUITING",
+      "lat": 51.96236,
+      "lon": 7.62571,
+      "contacts": [
+        {
+          "name": "Site Contact",
+          "role": "CONTACT",
+          "phone": "+49 2519764537",
+          "email": "liersch@onkologie-muenster.de"
+        },
+        {
+          "name": "Ruediger Liersch",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "University Hospital Halle (Saale), Department of Internal Medicine IV - Hematology and Oncology",
+      "city": "Halle",
+      "zip": "06120",
+      "state": "Saxony-Anhalt",
+      "status": "RECRUITING",
+      "lat": 51.48158,
+      "lon": 11.97947,
+      "contacts": [
+        {
+          "name": "Site Contact",
+          "role": "CONTACT",
+          "phone": "+49 345 557 7719",
+          "email": "haifa.al-ali@uk-halle.de"
+        },
+        {
+          "name": "Haifa Al-Ali",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Praxis am Volkspark",
+      "city": "Berlin",
+      "zip": "10715",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.52437,
+      "lon": 13.41053,
+      "contacts": [
+        {
+          "name": "Site Contact",
+          "role": "CONTACT",
+          "phone": "+49(0)3084723535",
+          "email": "jp.habbel@praxis-am-volkspark-berlin.de"
+        },
+        {
+          "name": "Jan-Piet Habbel",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Charite Campus Benjamin Franklin",
+      "city": "Berlin",
+      "zip": "12200",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.52437,
+      "lon": 13.41053,
+      "contacts": [
+        {
+          "name": "Site Contact",
+          "role": "CONTACT",
+          "phone": "4930450613578",
+          "email": "kathrin.rieger@charite.de"
+        },
+        {
+          "name": "Kathrin Rieger",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    }
+  ],
+  "n_sites_de": 5,
+  "n_recruiting_sites_de": 5,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "andere"
+}

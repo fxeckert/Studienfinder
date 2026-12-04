@@ -1,0 +1,105 @@
+{
+  "nct_id": "NCT06429176",
+  "registry_ids": {
+    "eu_ct": [
+      "2024-511184-28-00"
+    ],
+    "nct": [
+      "NCT06429176"
+    ]
+  },
+  "title": "Safety, Tolerability, Pharmacokinetics, and Preliminary Efficacy of SPL84 in Patients With Cystic Fibrosis",
+  "official_title": "A Phase 2a, Randomized, Placebo-Controlled, Double Blind Multiple Ascending Dose Study in Patients With Cystic Fibrosis Carrying the 3849 +10 Kb C->T Mutation to Evaluate the Safety, Tolerability, Pharmacokinetics, and Preliminary Efficacy of SPL84",
+  "acronym": null,
+  "overall_status": "RECRUITING",
+  "start_date": "2024-06-24",
+  "last_update": "2026-11-10",
+  "study_type": "INTERVENTIONAL",
+  "phases": [
+    "PHASE2"
+  ],
+  "conditions": [
+    "Cystic Fibrosis"
+  ],
+  "keywords": [],
+  "mesh_terms": [
+    "Cystic Fibrosis"
+  ],
+  "mesh_ancestors": [
+    "Pancreatic Diseases",
+    "Digestive System Diseases",
+    "Lung Diseases",
+    "Respiratory Tract Diseases",
+    "Genetic Diseases, Inborn",
+    "Congenital, Hereditary, and Neonatal Diseases and Abnormalities",
+    "Infant, Newborn, Diseases"
+  ],
+  "interventions": [
+    {
+      "type": "DRUG",
+      "name": "SPL84"
+    },
+    {
+      "type": "OTHER",
+      "name": "Placebo"
+    }
+  ],
+  "sponsor": "SpliSense Ltd.",
+  "sponsor_class": "INDUSTRY",
+  "brief_summary": "The goal of this clinical trial is to learn if drug SPL84 is safe for adult patients with cystic fibrosis (CF). It will also learn if the drug works to treat works to treat CF with a specific mutation (3849 +10kb C--\\>T).\n\nThe purpose of this research study is to test the safety and effectiveness of multiple doses of the study drug, SPL84.\n\nResearchers will compare drug SPL84 to a placebo (a look-alike substance that contains no drug) to see if drug SPL84 is safe and if it works to treat CF. In cohorts 1-3, SPL84 will be tested as a monotherapy, and in Cohort 4, SPL84 will be tested in participants who are already stable on CFTR modulator therapy.\n\nParticipants will take drug SPL84 or a placebo by inhalation every week for 9 weeks (cohorts 1-3) or 12 weeks (cohort 4) and visit the clinic approximately weekly for checkups and tests.",
+  "eligibility": {
+    "criteria_text": "Cohort 1-3:\n\nInclusion Criteria:\n\n* Diagnosis of CF and two CF causing mutations; 3849+10 Kb C-\\>T mutation on one allele in the CF transmembrane conductance regulator (CFTR) gene (homozygote or compound heterozygote). Source documentation from a certified genetic laboratory is required.\n* Body mass index (BMI) of ≥ 17 kg/m2.\n* FEV1 40-90% predicted at screening.\n* Non-smokers or vapers for at least 180 days (6 months) prior to screening, per participant report.\n\nExclusion Criteria:\n\n* Use of Kalydeco, Orkambi, Symdeko/Symkevi or Trikafta/Kaftrio within 30 days of first dose with study intervention.\n* Use of any investigational drug (other than SPL84) or device within 30 days of first dose with study intervention.\n* Use of systemic steroids over 3 consecutive months in the last 6 months prior to screening, or use of systemic steroids in the last month prior to screening. Use of inhaled steroids above 1 mg.\n* Use of CF medications, e.g. inhaled antibiotics, dornase alfa (Pulmozyme), hypertonic saline and physiotherapy should be on stable regimen for the period 28 days prior to screening; those participants taking inhaled antibiotics for prophylaxis must be on a stable regimen of these drugs for at least 90 days prior to first dose with study intervention.\n* Any acute infection including acute upper respiratory or lower respiratory infections, pulmonary exacerbation, changes in therapy for pulmonary disease, or any non CF-related illness which results in the initiation of any new therapy within 14 days prior to first dose with study intervention.\n* Hemoptysis of greater than 30 mL within 90 days prior to Day 1, or hospitalization for hemoptysis within 6 months of first dose with study intervention.\n* Liver disease characterized by clinically significant cirrhosis and/or documented portal hypertension.\n* History of any organ transplantation.\n* Documented coronavirus disease (COVID-19) infection within 4 weeks prior to dosing.\n\nCohort 4:\n\nInclusion Criteria:\n\n* Diagnosis of CF and two CF causing mutations; 3849+10 Kb C-\\>T mutation on one allele in the CF transmembrane conductance regulator (CFTR) gene (homozygote or compound heterozygote). Source documentation from a certified genetic laboratory is required.\n* Body mass index (BMI) of ≥ 17 kg/m2.\n* FEV1 40-80% predicted at screening.\n* Non-smokers or vapers for at least 180 days (6 months) prior to screening, per participant report.\n* Stable adherence to standard use of Trikafta/Kaftio or Alyftrek for at least 3 months, or Alyftrek for 1 month after switching from Trikafta/Kaftio, according to prescribing information.\n\nExclusion Criteria:\n\n* Previous participation in active arm of SPL84-002 study (Cohort 1-3)\n* Use of any investigational drug (other than SPL84) or device within 30 days of first dose with study intervention.\n* Use of systemic steroids over 3 consecutive months in the last 6 months prior to screening, or use of systemic steroids in the last month prior to screening. Use of inhaled steroids above 1 mg.\n* Use of CF medications, e.g. inhaled antibiotics, dornase alfa (Pulmozyme), hypertonic saline and physiotherapy should be on stable regimen for the period 28 days prior to screening; those participants taking inhaled antibiotics for prophylaxis must be on a stable regimen of these drugs for at least 90 days prior to first dose with study intervention.\n* Any acute infection including acute upper respiratory or lower respiratory infections, pulmonary exacerbation, changes in therapy for pulmonary disease, or any non CF-related illness which results in the initiation of any new therapy within 14 days prior to first dose with study intervention.\n* Hemoptysis of greater than 30 mL within 90 days prior to Day 1, or hospitalization for hemoptysis within 6 months of first dose with study intervention.\n* Liver disease characterized by clinically significant cirrhosis and/or documented portal hypertension.\n* History of any organ transplantation.\n* Documented coronavirus disease (COVID-19) infection within 4 weeks prior to dosing.",
+    "criteria_hash": "31c8589d35751298",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": null,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [],
+  "sites_de": [
+    {
+      "facility": "Charité - Universitätsmedizin Berlin",
+      "city": "Berlin",
+      "zip": "10117",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.52437,
+      "lon": 13.41053,
+      "contacts": [
+        {
+          "name": "Nora Brunner",
+          "role": "CONTACT",
+          "phone": "+4930450616087",
+          "email": "nora.brunner@charite.de"
+        }
+      ]
+    },
+    {
+      "facility": "Klinikum Westbrandenburg CF Zentrum Potsdam",
+      "city": "Potsdam",
+      "zip": "14467",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.39886,
+      "lon": 13.06566,
+      "contacts": [
+        {
+          "name": "Nadine Becher-Rai",
+          "role": "CONTACT",
+          "phone": "+4933124135912",
+          "email": "nadine.becher-rai@klinikumwb.de"
+        }
+      ]
+    }
+  ],
+  "n_sites_de": 2,
+  "n_recruiting_sites_de": 2,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "selten_sonstige"
+}

@@ -1,0 +1,131 @@
+"""Kommandozeile der Pipeline.
+
+    uv run studienfinder ingest            # ClinicalTrials.gov laden, normalisieren, speichern
+    uv run studienfinder ingest --offline  # nur Normalisierung der letzten Rohdaten
+    uv run studienfinder stats             # Kennzahlen des aktuellen Bestands
+    uv run studienfinder sample            # Stichprobe für die LLM-Strukturierung ziehen
+    uv run studienfinder structure         # Stichprobe per Claude strukturieren (API-Key nötig)
+    uv run studienfinder evaluate          # automatische Qualitätsmetriken der Strukturierung
+    uv run studienfinder match             # Matching-Demo mit fiktiven Testpatienten
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import sys
+
+
+def cmd_ingest(args: argparse.Namespace) -> None:
+    from . import store
+    from .ingest import ctgov
+
+    if args.offline:
+        raw_dir = ctgov.latest_raw_dir()
+        print(f"Normalisiere vorhandene Rohdaten aus {raw_dir}")
+    else:
+        print("Lade ClinicalTrials.gov (rekrutierend, Standort Deutschland) …")
+        raw_dir = ctgov.fetch_pages()
+    meta = json.loads((raw_dir / "meta.json").read_text())
+    trials = [ctgov.normalize_study(s) for s in ctgov.iter_raw_studies(raw_dir)]
+    con = store.connect()
+    result = store.replace_all(con, trials, raw_dir, meta.get("total_count"))
+    print(
+        f"Gespeichert: {result['n_trials']} Studien, davon {result['n_visible']} mit mindestens einem "
+        f"rekrutierenden deutschen Zentrum (API meldete {meta.get('total_count')})."
+    )
+
+
+def cmd_stats(args: argparse.Namespace) -> None:
+    from . import store
+
+    con = store.connect()
+    trials = store.load_trials(con)
+    n = len(trials)
+    visible = [t for t in trials if t["visible"]]
+    no_de = [t for t in trials if t["n_sites_de"] == 0]
+    only_unknown = [t for t in trials if not t["visible"] and t["n_unknown_status_sites_de"] > 0]
+    site_status = collections.Counter(s["status"] or "(fehlt)" for t in trials for s in t["sites_de"])
+    id_types = collections.Counter(k for t in trials for k in t["registry_ids"] if k != "nct")
+    study_types = collections.Counter(t["study_type"] for t in trials)
+    no_text = [t for t in trials if not t["eligibility"]["criteria_text"]]
+    lengths = sorted(len(t["eligibility"]["criteria_text"]) for t in trials)
+    print(f"Studien gesamt:                          {n}")
+    print(f"  mit rekrutierendem DE-Zentrum (sichtbar): {len(visible)}")
+    print(f"  ohne DE-Standort im Datensatz:            {len(no_de)}")
+    print(f"  nur DE-Zentren ohne Statusangabe:         {len(only_unknown)}")
+    print(f"  ohne Kriterientext:                       {len(no_text)}")
+    print(f"Studientyp: {dict(study_types)}")
+    print(f"Status deutscher Zentren: {dict(site_status)}")
+    print(f"Studien mit Sekundär-IDs je Typ: {dict(id_types)}")
+    if lengths:
+        print(
+            f"Länge Kriterientext (Zeichen): Median {lengths[len(lengths)//2]}, "
+            f"90%-Quantil {lengths[int(len(lengths)*0.9)]}, Max {lengths[-1]}"
+        )
+    dups = store.duplicate_clusters(con)
+    print(f"Registernummern, die auf mehrere NCT-Einträge zeigen: {len(dups)}")
+    for id_type, value, ncts in dups[:10]:
+        print(f"  {id_type} {value}: {', '.join(ncts)}")
+
+
+def cmd_sample(args: argparse.Namespace) -> None:
+    from .sample import draw_sample
+
+    draw_sample(seed=args.seed)
+
+
+def cmd_structure(args: argparse.Namespace) -> None:
+    from .structuring.structurer import structure_sample
+
+    structure_sample(only=args.only, force=args.force, effort=args.effort)
+
+
+def cmd_evaluate(args: argparse.Namespace) -> None:
+    from .evaluation.quality import run_evaluation
+
+    run_evaluation()
+
+
+def cmd_match(args: argparse.Namespace) -> None:
+    from .matching.demo import run_demo
+
+    run_demo(patient_ids=args.patient, verbose=args.verbose)
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="studienfinder", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("ingest", help="ClinicalTrials.gov laden und normalisieren")
+    p.add_argument("--offline", action="store_true", help="keine Netzabfrage, letzte Rohdaten verwenden")
+    p.set_defaults(func=cmd_ingest)
+
+    p = sub.add_parser("stats", help="Kennzahlen des Bestands")
+    p.set_defaults(func=cmd_stats)
+
+    p = sub.add_parser("sample", help="Stichprobe ziehen")
+    p.add_argument("--seed", type=int, default=20261204)
+    p.set_defaults(func=cmd_sample)
+
+    p = sub.add_parser("structure", help="Stichprobe per Claude strukturieren")
+    p.add_argument("--only", nargs="*", help="nur diese NCT-IDs")
+    p.add_argument("--force", action="store_true", help="vorhandene Ergebnisse überschreiben")
+    p.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh", "max"])
+    p.set_defaults(func=cmd_structure)
+
+    p = sub.add_parser("evaluate", help="Qualitätsmetriken der Strukturierung")
+    p.set_defaults(func=cmd_evaluate)
+
+    p = sub.add_parser("match", help="Matching-Demo mit fiktiven Testpatienten")
+    p.add_argument("--patient", nargs="*", help="nur diese Profil-IDs")
+    p.add_argument("--verbose", "-v", action="store_true", help="alle Kriterien je Studie zeigen")
+    p.set_defaults(func=cmd_match)
+
+    args = parser.parse_args(argv)
+    args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,606 @@
+{
+  "nct_id": "NCT05633654",
+  "registry_ids": {
+    "eu_ct": [
+      "2024-512279-10-00"
+    ],
+    "nct": [
+      "NCT05633654"
+    ]
+  },
+  "title": "Study of Sacituzumab Govitecan-hziy and Pembrolizumab Versus Treatment of Physician's Choice in Patients With Triple Negative Breast Cancer Who Have Residual Invasive Disease After Surgery and Neoadjuvant Therapy (ASCENT-05/AFT-65 OptimICE-RD/GBG 119/NSABP B-63)",
+  "official_title": "A Randomized, Open-label, Phase 3 Study of Adjuvant Sacituzumab Govitecan and Pembrolizumab Versus Treatment of Physician's Choice in Patients With Triple Negative Breast Cancer Who Have Residual Invasive Disease After Surgery and Neoadjuvant Therapy",
+  "acronym": null,
+  "overall_status": "RECRUITING",
+  "start_date": "2022-12-12",
+  "last_update": "2026-11-04",
+  "study_type": "INTERVENTIONAL",
+  "phases": [
+    "PHASE3"
+  ],
+  "conditions": [
+    "Triple Negative Breast Cancer"
+  ],
+  "keywords": [
+    "AFT-65",
+    "GBG 119",
+    "NSABP B-63",
+    "OptimICE-RD"
+  ],
+  "mesh_terms": [
+    "Triple Negative Breast Neoplasms"
+  ],
+  "mesh_ancestors": [
+    "Breast Neoplasms",
+    "Neoplasms by Site",
+    "Neoplasms",
+    "Breast Diseases",
+    "Skin Diseases",
+    "Skin and Connective Tissue Diseases"
+  ],
+  "interventions": [
+    {
+      "type": "DRUG",
+      "name": "Sacituzumab govitecan-hziy (SG)"
+    },
+    {
+      "type": "DRUG",
+      "name": "Pembrolizumab"
+    },
+    {
+      "type": "DRUG",
+      "name": "Capecitabine"
+    }
+  ],
+  "sponsor": "Gilead Sciences",
+  "sponsor_class": "INDUSTRY",
+  "brief_summary": "The goal of this study is to find out if the experimental product, sacituzumab govitecan-hziy (SG) in combination with pembrolizumab given after surgery, is effective and safe compared to the treatment of physician's choice (TPC) which includes either pembrolizumab or pembrolizumab plus capecitabine in participants with triple negative breast cancer that still remains after surgery and pre-surgical treatment.",
+  "eligibility": {
+    "criteria_text": "Key Inclusion Criteria:\n\n* Age \\> 18 years, with residual invasive triple negative breast cancer (TNBC) in the breast or lymph nodes after neoadjuvant therapy and surgery:\n\n  * TNBC criteria for the study is defined as estrogen receptor (ER) and progesterone receptor (PR) ≤ 10%, human epidermal growth factor receptor 2 (HER2)-negative per American Society of Clinical Oncology and College of American Pathologists (ASCO/CAP) guidelines (immunohistochemistry (IHC) and/or in situ hybridization (ISH)).\n* Adequate excision and surgical removal of all clinically evident of disease in the breast and/or lymph nodes and have adequately recovered from surgery.\n* Submission of both pre-neoadjuvant treatment diagnostic biopsy and resected residual invasive disease tissue.\n* Eastern Cooperative Oncology Group (ECOG) performance status 0-1.\n* Individuals must have received appropriate radiotherapy aligned with local/institutional practice and have recovered prior to starting study treatment.\n* Adequate organ function.\n\nKey Exclusion Criteria:\n\n* Stage IV (metastatic) breast cancer as well as history of any prior (ipsi- or contralateral) invasive breast cancer.\n* Prior treatment with another stimulatory or coinhibitory T-cell receptor agent (eg, cytotoxic T-lymphocyte-associated antigen 4 (CTLA-4), OX-40, cluster of differentiation 137 (CD137), prior treatment with any HER2-directed agent, prior endocrine therapy for \\> 4 weeks or planned concurrent endocrine therapy while receiving on-study treatment.\n* Evidence of recurrent disease following preoperative therapy and surgery.\n* Prior treatment with topoisomerase 1 inhibitors or antibody-drug conjugates (ADCs) containing a topoisomerase inhibitor.\n* Individuals with germline breast cancer gene (BRCA) mutations.\n* Myocardial infarction or unstable angina pectoris within 6 months of enrollment or history of serious ventricular arrhythmia (ie, ventricular tachycardia or ventricular fibrillation), high-grade atrioventricular block, or other cardiac arrhythmias or Left ventricular ejection fraction (LVEF) of \\< 50%\n* Active serious infections requiring anti-microbial therapy.\n\nNote: Other protocol defined Inclusion/Exclusion criteria may apply.",
+    "criteria_hash": "3d01bfda0a2094e2",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": null,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Gilead Clinical Study Information Center",
+      "role": "CONTACT",
+      "phone": "1-833-445-3230 (GILEAD-0)",
+      "email": "GileadClinicalTrials@gilead.com"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "Hämatologie-Onkologie im Zentrum MVZ GmbH",
+      "city": "Augsburg",
+      "zip": "86150",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 48.37154,
+      "lon": 10.89851,
+      "contacts": []
+    },
+    {
+      "facility": "Schwanebecker Chaussee 50",
+      "city": "Berlin",
+      "zip": "13125",
+      "state": null,
+      "status": "ACTIVE_NOT_RECRUITING",
+      "lat": 52.52437,
+      "lon": 13.41053,
+      "contacts": []
+    },
+    {
+      "facility": "Möllendorffstr. 52, 10367 Berlin 2. Behandlungsstandort: Markt 2-3, 13597 Berlin",
+      "city": "Berlin",
+      "zip": "13597",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.52437,
+      "lon": 13.41053,
+      "contacts": []
+    },
+    {
+      "facility": "Teutoburger Str. 60",
+      "city": "Bielefeld",
+      "zip": "33604",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.03333,
+      "lon": 8.53333,
+      "contacts": []
+    },
+    {
+      "facility": "Josef-Albers-Str.70",
+      "city": "Bottrop",
+      "zip": "46236",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.52392,
+      "lon": 6.9285,
+      "contacts": []
+    },
+    {
+      "facility": "Studien GbR Braunschweig",
+      "city": "Braunschweig",
+      "zip": "38100",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.26594,
+      "lon": 10.52673,
+      "contacts": []
+    },
+    {
+      "facility": "Klinikum Bremen-Mitte",
+      "city": "Bremen",
+      "zip": "28205",
+      "state": null,
+      "status": "WITHDRAWN",
+      "lat": 53.07582,
+      "lon": 8.80717,
+      "contacts": []
+    },
+    {
+      "facility": "Hämato-Onkologische Praxis im Medicum",
+      "city": "Bremen",
+      "zip": "28209",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 53.07582,
+      "lon": 8.80717,
+      "contacts": []
+    },
+    {
+      "facility": "St. Elisabeth Krankenhaus GmbH",
+      "city": "Cologne",
+      "zip": "50935",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.93333,
+      "lon": 6.95,
+      "contacts": []
+    },
+    {
+      "facility": "St. Johannes Hospital",
+      "city": "Dortmund",
+      "zip": "44137",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.51494,
+      "lon": 7.466,
+      "contacts": []
+    },
+    {
+      "facility": "Fetscherstraße ,74",
+      "city": "Dresden",
+      "zip": "01307",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.05089,
+      "lon": 13.73832,
+      "contacts": []
+    },
+    {
+      "facility": "Kostara Gyn. Oncology Clinic Research UG",
+      "city": "Düsseldorf",
+      "zip": "40235",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.22319,
+      "lon": 6.77927,
+      "contacts": []
+    },
+    {
+      "facility": "Universitätsstraße, 21-23",
+      "city": "Erlangen",
+      "zip": "91054",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.59099,
+      "lon": 11.00783,
+      "contacts": []
+    },
+    {
+      "facility": "Henricistraße 92, 45136 Essen, Germany",
+      "city": "Essen",
+      "zip": "45136",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.45657,
+      "lon": 7.01228,
+      "contacts": []
+    },
+    {
+      "facility": "Klinikum Esslingen",
+      "city": "Esslingen am Neckar",
+      "zip": "73730",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 48.73961,
+      "lon": 9.30473,
+      "contacts": []
+    },
+    {
+      "facility": "Wilhelm-Epstein-Str. 4",
+      "city": "Frankfurt",
+      "zip": "60431",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.68333,
+      "lon": 10.53333,
+      "contacts": []
+    },
+    {
+      "facility": "Gotenstraße 6-8",
+      "city": "Frankfurt am Main",
+      "zip": "65929",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.11552,
+      "lon": 8.68417,
+      "contacts": []
+    },
+    {
+      "facility": "Hugstetter Str. 55",
+      "city": "Freiburg im Breisgau",
+      "zip": "79106",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 47.9959,
+      "lon": 7.85222,
+      "contacts": []
+    },
+    {
+      "facility": "Munckelstrasse 27",
+      "city": "Gelsenkirchen",
+      "zip": "45879",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.50508,
+      "lon": 7.09654,
+      "contacts": []
+    },
+    {
+      "facility": "MVZ II der Niels Stensen Kliniken",
+      "city": "Georgsmarienhütte",
+      "zip": "49124",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.20296,
+      "lon": 8.0448,
+      "contacts": []
+    },
+    {
+      "facility": "Straße des Friedens 122",
+      "city": "Gera",
+      "zip": "7548",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.88029,
+      "lon": 12.08187,
+      "contacts": []
+    },
+    {
+      "facility": "Hohe Weide 17b",
+      "city": "Hamburg",
+      "zip": "20259",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 53.55073,
+      "lon": 9.99302,
+      "contacts": []
+    },
+    {
+      "facility": "Moorkamp 2-6",
+      "city": "Hamburg",
+      "zip": "20357",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 53.55073,
+      "lon": 9.99302,
+      "contacts": []
+    },
+    {
+      "facility": "Am Klinikum 1",
+      "city": "Jena",
+      "zip": "07447",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.92878,
+      "lon": 11.5899,
+      "contacts": []
+    },
+    {
+      "facility": "Edgar-von-Gierke-Straße 2",
+      "city": "Karlsruhe",
+      "zip": "76137",
+      "state": null,
+      "status": "ACTIVE_NOT_RECRUITING",
+      "lat": 49.00937,
+      "lon": 8.40444,
+      "contacts": []
+    },
+    {
+      "facility": "Elisabeth Krankenhaus Brustzentrum",
+      "city": "Kassel",
+      "zip": "34117",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.31667,
+      "lon": 9.5,
+      "contacts": []
+    },
+    {
+      "facility": "Arnold-Heller-Str. 3 Haus C",
+      "city": "Kiel",
+      "zip": "24105",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 54.32133,
+      "lon": 10.13489,
+      "contacts": []
+    },
+    {
+      "facility": "InVO - Institut für Versorgungsforschung in der Onkologie GbR / Praxis für Hämatologie und Onkologie",
+      "city": "Koblenz",
+      "zip": "56068",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.35357,
+      "lon": 7.57883,
+      "contacts": []
+    },
+    {
+      "facility": "Lutherplatz 40",
+      "city": "Krefeld",
+      "zip": "47805",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.33645,
+      "lon": 6.55381,
+      "contacts": []
+    },
+    {
+      "facility": "Fachärztezentrum Langen",
+      "city": "Langen",
+      "zip": "63225",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.98955,
+      "lon": 8.66852,
+      "contacts": []
+    },
+    {
+      "facility": "Liebigstraße 20",
+      "city": "Leipzig",
+      "zip": "04103",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.33962,
+      "lon": 12.37129,
+      "contacts": []
+    },
+    {
+      "facility": "Biedermannstrasse 84",
+      "city": "Leipzig",
+      "zip": "4277",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.33962,
+      "lon": 12.37129,
+      "contacts": []
+    },
+    {
+      "facility": "Universitätsklinikum Mannheim",
+      "city": "Mannheim",
+      "zip": "68167",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.4891,
+      "lon": 8.46694,
+      "contacts": []
+    },
+    {
+      "facility": "Taxisstrasse 3",
+      "city": "Munich",
+      "zip": "80637",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 48.13743,
+      "lon": 11.57549,
+      "contacts": []
+    },
+    {
+      "facility": "Bei der Marienkirche 6",
+      "city": "Mühlhausen",
+      "zip": "99974",
+      "state": null,
+      "status": "WITHDRAWN",
+      "lat": 51.20896,
+      "lon": 10.45275,
+      "contacts": []
+    },
+    {
+      "facility": "Albert-Schweitzer-Campus 1, Building A1,",
+      "city": "Münster",
+      "zip": "48149",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.96236,
+      "lon": 7.62571,
+      "contacts": []
+    },
+    {
+      "facility": "Starkenburgring 66, 63069 Offenbach",
+      "city": "Offenbach",
+      "zip": "63069",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.10061,
+      "lon": 8.76647,
+      "contacts": []
+    },
+    {
+      "facility": "Rahel-Straus-Straße 10",
+      "city": "Oldenburg",
+      "zip": "26133",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 53.14039,
+      "lon": 8.21479,
+      "contacts": []
+    },
+    {
+      "facility": "Husenerstr. 81",
+      "city": "Paderborn",
+      "zip": "33098",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.71905,
+      "lon": 8.75439,
+      "contacts": []
+    },
+    {
+      "facility": "Charlottenstraße 72",
+      "city": "Potsdam",
+      "zip": "14467",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.39886,
+      "lon": 13.06566,
+      "contacts": []
+    },
+    {
+      "facility": "Elisabethenstr. 19, 88212 Ravensburg",
+      "city": "Ravensburg",
+      "zip": "88212",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 47.78198,
+      "lon": 9.61062,
+      "contacts": []
+    },
+    {
+      "facility": "Südring 81",
+      "city": "Rostock",
+      "zip": "18059",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 54.0887,
+      "lon": 12.14049,
+      "contacts": []
+    },
+    {
+      "facility": "Wismarsche Strasse 393-397",
+      "city": "Schwerin",
+      "zip": "19055",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 53.62937,
+      "lon": 11.41316,
+      "contacts": []
+    },
+    {
+      "facility": "Harsefelderstraße 8",
+      "city": "Stade",
+      "zip": "21680",
+      "state": null,
+      "status": "ACTIVE_NOT_RECRUITING",
+      "lat": 53.59407,
+      "lon": 9.47302,
+      "contacts": []
+    },
+    {
+      "facility": "Böheimstr. 37",
+      "city": "Stuttgart",
+      "zip": "70199",
+      "state": null,
+      "status": "ACTIVE_NOT_RECRUITING",
+      "lat": 48.78232,
+      "lon": 9.17702,
+      "contacts": []
+    },
+    {
+      "facility": "Schierghoferstrasse 1",
+      "city": "Traunstrein",
+      "zip": "83278",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": null,
+      "lon": null,
+      "contacts": []
+    },
+    {
+      "facility": "Calwerstrasse 7",
+      "city": "Tübingen",
+      "zip": "72076",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 48.52266,
+      "lon": 9.05222,
+      "contacts": []
+    },
+    {
+      "facility": "Prittwitzstr. 43",
+      "city": "Ulm",
+      "zip": "89075",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 48.39841,
+      "lon": 9.99155,
+      "contacts": []
+    },
+    {
+      "facility": "Beethovenstrasse 20",
+      "city": "Wiesbaden",
+      "zip": "65189",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.08601,
+      "lon": 8.24435,
+      "contacts": []
+    },
+    {
+      "facility": "Marienplatz 2",
+      "city": "Witten",
+      "zip": "58455",
+      "state": null,
+      "status": "NOT_YET_RECRUITING",
+      "lat": 51.44362,
+      "lon": 7.35258,
+      "contacts": []
+    },
+    {
+      "facility": "Klinikum Worms Frauenklinik",
+      "city": "Worms",
+      "zip": "67550",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.63278,
+      "lon": 8.35916,
+      "contacts": []
+    },
+    {
+      "facility": "Helios University Hospital University Witten/Herdecke",
+      "city": "Wuppertal",
+      "zip": "42283",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.25627,
+      "lon": 7.14816,
+      "contacts": []
+    }
+  ],
+  "n_sites_de": 52,
+  "n_recruiting_sites_de": 45,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "mammakarzinom"
+}

@@ -1,0 +1,44 @@
+{
+  "id": "P3-als",
+  "fictional": true,
+  "description_de": "FIKTIV. Herr C., 58 Jahre, sporadische ALS (Symptombeginn vor 11 Monaten), SOD1/C9orf72/FUS negativ, Riluzol seit 6 Monaten, SVC 78 % Soll, ALSFRS-R 39, keine PEG, kein Tracheostoma.",
+  "birth_date": "1968-09-30",
+  "sex": "male",
+  "home": {"city": "München", "lat": 48.1374, "lon": 11.5755},
+  "completeness": {"conditions": true, "therapies": true},
+  "conditions": [
+    {
+      "label": "Amyotrophe Lateralsklerose (sporadisch)",
+      "primary": true,
+      "codes": [
+        {"system": "ICD-10-GM", "code": "G12.2", "display": "Motoneuron-Krankheit"},
+        {"system": "ORPHA", "code": "803", "display": "Amyotrophic lateral sclerosis"}
+      ],
+      "clinical_status": "active",
+      "verification": "confirmed",
+      "onset_date": "2026-01-10",
+      "disease_status": {"progressive": true}
+    },
+    {"label": "Tracheostoma", "codes": [{"system": "ICD-10-GM", "code": "Z93.0", "display": "Vorhandensein eines Tracheostomas"}], "verification": "refuted"},
+    {"label": "Demenz", "codes": [{"system": "ICD-10-GM", "code": "F03", "display": "Nicht näher bezeichnete Demenz"}], "verification": "refuted"},
+    {"label": "Hypercholesterinämie", "codes": [{"system": "ICD-10-GM", "code": "E78.0", "display": "Reine Hypercholesterinämie"}], "clinical_status": "active", "verification": "confirmed", "onset_date": "2020"}
+  ],
+  "biomarkers": [
+    {"marker": "SOD1", "result": "wildtype"},
+    {"marker": "C9orf72", "result": "negative"},
+    {"marker": "FUS", "result": "wildtype"}
+  ],
+  "observations": [
+    {"analyte": "vital_capacity_percent_predicted", "value": 78, "unit": "%", "date": "2026-11-12"},
+    {"analyte": "bmi", "value": 23.5, "unit": "kg/m2", "date": "2026-11-12"},
+    {"analyte": "platelets", "value": 210, "unit": "/nL", "date": "2026-11-12"},
+    {"analyte": "creatinine", "value": 71, "unit": "umol/L", "date": "2026-11-12", "ref_high": 106},
+    {"analyte": "systolic_bp", "value": 128, "unit": "mm[Hg]", "date": "2026-11-12"},
+    {"analyte": "diastolic_bp", "value": 80, "unit": "mm[Hg]", "date": "2026-11-12"}
+  ],
+  "scores": [{"scale": "ALSFRS_R", "value": 39, "date": "2026-11-12"}],
+  "therapies": [
+    {"label": "Riluzol", "therapy_classes": ["specific_substance"], "substances": ["riluzole"], "atc_codes": ["N07XX02"], "start_date": "2026-06-01", "end_date": null}
+  ],
+  "reproductive": {}
+}

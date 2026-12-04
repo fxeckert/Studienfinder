@@ -1,0 +1,107 @@
+{
+  "nct_id": "NCT07220564",
+  "registry_ids": {
+    "eu_ct": [
+      "2025-520490-38-00"
+    ],
+    "nct": [
+      "NCT07220564"
+    ],
+    "utn": [
+      "U1111-1317-4366"
+    ]
+  },
+  "title": "A Research Study Looking at How Different Doses of Study Medicine (Inno8) Work in the Body of People With Haemophilia A",
+  "official_title": "Safety, Tolerability, Pharmacokinetics and Pharmacodynamics of Multiple Ascending Peroral Doses of Inno8 in People With Haemophilia A",
+  "acronym": "VOYAGER2",
+  "overall_status": "RECRUITING",
+  "start_date": "2025-10-23",
+  "last_update": "2026-09-18",
+  "study_type": "INTERVENTIONAL",
+  "phases": [
+    "PHASE1"
+  ],
+  "conditions": [
+    "Haemophilia A"
+  ],
+  "keywords": [],
+  "mesh_terms": [
+    "Hemophilia A"
+  ],
+  "mesh_ancestors": [
+    "Blood Coagulation Disorders, Inherited",
+    "Blood Coagulation Disorders",
+    "Hematologic Diseases",
+    "Hemic and Lymphatic Diseases",
+    "Coagulation Protein Disorders",
+    "Hemorrhagic Disorders",
+    "Genetic Diseases, Inborn",
+    "Congenital, Hereditary, and Neonatal Diseases and Abnormalities"
+  ],
+  "interventions": [
+    {
+      "type": "DRUG",
+      "name": "NNC0442-0344 A"
+    }
+  ],
+  "sponsor": "Novo Nordisk A/S",
+  "sponsor_class": "INDUSTRY",
+  "brief_summary": "This study will test how different doses of study medicine (Inno8) work in the bodies of people with haemophilia A. The purpose of the study is to see if Inno8 is safe to use for people with haemophilia A. The study medicine is a new medicine that cannot yet be prescribed by doctors. The study will last for about 11 weeks.",
+  "eligibility": {
+    "criteria_text": "Inclusion Criteria:\n\n* Male\n* Age 18-64 years (both inclusive) at the time of signing the informed consent.\n* Body weight greater than or equal to (≥) 45 kilograms (kgs).\n* Diagnosis of congenital haemophilia A with factor VIII (FVIII) activity less than or equal to (≤) 15 percentage (%) with or without FVIII inhibitors, based on medical records.\n\nExclusion Criteria:\n\n* Current or prior exposure to any prophylactic treatment for haemophilia A within 5 half-lives of the medicinal product by the time of screening.\n* Body mass index ≥30.0 kilogram per square meter (kg/m\\^2).\n* Increased risk of thrombosis, e.g. known history of personal or first-degree relative(s) with unprovoked deep vein thrombosis.\n* Any clinical signs or established diagnosis of venous or arterial thromboembolic disease.\n* Any known coagulation disorders other than haemophilia A.\n* Ongoing or planned immune tolerance induction therapy.\n* Presence of clinically significant gastrointestinal disorders potentially affecting absorption of drugs and/or nutrients, as judged by the investigator.",
+    "criteria_hash": "9c0a752d862bbaa8",
+    "sex": "MALE",
+    "min_age_years": 18.0,
+    "max_age_years": 64.0,
+    "healthy_volunteers": true,
+    "std_ages": [
+      "ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Novo Nordisk",
+      "role": "CONTACT",
+      "phone": "(+1) 866-867-7178",
+      "email": "clinicaltrials@novonordisk.com"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "Vivantes Netzwerk für Gesundheit GmbH - Vivantes Klinikum im Friedrichshain",
+      "city": "Berlin",
+      "zip": "10249",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.52437,
+      "lon": 13.41053,
+      "contacts": []
+    },
+    {
+      "facility": "Universitätsklinikum Bonn - Institut für Experimentelle Hämatologie",
+      "city": "Bonn",
+      "zip": "53127",
+      "state": null,
+      "status": "NOT_YET_RECRUITING",
+      "lat": 50.73438,
+      "lon": 7.09549,
+      "contacts": []
+    },
+    {
+      "facility": "Medizinische Hochschule Hannover - Hämatologie, Hämostaseologie, Onkologie",
+      "city": "Hanover",
+      "zip": "30625",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.37052,
+      "lon": 9.73322,
+      "contacts": []
+    }
+  ],
+  "n_sites_de": 3,
+  "n_recruiting_sites_de": 2,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "selten_sonstige"
+}

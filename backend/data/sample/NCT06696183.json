@@ -1,0 +1,95 @@
+{
+  "nct_id": "NCT06696183",
+  "registry_ids": {
+    "nct": [
+      "NCT06696183"
+    ]
+  },
+  "title": "Gilteritinib in Combination With Venetoclax and Azacitidine for AML Patients With FLT3 Mutations Ineligible for Intensive Treatment",
+  "official_title": "Sequential Gilteritinib in Combination With Venetoclax and Azacitidine for Patients With Newly Diagnosed Acute Myeloid Leukemia (AML) and FLT3 Mutations Ineligible for Intensive Treatment",
+  "acronym": "SEQUENCE",
+  "overall_status": "RECRUITING",
+  "start_date": "2025-04-25",
+  "last_update": "2025-05-29",
+  "study_type": "INTERVENTIONAL",
+  "phases": [
+    "PHASE2"
+  ],
+  "conditions": [
+    "AML - Acute Myeloid Leukemia"
+  ],
+  "keywords": [],
+  "mesh_terms": [
+    "Leukemia, Myeloid, Acute"
+  ],
+  "mesh_ancestors": [
+    "Leukemia, Myeloid",
+    "Leukemia",
+    "Neoplasms by Histologic Type",
+    "Neoplasms",
+    "Hematologic Diseases",
+    "Hemic and Lymphatic Diseases"
+  ],
+  "interventions": [
+    {
+      "type": "DRUG",
+      "name": "Gilteritinib (GILT)"
+    },
+    {
+      "type": "DRUG",
+      "name": "Venetoclax (VEN)"
+    },
+    {
+      "type": "DRUG",
+      "name": "Azacitidine (AZA)"
+    }
+  ],
+  "sponsor": "Technische Universität Dresden",
+  "sponsor_class": "OTHER",
+  "brief_summary": "Explore the best tolerable and efficacious dose of Gilteritinib when combined with standard treatment with Venetoclax and Azacitidine in AML patients with FLT3 mutations which are ineligible for intensive chemotherapy",
+  "eligibility": {
+    "criteria_text": "Main Inclusion Criteria:\n\n* Newly diagnosed AML (according to WHO 2022 or ICC 2022 criteria) with a minimum BM blast count of \\>=20%, excluding APL\n* FLT3 mutation at initial diagnosis\n* Ineligibility of standard induction chemotherapy\n* Pre-treatment with approved combination of Venetoclax + Azacitidine (one cycle only)\n\nMain Exclusion Criteria:\n\n* R/R AML\n* Previous treatment for AML (except HU and/or one cycle VEN+AZA according to SOC)\n* Previous treatment with Gilteritinib\n* Known active CNS involvement\n* QTcF \\>450 ms or long QT Syndrome at screening\n* Treatment with concomitant strong CYP3A inducers or St. John's wort",
+    "criteria_hash": "24b32a5b5db15e0e",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": null,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Prof. Dr. Christoph Röllig, MD, MSc",
+      "role": "CONTACT",
+      "phone": "+49 351 458 4190",
+      "email": "sequence@ukdd.de"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "Technische Universität Dresden",
+      "city": "Dresden",
+      "zip": "01307",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.05089,
+      "lon": 13.73832,
+      "contacts": [
+        {
+          "name": "Prof. Dr. Christoph Röllig, MD, MSc",
+          "role": "CONTACT",
+          "phone": "+49 351 458 4190",
+          "email": "sequence@ukdd.de"
+        }
+      ]
+    }
+  ],
+  "n_sites_de": 1,
+  "n_recruiting_sites_de": 1,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "onkologie_sonstige"
+}

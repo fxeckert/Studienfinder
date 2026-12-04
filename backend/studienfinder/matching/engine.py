@@ -1,0 +1,611 @@
+"""Matching-Engine: wertet Regelpakete gegen ein Patientenprofil aus (dreiwertige Logik).
+
+Dieser Python-Code ist die Referenzimplementierung für die spätere Swift-Engine auf dem
+iPhone. Deshalb: reine Funktionen, keine Abhängigkeiten außer ``terminology``, keine
+Netzaufrufe. Jede Entscheidung trägt eine deutsche Begründung für die Erklärung in der App.
+
+Wahrheitswerte (Kleene-Logik):
+    TRUE     Bedingung erfüllt
+    FALSE    Bedingung nicht erfüllt
+    UNKNOWN  Profil enthält die nötige Information nicht (oder Kriterium nicht formalisierbar)
+
+Offene Welt vs. geschlossene Welt: Fehlt eine Diagnose oder Therapie im Profil, gilt sie
+nur dann als „nicht vorhanden“, wenn der Patient den Abschnitt als vollständig bestätigt
+hat (``completeness``). Solche Schlüsse werden als *angenommen* markiert.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import math
+import re
+from dataclasses import dataclass, field
+from enum import Enum
+
+from .. import terminology as term
+
+
+class TV(Enum):
+    TRUE = "erfüllt"
+    FALSE = "nicht erfüllt"
+    UNKNOWN = "unbekannt"
+
+
+def t_not(v: TV) -> TV:
+    return {TV.TRUE: TV.FALSE, TV.FALSE: TV.TRUE, TV.UNKNOWN: TV.UNKNOWN}[v]
+
+
+def t_and(values: list[TV]) -> TV:
+    if any(v is TV.FALSE for v in values):
+        return TV.FALSE
+    if all(v is TV.TRUE for v in values):
+        return TV.TRUE
+    return TV.UNKNOWN
+
+
+def t_or(values: list[TV]) -> TV:
+    if any(v is TV.TRUE for v in values):
+        return TV.TRUE
+    if values and all(v is TV.FALSE for v in values):
+        return TV.FALSE
+    return TV.UNKNOWN
+
+
+@dataclass
+class CondResult:
+    value: TV
+    reason: str
+    missing: str | None = None  # welche Angabe im Profil fehlt (für „Bitte ergänzen“)
+    assumed: bool = False  # FALSE nur über die Vollständigkeitsannahme
+
+
+@dataclass
+class CriterionResult:
+    criterion: dict
+    met: TV  # Kriterium aus Sicht der Eignung erfüllt? (Ausschluss bereits invertiert)
+    unknown_cause: str | None  # "fehlende_angabe" | "nicht_formalisierbar" | None
+    conditions: list[CondResult] = field(default_factory=list)
+
+    @property
+    def missing(self) -> list[str]:
+        return sorted({c.missing for c in self.conditions if c.missing and c.value is TV.UNKNOWN})
+
+
+@dataclass
+class TrialMatch:
+    nct_id: str
+    title: str
+    status: str  # passend | möglicherweise passend | nicht passend | nicht relevant
+    cohort: str | None
+    results: list[CriterionResult]
+    nearest_site: dict | None = None
+
+    def count(self, value: TV) -> int:
+        return sum(1 for r in self.results if r.met is value)
+
+
+# --------------------------------------------------------------------------- Hilfsfunktionen
+
+def years_between(d1: dt.date, d2: dt.date) -> float:
+    return (d2 - d1).days / 365.25
+
+
+def parse_date(s: str | None) -> dt.date | None:
+    if not s:
+        return None
+    parts = s.split("-")
+    try:
+        if len(parts) == 1:
+            return dt.date(int(parts[0]), 7, 1)
+        if len(parts) == 2:
+            return dt.date(int(parts[0]), int(parts[1]), 15)
+        return dt.date.fromisoformat(s)
+    except ValueError:
+        return None
+
+
+def window_days(tw: dict) -> float:
+    return tw["amount"] * {"days": 1, "weeks": 7, "months": 30.44, "years": 365.25}[tw["unit"]]
+
+
+def compare(op: str, x: float, v: float, vh: float | None = None) -> bool:
+    eps = 1e-9
+    return {
+        "lt": x < v - eps, "le": x <= v + eps, "gt": x > v + eps, "ge": x >= v - eps,
+        "eq": abs(x - v) <= eps, "between": vh is not None and v - eps <= x <= vh + eps,
+    }[op]
+
+
+def compare_interval(op: str, lo: float, hi: float, v: float, vh: float | None) -> TV:
+    """Vergleich, wenn der Profilwert nur als Intervall bekannt ist (z. B. ECOG → Karnofsky)."""
+    a, b = compare(op, lo, v, vh), compare(op, hi, v, vh)
+    if a and b:
+        return TV.TRUE
+    if not a and not b and not (op == "between" and lo <= v and hi >= (vh or v)):
+        return TV.FALSE
+    return TV.UNKNOWN
+
+
+OP_DE = {"lt": "<", "le": "≤", "gt": ">", "ge": "≥", "eq": "=", "between": "zwischen"}
+
+
+def fmt_threshold(c: dict, unit: str | None = None) -> str:
+    unit = unit if unit is not None else (c.get("unit") or "")
+    if c["comparator"] == "between":
+        return f"{c['value']:g}–{c['value_high']:g} {unit}".strip()
+    return f"{OP_DE[c['comparator']]} {c['value']:g} {unit}".strip()
+
+
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+# --------------------------------------------------------------------------- Codes
+
+def _icd_norm(code: str) -> str:
+    return code.strip().upper().replace(" ", "")
+
+
+def icd_matches(criterion_code: str, profile_code: str) -> bool:
+    """ICD-10-GM hierarchisch: C34 trifft C34.1; Bereiche wie C00-C97 werden auf Kategorieebene geprüft."""
+    c, p = _icd_norm(criterion_code), _icd_norm(profile_code)
+    if "-" in c:
+        lo, hi = c.split("-", 1)
+        return lo[:3] <= p[:3] <= hi[:3]
+    return p.startswith(c)
+
+
+def disease_code_match(crit_codes: list[dict], prof_codes: list[dict]) -> TV | None:
+    """Vergleicht die Codes einer Kriteriums-Bedingung mit einem Profileintrag.
+
+    Krankheitsachse: entscheidet über ICD-10-GM (hierarchisch) bzw. ORPHA (exakt).
+    SNOMED CT zählt ohne vorab berechnete Hierarchie nur als positiver Beleg (exakter Treffer).
+    ICD-O-3-Morphologie ist eine eigene Achse und wird mit UND verknüpft; ohne Hierarchie ist
+    ein Nicht-Treffer dort nur „unbekannt“ (z. B. „NSCLC“ vs. „Adenokarzinom“).
+    Rückgabe ``None``: kein vergleichbares Codesystem auf beiden Seiten.
+    """
+    def by(system: str, codes: list[dict]) -> list[str]:
+        return [c["code"] for c in codes if c.get("system") == system]
+
+    c_icd, p_icd = by("ICD-10-GM", crit_codes), by("ICD-10-GM", prof_codes)
+    c_orpha, p_orpha = by("ORPHA", crit_codes), by("ORPHA", prof_codes)
+    c_snomed, p_snomed = set(by("SNOMED-CT", crit_codes)), set(by("SNOMED-CT", prof_codes))
+    has_disease_axis = bool(c_icd or c_orpha or c_snomed)
+
+    axis: TV | None = None
+    if not has_disease_axis:
+        axis = TV.TRUE  # Kriterium schränkt nur die Histologie ein
+    elif c_orpha and p_orpha and set(map(_orpha, c_orpha)) & set(map(_orpha, p_orpha)):
+        axis = TV.TRUE
+    elif c_snomed & p_snomed:
+        axis = TV.TRUE
+    elif c_icd and p_icd:
+        axis = TV.TRUE if any(icd_matches(c, p) for c in c_icd for p in p_icd) else TV.FALSE
+    elif c_orpha and p_orpha:
+        axis = TV.FALSE
+
+    c_morph, p_morph = by("ICD-O-3-M", crit_codes), by("ICD-O-3-M", prof_codes)
+    if not c_morph or axis is TV.FALSE:
+        return axis
+    if not p_morph:
+        return None if axis is None else (TV.UNKNOWN if axis is TV.TRUE else axis)
+    morph = TV.TRUE if set(c_morph) & set(p_morph) else TV.UNKNOWN
+    return morph if axis is None and morph is TV.UNKNOWN else t_and([axis or TV.UNKNOWN, morph])
+
+
+def _orpha(code: str) -> str:
+    return code.replace("ORPHA:", "").strip()
+
+
+# --------------------------------------------------------------------------- Bedingungen
+
+class Evaluator:
+    def __init__(self, profile: dict, ref_date: dt.date, max_obs_age_days: int = 180):
+        self.p = profile
+        self.ref = ref_date
+        self.max_obs_age = max_obs_age_days
+        self.complete = profile.get("completeness", {})
+
+    # Einstieg ---------------------------------------------------------------
+    def condition(self, c: dict) -> CondResult:
+        fn = getattr(self, f"_{c['kind']}")
+        r = fn(c)
+        if c.get("negated"):
+            r = CondResult(t_not(r.value), f"NICHT[{r.reason}]", r.missing, r.assumed)
+        return r
+
+    # Einzelne Arten -----------------------------------------------------------
+    def _age(self, c: dict) -> CondResult:
+        bd = parse_date(self.p.get("birth_date"))
+        if not bd:
+            return CondResult(TV.UNKNOWN, "Geburtsdatum fehlt", "Geburtsdatum")
+        age = years_between(bd, self.ref) * (12 if c["unit"] == "months" else 1)
+        ok = compare(c["comparator"], age, c["value"], c.get("value_high"))
+        unit = "Monate" if c["unit"] == "months" else "Jahre"
+        return CondResult(TV.TRUE if ok else TV.FALSE, f"Alter {age:.0f} {unit}, gefordert {fmt_threshold(c, unit)}")
+
+    def _sex(self, c: dict) -> CondResult:
+        sex = self.p.get("sex")
+        if not sex:
+            return CondResult(TV.UNKNOWN, "Geschlecht fehlt", "Geschlecht")
+        return CondResult(TV.TRUE if sex in c["values"] else TV.FALSE, f"Geschlecht {sex}")
+
+    def _condition(self, c: dict) -> CondResult:
+        label = c.get("label", "Diagnose")
+        if not c.get("codes"):
+            return CondResult(TV.UNKNOWN, f"„{label}“ ohne Codierung – nicht automatisch prüfbar", None)
+        hits: list[tuple[TV, dict]] = []
+        comparable = False
+        for pc in self.p.get("conditions", []):
+            m = disease_code_match(c["codes"], pc.get("codes", []))
+            if m is None:
+                continue
+            comparable = True
+            if m is TV.FALSE:
+                continue
+            # Status/Zeitfenster prüfen
+            refuted = pc.get("verification") == "refuted"
+            if refuted:
+                hits.append((TV.FALSE, pc))
+                continue
+            status_ok = self._clinical_status_ok(c["clinical_status"], pc)
+            tw = c.get("time_window")
+            tw_ok = self._condition_time_ok(tw, pc) if tw else TV.TRUE
+            hits.append((t_and([m, status_ok, tw_ok]), pc))
+        positives = [pc for v, pc in hits if v is TV.TRUE]
+        if positives:
+            return CondResult(TV.TRUE, f"„{label}“: im Profil ({positives[0].get('label', '')})")
+        unknowns = [pc for v, pc in hits if v is TV.UNKNOWN]
+        if unknowns:
+            return CondResult(TV.UNKNOWN, f"„{label}“: Profileintrag „{unknowns[0].get('label', '')}“ passt evtl. (Details prüfen)", f"Details zu {unknowns[0].get('label', 'Diagnose')}")
+        if any(pc.get("verification") == "refuted" for v, pc in hits):
+            return CondResult(TV.FALSE, f"„{label}“: laut Profil ausgeschlossen")
+        if hits:  # Treffer, aber Status/Zeitfenster passt nicht
+            return CondResult(TV.FALSE, f"„{label}“: im Profil, aber Status/Zeitraum passt nicht")
+        if not comparable and self.p.get("conditions"):
+            systems = ", ".join(sorted({x["system"] for x in c["codes"]}))
+            return CondResult(TV.UNKNOWN, f"„{label}“: nur als {systems} codiert – mit Profil nicht vergleichbar", None)
+        if self.complete.get("conditions"):
+            return CondResult(TV.FALSE, f"„{label}“: nicht im Profil (Diagnosen als vollständig bestätigt)", assumed=True)
+        return CondResult(TV.UNKNOWN, f"„{label}“: keine Angabe", label)
+
+    def _clinical_status_ok(self, wanted: str, pc: dict) -> TV:
+        status = pc.get("clinical_status")
+        if wanted == "any":
+            return TV.TRUE
+        if not status:
+            return TV.UNKNOWN
+        if wanted == "active":
+            return TV.TRUE if status == "active" else TV.FALSE
+        return TV.TRUE if status in ("resolved", "remission", "inactive") else TV.FALSE
+
+    def _condition_time_ok(self, tw: dict, pc: dict) -> TV:
+        ref_day = parse_date(pc.get("abatement_date")) if pc.get("clinical_status") == "resolved" else None
+        onset = parse_date(pc.get("onset_date"))
+        anchor = ref_day or onset
+        if not anchor:
+            return TV.UNKNOWN
+        days = (self.ref - anchor).days
+        if tw["relation"] == "within_past":
+            # aktive Erkrankung reicht in jedes Fenster hinein
+            if pc.get("clinical_status") == "active" and not pc.get("abatement_date"):
+                return TV.TRUE
+            return TV.TRUE if days <= window_days(tw) else TV.FALSE
+        return TV.TRUE if (onset and (self.ref - onset).days >= window_days(tw)) else TV.FALSE
+
+    def _primary_conditions(self) -> list[dict]:
+        prim = [pc for pc in self.p.get("conditions", []) if pc.get("primary")]
+        return prim or [pc for pc in self.p.get("conditions", []) if pc.get("clinical_status") == "active"][:1]
+
+    def _stage(self, c: dict) -> CondResult:
+        for pc in self._primary_conditions():
+            for st in pc.get("stages", []):
+                if st.get("system") != c["system"]:
+                    continue
+                ok = any(stage_matches(v, st["value"]) for v in c["values"])
+                return CondResult(TV.TRUE if ok else TV.FALSE, f"Stadium {st['value']} ({c['system']}), gefordert {'/'.join(c['values'])}")
+        return CondResult(TV.UNKNOWN, f"Stadium nach {c['system']} nicht im Profil", f"Stadium ({c['system']})")
+
+    def _disease_status(self, c: dict) -> CondResult:
+        status = c["status"]
+        names = {
+            "metastatic": "metastasiert", "locally_advanced": "lokal fortgeschritten", "advanced": "fortgeschritten",
+            "unresectable": "nicht operabel", "recurrent_or_relapsed": "Rezidiv", "refractory": "refraktär",
+            "progressive": "Progress dokumentiert", "measurable_disease": "messbare Erkrankung (RECIST)",
+            "evaluable_disease": "beurteilbare Erkrankung", "newly_diagnosed": "neu diagnostiziert",
+            "in_remission": "in Remission", "symptomatic": "symptomatisch",
+        }
+        name = names.get(status, status)
+        for pc in self._primary_conditions():
+            ds = pc.get("disease_status", {})
+            if status == "advanced" and (ds.get("metastatic") or ds.get("locally_advanced")):
+                return CondResult(TV.TRUE, f"{name}: ja")
+            if status in ds:
+                return CondResult(TV.TRUE if ds[status] else TV.FALSE, f"{name}: {'ja' if ds[status] else 'nein'}")
+            # Ableitung: UICC-Stadium IV ⇒ metastasiert/fortgeschritten
+            if status in ("metastatic", "advanced") and any(
+                st.get("system") == "UICC_AJCC" and _roman_part(st.get("value", "")) == "IV" for st in pc.get("stages", [])
+            ):
+                return CondResult(TV.TRUE, f"{name}: abgeleitet aus Stadium IV")
+            if status == "advanced" and ds.get("metastatic") is False and ds.get("locally_advanced") is False:
+                return CondResult(TV.FALSE, f"{name}: nein")
+        return CondResult(TV.UNKNOWN, f"{name}: keine Angabe", name)
+
+    def _biomarker(self, c: dict) -> CondResult:
+        marker = term.normalize_marker(c["marker"])
+        label = c.get("label") or c["marker"]
+        biomarkers = self.p.get("biomarkers", [])
+        if marker == "HR":  # Hormonrezeptor = ER oder PR
+            er = next((b for b in biomarkers if term.normalize_marker(b["marker"]) == "ER"), None)
+            pr = next((b for b in biomarkers if term.normalize_marker(b["marker"]) == "PR"), None)
+            pos = [b for b in (er, pr) if b and b["result"] in ("positive", "low", "overexpressed")]
+            neg = [b for b in (er, pr) if b and b["result"] == "negative"]
+            if c["result"] == "positive":
+                if pos:
+                    return CondResult(TV.TRUE, "Hormonrezeptor positiv (ER/PR)")
+                if len(neg) == 2:
+                    return CondResult(TV.FALSE, "Hormonrezeptor negativ (ER und PR)")
+            elif c["result"] == "negative":
+                if pos:
+                    return CondResult(TV.FALSE, "Hormonrezeptor positiv (ER/PR)")
+                if len(neg) == 2:
+                    return CondResult(TV.TRUE, "Hormonrezeptor negativ (ER und PR)")
+            return CondResult(TV.UNKNOWN, "Hormonrezeptorstatus unvollständig", "Hormonrezeptorstatus (ER/PR)")
+        found = [b for b in biomarkers if term.normalize_marker(b["marker"]) == marker]
+        if not found:
+            return CondResult(TV.UNKNOWN, f"{label}: nicht getestet/keine Angabe", f"Biomarker {c['marker']}")
+        b = found[0]
+        want = c["result"]
+        if b["result"] in term.BIOMARKER_RESULT_CONTRADICTS.get(want, set()):
+            return CondResult(TV.FALSE, f"{label}: Befund „{b['result']}“, gefordert „{want}“")
+        if b["result"] not in term.BIOMARKER_RESULT_SATISFIES.get(want, {want}):
+            return CondResult(TV.UNKNOWN, f"{label}: Befund „{b['result']}“ nicht eindeutig vergleichbar mit „{want}“", f"Biomarker {c['marker']} (Detailbefund)")
+        if c.get("variant"):
+            alts = [a.strip().lower() for a in re.split(r"\bor\b|,|/|;", c["variant"]) if a.strip()]
+            pv = (b.get("variant") or "").lower()
+            if not pv:
+                return CondResult(TV.UNKNOWN, f"{label}: Variante nicht angegeben (gefordert {c['variant']})", f"Variante {c['marker']}")
+            if not any(_variant_match(a, pv) for a in alts):
+                return CondResult(TV.FALSE, f"{label}: Variante {b.get('variant')}, gefordert {c['variant']}")
+        if c.get("comparator"):
+            if b.get("value") is None:
+                return CondResult(TV.UNKNOWN, f"{label}: Messwert fehlt", f"Messwert {c['marker']}")
+            if (term.normalize_unit(b.get("unit")) or "") != (term.normalize_unit(c.get("unit")) or ""):
+                return CondResult(TV.UNKNOWN, f"{label}: Einheit {b.get('unit')} ≠ {c.get('unit')}", f"Messwert {c['marker']} ({c.get('unit')})")
+            ok = compare(c["comparator"], b["value"], c["value"], None)
+            return CondResult(TV.TRUE if ok else TV.FALSE, f"{label}: {b['value']:g} {b.get('unit') or ''}, gefordert {fmt_threshold(c)}")
+        return CondResult(TV.TRUE, f"{label}: {b['result']}{' (' + b['variant'] + ')' if b.get('variant') else ''}")
+
+    def _observation(self, c: dict) -> CondResult:
+        key = c["analyte"]
+        if key == "other" and c.get("loinc"):
+            key = term.LOINC_TO_ANALYTE.get(c["loinc"], "other")
+        label = c.get("label") or key
+        if key == "other":
+            return CondResult(TV.UNKNOWN, f"{label}: Messgröße nicht im Katalog", None)
+        obs = sorted(
+            (o for o in self.p.get("observations", []) if o.get("analyte") == key or term.LOINC_TO_ANALYTE.get(o.get("loinc", "")) == key),
+            key=lambda o: o.get("date", ""), reverse=True,
+        )
+        name = term.ANALYTES[key].label_de if key in term.ANALYTES else label
+        if not obs:
+            return CondResult(TV.UNKNOWN, f"{name}: kein Wert im Profil", f"{name} ({fmt_threshold(c)})")
+        o = obs[0]
+        d = parse_date(o.get("date"))
+        if d and (self.ref - d).days > self.max_obs_age:
+            return CondResult(TV.UNKNOWN, f"{name}: letzter Wert vom {d.isoformat()} ist veraltet", f"{name} (aktueller Wert)")
+        unit = c["unit"]
+        if unit in ("xULN", "xLLN"):
+            ref = o.get("ref_high") if unit == "xULN" else o.get("ref_low")
+            if not ref:
+                return CondResult(TV.UNKNOWN, f"{name}: Normgrenze fehlt für Vergleich {fmt_threshold(c)}", f"Normbereich {name}")
+            ratio = o["value"] / ref
+            ok = compare(c["comparator"], ratio, c["value"], c.get("value_high"))
+            return CondResult(TV.TRUE if ok else TV.FALSE, f"{name}: {o['value']:g} {o.get('unit', '')} = {ratio:.2f}×{'ONG' if unit == 'xULN' else 'UNG'}, gefordert {fmt_threshold(c, '× ' + ('ONG' if unit == 'xULN' else 'UNG'))}")
+        crit_v = term.to_canonical(key, c["value"], unit)
+        crit_vh = term.to_canonical(key, c["value_high"], unit) if c.get("value_high") is not None else None
+        prof_v = term.to_canonical(key, o["value"], o.get("unit"))
+        if crit_v is None or prof_v is None:
+            return CondResult(TV.UNKNOWN, f"{name}: Einheiten nicht umrechenbar ({o.get('unit')} vs. {unit})", f"{name} in {unit}")
+        ok = compare(c["comparator"], prof_v, crit_v, crit_vh)
+        return CondResult(TV.TRUE if ok else TV.FALSE, f"{name}: {o['value']:g} {o.get('unit', '')}, gefordert {fmt_threshold(c)}")
+
+    def _score(self, c: dict) -> CondResult:
+        scale = c["scale"]
+        label = c.get("label") or scale
+        scores = sorted(self.p.get("scores", []), key=lambda s: s.get("date", ""), reverse=True)
+        direct = [s for s in scores if s["scale"] == scale]
+        if direct:
+            s = direct[0]
+            ok = compare(c["comparator"], s["value"], c["value"], c.get("value_high"))
+            return CondResult(TV.TRUE if ok else TV.FALSE, f"{scale} {s['value']:g}, gefordert {fmt_threshold(c, '')}")
+        if scale in ("ECOG", "KARNOFSKY"):
+            other = "KARNOFSKY" if scale == "ECOG" else "ECOG"
+            alt = [s for s in scores if s["scale"] == other]
+            if alt:
+                s = alt[0]
+                if scale == "KARNOFSKY":
+                    lo, hi = term.ECOG_TO_KPS[int(s["value"])]
+                    v = compare_interval(c["comparator"], lo, hi, c["value"], c.get("value_high"))
+                    return CondResult(v, f"ECOG {s['value']:g} ≈ Karnofsky {lo}–{hi}, gefordert {fmt_threshold(c, '')}", None if v is not TV.UNKNOWN else "Karnofsky-Index")
+                ecog = term.kps_to_ecog(s["value"])
+                ok = compare(c["comparator"], ecog, c["value"], c.get("value_high"))
+                return CondResult(TV.TRUE if ok else TV.FALSE, f"Karnofsky {s['value']:g} ≈ ECOG {ecog}, gefordert {fmt_threshold(c, '')}")
+        return CondResult(TV.UNKNOWN, f"{label}: keine Angabe", f"{label}")
+
+    def _therapy(self, c: dict) -> CondResult:
+        label = c.get("label") or c["therapy_class"]
+        if c["therapy_class"] in ("drug_class_other", "other") and not c.get("substances") and not c.get("atc_codes"):
+            return CondResult(TV.UNKNOWN, f"„{label}“: Wirkstoffgruppe nicht automatisch prüfbar", None)
+        matching = []
+        for t in self.p.get("therapies", []):
+            if not self._therapy_matches(c, t):
+                continue
+            if not self._timing_ok(c["timing"], t):
+                continue
+            if c.get("outcome") not in (None, "any") and t.get("outcome") != c["outcome"]:
+                continue
+            matching.append(t)
+
+        tw = c.get("time_window")
+        if tw and tw["relation"] == "more_than_ago":
+            # Auswaschphase: erfüllt, wenn keine passende Therapie innerhalb des Fensters liegt
+            recent = [t for t in matching if self._therapy_within(t, window_days(tw))]
+            if recent:
+                return CondResult(TV.FALSE, f"„{label}“: {recent[0].get('label')} innerhalb der letzten {tw['amount']:g} {tw['unit']}")
+            if matching or self.complete.get("therapies"):
+                return CondResult(TV.TRUE, f"„{label}“: keine Gabe in den letzten {tw['amount']:g} {tw['unit']}", assumed=not matching)
+            return CondResult(TV.UNKNOWN, f"„{label}“: Vortherapien unvollständig", "Vortherapien")
+        if tw and tw["relation"] == "within_past":
+            matching = [t for t in matching if self._therapy_within(t, window_days(tw))]
+
+        if c.get("lines_comparator"):
+            lines = {t.get("line") or i for i, t in enumerate(matching)}
+            n = len(lines)
+            if not matching and not self.complete.get("therapies"):
+                return CondResult(TV.UNKNOWN, f"„{label}“: Vortherapien unvollständig", "Vortherapien")
+            ok = compare(c["lines_comparator"], n, c["lines_value"], None)
+            return CondResult(TV.TRUE if ok else TV.FALSE, f"„{label}“: {n} passende Therapielinie(n), gefordert {OP_DE[c['lines_comparator']]} {c['lines_value']:g}")
+        if matching:
+            return CondResult(TV.TRUE, f"„{label}“: im Profil ({matching[0].get('label')})")
+        if self.complete.get("therapies"):
+            return CondResult(TV.FALSE, f"„{label}“: nicht im Profil (Therapien als vollständig bestätigt)", assumed=True)
+        return CondResult(TV.UNKNOWN, f"„{label}“: keine Angabe", "Vortherapien")
+
+    def _therapy_matches(self, c: dict, t: dict) -> bool:
+        subs = {s.lower() for s in t.get("substances", [])}
+        atcs = [a.upper() for a in t.get("atc_codes", [])]
+        if c.get("substances") or c.get("atc_codes"):
+            if any(s.lower() in subs for s in c.get("substances", [])):
+                return True
+            if any(a.startswith(ca.upper()) for ca in c.get("atc_codes", []) for a in atcs):
+                return True
+            if c["therapy_class"] in ("specific_substance", "drug_class_other", "other"):
+                return False
+        classes = term.therapy_class_closure(set(t.get("therapy_classes", []))) | term.classes_from_atc(atcs)
+        return c["therapy_class"] in classes
+
+    def _timing_ok(self, timing: str, t: dict) -> bool:
+        start, end = parse_date(t.get("start_date")), parse_date(t.get("end_date"))
+        ongoing = end is None or end >= self.ref
+        if timing == "current":
+            return ongoing and (start is None or start <= self.ref)
+        if timing == "prior":
+            return start is None or start <= self.ref
+        return True
+
+    def _therapy_within(self, t: dict, days: float) -> bool:
+        end = parse_date(t.get("end_date"))
+        last = self.ref if end is None or end >= self.ref else end
+        return (self.ref - last).days <= days
+
+    def _reproductive_status(self, c: dict) -> CondResult:
+        status = c["status"]
+        names = {"pregnant": "schwanger", "breastfeeding": "stillend", "childbearing_potential": "gebärfähig", "postmenopausal": "postmenopausal"}
+        if self.p.get("sex") == "male" and status != "postmenopausal":
+            return CondResult(TV.FALSE, f"{names[status]}: nein (männlich)")
+        rep = self.p.get("reproductive", {})
+        if status in rep:
+            return CondResult(TV.TRUE if rep[status] else TV.FALSE, f"{names[status]}: {'ja' if rep[status] else 'nein'}")
+        return CondResult(TV.UNKNOWN, f"{names[status]}: keine Angabe", names[status])
+
+
+def _variant_norm(s: str) -> str:
+    s = s.lower()
+    for a, b in (("exon", "ex"), ("deletion", "del"), ("insertion", "ins"), ("substitution", ""),
+                 ("mutation", ""), ("p.", ""), (" ", ""), ("-", ""), ("_", "")):
+        s = s.replace(a, b)
+    return s
+
+
+def _variant_match(criterion_alt: str, profile_variant: str) -> bool:
+    a, p = _variant_norm(criterion_alt), _variant_norm(profile_variant)
+    return bool(a) and (a in p or p in a)
+
+
+def _roman_part(value: str) -> str:
+    m = re.match(r"^(IV|V|I{1,3}|0)", value.strip().upper())
+    return m.group(1) if m else value.strip().upper()
+
+
+def stage_matches(criterion_value: str, profile_value: str) -> bool:
+    """'III' trifft 'IIIB'; 'IIIB' trifft nur 'IIIB'; 'I' trifft nicht 'IV'; 'M1' trifft 'M1a'."""
+    c, p = criterion_value.strip().upper(), profile_value.strip().upper()
+    if c == p:
+        return True
+    if re.match(r"^(IV|V|I{1,3}|0)", c) and re.match(r"^(IV|V|I{1,3}|0)", p):
+        return _roman_part(c) == _roman_part(p) and p.startswith(c)
+    return p.startswith(c) and not p[len(c):len(c) + 1].isdigit()
+
+
+# --------------------------------------------------------------------------- Kriterien & Studien
+
+def evaluate_criterion(ev: Evaluator, crit: dict) -> CriterionResult:
+    if crit["formalizability"] == "none":
+        return CriterionResult(crit, TV.UNKNOWN, "nicht_formalisierbar")
+    conds = [ev.condition(c) for c in crit["conditions"]]
+    vals = [r.value for r in conds]
+    core = t_and(vals) if crit["logic"] == "all" else t_or(vals)
+    value = core
+    if crit["formalizability"] == "partial":
+        value = t_and([core, TV.UNKNOWN]) if crit.get("remainder_logic") == "and" else t_or([core, TV.UNKNOWN])
+    met = value if crit["type"] == "inclusion" else t_not(value)
+    cause = None
+    if met is TV.UNKNOWN:
+        cause = "fehlende_angabe" if core is TV.UNKNOWN and any(r.missing for r in conds) else "nicht_formalisierbar"
+    return CriterionResult(crit, met, cause, conds)
+
+
+def match_trial(profile: dict, trial: dict, rule_set: dict, ref_date: dt.date) -> TrialMatch:
+    ev = Evaluator(profile, ref_date)
+    results = [evaluate_criterion(ev, c) for c in rule_set["criteria"]]
+    common = [r for r in results if not r.criterion.get("cohort")]
+    cohorts: dict[str, list[CriterionResult]] = {}
+    for r in results:
+        if r.criterion.get("cohort"):
+            cohorts.setdefault(r.criterion["cohort"], []).append(r)
+
+    chosen_cohort = None
+    selected = common
+    if cohorts:
+        def badness(rs: list[CriterionResult]) -> tuple[int, int]:
+            return (sum(r.met is TV.FALSE for r in rs), sum(r.met is TV.UNKNOWN for r in rs))
+        chosen_cohort, cohort_results = min(cohorts.items(), key=lambda kv: badness(kv[1]))
+        selected = common + cohort_results
+
+    diag = [r for r in selected if r.criterion["type"] == "inclusion" and r.criterion["category"] == "primary_diagnosis"]
+    if any(r.met is TV.FALSE for r in diag):
+        status = "nicht relevant"
+    elif any(r.met is TV.FALSE for r in selected):
+        status = "nicht passend"
+    elif all(r.met is TV.TRUE for r in selected):
+        status = "passend"
+    else:
+        status = "möglicherweise passend"
+
+    nearest = None
+    home = profile.get("home")
+    sites = [s for s in trial.get("sites_de", []) if s.get("status") == "RECRUITING" and s.get("lat") is not None]
+    if home and sites:
+        s = min(sites, key=lambda s: haversine_km(home["lat"], home["lon"], s["lat"], s["lon"]))
+        nearest = {"facility": s["facility"], "city": s["city"],
+                   "km": round(haversine_km(home["lat"], home["lon"], s["lat"], s["lon"]))}
+    return TrialMatch(trial["nct_id"], trial["title"], status, chosen_cohort, selected, nearest)
+
+
+STATUS_ORDER = {"passend": 0, "möglicherweise passend": 1, "nicht passend": 2, "nicht relevant": 3}
+
+
+def rank(matches: list[TrialMatch]) -> list[TrialMatch]:
+    return sorted(
+        matches,
+        key=lambda m: (
+            STATUS_ORDER[m.status],
+            -(m.count(TV.TRUE) / max(1, len(m.results))),
+            m.nearest_site["km"] if m.nearest_site else 1e9,
+        ),
+    )

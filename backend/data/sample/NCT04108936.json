@@ -1,0 +1,114 @@
+{
+  "nct_id": "NCT04108936",
+  "registry_ids": {
+    "nct": [
+      "NCT04108936"
+    ]
+  },
+  "title": "Longitudinal Study of CRS/HIPEC for Peritoneal Carcinomatoses",
+  "official_title": "Longitudinal Study of the Effect of Cytoreductive Surgery and HIPEC in Patients With Peritoneal Carcinomatoses",
+  "acronym": "CRS/HIPEC",
+  "overall_status": "RECRUITING",
+  "start_date": "2016-10",
+  "last_update": "2022-08-23",
+  "study_type": "OBSERVATIONAL",
+  "phases": [],
+  "conditions": [
+    "Peritoneal Carcinomatosis"
+  ],
+  "keywords": [
+    "CRS",
+    "HIPEC",
+    "cellular immune response",
+    "microbiomes"
+  ],
+  "mesh_terms": [
+    "Peritoneal Neoplasms"
+  ],
+  "mesh_ancestors": [
+    "Abdominal Neoplasms",
+    "Neoplasms by Site",
+    "Neoplasms",
+    "Digestive System Neoplasms",
+    "Digestive System Diseases",
+    "Peritoneal Diseases"
+  ],
+  "interventions": [],
+  "sponsor": "University of Regensburg",
+  "sponsor_class": "OTHER",
+  "brief_summary": "Longitudinal Study of the Effect of Cytoreductive Surgery and HIPEC in Patients With Peritoneal Carcinomatoses",
+  "eligibility": {
+    "criteria_text": "Inclusion Criteria:\n\n* suspicious peritoneal carcinomatosis\n\nExclusion Criteria:\n\n* \\<18 years",
+    "criteria_hash": "b806fbd97a554952",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": 80.0,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Jens M Werner, MD",
+      "role": "CONTACT",
+      "phone": "+49941944",
+      "email": "Jens.Werner@ukr.de"
+    },
+    {
+      "name": "Monika Diehl-Bein",
+      "role": "CONTACT",
+      "phone": "+49941944",
+      "email": "Monika.Diehl-Bein@klinik.uni-regensburg.de"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "Krankenhaus der Barmherzigen Brüder Regensburg",
+      "city": "Regensburg",
+      "zip": "93049",
+      "state": "Bavaria",
+      "status": "NOT_YET_RECRUITING",
+      "lat": 49.01513,
+      "lon": 12.10161,
+      "contacts": [
+        {
+          "name": "Pompiliu Piso, MD",
+          "role": "CONTACT",
+          "phone": "+49 941 3692201",
+          "email": "pompiliu.piso@barmherzige-regensburg.de"
+        }
+      ]
+    },
+    {
+      "facility": "University Hospital Regensburg",
+      "city": "Regensburg",
+      "zip": "93053",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.01513,
+      "lon": 12.10161,
+      "contacts": [
+        {
+          "name": "Matthias Hornung, MD",
+          "role": "CONTACT",
+          "phone": "+49 941 944 6832",
+          "email": "matthias.hornung@ukr.de"
+        },
+        {
+          "name": "Jens M Werner, MD",
+          "role": "CONTACT",
+          "phone": "+49 941 944 6944",
+          "email": "jens.werner@ukr.de"
+        }
+      ]
+    }
+  ],
+  "n_sites_de": 2,
+  "n_recruiting_sites_de": 1,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "onkologie_sonstige"
+}
