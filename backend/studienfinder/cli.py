@@ -7,6 +7,7 @@
     uv run studienfinder structure         # Stichprobe per Claude strukturieren (API-Key nötig)
     uv run studienfinder evaluate          # automatische Qualitätsmetriken der Strukturierung
     uv run studienfinder match             # Matching-Demo mit fiktiven Testpatienten
+    uv run studienfinder migrate           # Regelpakete und Testprofile auf das aktuelle Format heben
 """
 
 from __future__ import annotations
@@ -98,6 +99,27 @@ def cmd_match(args: argparse.Namespace) -> None:
     run_demo(patient_ids=args.patient, verbose=args.verbose)
 
 
+def cmd_migrate(args: argparse.Namespace) -> None:
+    from .config import FIXTURES_DIR, STRUCTURED_DIR
+    from .migrations import migrate_profile_v01, migrate_rule_set_v01
+    from .rules_schema import validate_rule_set, write_schema_file
+
+    write_schema_file()
+    for f in sorted(STRUCTURED_DIR.glob("NCT*.json")):
+        data = json.loads(f.read_text())
+        if not data.get("rule_set"):
+            continue
+        new, notes = migrate_rule_set_v01(data["rule_set"])
+        data["rule_set"] = new
+        data["validation_issues"] = validate_rule_set(new)
+        data.setdefault("meta", {})["migration_notes"] = notes
+        f.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+        print(f"{data['nct_id']}: {len(notes)} Hinweise, {len(data['validation_issues'])} Befunde")
+    for f in sorted((FIXTURES_DIR / "patients").glob("*.json")):
+        p = migrate_profile_v01(json.loads(f.read_text()))
+        f.write_text(json.dumps(p, ensure_ascii=False, indent=2) + "\n")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="studienfinder", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -126,6 +148,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--patient", nargs="*", help="nur diese Profil-IDs")
     p.add_argument("--verbose", "-v", action="store_true", help="alle Kriterien je Studie zeigen")
     p.set_defaults(func=cmd_match)
+
+    p = sub.add_parser("migrate", help="Regelpakete/Testprofile auf das aktuelle Format heben")
+    p.set_defaults(func=cmd_migrate)
 
     args = parser.parse_args(argv)
     args.func(args)

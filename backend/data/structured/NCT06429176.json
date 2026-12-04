@@ -2,19 +2,33 @@
   "nct_id": "NCT06429176",
   "ok": true,
   "rule_set": {
-    "schema_version": "0.1.0",
+    "schema_version": "0.2.0",
     "nct_id": "NCT06429176",
     "criteria_hash": "31c8589d35751298",
     "generator": {
       "model": "claude-opus-5-5",
       "effort": "high",
-      "generated_at": "2026-12-04T20:05:41+00:00"
+      "generated_at": "2026-12-04T20:05:41+00:00",
+      "prompt_version": "v1",
+      "migrated_from": "0.1.0"
     },
+    "cohorts": [
+      {
+        "id": "C1",
+        "label": "Cohort 1-3",
+        "description_de": ""
+      },
+      {
+        "id": "C2",
+        "label": "Cohort 4",
+        "description_de": ""
+      }
+    ],
     "criteria": [
       {
         "id": "S1",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Registry: age limits",
         "summary_de": "Mindestalter 18 Jahre",
         "category": "demographics",
@@ -33,12 +47,15 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I1",
         "type": "inclusion",
-        "cohort": "Cohort 1-3",
+        "cohorts": [
+          "C1"
+        ],
         "original_text": "Diagnosis of CF and two CF causing mutations; 3849+10 Kb C-\\>T mutation on one allele in the CF transmembrane conductance regulator (CFTR) gene (homozygote or compound heterozygote). Source documentation from a certified genetic laboratory is required.",
         "summary_de": "Mukoviszidose mit CFTR-Mutation 3849+10kb C>T",
         "category": "primary_diagnosis",
@@ -62,7 +79,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "biomarker",
@@ -79,12 +99,15 @@
         "remainder_logic": "and",
         "not_formalized_reason": "protocol_procedure_or_logistics",
         "patient_question_de": "Liegt ein Befund eines zertifizierten Genlabors über Ihre CFTR-Mutationen vor?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I2",
         "type": "inclusion",
-        "cohort": "Cohort 1-3",
+        "cohorts": [
+          "C1"
+        ],
         "original_text": "Body mass index (BMI) of ≥ 17 kg/m2.",
         "summary_de": "Body-Mass-Index mindestens 17",
         "category": "clinical_measurement",
@@ -106,12 +129,15 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I3",
         "type": "inclusion",
-        "cohort": "Cohort 1-3",
+        "cohorts": [
+          "C1"
+        ],
         "original_text": "FEV1 40-90% predicted at screening.",
         "summary_de": "Lungenfunktion FEV1 40–90 % vom Sollwert",
         "category": "clinical_measurement",
@@ -133,12 +159,15 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I4",
         "type": "inclusion",
-        "cohort": "Cohort 1-3",
+        "cohorts": [
+          "C1"
+        ],
         "original_text": "Non-smokers or vapers for at least 180 days (6 months) prior to screening, per participant report.",
         "summary_de": "Seit mindestens 6 Monaten kein Rauchen oder Dampfen",
         "category": "lifestyle_substance",
@@ -148,12 +177,15 @@
         "remainder_logic": null,
         "not_formalized_reason": "other",
         "patient_question_de": "Haben Sie in den letzten 6 Monaten weder geraucht noch E-Zigaretten gedampft?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E1",
         "type": "exclusion",
-        "cohort": "Cohort 1-3",
+        "cohorts": [
+          "C1"
+        ],
         "original_text": "Use of Kalydeco, Orkambi, Symdeko/Symkevi or Trikafta/Kaftrio within 30 days of first dose with study intervention.",
         "summary_de": "CFTR-Modulatoren in den letzten 30 Tagen",
         "category": "concomitant_medication",
@@ -187,18 +219,22 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E2",
         "type": "exclusion",
-        "cohort": "Cohort 1-3",
+        "cohorts": [
+          "C1"
+        ],
         "original_text": "Use of any investigational drug (other than SPL84) or device within 30 days of first dose with study intervention.",
         "summary_de": "Prüfmedikament oder Prüfgerät in den letzten 30 Tagen",
         "category": "study_participation",
@@ -222,18 +258,22 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Haben Sie in den letzten 30 Tagen ein Prüfmedikament oder ein Prüf-Medizinprodukt im Rahmen einer Studie verwendet?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E3",
         "type": "exclusion",
-        "cohort": "Cohort 1-3",
+        "cohorts": [
+          "C1"
+        ],
         "original_text": "Use of systemic steroids over 3 consecutive months in the last 6 months prior to screening, or use of systemic steroids in the last month prior to screening. Use of inhaled steroids above 1 mg.",
         "summary_de": "Kürzliche oder längere Kortison-Einnahme; inhaliertes Kortison über 1 mg",
         "category": "concomitant_medication",
@@ -257,18 +297,22 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Haben Sie in den letzten 6 Monaten über 3 Monate am Stück Kortison-Tabletten/-Spritzen erhalten oder inhalieren Sie Kortison über 1 mg?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E4",
         "type": "exclusion",
-        "cohort": "Cohort 1-3",
+        "cohorts": [
+          "C1"
+        ],
         "original_text": "Use of CF medications, e.g. inhaled antibiotics, dornase alfa (Pulmozyme), hypertonic saline and physiotherapy should be on stable regimen for the period 28 days prior to screening; those participants taking inhaled antibiotics for prophylaxis must be on a stable regimen of these drugs for at least 90 days prior to first dose with study intervention.",
         "summary_de": "CF-Behandlung muss vor Studienbeginn stabil sein",
         "category": "concomitant_medication",
@@ -278,12 +322,15 @@
         "remainder_logic": null,
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Wurde Ihre CF-Behandlung (z. B. inhalierte Antibiotika, Pulmozyme, Kochsalz-Inhalation, Physiotherapie) in den letzten 28 Tagen bzw. Ihre vorbeugende Antibiotika-Inhalation in den letzten 90 Tagen geändert?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E5",
         "type": "exclusion",
-        "cohort": "Cohort 1-3",
+        "cohorts": [
+          "C1"
+        ],
         "original_text": "Any acute infection including acute upper respiratory or lower respiratory infections, pulmonary exacerbation, changes in therapy for pulmonary disease, or any non CF-related illness which results in the initiation of any new therapy within 14 days prior to first dose with study intervention.",
         "summary_de": "Akute Infektion oder Therapieänderung in den letzten 14 Tagen",
         "category": "infection",
@@ -307,7 +354,10 @@
               "amount": 14,
               "unit": "days",
               "reference": "first_dose"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -326,7 +376,10 @@
               "amount": 14,
               "unit": "days",
               "reference": "first_dose"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -339,18 +392,24 @@
               "amount": 14,
               "unit": "days",
               "reference": "first_dose"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Hatten Sie in den letzten 14 Tagen eine akute Infektion, eine Verschlechterung Ihrer Lunge oder wurde eine neue Behandlung begonnen bzw. Ihre Lungentherapie geändert?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E6",
         "type": "exclusion",
-        "cohort": "Cohort 1-3",
+        "cohorts": [
+          "C1"
+        ],
         "original_text": "Hemoptysis of greater than 30 mL within 90 days prior to Day 1, or hospitalization for hemoptysis within 6 months of first dose with study intervention.",
         "summary_de": "Stärkeres Bluthusten in den letzten 3 bis 6 Monaten",
         "category": "comorbidity",
@@ -374,18 +433,24 @@
               "amount": 6,
               "unit": "months",
               "reference": "first_dose"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Haben Sie in den letzten 90 Tagen mehr als 30 ml Blut gehustet oder waren Sie in den letzten 6 Monaten wegen Bluthustens im Krankenhaus?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E7",
         "type": "exclusion",
-        "cohort": "Cohort 1-3",
+        "cohorts": [
+          "C1"
+        ],
         "original_text": "Liver disease characterized by clinically significant cirrhosis and/or documented portal hypertension.",
         "summary_de": "Bedeutsame Leberzirrhose oder Pfortaderhochdruck",
         "category": "comorbidity",
@@ -404,7 +469,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -418,18 +486,24 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E8",
         "type": "exclusion",
-        "cohort": "Cohort 1-3",
+        "cohorts": [
+          "C1"
+        ],
         "original_text": "History of any organ transplantation.",
         "summary_de": "Frühere Organtransplantation",
         "category": "comorbidity",
@@ -448,18 +522,24 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E9",
         "type": "exclusion",
-        "cohort": "Cohort 1-3",
+        "cohorts": [
+          "C1"
+        ],
         "original_text": "Documented coronavirus disease (COVID-19) infection within 4 weeks prior to dosing.",
         "summary_de": "COVID-19-Infektion in den letzten 4 Wochen",
         "category": "infection",
@@ -483,18 +563,24 @@
               "amount": 4,
               "unit": "weeks",
               "reference": "first_dose"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I5",
         "type": "inclusion",
-        "cohort": "Cohort 4",
+        "cohorts": [
+          "C2"
+        ],
         "original_text": "Diagnosis of CF and two CF causing mutations; 3849+10 Kb C-\\>T mutation on one allele in the CF transmembrane conductance regulator (CFTR) gene (homozygote or compound heterozygote). Source documentation from a certified genetic laboratory is required.",
         "summary_de": "Mukoviszidose mit CFTR-Mutation 3849+10kb C>T",
         "category": "primary_diagnosis",
@@ -518,7 +604,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "biomarker",
@@ -535,12 +624,15 @@
         "remainder_logic": "and",
         "not_formalized_reason": "protocol_procedure_or_logistics",
         "patient_question_de": "Liegt ein Befund eines zertifizierten Genlabors über Ihre CFTR-Mutationen vor?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I6",
         "type": "inclusion",
-        "cohort": "Cohort 4",
+        "cohorts": [
+          "C2"
+        ],
         "original_text": "Body mass index (BMI) of ≥ 17 kg/m2.",
         "summary_de": "Body-Mass-Index mindestens 17",
         "category": "clinical_measurement",
@@ -562,12 +654,15 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I7",
         "type": "inclusion",
-        "cohort": "Cohort 4",
+        "cohorts": [
+          "C2"
+        ],
         "original_text": "FEV1 40-80% predicted at screening.",
         "summary_de": "Lungenfunktion FEV1 40–80 % vom Sollwert",
         "category": "clinical_measurement",
@@ -589,12 +684,15 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I8",
         "type": "inclusion",
-        "cohort": "Cohort 4",
+        "cohorts": [
+          "C2"
+        ],
         "original_text": "Non-smokers or vapers for at least 180 days (6 months) prior to screening, per participant report.",
         "summary_de": "Seit mindestens 6 Monaten kein Rauchen oder Dampfen",
         "category": "lifestyle_substance",
@@ -604,12 +702,15 @@
         "remainder_logic": null,
         "not_formalized_reason": "other",
         "patient_question_de": "Haben Sie in den letzten 6 Monaten weder geraucht noch E-Zigaretten gedampft?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I9",
         "type": "inclusion",
-        "cohort": "Cohort 4",
+        "cohorts": [
+          "C2"
+        ],
         "original_text": "Stable adherence to standard use of Trikafta/Kaftio or Alyftrek for at least 3 months, or Alyftrek for 1 month after switching from Trikafta/Kaftio, according to prescribing information.",
         "summary_de": "Stabile Einnahme von Trikafta/Kaftrio oder Alyftrek seit einiger Zeit",
         "category": "concomitant_medication",
@@ -634,7 +735,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -652,18 +754,22 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Nehmen Sie Trikafta/Kaftrio oder Alyftrek seit mindestens 3 Monaten (bzw. Alyftrek seit mindestens 1 Monat nach Umstellung von Trikafta/Kaftrio) regelmäßig wie verordnet ein?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E10",
         "type": "exclusion",
-        "cohort": "Cohort 4",
+        "cohorts": [
+          "C2"
+        ],
         "original_text": "Previous participation in active arm of SPL84-002 study (Cohort 1-3)",
         "summary_de": "Frühere Teilnahme am SPL84-Arm dieser Studie",
         "category": "study_participation",
@@ -673,12 +779,15 @@
         "remainder_logic": null,
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Haben Sie bereits in Kohorte 1–3 der Studie SPL84-002 das Studienmedikament SPL84 erhalten?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E11",
         "type": "exclusion",
-        "cohort": "Cohort 4",
+        "cohorts": [
+          "C2"
+        ],
         "original_text": "Use of any investigational drug (other than SPL84) or device within 30 days of first dose with study intervention.",
         "summary_de": "Prüfmedikament oder Prüfgerät in den letzten 30 Tagen",
         "category": "study_participation",
@@ -702,18 +811,22 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Haben Sie in den letzten 30 Tagen ein Prüfmedikament oder ein Prüf-Medizinprodukt im Rahmen einer Studie verwendet?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E12",
         "type": "exclusion",
-        "cohort": "Cohort 4",
+        "cohorts": [
+          "C2"
+        ],
         "original_text": "Use of systemic steroids over 3 consecutive months in the last 6 months prior to screening, or use of systemic steroids in the last month prior to screening. Use of inhaled steroids above 1 mg.",
         "summary_de": "Kürzliche oder längere Kortison-Einnahme; inhaliertes Kortison über 1 mg",
         "category": "concomitant_medication",
@@ -737,18 +850,22 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Haben Sie in den letzten 6 Monaten über 3 Monate am Stück Kortison-Tabletten/-Spritzen erhalten oder inhalieren Sie Kortison über 1 mg?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E13",
         "type": "exclusion",
-        "cohort": "Cohort 4",
+        "cohorts": [
+          "C2"
+        ],
         "original_text": "Use of CF medications, e.g. inhaled antibiotics, dornase alfa (Pulmozyme), hypertonic saline and physiotherapy should be on stable regimen for the period 28 days prior to screening; those participants taking inhaled antibiotics for prophylaxis must be on a stable regimen of these drugs for at least 90 days prior to first dose with study intervention.",
         "summary_de": "CF-Behandlung muss vor Studienbeginn stabil sein",
         "category": "concomitant_medication",
@@ -758,12 +875,15 @@
         "remainder_logic": null,
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Wurde Ihre CF-Behandlung (z. B. inhalierte Antibiotika, Pulmozyme, Kochsalz-Inhalation, Physiotherapie) in den letzten 28 Tagen bzw. Ihre vorbeugende Antibiotika-Inhalation in den letzten 90 Tagen geändert?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E14",
         "type": "exclusion",
-        "cohort": "Cohort 4",
+        "cohorts": [
+          "C2"
+        ],
         "original_text": "Any acute infection including acute upper respiratory or lower respiratory infections, pulmonary exacerbation, changes in therapy for pulmonary disease, or any non CF-related illness which results in the initiation of any new therapy within 14 days prior to first dose with study intervention.",
         "summary_de": "Akute Infektion oder Therapieänderung in den letzten 14 Tagen",
         "category": "infection",
@@ -787,7 +907,10 @@
               "amount": 14,
               "unit": "days",
               "reference": "first_dose"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -806,7 +929,10 @@
               "amount": 14,
               "unit": "days",
               "reference": "first_dose"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -819,18 +945,24 @@
               "amount": 14,
               "unit": "days",
               "reference": "first_dose"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Hatten Sie in den letzten 14 Tagen eine akute Infektion, eine Verschlechterung Ihrer Lunge oder wurde eine neue Behandlung begonnen bzw. Ihre Lungentherapie geändert?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E15",
         "type": "exclusion",
-        "cohort": "Cohort 4",
+        "cohorts": [
+          "C2"
+        ],
         "original_text": "Hemoptysis of greater than 30 mL within 90 days prior to Day 1, or hospitalization for hemoptysis within 6 months of first dose with study intervention.",
         "summary_de": "Stärkeres Bluthusten in den letzten 3 bis 6 Monaten",
         "category": "comorbidity",
@@ -854,18 +986,24 @@
               "amount": 6,
               "unit": "months",
               "reference": "first_dose"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Haben Sie in den letzten 90 Tagen mehr als 30 ml Blut gehustet oder waren Sie in den letzten 6 Monaten wegen Bluthustens im Krankenhaus?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E16",
         "type": "exclusion",
-        "cohort": "Cohort 4",
+        "cohorts": [
+          "C2"
+        ],
         "original_text": "Liver disease characterized by clinically significant cirrhosis and/or documented portal hypertension.",
         "summary_de": "Bedeutsame Leberzirrhose oder Pfortaderhochdruck",
         "category": "comorbidity",
@@ -884,7 +1022,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -898,18 +1039,24 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E17",
         "type": "exclusion",
-        "cohort": "Cohort 4",
+        "cohorts": [
+          "C2"
+        ],
         "original_text": "History of any organ transplantation.",
         "summary_de": "Frühere Organtransplantation",
         "category": "comorbidity",
@@ -928,18 +1075,24 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E18",
         "type": "exclusion",
-        "cohort": "Cohort 4",
+        "cohorts": [
+          "C2"
+        ],
         "original_text": "Documented coronavirus disease (COVID-19) infection within 4 weeks prior to dosing.",
         "summary_de": "COVID-19-Infektion in den letzten 4 Wochen",
         "category": "infection",
@@ -963,13 +1116,17 @@
               "amount": 4,
               "unit": "weeks",
               "reference": "first_dose"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       }
     ],
     "trial_notes": "Two cohort groups: Cohort 1-3 (CFTR modulators excluded within 30 days, FEV1 40-90%) and Cohort 4 (must be on stable Trikafta/Kaftrio or Alyftrek, FEV1 40-80%). The 'stable CF medication regimen' bullet is listed under exclusions but phrased as a requirement; formalized only via patient question. The systemic steroid time window refers to screening (reference 'other'). Z94 also covers tissue transplants, so it may slightly over-exclude."
@@ -989,6 +1146,7 @@
       "cache_creation_input_tokens": 0,
       "cache_read_input_tokens": 8884
     },
-    "cost_usd": 0.3505
+    "cost_usd": 0.3505,
+    "migration_notes": []
   }
 }

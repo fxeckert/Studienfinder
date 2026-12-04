@@ -4,53 +4,278 @@
   "description_de": "FIKTIV. Frau B., 54 Jahre, metastasiertes HR-positives/HER2-low Mammakarzinom (Knochen, Leber), Keimbahn-BRCA2-Mutation, Progress unter Letrozol + Ribociclib (1. Linie), ECOG 0.",
   "birth_date": "1972-02-03",
   "sex": "female",
-  "home": {"city": "Frankfurt am Main", "lat": 50.1109, "lon": 8.6821},
-  "completeness": {"conditions": true, "therapies": true},
+  "home": {
+    "city": "Frankfurt am Main",
+    "lat": 50.1109,
+    "lon": 8.6821
+  },
+  "completeness": {
+    "conditions": true,
+    "therapies": true
+  },
   "conditions": [
     {
       "label": "Invasives Mammakarzinom (NST) links",
       "primary": true,
       "codes": [
-        {"system": "ICD-10-GM", "code": "C50.4", "display": "Bösartige Neubildung: Oberer äußerer Quadrant der Brustdrüse"},
-        {"system": "ICD-O-3-M", "code": "8500/3", "display": "Invasives duktales Karzinom o.n.A."}
+        {
+          "system": "ICD-10-GM",
+          "code": "C50.4",
+          "display": "Bösartige Neubildung: Oberer äußerer Quadrant der Brustdrüse"
+        }
       ],
       "clinical_status": "active",
       "verification": "confirmed",
       "onset_date": "2019-01-15",
-      "stages": [{"system": "UICC_AJCC", "value": "IV"}, {"system": "TNM_M", "value": "M1"}],
-      "disease_status": {"metastatic": true, "measurable_disease": true, "recurrent_or_relapsed": true, "progressive": true, "newly_diagnosed": false}
+      "stages": [
+        {
+          "system": "UICC_AJCC",
+          "value": "IV"
+        },
+        {
+          "system": "TNM_M",
+          "value": "M1"
+        }
+      ],
+      "disease_status": {
+        "metastatic": true,
+        "measurable_disease": true,
+        "recurrent_or_relapsed": true,
+        "progressive": true,
+        "newly_diagnosed": false
+      },
+      "histology": "ductal_carcinoma"
     },
-    {"label": "Knochenmetastasen", "codes": [{"system": "ICD-10-GM", "code": "C79.5", "display": "Sekundäre bösartige Neubildung des Knochens"}], "clinical_status": "active", "verification": "confirmed", "onset_date": "2025-01-20"},
-    {"label": "Lebermetastasen", "codes": [{"system": "ICD-10-GM", "code": "C78.7", "display": "Sekundäre bösartige Neubildung der Leber"}], "clinical_status": "active", "verification": "confirmed", "onset_date": "2026-09-25"},
-    {"label": "Hirnmetastasen", "codes": [{"system": "ICD-10-GM", "code": "C79.3", "display": "Sekundäre bösartige Neubildung des Gehirns"}], "verification": "refuted"},
-    {"label": "Hypothyreose", "codes": [{"system": "ICD-10-GM", "code": "E03.9", "display": "Hypothyreose, nicht näher bezeichnet"}], "clinical_status": "active", "verification": "confirmed", "onset_date": "2015"}
+    {
+      "label": "Knochenmetastasen",
+      "codes": [
+        {
+          "system": "ICD-10-GM",
+          "code": "C79.5",
+          "display": "Sekundäre bösartige Neubildung des Knochens"
+        }
+      ],
+      "clinical_status": "active",
+      "verification": "confirmed",
+      "onset_date": "2025-01-20"
+    },
+    {
+      "label": "Lebermetastasen",
+      "codes": [
+        {
+          "system": "ICD-10-GM",
+          "code": "C78.7",
+          "display": "Sekundäre bösartige Neubildung der Leber"
+        }
+      ],
+      "clinical_status": "active",
+      "verification": "confirmed",
+      "onset_date": "2026-09-25"
+    },
+    {
+      "label": "Hirnmetastasen",
+      "codes": [
+        {
+          "system": "ICD-10-GM",
+          "code": "C79.3",
+          "display": "Sekundäre bösartige Neubildung des Gehirns"
+        }
+      ],
+      "verification": "refuted"
+    },
+    {
+      "label": "Hypothyreose",
+      "codes": [
+        {
+          "system": "ICD-10-GM",
+          "code": "E03.9",
+          "display": "Hypothyreose, nicht näher bezeichnet"
+        }
+      ],
+      "clinical_status": "active",
+      "verification": "confirmed",
+      "onset_date": "2015"
+    }
   ],
   "biomarkers": [
-    {"marker": "ER", "result": "positive", "value": 90, "unit": "%"},
-    {"marker": "PR", "result": "positive", "value": 40, "unit": "%"},
-    {"marker": "HER2", "result": "low", "variant": "IHC 1+"},
-    {"marker": "BRCA2", "result": "mutated", "variant": "germline, pathogenic"},
-    {"marker": "BRCA1", "result": "wildtype"},
-    {"marker": "PIK3CA", "result": "wildtype"},
-    {"marker": "ESR1", "result": "wildtype", "variant": "ctDNA: keine ESR1-Mutation"}
+    {
+      "marker": "ER",
+      "result": "positive",
+      "value": 90,
+      "unit": "%"
+    },
+    {
+      "marker": "PR",
+      "result": "positive",
+      "value": 40,
+      "unit": "%"
+    },
+    {
+      "marker": "HER2",
+      "result": "low",
+      "variant": "IHC 1+"
+    },
+    {
+      "marker": "BRCA2",
+      "result": "mutated",
+      "variant": "germline, pathogenic"
+    },
+    {
+      "marker": "BRCA1",
+      "result": "wildtype"
+    },
+    {
+      "marker": "PIK3CA",
+      "result": "wildtype"
+    },
+    {
+      "marker": "ESR1",
+      "result": "wildtype",
+      "variant": "ctDNA: keine ESR1-Mutation"
+    }
   ],
   "observations": [
-    {"analyte": "hemoglobin", "value": 8.1, "unit": "mmol/L", "date": "2026-11-28", "ref_low": 7.4, "ref_high": 9.9},
-    {"analyte": "platelets", "value": 231, "unit": "/nL", "date": "2026-11-28"},
-    {"analyte": "anc", "value": 3.2, "unit": "/nL", "date": "2026-11-28"},
-    {"analyte": "creatinine", "value": 62, "unit": "umol/L", "date": "2026-11-28", "ref_high": 90},
-    {"analyte": "bilirubin_total", "value": 9, "unit": "umol/L", "date": "2026-11-28", "ref_high": 21},
-    {"analyte": "ast", "value": 48, "unit": "U/L", "date": "2026-11-28", "ref_high": 35},
-    {"analyte": "alt", "value": 52, "unit": "U/L", "date": "2026-11-28", "ref_high": 35},
-    {"analyte": "lvef", "value": 62, "unit": "%", "date": "2026-10-02"}
+    {
+      "analyte": "hemoglobin",
+      "value": 8.1,
+      "unit": "mmol/L",
+      "date": "2026-11-28",
+      "ref_low": 7.4,
+      "ref_high": 9.9
+    },
+    {
+      "analyte": "platelets",
+      "value": 231,
+      "unit": "/nL",
+      "date": "2026-11-28"
+    },
+    {
+      "analyte": "anc",
+      "value": 3.2,
+      "unit": "/nL",
+      "date": "2026-11-28"
+    },
+    {
+      "analyte": "creatinine",
+      "value": 62,
+      "unit": "umol/L",
+      "date": "2026-11-28",
+      "ref_high": 90
+    },
+    {
+      "analyte": "bilirubin_total",
+      "value": 9,
+      "unit": "umol/L",
+      "date": "2026-11-28",
+      "ref_high": 21
+    },
+    {
+      "analyte": "ast",
+      "value": 48,
+      "unit": "U/L",
+      "date": "2026-11-28",
+      "ref_high": 35
+    },
+    {
+      "analyte": "alt",
+      "value": 52,
+      "unit": "U/L",
+      "date": "2026-11-28",
+      "ref_high": 35
+    },
+    {
+      "analyte": "lvef",
+      "value": 62,
+      "unit": "%",
+      "date": "2026-10-02"
+    }
   ],
-  "scores": [{"scale": "ECOG", "value": 0, "date": "2026-11-28"}],
+  "scores": [
+    {
+      "scale": "ECOG",
+      "value": 0,
+      "date": "2026-11-28"
+    }
+  ],
   "therapies": [
-    {"label": "Brusterhaltende Operation", "therapy_classes": ["surgery"], "start_date": "2019-02-10", "end_date": "2019-02-10", "setting": "curative"},
-    {"label": "Adjuvante Chemotherapie (EC → Paclitaxel)", "therapy_classes": ["chemotherapy"], "substances": ["epirubicin", "cyclophosphamide", "paclitaxel"], "atc_codes": ["L01DB03", "L01AA01", "L01CD01"], "start_date": "2019-03-05", "end_date": "2019-08-20", "setting": "adjuvant", "outcome": "responded"},
-    {"label": "Adjuvante Bestrahlung Brust links", "therapy_classes": ["radiotherapy"], "start_date": "2019-09-10", "end_date": "2019-10-15", "setting": "adjuvant"},
-    {"label": "Tamoxifen (adjuvant)", "therapy_classes": ["endocrine_therapy"], "substances": ["tamoxifen"], "atc_codes": ["L02BA01"], "start_date": "2019-10-20", "end_date": "2024-10-31", "setting": "adjuvant"},
-    {"label": "Letrozol + Ribociclib (1. Linie metastasiert)", "therapy_classes": ["endocrine_therapy", "targeted_therapy"], "substances": ["letrozole", "ribociclib"], "atc_codes": ["L02BG04", "L01EF02"], "start_date": "2025-02-01", "end_date": "2026-09-30", "line": 1, "setting": "metastatic", "outcome": "progressed"}
+    {
+      "label": "Brusterhaltende Operation",
+      "therapy_classes": [
+        "surgery"
+      ],
+      "start_date": "2019-02-10",
+      "end_date": "2019-02-10",
+      "setting": "curative"
+    },
+    {
+      "label": "Adjuvante Chemotherapie (EC → Paclitaxel)",
+      "therapy_classes": [
+        "chemotherapy"
+      ],
+      "substances": [
+        "epirubicin",
+        "cyclophosphamide",
+        "paclitaxel"
+      ],
+      "atc_codes": [
+        "L01DB03",
+        "L01AA01",
+        "L01CD01"
+      ],
+      "start_date": "2019-03-05",
+      "end_date": "2019-08-20",
+      "setting": "adjuvant",
+      "outcome": "responded"
+    },
+    {
+      "label": "Adjuvante Bestrahlung Brust links",
+      "therapy_classes": [
+        "radiotherapy"
+      ],
+      "start_date": "2019-09-10",
+      "end_date": "2019-10-15",
+      "setting": "adjuvant"
+    },
+    {
+      "label": "Tamoxifen (adjuvant)",
+      "therapy_classes": [
+        "endocrine_therapy"
+      ],
+      "substances": [
+        "tamoxifen"
+      ],
+      "atc_codes": [
+        "L02BA01"
+      ],
+      "start_date": "2019-10-20",
+      "end_date": "2024-10-31",
+      "setting": "adjuvant"
+    },
+    {
+      "label": "Letrozol + Ribociclib (1. Linie metastasiert)",
+      "therapy_classes": [
+        "endocrine_therapy",
+        "targeted_therapy"
+      ],
+      "substances": [
+        "letrozole",
+        "ribociclib"
+      ],
+      "atc_codes": [
+        "L02BG04",
+        "L01EF02"
+      ],
+      "start_date": "2025-02-01",
+      "end_date": "2026-09-30",
+      "line": 1,
+      "setting": "metastatic",
+      "outcome": "progressed"
+    }
   ],
-  "reproductive": {"pregnant": false, "breastfeeding": false, "childbearing_potential": false, "postmenopausal": true}
+  "reproductive": {
+    "pregnant": false,
+    "breastfeeding": false,
+    "childbearing_potential": false,
+    "postmenopausal": true
+  }
 }

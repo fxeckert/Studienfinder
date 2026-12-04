@@ -2,19 +2,22 @@
   "nct_id": "NCT06128629",
   "ok": true,
   "rule_set": {
-    "schema_version": "0.1.0",
+    "schema_version": "0.2.0",
     "nct_id": "NCT06128629",
     "criteria_hash": "c3e34210adf702b6",
     "generator": {
       "model": "claude-opus-5-5",
       "effort": "high",
-      "generated_at": "2026-12-04T20:05:01+00:00"
+      "generated_at": "2026-12-04T20:05:01+00:00",
+      "prompt_version": "v1",
+      "migrated_from": "0.1.0"
     },
+    "cohorts": [],
     "criteria": [
       {
         "id": "S1",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Registry: age limits",
         "summary_de": "Alter 18–90 Jahre",
         "category": "demographics",
@@ -33,12 +36,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I1",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Documented diagnosis of ATTR amyloidosis with cardiomyopathy",
         "summary_de": "Gesicherte Transthyretin-Amyloidose mit Herzmuskelbeteiligung",
         "category": "primary_diagnosis",
@@ -57,18 +61,22 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "I2",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Medical history of heart failure (HF)",
         "summary_de": "Herzschwäche (Herzinsuffizienz) in der Vorgeschichte",
         "category": "comorbidity",
@@ -87,18 +95,22 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I3",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Symptoms of HF are optimally managed and clinically stable within 28 days prior to administration of study intervention",
         "summary_de": "Herzschwäche gut behandelt und in den letzten 4 Wochen stabil",
         "category": "disease_stage_status",
@@ -108,12 +120,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Sind Ihre Herzschwäche-Beschwerden gut behandelt und seit mindestens 4 Wochen stabil?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I4",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Screening NT-proBNP, a blood marker of HF severity, greater than or equal to 600 pg/mL and less than 10,000 pg/mL",
         "summary_de": "NT-proBNP-Blutwert zwischen 600 und unter 10.000 pg/mL",
         "category": "laboratory",
@@ -146,12 +159,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E1",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "New York Heart Association (NYHA) Class IV HF",
         "summary_de": "Schwerste Herzschwäche (NYHA-Klasse IV)",
         "category": "performance_functional_status",
@@ -171,12 +185,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E2",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Polyneuropathy Disability score of IV (confined to wheelchair or bed)",
         "summary_de": "An Rollstuhl oder Bett gebunden wegen Nervenschädigung",
         "category": "performance_functional_status",
@@ -196,12 +211,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E3",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Has hepatitis B, hepatitis C or human immunodeficiency virus (HIV) infection",
         "summary_de": "Hepatitis B, Hepatitis C oder HIV-Infektion",
         "category": "infection",
@@ -225,7 +241,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -244,7 +263,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -258,18 +280,22 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E4",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "History of active malignancy within 3 years prior to screening",
         "summary_de": "Aktive Krebserkrankung in den letzten 3 Jahren",
         "category": "comorbidity",
@@ -293,18 +319,22 @@
               "amount": 3,
               "unit": "years",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": true,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E5",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "RNA silencer therapy (patisiran, inotersen and/or eplontersen) within 12 months prior to dosing. Any prior vutrisiran use is not allowed",
         "summary_de": "RNA-Silencer-Therapie in den letzten 12 Monaten oder jemals Vutrisiran",
         "category": "prior_therapy",
@@ -332,7 +362,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -348,18 +379,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E6",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Initiation of tafamidis or acoramidis within 56 days prior to study dosing",
         "summary_de": "Beginn mit Tafamidis oder Acoramidis in den letzten 8 Wochen",
         "category": "concomitant_medication",
@@ -386,18 +419,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "other",
         "patient_question_de": "Haben Sie in den letzten 8 Wochen eine Behandlung mit Tafamidis oder Acoramidis neu begonnen?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E7",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Estimated glomerular filtration rate (eGFR) \\<30 mL/min/1.73m\\^2",
         "summary_de": "Stark eingeschränkte Nierenfunktion (eGFR unter 30)",
         "category": "laboratory",
@@ -419,12 +454,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E8",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "History of liver disease",
         "summary_de": "Lebererkrankung in der Vorgeschichte",
         "category": "comorbidity",
@@ -443,18 +479,22 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "vague_or_subjective",
         "patient_question_de": "Hatten Sie jemals eine Lebererkrankung?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E9",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Uncontrolled blood pressure",
         "summary_de": "Nicht gut eingestellter Blutdruck",
         "category": "clinical_measurement",
@@ -464,12 +504,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "vague_or_subjective",
         "patient_question_de": "Ist Ihr Blutdruck derzeit trotz Behandlung nicht ausreichend eingestellt?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E10",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Unable or unwilling to take vitamin A supplementation for the duration of the study",
         "summary_de": "Keine Einnahme von Vitamin A während der Studie möglich",
         "category": "consent_compliance",
@@ -479,7 +520,8 @@
         "remainder_logic": null,
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Sind Sie nicht bereit oder nicht in der Lage, während der gesamten Studie Vitamin-A-Präparate einzunehmen?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       }
     ],
     "trial_notes": "Single-cohort trial. ICD-10-GM E85 is broader than ATTR amyloidosis; no specific code for ATTR-CM used. E6 concerns therapy initiation within 56 days, which cannot be exactly represented by the therapy time window (ongoing stable use started earlier is allowed)."
@@ -499,6 +541,7 @@
       "cache_creation_input_tokens": 0,
       "cache_read_input_tokens": 8884
     },
-    "cost_usd": 0.1673
+    "cost_usd": 0.1673,
+    "migration_notes": []
   }
 }

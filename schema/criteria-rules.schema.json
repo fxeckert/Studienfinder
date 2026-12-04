@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://studienfinder.example/schema/criteria-rules/0.1.0",
+  "$id": "https://studienfinder.example/schema/criteria-rules/0.2.0",
   "title": "Studienfinder – strukturierte Ein- und Ausschlusskriterien einer Studie",
   "type": "object",
   "properties": {
     "schema_version": {
       "type": "string",
-      "const": "0.1.0"
+      "const": "0.2.0"
     },
     "nct_id": {
       "type": "string"
@@ -26,14 +26,31 @@
         },
         "generated_at": {
           "type": "string"
+        },
+        "prompt_version": {
+          "type": "string"
+        },
+        "migrated_from": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
         "model",
         "effort",
-        "generated_at"
+        "generated_at",
+        "prompt_version",
+        "migrated_from"
       ],
       "additionalProperties": false
+    },
+    "cohorts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cohort"
+      }
     },
     "criteria": {
       "type": "array",
@@ -50,11 +67,35 @@
     "nct_id",
     "criteria_hash",
     "generator",
+    "cohorts",
     "criteria",
     "trial_notes"
   ],
   "additionalProperties": false,
   "$defs": {
+    "cohort": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Kurz-ID, z. B. C1."
+        },
+        "label": {
+          "type": "string",
+          "description": "Name wie im Register (z. B. „Part B“, „Cohort 4“)."
+        },
+        "description_de": {
+          "type": "string",
+          "description": "Kurze deutsche Beschreibung, wer in diese Kohorte gehört."
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "description_de"
+      ],
+      "additionalProperties": false
+    },
     "criterion": {
       "type": "object",
       "properties": {
@@ -69,12 +110,12 @@
             "exclusion"
           ]
         },
-        "cohort": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "Kohorte/Teil, für den das Kriterium gilt; null = alle Teilnehmenden."
+        "cohorts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "IDs aus dem Kohortenkatalog, für die das Kriterium gilt; leer = alle Teilnehmenden."
         },
         "original_text": {
           "type": "string",
@@ -205,12 +246,20 @@
             "medium",
             "low"
           ]
+        },
+        "review_status": {
+          "type": "string",
+          "enum": [
+            "unreviewed",
+            "confirmed",
+            "corrected"
+          ]
         }
       },
       "required": [
         "id",
         "type",
-        "cohort",
+        "cohorts",
         "original_text",
         "summary_de",
         "category",
@@ -220,7 +269,8 @@
         "remainder_logic",
         "not_formalized_reason",
         "patient_question_de",
-        "confidence"
+        "confidence",
+        "review_status"
       ],
       "additionalProperties": false
     },
@@ -231,10 +281,7 @@
           "type": "string",
           "enum": [
             "ICD-10-GM",
-            "ICD-O-3-M",
-            "SNOMED-CT",
             "ORPHA",
-            "MeSH",
             "OTHER"
           ]
         },
@@ -259,7 +306,8 @@
           "type": "string",
           "enum": [
             "within_past",
-            "more_than_ago"
+            "more_than_ago",
+            "at_screening"
           ]
         },
         "amount": {
@@ -280,6 +328,7 @@
             "enrollment",
             "first_dose",
             "randomization",
+            "screening",
             "diagnosis",
             "other"
           ]
@@ -292,7 +341,7 @@
         "reference"
       ],
       "additionalProperties": false,
-      "description": "Zeitbezug. within_past = Ereignis liegt höchstens amount zurück; more_than_ago = liegt mindestens amount zurück (Auswaschphase)."
+      "description": "Zeitbezug. within_past = Ereignis liegt höchstens amount zurück; more_than_ago = liegt mindestens amount zurück (Auswaschphase; bei laufender Therapie: Mindestdauer); at_screening = Ereignis tritt beim Screening neu auf (amount wird ignoriert)."
     },
     "age": {
       "type": "object",
@@ -408,6 +457,64 @@
               "type": "null"
             }
           ]
+        },
+        "other_malignancy": {
+          "type": "boolean",
+          "description": "true = „anderes/zweites Malignom“: eigene Grunderkrankung und ihre Metastasen zählen nicht."
+        },
+        "histology_include": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "adenocarcinoma",
+              "squamous_cell_carcinoma",
+              "adenosquamous_carcinoma",
+              "large_cell_carcinoma",
+              "non_small_cell_carcinoma_nos",
+              "small_cell_carcinoma",
+              "large_cell_neuroendocrine_carcinoma",
+              "neuroendocrine_carcinoma",
+              "neuroendocrine_tumor",
+              "mixed_neuroendocrine_non_neuroendocrine",
+              "sarcomatoid_carcinoma",
+              "ductal_carcinoma",
+              "lobular_carcinoma",
+              "melanoma",
+              "other",
+              "neuroendocrine",
+              "non_small_cell",
+              "non_squamous"
+            ]
+          },
+          "description": "Gewebeart muss eine davon sein (leer = egal)."
+        },
+        "histology_exclude": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "adenocarcinoma",
+              "squamous_cell_carcinoma",
+              "adenosquamous_carcinoma",
+              "large_cell_carcinoma",
+              "non_small_cell_carcinoma_nos",
+              "small_cell_carcinoma",
+              "large_cell_neuroendocrine_carcinoma",
+              "neuroendocrine_carcinoma",
+              "neuroendocrine_tumor",
+              "mixed_neuroendocrine_non_neuroendocrine",
+              "sarcomatoid_carcinoma",
+              "ductal_carcinoma",
+              "lobular_carcinoma",
+              "melanoma",
+              "other",
+              "neuroendocrine",
+              "non_small_cell",
+              "non_squamous"
+            ]
+          },
+          "description": "Gewebeart darf keine davon sein."
         }
       },
       "required": [
@@ -416,7 +523,10 @@
         "label",
         "codes",
         "clinical_status",
-        "time_window"
+        "time_window",
+        "other_malignancy",
+        "histology_include",
+        "histology_exclude"
       ],
       "additionalProperties": false,
       "description": "Diagnose/Erkrankung (Grunderkrankung oder Komorbidität). active = derzeit bestehend; any = jemals/Vorgeschichte."
@@ -791,8 +901,20 @@
             "chemotherapy",
             "immunotherapy",
             "immune_checkpoint_inhibitor",
+            "pd1_pdl1_inhibitor",
+            "ctla4_inhibitor",
             "targeted_therapy",
+            "tyrosine_kinase_inhibitor",
+            "egfr_tki",
+            "alk_tki",
+            "her2_tki",
+            "her2_targeted",
+            "anti_her2_antibody",
+            "cdk46_inhibitor",
+            "parp_inhibitor",
             "endocrine_therapy",
+            "aromatase_inhibitor",
+            "antiestrogen",
             "antibody_drug_conjugate",
             "cell_therapy",
             "bispecific_antibody",
@@ -822,6 +944,14 @@
           "items": {
             "type": "string"
           }
+        },
+        "substances_scope": {
+          "type": "string",
+          "enum": [
+            "exhaustive",
+            "examples",
+            "unspecified"
+          ]
         },
         "timing": {
           "type": "string",
@@ -888,6 +1018,7 @@
         "therapy_class",
         "substances",
         "atc_codes",
+        "substances_scope",
         "timing",
         "time_window",
         "lines_comparator",

@@ -2,19 +2,22 @@
   "nct_id": "NCT07137598",
   "ok": true,
   "rule_set": {
-    "schema_version": "0.1.0",
+    "schema_version": "0.2.0",
     "nct_id": "NCT07137598",
     "criteria_hash": "c153529ab71c71f5",
     "generator": {
       "model": "claude-opus-5-5",
       "effort": "high",
-      "generated_at": "2026-12-04T20:05:59+00:00"
+      "generated_at": "2026-12-04T20:05:59+00:00",
+      "prompt_version": "v1",
+      "migrated_from": "0.1.0"
     },
+    "cohorts": [],
     "criteria": [
       {
         "id": "S1",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Registry: age limits",
         "summary_de": "Mindestalter 18 Jahre",
         "category": "demographics",
@@ -33,12 +36,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I1",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Has moderate to severe active RA defined by the presence of \\>=6 swollen joints and \\>=6 tender joints at screening and baseline (based on 66/68-joint count)",
         "summary_de": "Aktive rheumatoide Arthritis mit mindestens 6 geschwollenen und 6 druckschmerzhaften Gelenken",
         "category": "disease_stage_status",
@@ -62,7 +66,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "observation",
@@ -90,12 +97,13 @@
         "remainder_logic": "and",
         "not_formalized_reason": "protocol_procedure_or_logistics",
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "I2",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Diagnosis of RA for \\>=3 months and also fulfills the 2010 American College of Rheumatology (ACR)/European Alliance of Associations for Rheumatology (EULAR) classification criteria for RA",
         "summary_de": "Rheumatoide Arthritis seit mindestens 3 Monaten diagnostiziert",
         "category": "primary_diagnosis",
@@ -124,18 +132,22 @@
               "amount": 3,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "I3",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Demonstrated an inadequate response or loss of response to or intolerance to \\>=1 conventional synthetic disease-modifying antirheumatic drug (csDMARD)",
         "summary_de": "Mindestens ein klassisches Basismedikament wirkte nicht ausreichend oder unverträglich",
         "category": "prior_therapy",
@@ -154,18 +166,20 @@
             "lines_comparator": "ge",
             "lines_value": 1,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Hat bei Ihnen mindestens ein klassisches Rheuma-Basismedikament (z. B. Methotrexat) nicht ausreichend gewirkt oder wurde es nicht vertragen?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E1",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Have failed more than two TNF inhibitors or JAK inhibitors",
         "summary_de": "Mehr als zwei TNF- oder JAK-Hemmer ohne Erfolg erhalten",
         "category": "prior_therapy",
@@ -187,18 +201,20 @@
             "lines_comparator": "gt",
             "lines_value": 2,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Haben bei Ihnen mehr als zwei TNF-Hemmer oder JAK-Hemmer nicht gewirkt oder wurden nicht vertragen?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E2",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Class IV RA according to ACR revised response criteria (Hochberg et al. 1992)",
         "summary_de": "Funktionsklasse IV der rheumatoiden Arthritis (stark eingeschränkt)",
         "category": "performance_functional_status",
@@ -218,12 +234,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E3",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Past or current use of other biologic disease-modifying antirheumatic drugs (bDMARDs) (excluding TNF inhibitors) or rituximab",
         "summary_de": "Frühere oder aktuelle Biologika (außer TNF-Hemmer) oder Rituximab",
         "category": "prior_therapy",
@@ -242,7 +259,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -260,18 +278,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E4",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Treatment with investigational therapy within 4 weeks or within 5 half-lives of the investigational therapy, whichever is longer, prior to initiation of study treatment.",
         "summary_de": "Prüfmedikament in den letzten 4 Wochen (oder 5 Halbwertszeiten)",
         "category": "study_participation",
@@ -295,18 +315,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E5",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "History of any arthritis with onset prior to age 17 years or current diagnosis of inflammatory joint disease other than RA",
         "summary_de": "Arthritis vor dem 17. Lebensjahr oder andere entzündliche Gelenkerkrankung",
         "category": "comorbidity",
@@ -325,7 +347,10 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -333,18 +358,22 @@
             "label": "Inflammatory joint disease other than rheumatoid arthritis",
             "codes": [],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Hatten Sie vor dem 17. Lebensjahr eine Gelenkentzündung oder haben Sie aktuell eine andere entzündliche Gelenkerkrankung als rheumatoide Arthritis?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E6",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Has been treated with intra-articular, intramuscular, intravenous, trigger point or tender point, intra-bursa, or intra-tendon sheath corticosteroids in the preceding 8 weeks prior to the first dose of study drug",
         "summary_de": "Kortison-Spritzen oder -Infusionen in den letzten 8 Wochen",
         "category": "concomitant_medication",
@@ -368,18 +397,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": "Haben Sie in den letzten 8 Wochen Kortison als Spritze (z. B. ins Gelenk, in den Muskel) oder Infusion erhalten?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E7",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "History of a severe allergic reaction or anaphylactic reaction or known hypersensitivity to any component of the study drug (or its excipients) and/or other products in the same class",
         "summary_de": "Schwere Allergie gegen das Studienmedikament oder ähnliche Mittel",
         "category": "allergy_intolerance",
@@ -389,12 +420,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Ist bei Ihnen eine schwere Allergie oder Unverträglichkeit gegen Bestandteile des Studienmedikaments oder ähnliche Medikamente bekannt?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E8",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Any major surgery within 6 weeks prior to screening or a major surgery planned during the study",
         "summary_de": "Große Operation in den letzten 6 Wochen oder während der Studie geplant",
         "category": "prior_therapy",
@@ -418,18 +450,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "protocol_procedure_or_logistics",
         "patient_question_de": "Ist bei Ihnen während der Studienzeit eine größere Operation geplant?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E9",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Any serious, chronic and/or unstable pre-existing medical, psychiatric, or other- condition",
         "summary_de": "Schwere, chronische oder instabile Vorerkrankung",
         "category": "comorbidity",
@@ -439,12 +473,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "vague_or_subjective",
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E10",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "History of malignancy, with the exception non-metastatic basal cell or cutaneous squamous cell cancer adequately treated with electrodesiccation and curettage or resection or in situ cervical cancer adequately treated and cured",
         "summary_de": "Frühere Krebserkrankung (außer behandeltem hellem Hautkrebs, Gebärmutterhals-Frühstadium)",
         "category": "comorbidity",
@@ -463,18 +498,22 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": true,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "too_complex",
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E11",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Participants with severe chronic or recurrent viral, bacterial, parasitic, or fungal infections",
         "summary_de": "Schwere chronische oder wiederkehrende Infektionen",
         "category": "infection",
@@ -484,12 +523,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Leiden Sie an schweren chronischen oder immer wiederkehrenden Infektionen?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E12",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "History of active hepatitis B virus (HBV), hepatitis C virus (HCV), or human immunodeficiency virus (HIV) infection",
         "summary_de": "Frühere aktive Hepatitis B, Hepatitis C oder HIV-Infektion",
         "category": "infection",
@@ -513,7 +553,10 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -532,7 +575,10 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -546,18 +592,22 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E13",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "History of organ transplant",
         "summary_de": "Frühere Organtransplantation",
         "category": "comorbidity",
@@ -576,18 +626,22 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E14",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Any identified confirmed congenital or acquired immunodeficiency",
         "summary_de": "Bestätigte angeborene oder erworbene Immunschwäche",
         "category": "comorbidity",
@@ -606,18 +660,22 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Wurde bei Ihnen eine angeborene oder erworbene Immunschwäche festgestellt?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E15",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Abnormal laboratory values and liver function test",
         "summary_de": "Auffällige Laborwerte oder Leberwerte",
         "category": "laboratory",
@@ -627,7 +685,8 @@
         "remainder_logic": null,
         "not_formalized_reason": "vague_or_subjective",
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       }
     ],
     "trial_notes": "Single-cohort Phase 2 RA trial. Several exclusions (abnormal labs, serious conditions, severe infections) lack thresholds and are not formalizable. Joint counts encoded as observations with analyte 'other'. E1 'failed' interpreted as any prior use with inadequate response/intolerance; the count of >2 is ambiguous (combined TNF+JAK or per class)."
@@ -647,6 +706,7 @@
       "cache_creation_input_tokens": 0,
       "cache_read_input_tokens": 8884
     },
-    "cost_usd": 0.2419
+    "cost_usd": 0.2419,
+    "migration_notes": []
   }
 }

@@ -2,19 +2,28 @@
   "nct_id": "NCT07422480",
   "ok": true,
   "rule_set": {
-    "schema_version": "0.1.0",
+    "schema_version": "0.2.0",
     "nct_id": "NCT07422480",
     "criteria_hash": "efc66c4296d795a9",
     "generator": {
       "model": "claude-opus-5-5",
       "effort": "high",
-      "generated_at": "2026-12-04T20:08:25+00:00"
+      "generated_at": "2026-12-04T20:08:25+00:00",
+      "prompt_version": "v1",
+      "migrated_from": "0.1.0"
     },
+    "cohorts": [
+      {
+        "id": "C1",
+        "label": "France",
+        "description_de": ""
+      }
+    ],
     "criteria": [
       {
         "id": "S1",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Registry: age limits",
         "summary_de": "Mindestalter 18 Jahre",
         "category": "demographics",
@@ -33,12 +42,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I1",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Able to understand the purpose and risks of the trial and voluntarily sign an ICF prior to any trial-related procedures being conducted and authorization to use protected health information and personal data in accordance to national and local privacy regulations.",
         "summary_de": "Einwilligungsfähig und bereit, die Einwilligung zu unterschreiben",
         "category": "consent_compliance",
@@ -48,12 +58,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Sind Sie bereit und in der Lage, die Einwilligungserklärung für die Studie zu unterschreiben?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I2",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Documented diagnosis of myelodysplastic syndrome(s) (MDS) according to WHO 2016 classification that meets International Prognostic Scoring System - Revised (IPSS-R) classification of very low-, low-, or intermediate-risk disease, confirmed by central laboratory independent reviewer prior to randomization. Hemoglobin (HgB), platelet, and absolute neutrophil count (ANC) values should be collected greater than (>) 14 days after red blood cell (RBC) transfusion or > 7 days after platelet transfusion, unless otherwise considered to be pretransfusion values.",
         "summary_de": "MDS mit sehr niedrigem, niedrigem oder mittlerem Risiko (IPSS-R)",
         "category": "primary_diagnosis",
@@ -72,7 +83,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "stage",
@@ -89,12 +103,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "I3",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Bone marrow less than (<) 5% blasts in an evaluable bone marrow collected at screening and confirmed by central pathology independent reviewer.",
         "summary_de": "Weniger als 5 % Blasten im Knochenmark",
         "category": "laboratory",
@@ -116,12 +131,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I4",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Endogenous serum erythropoietin (EPO) level of <500 units per liter (U/L). Should be results from blood samples collected >14 days following an RBC transfusion to evaluate for eligibility unless considered pretransfusion values.",
         "summary_de": "Körpereigener EPO-Spiegel im Blut unter 500 U/L",
         "category": "laboratory",
@@ -143,12 +159,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I5",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Participant requires RBC transfusion, as documented by the following criteria. A transfusion requirement of 2 to 6 pRBCs units/8 weeks confirmed for a minimum of 8 weeks immediately preceding randomization. * Hgb levels at the time of or within 3 days prior to administration of a RBC transfusion must have been less than or equal to (≤) 9.0 grams per deciliter (g/dL) (5.6 millimoles per liter (mmol/L)) with symptoms of anemia (or ≤7 g/dL [4.3 mmol/L] in the absence of symptoms) in order for the transfusion to be counted towards meeting eligibility criteria. * RBC transfusions administered when hemoglobin (Hgb) levels were >9.0 g/dL (or >7 g/dL in the absence of symptoms) and/or RBC transfusions administered for elective surgery, infections or bleeding events will not qualify as a required transfusion for the purpose of meeting eligibility criteria or stratification.",
         "summary_de": "Regelmäßiger Bedarf: 2–6 Bluttransfusionen in 8 Wochen",
         "category": "prior_therapy",
@@ -172,18 +189,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "too_complex",
         "patient_question_de": "Haben Sie in den 8 Wochen vor Studienbeginn 2 bis 6 Einheiten roter Blutkörperchen (Erythrozytenkonzentrate) wegen Blutarmut erhalten?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "I6",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Hgb <11.0 g/dL (6.8 mmol/L) before randomization. Local laboratory is acceptable to facilitate randomization.",
         "summary_de": "Hämoglobin unter 11 g/dL",
         "category": "laboratory",
@@ -205,12 +224,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "I7",
         "type": "inclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Eastern Cooperative Oncology Group score of 0, 1, or 2.",
         "summary_de": "ECOG-Leistungsstatus 0 bis 2",
         "category": "performance_functional_status",
@@ -230,12 +250,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E1",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Prior therapy with any of the following: 1. Epoetin alfa • At the investigator's discretion in consultation with the medical monitor, may be allowed if received no more than 2 doses of only epoetin alfa ≥8 weeks prior to randomization. 2. Darbepoetin • At the investigator's discretion in consultation with the medical monitor, may be allowed if received no more than 1 dose of only darbepoetin ≥8 weeks prior to randomization. 3. Granulocyte colony-stimulating factor or granulocyte-macrophage colony-stimulating factor administered ≤8 weeks (56 days) prior to randomization unless given for treatment of febrile neutropenia. 4. Immunomodulatory drug (IMiDs) including lenalidomide • At the investigator's discretion in consultation with the medical monitor may be allowed if received ≤1 week of an IMiD ≥8 weeks prior to randomization. 5. Hypomethylating agent • At the investigator's discretion, in consultation with the medical monitor may be allowed if received no more than 2 doses ≥8 weeks prior to randomization. 6. Luspatercept, sotatercept, imetelstat, or elritercept 7. Immunosuppressive therapy for the disease under study. 8. Hematopoeitic cell transplant 9. Iron chelation if initiated ≤8 weeks prior to randomization. Participants on stable or decreasing doses of iron chelation therapy for ≥8 weeks are allowed. 10. Vitamin B12 or folate therapy initiated within 4 weeks prior to randomization. Participants on stable or decreasing replacement doses for ≥4 weeks and without ongoing concurrent vitamin B12 or folate deficiency are allowed. 11. Androgen use within 8 weeks before randomization. Participants on stable androgen dosing for hypogonadism for ≥8 weeks are allowed 12. High-dose systemic corticosteroid use within 4 weeks before randomization. Participants on stable chronic steroid doses of prednisone ≤10 millligrams per day (mg/day) or corticosteroid equivalent for ≥4 weeks are allowed. Other disease modifying treatments for autoimmune diseases may be allowed upon medical monitor review. 13. Investigational agent or any other agent intended for MDS treatment",
         "summary_de": "Bestimmte Vorbehandlungen (z. B. EPO, Lenalidomid, Azacitidin, Luspatercept, Transplantation)",
         "category": "prior_therapy",
@@ -258,7 +279,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -276,7 +298,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -300,7 +323,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -322,7 +346,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -342,7 +367,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -361,7 +387,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -375,7 +402,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": "MDS",
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -389,7 +417,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -412,7 +441,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -435,7 +465,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -454,7 +485,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -473,7 +505,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -487,18 +520,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": "MDS",
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "too_complex",
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E2",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Diagnosed to have MDS with presence of del(5q) cytogenetic abnormality or MDS unclassifiable according to WHO 2016 classification or secondary MDS.",
         "summary_de": "MDS mit del(5q), nicht klassifizierbares oder sekundäres MDS",
         "category": "primary_diagnosis",
@@ -522,7 +557,10 @@
             "label": "MDS unclassifiable (WHO 2016)",
             "codes": [],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -530,18 +568,22 @@
             "label": "Secondary (therapy-related) MDS",
             "codes": [],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E3",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Known history of diagnosis of acute myeloid leukemia (AML).",
         "summary_de": "Frühere Diagnose einer akuten myeloischen Leukämie",
         "category": "comorbidity",
@@ -560,18 +602,22 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E4",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Anemia due to any other known cause including but not limited to thalassemia; hypothyroidism, autoimmune or hereditary hemolytic anemia, any type of known clinically significant bleeding or sequestration or drug induced anemia, hemolytic anemia, bleeding events, or other deficiencies (that is, iron, folate, or vitamin B12).",
         "summary_de": "Blutarmut mit anderer bekannter Ursache als MDS",
         "category": "comorbidity",
@@ -590,7 +636,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -604,7 +653,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -618,7 +670,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -632,7 +687,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -646,7 +704,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -660,18 +721,22 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Hat Ihre Blutarmut eine andere bekannte Ursache als das MDS (z. B. Blutungen, Schilddrüsenunterfunktion, Medikamente, Vitamin- oder Eisenmangel)?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E5",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Clinically significant cardiovascular disease defined as: 1. New York Heart Association heart disease class III or IV 2. Fridericia corrected QT (QTcF) interval >500 milliseconds during screening 3. Uncontrolled arrhythmia, myocardial infarction, or unstable angina within 6 months before screening",
         "summary_de": "Schwere Herzerkrankung (NYHA III/IV, QTc >500 ms, Herzinfarkt kürzlich)",
         "category": "comorbidity",
@@ -715,7 +780,10 @@
               "amount": 6,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -734,18 +802,22 @@
               "amount": 6,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Hatten Sie in den letzten 6 Monaten unkontrollierte Herzrhythmusstörungen?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E6",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Known ejection fraction <35%, confirmed by a local echocardiogram performed during screening, or a previously performed echocardiogram if collected within 6 months before screening.",
         "summary_de": "Herzpumpleistung (Ejektionsfraktion) unter 35 %",
         "category": "clinical_measurement",
@@ -767,12 +839,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E7",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Medical history of thromboembolic events within 6 months before screening, including history of cerebrovascular accident (including ischemic, embolic, and hemorrhagic cerebrovascular accident), transient ischemic attack, deep venous thrombosis (DVT; including proximal and distal), pulmonary or arterial embolism, arterial thrombosis or other venous thrombosis. Participants with prior superficial thrombophlebitis are allowed.",
         "summary_de": "Thrombose, Embolie oder Schlaganfall in den letzten 6 Monaten",
         "category": "comorbidity",
@@ -796,7 +869,10 @@
               "amount": 6,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -815,7 +891,10 @@
               "amount": 6,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -834,7 +913,10 @@
               "amount": 6,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -847,7 +929,10 @@
               "amount": 6,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -866,7 +951,10 @@
               "amount": 6,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -885,7 +973,10 @@
               "amount": 6,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -904,18 +995,22 @@
               "amount": 6,
               "unit": "months",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E8",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Uncontrolled hypertension, defined as repeated elevations of systolic blood pressure of ≥160 millimeters of mercury (mmHg) and/or diastolic blood pressure ≥100 mmHg despite adequate treatment.",
         "summary_de": "Unkontrollierter Bluthochdruck (≥160/100 mmHg trotz Behandlung)",
         "category": "clinical_measurement",
@@ -948,12 +1043,13 @@
         "remainder_logic": "and",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Ist Ihr Blutdruck trotz Behandlung wiederholt auf 160/100 mmHg oder höher erhöht?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E9",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Prior history of malignancies, other than MDS. Participants who are free of other malignant disease for ≥3 years and have completed treatment, including maintenance are allowed. Participants with a history or concurrent diagnosis of the following conditions are allowed if not requiring systemic therapy: 1. Basal or squamous cell carcinoma of the skin; 2. Carcinoma in situ of the cervix; 3. Carcinoma in situ of the breast; 4. Incidental histologic finding of prostate cancer (T1a or T1b using the tumor, node, metastasis [TNM] or early papillary thyroid cancer (Stage I [T1-T2, N0, M0]) clinical staging system).",
         "summary_de": "Andere Krebserkrankung in den letzten 3 Jahren (mit Ausnahmen)",
         "category": "comorbidity",
@@ -977,18 +1073,22 @@
               "amount": 3,
               "unit": "years",
               "reference": "enrollment"
-            }
+            },
+            "other_malignancy": true,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "too_complex",
         "patient_question_de": "Hatten Sie in den letzten 3 Jahren eine andere Krebserkrankung (außer hellem Hautkrebs, Carcinoma in situ oder frühem Prostata-/Schilddrüsenkrebs ohne systemische Therapie)?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E10",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "History of solid organ or bone marrow transplantation.",
         "summary_de": "Frühere Organ- oder Knochenmarktransplantation",
         "category": "prior_therapy",
@@ -1001,7 +1101,10 @@
             "label": "Solid organ transplant recipient",
             "codes": [],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "therapy",
@@ -1015,18 +1118,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E11",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Active infection requiring intravenous antibiotics within 28 days or oral antibiotics within 14 days before randomization.",
         "summary_de": "Infektion mit Antibiotika in den letzten 2–4 Wochen",
         "category": "infection",
@@ -1052,7 +1157,8 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": "intravenous",
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           },
           {
             "kind": "therapy",
@@ -1073,18 +1179,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": "oral",
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Haben Sie wegen einer Infektion in den letzten 28 Tagen Antibiotika über die Vene oder in den letzten 14 Tagen Antibiotika-Tabletten erhalten?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E12",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Known positive for human immunodeficiency virus (HIV), active infectious hepatitis B virus (HBV), or active infectious hepatitis C virus (HCV). Participants without known positive history of HIV, HBV, and/or HCV do not require further testing, unless testing is mandated per local guidelines.",
         "summary_de": "HIV-Infektion oder aktive Hepatitis B oder C",
         "category": "infection",
@@ -1108,7 +1216,10 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -1132,7 +1243,10 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "condition",
@@ -1151,18 +1265,22 @@
               }
             ],
             "clinical_status": "active",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E13",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Body mass index ≥ 40 kilograms per square meter (kg/m^2).",
         "summary_de": "Body-Mass-Index 40 oder höher",
         "category": "clinical_measurement",
@@ -1184,12 +1302,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E14",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Major surgery within 28 days before randomization.",
         "summary_de": "Größere Operation in den letzten 28 Tagen",
         "category": "prior_therapy",
@@ -1213,18 +1332,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "vague_or_subjective",
         "patient_question_de": "Hatten Sie in den letzten 28 Tagen eine größere Operation?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E15",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "New-onset seizures or poorly controlled seizures within 12 weeks prior to randomization are excluded from trial participation.",
         "summary_de": "Neue oder schlecht kontrollierte Krampfanfälle in den letzten 12 Wochen",
         "category": "comorbidity",
@@ -1253,18 +1374,22 @@
               "amount": 12,
               "unit": "weeks",
               "reference": "randomization"
-            }
+            },
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           }
         ],
         "remainder_logic": "and",
         "not_formalized_reason": "requires_clinical_assessment",
         "patient_question_de": "Hatten Sie in den letzten 12 Wochen neu aufgetretene oder schlecht kontrollierte Krampfanfälle?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E16",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "History of allergy/anaphylaxis to investigational product (including epoetin alfa) excipients (refer to the current elritercept investigator's brochure for a list of excipients) or recombination proteins.",
         "summary_de": "Allergie gegen Studienmedikamente oder rekombinante Eiweiße",
         "category": "allergy_intolerance",
@@ -1274,12 +1399,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Ist bei Ihnen eine Allergie gegen Epoetin alfa, Elritercept, deren Bestandteile oder gentechnisch hergestellte Eiweiße bekannt?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E17",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "History of pure red cell aplasia and/or antibody against erythropoietin (EPO).",
         "summary_de": "Frühere Erythroblastopenie oder Antikörper gegen EPO",
         "category": "comorbidity",
@@ -1298,7 +1424,10 @@
               }
             ],
             "clinical_status": "any",
-            "time_window": null
+            "time_window": null,
+            "other_malignancy": false,
+            "histology_include": [],
+            "histology_exclude": []
           },
           {
             "kind": "biomarker",
@@ -1315,12 +1444,13 @@
         "remainder_logic": null,
         "not_formalized_reason": null,
         "patient_question_de": null,
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E18",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Any of the following laboratory abnormalities: 1. ANC <500/microliter (μL) (0.5×10^9/liter [L]). 2. Platelet count <50,000/μL (50×10^9/L) or ≥800,000/μL (800×10^9/L). 3. Serum aspartate aminotransferase (AST) or alanine aminotransferase (ALT) ≥3× upper limit of the normal (ULN). 4. Total bilirubin ≥2×ULN. Participants with known history of Gilbert syndrome with unconjugated bilirubin <3×ULN are allowed. Higher levels if attributed to active RBC precursor destruction within the bone marrow (ineffective erythropoiesis) may be allowed upon medical monitor review. 5. Estimated glomerular filtration rate <30 milliliters per minute per 1.73 square meters (mL/min/1.73 m^2) as determined by the Chronic Kidney Disease Epidemiology (CKD-EPI) collaboration equation. 6. Ferritin ≤50 micrograms per liter (μg/L). 7. Folate ≤2.0 nanograms per milliliter (ng/mL). 8. Vitamin B12 ≤200 picograms per milliliter (pg/mL).",
         "summary_de": "Auffällige Laborwerte (Blutbild, Leber, Niere, Ferritin, Folsäure, B12)",
         "category": "laboratory",
@@ -1441,12 +1571,13 @@
         "remainder_logic": "and",
         "not_formalized_reason": "too_complex",
         "patient_question_de": null,
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E19",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Ongoing participation in another interventional clinical trial or use of any other investigational medicinal product within 5 times the half-life.",
         "summary_de": "Teilnahme an anderer Studie oder kürzliches Prüfpräparat",
         "category": "study_participation",
@@ -1465,18 +1596,20 @@
             "lines_comparator": null,
             "lines_value": null,
             "setting": null,
-            "outcome": "any"
+            "outcome": "any",
+            "substances_scope": "unspecified"
           }
         ],
         "remainder_logic": "or",
         "not_formalized_reason": "insufficient_information",
         "patient_question_de": "Nehmen Sie derzeit an einer anderen interventionellen Studie teil oder haben Sie kürzlich ein Prüfpräparat erhalten?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E20",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Participant is unwilling or in the opinion of the investigator the participant is unable to comply with the requirements of the protocol.",
         "summary_de": "Nicht bereit oder nicht in der Lage, Studienvorgaben einzuhalten",
         "category": "consent_compliance",
@@ -1486,12 +1619,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "investigator_judgment",
         "patient_question_de": "Sind Sie nicht bereit oder nicht in der Lage, die Vorgaben der Studie einzuhalten?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E21",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Is a participant of childbearing potential (POCBP) but does not agree to use at least 1 form of highly effective contraception from the time of signing the ICF until at least 60 days after the last dose of trial intervention.",
         "summary_de": "Gebärfähig und keine hochwirksame Verhütung",
         "category": "reproductive",
@@ -1501,12 +1635,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Könnten Sie schwanger werden und sind nicht bereit, bis 60 Tage nach der letzten Dosis hochwirksam zu verhüten?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E22",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "Participants of male birth who are fertile and who have partners of childbearing potential, who do not agree to use acceptable barrier contraception, that is, a male condom during the entire trial intervention period until at least 60 days after the last dose of trial intervention.",
         "summary_de": "Zeugungsfähiger Mann ohne Bereitschaft zur Kondomnutzung",
         "category": "reproductive",
@@ -1516,12 +1651,13 @@
         "remainder_logic": null,
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Sind Sie ein zeugungsfähiger Mann mit einer Partnerin, die schwanger werden könnte, und nicht bereit, bis 60 Tage nach der letzten Dosis Kondome zu benutzen?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       },
       {
         "id": "E23",
         "type": "exclusion",
-        "cohort": null,
+        "cohorts": [],
         "original_text": "If applicable, participant with a positive serum pregnancy test during the screening period or known to be pregnant or a lactating participant who does not agree to forego breastfeeding during the entire trial intervention period until at least 60 days after the last dose of trial intervention.",
         "summary_de": "Schwangerschaft oder Stillzeit ohne Bereitschaft abzustillen",
         "category": "reproductive",
@@ -1542,12 +1678,15 @@
         "remainder_logic": "and",
         "not_formalized_reason": "consent_or_willingness",
         "patient_question_de": "Sind Sie schwanger oder stillen Sie und möchten während der Studie nicht abstillen?",
-        "confidence": "medium"
+        "confidence": "medium",
+        "review_status": "unreviewed"
       },
       {
         "id": "E24",
         "type": "exclusion",
-        "cohort": "France",
+        "cohorts": [
+          "C1"
+        ],
         "original_text": "For Participants in France: Persons under court protection, persons not affiliated with a social security system, and protected adults.",
         "summary_de": "Frankreich: Personen unter Betreuung oder ohne Sozialversicherung",
         "category": "other",
@@ -1557,7 +1696,8 @@
         "remainder_logic": null,
         "not_formalized_reason": "other",
         "patient_question_de": "Stehen Sie unter gerichtlicher Betreuung/Schutz oder sind Sie nicht in einem Sozialversicherungssystem versichert?",
-        "confidence": "high"
+        "confidence": "high",
+        "review_status": "unreviewed"
       }
     ],
     "trial_notes": "Inclusion item 1 (age ≥18, male or female) only repeats the registry age/sex fields and was not extracted; inclusion IDs therefore start with the ICF item. Exclusion items with 'any of the following' sub-lists (prior therapies, cardiovascular disease, laboratory abnormalities) are kept as single criteria with logic 'any'. Many exclusions contain investigator/medical-monitor-discretion exceptions (e.g., limited prior ESA/IMiD/HMA doses, stable iron chelation, Gilbert syndrome) that cannot be checked from structured data. Transfusion-burden requirement (2–6 RBC units/8 weeks with Hgb thresholds) is only partially checkable."
@@ -1577,6 +1717,7 @@
       "cache_creation_input_tokens": 0,
       "cache_read_input_tokens": 8884
     },
-    "cost_usd": 0.6759
+    "cost_usd": 0.6759,
+    "migration_notes": []
   }
 }
