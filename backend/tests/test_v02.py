@@ -5,13 +5,12 @@ import copy
 import datetime as dt
 import json
 
-from test_engine import cond, crit, obs, profile, therapy
-
 from studienfinder.config import FIXTURES_DIR, STRUCTURED_DIR
 from studienfinder.matching.engine import TV, Evaluator, evaluate_criterion, match_trial
 from studienfinder.migrations import migrate_profile_v01, migrate_rule_set_v01
 from studienfinder.rules_schema import SCHEMA_VERSION, validate_rule_set
 from studienfinder.terminology import classes_from_atc, therapy_class_closure
+from test_engine import cond, crit, obs, profile, therapy
 
 REF = dt.date(2026, 12, 4)
 C34 = [{"system": "ICD-10-GM", "code": "C34", "display": ""}]
