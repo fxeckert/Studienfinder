@@ -1,0 +1,180 @@
+{
+  "seed": 20261204,
+  "trials": [
+    {
+      "nct_id": "NCT04928846",
+      "stratum": "nsclc",
+      "study_type": "INTERVENTIONAL",
+      "title": "A Study to Assess Disease Activity and Adverse Events of Intravenous (IV) Telisotuzumab Vedotin Compared to IV Docetaxel in Adult Participants With Previously Treated Non-Squamous Non-Small Cell Lung Cancer (NSCLC)",
+      "criteria_chars": 4613
+    },
+    {
+      "nct_id": "NCT05384626",
+      "stratum": "nsclc",
+      "study_type": "INTERVENTIONAL",
+      "title": "A Study of Neladalkib (NVL-655) in Patients With Advanced NSCLC and Other Solid Tumors Harboring ALK Rearrangement or Activating ALK Mutation (ALKOVE-1)",
+      "criteria_chars": 1546
+    },
+    {
+      "nct_id": "NCT06667076",
+      "stratum": "nsclc",
+      "study_type": "INTERVENTIONAL",
+      "title": "A Study of Amivantamab in Combination With Lazertinib, or Amivantamab in Combination With Platinum-Based Chemotherapy, for Common Epidermal Growth Factor Receptor (EGFR)-Mutated Locally Advanced or Metastatic Non-Small Cell Lung Cancer (NSCLC)",
+      "criteria_chars": 2610
+    },
+    {
+      "nct_id": "NCT06119581",
+      "stratum": "nsclc",
+      "study_type": "INTERVENTIONAL",
+      "title": "A Study of First-Line Olomorasib (LY3537982) and Pembrolizumab With or Without Chemotherapy in Patients With Advanced KRAS G12C-Mutant Non-small Cell Lung Cancer",
+      "criteria_chars": 2283
+    },
+    {
+      "nct_id": "NCT06767514",
+      "stratum": "nsclc",
+      "study_type": "INTERVENTIONAL",
+      "title": "Clinical Study of Ivonescimab for First-line Treatment of Metastatic NSCLC Patients With High PD-L1",
+      "criteria_chars": 1946
+    },
+    {
+      "nct_id": "NCT06201234",
+      "stratum": "mammakarzinom",
+      "study_type": "INTERVENTIONAL",
+      "title": "Evaluating the Addition of Elacestrant (Oral SERD) to Olaparib (PARP-inhibitor) in Patients With Advanced/Metastatic HR+/HER2- Breast Cancer",
+      "criteria_chars": 8311
+    },
+    {
+      "nct_id": "NCT05633654",
+      "stratum": "mammakarzinom",
+      "study_type": "INTERVENTIONAL",
+      "title": "Study of Sacituzumab Govitecan-hziy and Pembrolizumab Versus Treatment of Physician's Choice in Patients With Triple Negative Breast Cancer Who Have Residual Invasive Disease After Surgery and Neoadjuvant Therapy (ASCENT-05/AFT-65 OptimICE-RD/GBG 119/NSABP B-63)",
+      "criteria_chars": 2212
+    },
+    {
+      "nct_id": "NCT06324357",
+      "stratum": "mammakarzinom",
+      "study_type": "INTERVENTIONAL",
+      "title": "Beamion BCGC-1: A Study to Find a Suitable Dose of Zongertinib Used Alone and in Combination With Other Treatments to Test Whether it Helps People With Different Types of HER2+ Cancer That Has Spread",
+      "criteria_chars": 1852
+    },
+    {
+      "nct_id": "NCT07413939",
+      "stratum": "mammakarzinom",
+      "study_type": "INTERVENTIONAL",
+      "title": "RO7771950 Versus Tucatinib in Combination With Trastuzumab and Capecitabine in People With Locally Advanced or Metastatic Breast Cancer That is Human Epidermal Growth Factor Receptor 2 (HER2)-Positive",
+      "criteria_chars": 2186
+    },
+    {
+      "nct_id": "NCT05254171",
+      "stratum": "onkologie_sonstige",
+      "study_type": "INTERVENTIONAL",
+      "title": "Study of Nab-Paclitaxel and Gemcitabine With or Without SBP-101 in Pancreatic Cancer",
+      "criteria_chars": 4361
+    },
+    {
+      "nct_id": "NCT06696183",
+      "stratum": "onkologie_sonstige",
+      "study_type": "INTERVENTIONAL",
+      "title": "Gilteritinib in Combination With Venetoclax and Azacitidine for AML Patients With FLT3 Mutations Ineligible for Intensive Treatment",
+      "criteria_chars": 631
+    },
+    {
+      "nct_id": "NCT06142760",
+      "stratum": "onkologie_sonstige",
+      "study_type": "INTERVENTIONAL",
+      "title": "MR-guidance in Chemoradiotherapy for Cervical Cancer",
+      "criteria_chars": 1155
+    },
+    {
+      "nct_id": "NCT04108936",
+      "stratum": "onkologie_sonstige",
+      "study_type": "OBSERVATIONAL",
+      "title": "Longitudinal Study of CRS/HIPEC for Peritoneal Carcinomatoses",
+      "criteria_chars": 94
+    },
+    {
+      "nct_id": "NCT06351592",
+      "stratum": "als",
+      "study_type": "INTERVENTIONAL",
+      "title": "First in Human (FIH) Study of ALN-SOD in Adult Participants With Amyotrophic Lateral Sclerosis Associated With Mutation in the SOD1 Gene (SOD1-ALS)",
+      "criteria_chars": 1698
+    },
+    {
+      "nct_id": "NCT07322003",
+      "stratum": "als",
+      "study_type": "INTERVENTIONAL",
+      "title": "Pridopidine Phase 3 Study to Evaluate Efficacy and Safety in ALS",
+      "criteria_chars": 1347
+    },
+    {
+      "nct_id": "NCT06877143",
+      "stratum": "als",
+      "study_type": "INTERVENTIONAL",
+      "title": "Hypercaloric PEG Nutrition in ALS to Sustain Energy Homeostasis",
+      "criteria_chars": 981
+    },
+    {
+      "nct_id": "NCT06429176",
+      "stratum": "selten_sonstige",
+      "study_type": "INTERVENTIONAL",
+      "title": "Safety, Tolerability, Pharmacokinetics, and Preliminary Efficacy of SPL84 in Patients With Cystic Fibrosis",
+      "criteria_chars": 4054
+    },
+    {
+      "nct_id": "NCT06128629",
+      "stratum": "selten_sonstige",
+      "study_type": "INTERVENTIONAL",
+      "title": "MAGNITUDE: A Phase 3 Study of NTLA-2001 in Participants With Transthyretin Amyloidosis With Cardiomyopathy (ATTR-CM)",
+      "criteria_chars": 1073
+    },
+    {
+      "nct_id": "NCT07220564",
+      "stratum": "selten_sonstige",
+      "study_type": "INTERVENTIONAL",
+      "title": "A Research Study Looking at How Different Doses of Study Medicine (Inno8) Work in the Body of People With Haemophilia A",
+      "criteria_chars": 1071
+    },
+    {
+      "nct_id": "NCT07137598",
+      "stratum": "andere",
+      "study_type": "INTERVENTIONAL",
+      "title": "A Study to Assess the Efficacy and Safety of RO7790121 in Participants With Moderate to Severe Rheumatoid Arthritis Who Have Not Responded to or Who Cannot Tolerate Tumor Necrosis Factor (TNF) and/or Janus Kinase (JAK Inhibitors)",
+      "criteria_chars": 2301
+    },
+    {
+      "nct_id": "NCT07422480",
+      "stratum": "andere",
+      "study_type": "INTERVENTIONAL",
+      "title": "A Study to Compare Elritercept With Epoetin Alfa to Treat Anemia in Adults With Lower Risk Myelodysplastic Syndromes (LR-MDS) Who Need Regular Blood Transfusions",
+      "criteria_chars": 10130
+    },
+    {
+      "nct_id": "NCT06617884",
+      "stratum": "andere",
+      "study_type": "INTERVENTIONAL",
+      "title": "Home-based Gait and Balance Training in Patients With Movement Disorders",
+      "criteria_chars": 676
+    },
+    {
+      "nct_id": "NCT07412756",
+      "stratum": "andere",
+      "study_type": "INTERVENTIONAL",
+      "title": "A Study of Brenipatide in Adult Participants With Major Depressive Disorder",
+      "criteria_chars": 1237
+    },
+    {
+      "nct_id": "NCT05786196",
+      "stratum": "andere",
+      "study_type": "INTERVENTIONAL",
+      "title": "Multicenter Glaucoma Study Investigating Standalone Canaloplasty",
+      "criteria_chars": 2832
+    },
+    {
+      "nct_id": "NCT06302777",
+      "stratum": "andere",
+      "study_type": "OBSERVATIONAL",
+      "title": "MAIN-IMAGE Registry",
+      "criteria_chars": 119
+    }
+  ]
+}

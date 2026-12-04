@@ -1,0 +1,197 @@
+{
+  "nct_id": "NCT06767514",
+  "registry_ids": {
+    "nct": [
+      "NCT06767514"
+    ]
+  },
+  "title": "Clinical Study of Ivonescimab for First-line Treatment of Metastatic NSCLC Patients With High PD-L1",
+  "official_title": "A Randomized, Double-blinded, Multiregional Phase 3 Study of Ivonescimab Versus Pembrolizumab for the First-line Treatment of Metastatic Non-small Cell Lung Cancer in Patients Whose Tumors Demonstrate High PD-L1 Expression",
+  "acronym": "HARMONi-7",
+  "overall_status": "RECRUITING",
+  "start_date": "2025-02-27",
+  "last_update": "2026-11-18",
+  "study_type": "INTERVENTIONAL",
+  "phases": [
+    "PHASE3"
+  ],
+  "conditions": [
+    "Non-Small Cell Lung Cancer"
+  ],
+  "keywords": [],
+  "mesh_terms": [
+    "Carcinoma, Non-Small-Cell Lung"
+  ],
+  "mesh_ancestors": [
+    "Carcinoma, Bronchogenic",
+    "Bronchial Neoplasms",
+    "Lung Neoplasms",
+    "Respiratory Tract Neoplasms",
+    "Thoracic Neoplasms",
+    "Neoplasms by Site",
+    "Neoplasms",
+    "Lung Diseases",
+    "Respiratory Tract Diseases"
+  ],
+  "interventions": [
+    {
+      "type": "BIOLOGICAL",
+      "name": "Ivonescimab Injection"
+    },
+    {
+      "type": "BIOLOGICAL",
+      "name": "Pembrolizumab Injection"
+    }
+  ],
+  "sponsor": "Summit Therapeutics",
+  "sponsor_class": "INDUSTRY",
+  "brief_summary": "Clinical study of ivonescimab for first-line treatment of metastatic NSCLC patients with high PD-L1. Evaluating overall survival and progression free survival.",
+  "eligibility": {
+    "criteria_text": "Inclusion Criteria:\n\n* Age ≥ 18 years old at the time of enrollment\n* Eastern Cooperative Oncology Group (ECOG) performance status score of 0 - 1\n* Expected life expectancy ≥ 3 months\n* Metastatic (Stage IV) NSCLC\n* Histologically or cytologically confirmed squamous or non-squamous NSCLC\n* Tumor demonstrates high PD-L1 expression ( TPS\\>50%) based on a 22C3 immunohistochemistry ( IHC) clinical assay approved / cleared by local health authorities.\n* At least one measurable noncerebral lesion according to RECIST 1.1\n* No prior systemic treatment for metastatic NSCLC.\n\nExclusion Criteria:\n\n* Histologic or cytopathologic evidence of the presence of small cell lung carcinoma for which first-line approved therapies are indicated. For patients with non-squamous histology, actionable driver mutation testing results are required before randomization.\n* Has received any prior therapy for NSCLC in the metastatic setting.\n* Concurrent enrollment in another clinical study, unless patient is enrolled in a non-interventional clinical study or is completing survival follow -up.\n* Known actionable genomic alterations for which first-line approved therapies are indicated\n* Symptomatic CNS metastases, CNS metastasis ≥ 1.5 cm, CNS radiation within 7 days prior to randomization, potential need for CNS radiation within the first cycle, or leptomeningeal disease\n* Other prior malignancy (including previously treated NSCLC) unless the patient has undergone curative therapy with no evidence of recurrence of the disease for 3 years prior to randomization\n* Active autoimmune or lung disease requiring systemic therapy\n* Has pre-existing peripheral neuropathy that is ≥ Grade 2 by CTCAE version 5\n* Severe infection within 4 weeks prior to randomization\n* Major surgical procedures or serious trauma within 4 weeks prior to randomization\n* History of noninfectious pneumonia requiring systemic corticosteroids, or current interstitial lung disease",
+    "criteria_hash": "9857a040d17a20d0",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": null,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Summit Clinical Trial Information",
+      "role": "CONTACT",
+      "phone": "1-833-256-0522",
+      "email": "medicalinformation@smmttx.com"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "Clinical Study Site",
+      "city": "Chemnitz",
+      "zip": "09116",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.8357,
+      "lon": 12.92922,
+      "contacts": []
+    },
+    {
+      "facility": "Clinical Study Sites",
+      "city": "Esslingen am Neckar",
+      "zip": "73701",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 48.73961,
+      "lon": 9.30473,
+      "contacts": []
+    },
+    {
+      "facility": "Clinical Study Site",
+      "city": "Gauting",
+      "zip": "82131",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 48.06919,
+      "lon": 11.37703,
+      "contacts": []
+    },
+    {
+      "facility": "Clinical Study Site",
+      "city": "Giesen",
+      "zip": "35392",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.19716,
+      "lon": 9.8989,
+      "contacts": []
+    },
+    {
+      "facility": "Clinical Study Site",
+      "city": "Göttingen",
+      "zip": "37075",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.53443,
+      "lon": 9.93228,
+      "contacts": []
+    },
+    {
+      "facility": "Clinical Study Site",
+      "city": "Halle",
+      "zip": "06120",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.48158,
+      "lon": 11.97947,
+      "contacts": []
+    },
+    {
+      "facility": "Clinical Study Site",
+      "city": "Hannover",
+      "zip": "30459",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 53.1742,
+      "lon": 8.50694,
+      "contacts": []
+    },
+    {
+      "facility": "Clinical Study Site",
+      "city": "Herne",
+      "zip": "44651",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.5388,
+      "lon": 7.22572,
+      "contacts": []
+    },
+    {
+      "facility": "Clinical Study Site",
+      "city": "Karlsruhe",
+      "zip": "76137",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.00937,
+      "lon": 8.40444,
+      "contacts": []
+    },
+    {
+      "facility": "Clinical Study Site",
+      "city": "Minden",
+      "zip": "32429",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.28953,
+      "lon": 8.91455,
+      "contacts": []
+    },
+    {
+      "facility": "Clinical Study Site",
+      "city": "Möser",
+      "zip": "47441",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.21397,
+      "lon": 11.79279,
+      "contacts": []
+    },
+    {
+      "facility": "Clinical Study Site",
+      "city": "Stuttgart",
+      "zip": "70174",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 48.78232,
+      "lon": 9.17702,
+      "contacts": []
+    }
+  ],
+  "n_sites_de": 12,
+  "n_recruiting_sites_de": 12,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "nsclc"
+}

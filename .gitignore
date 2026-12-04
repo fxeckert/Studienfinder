@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Secrets – niemals committen
+.env
+*.env
+!.env.example
+
+# Rohdaten und lokale Datenbank (reproduzierbar per `studienfinder ingest`)
+backend/data/raw/
+backend/data/*.sqlite
+backend/data/*.sqlite-*
+backend/data/trials.jsonl
+
+# macOS / Xcode
+.DS_Store
+xcuserdata/
+DerivedData/

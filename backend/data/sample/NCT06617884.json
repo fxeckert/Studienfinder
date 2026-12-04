@@ -1,0 +1,120 @@
+{
+  "nct_id": "NCT06617884",
+  "registry_ids": {
+    "nct": [
+      "NCT06617884"
+    ]
+  },
+  "title": "Home-based Gait and Balance Training in Patients With Movement Disorders",
+  "official_title": "Comparison of Two Home-based Gait and Balance Trainings With Different Training Frequencies in Patients With Parkinson's Disease and Ataxia",
+  "acronym": null,
+  "overall_status": "RECRUITING",
+  "start_date": "2023-01-04",
+  "last_update": "2025-08-13",
+  "study_type": "INTERVENTIONAL",
+  "phases": [
+    "NA"
+  ],
+  "conditions": [
+    "Ataxia",
+    "Parkinson Disease"
+  ],
+  "keywords": [
+    "Training",
+    "home-based",
+    "video-based",
+    "motion capturing",
+    "movement disorders",
+    "Ataxia",
+    "PD",
+    "Parkinsons Disease"
+  ],
+  "mesh_terms": [
+    "Ataxia",
+    "Parkinson Disease",
+    "Movement Disorders"
+  ],
+  "mesh_ancestors": [
+    "Dyskinesias",
+    "Neurologic Manifestations",
+    "Nervous System Diseases",
+    "Signs and Symptoms",
+    "Pathological Conditions, Signs and Symptoms",
+    "Parkinsonian Disorders",
+    "Basal Ganglia Diseases",
+    "Brain Diseases",
+    "Central Nervous System Diseases",
+    "Synucleinopathies",
+    "Neurodegenerative Diseases"
+  ],
+  "interventions": [
+    {
+      "type": "OTHER",
+      "name": "Gait and balance training"
+    }
+  ],
+  "sponsor": "Forschungszentrum Juelich",
+  "sponsor_class": "OTHER",
+  "brief_summary": "The research project is an experimental study with three study visits at the study site at the University Hospital Düsseldorf (UKD) / Heinrich Heine University Düsseldorf (HHU) and a three-week training phase in a parallel design. Patients with movement disorders (ataxia or Parkinson\\&amp;#39;s disease) can take part. The training phase includes individually adapted, targeted, video-based coordination and balance training, which should lead to an improvement in gait and balance. Two different training protocols are carried out in parallel for three weeks each: One with 20 minutes of training per day, four days per week; and one with a training duration of 40 minutes per day, only two days per week. All patients initially take part in a one-week familiarization phase without training and are then randomly assigned to one of the two training protocols or the control group without additional training. In both training phases, the total amount of weekly training time is the same, but the frequency and duration of training sessions per week differs. The patients who were assigned to the control group without additional training can complete the training after their third study visit.",
+  "eligibility": {
+    "criteria_text": "Inclusion Criteria:\n\n* clinical diagnosis of cerebellar ataxia or idiopathic Parkinson's syndrome\n* opportunity to walk a distance of four meters unhindered at home\n\nExclusion Criteria:\n\n* other diseases with an impact on motor skills\n* severe primary psychiatric illnesses\n* current drug or alcohol addiction\n* consumptive diseases\n* poor general condition\n* increased risk of falling (anamnestic fall frequency of ≥ 1x per week or as assessed by the attending physician)\n* incapacitated patients in official or court custody or patients unable to give consent\n* for PD patients taking medication: not being able to carry out the measurement in the on-phase of the medication",
+    "criteria_hash": "d8420c3c935ee141",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": 75.0,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Martina Minnerop, PD Dr. med.",
+      "role": "CONTACT",
+      "phone": "+49246161-2125",
+      "email": "m.minnerop@fz-juelich.de"
+    },
+    {
+      "name": "Clara Rentz, M. Sc.",
+      "role": "CONTACT",
+      "phone": "+492461612125",
+      "email": "c.rentz@fz-juelich.de"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "Universitätsklinikum Düsseldorf, Institut für Klinische Neurowissenschaften und Medizinische Psychologie",
+      "city": "Düsseldorf",
+      "zip": "40225",
+      "state": "North Rhine-Westphalia",
+      "status": "RECRUITING",
+      "lat": 51.22319,
+      "lon": 6.77927,
+      "contacts": [
+        {
+          "name": "Martina Minnerop, PD Dr. med.",
+          "role": "CONTACT",
+          "phone": "+49 2461 61 2125",
+          "email": "m.minnerop@fz-juelich.de"
+        },
+        {
+          "name": "Clara Rentz, M. Sc.",
+          "role": "CONTACT",
+          "phone": "+49 2461 61 2125",
+          "email": "c.rentz@fz-juelich.de"
+        },
+        {
+          "name": "Martina Minnerop, PD Dr. med.",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    }
+  ],
+  "n_sites_de": 1,
+  "n_recruiting_sites_de": 1,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "andere"
+}

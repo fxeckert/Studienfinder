@@ -1,0 +1,49 @@
+{
+  "id": "P1-nsclc-egfr",
+  "fictional": true,
+  "description_de": "FIKTIV. Frau A., 61 Jahre, neu diagnostiziertes metastasiertes Adenokarzinom der Lunge (UICC IVA), EGFR Exon-19-Deletion, noch keine systemische Therapie, ECOG 1.",
+  "birth_date": "1965-06-14",
+  "sex": "female",
+  "home": {"city": "Köln", "lat": 50.9375, "lon": 6.9603},
+  "completeness": {"conditions": true, "therapies": true},
+  "conditions": [
+    {
+      "label": "Adenokarzinom der Lunge, Oberlappen",
+      "primary": true,
+      "codes": [
+        {"system": "ICD-10-GM", "code": "C34.1", "display": "Bösartige Neubildung: Oberlappen (-Bronchus)"},
+        {"system": "ICD-O-3-M", "code": "8140/3", "display": "Adenokarzinom o.n.A."},
+        {"system": "SNOMED-CT", "code": "254637007", "display": "Non-small cell lung cancer"}
+      ],
+      "clinical_status": "active",
+      "verification": "confirmed",
+      "onset_date": "2026-10-20",
+      "stages": [{"system": "UICC_AJCC", "value": "IVA"}, {"system": "TNM_M", "value": "M1b"}],
+      "disease_status": {"metastatic": true, "locally_advanced": false, "measurable_disease": true, "newly_diagnosed": true, "recurrent_or_relapsed": false}
+    },
+    {"label": "Knochenmetastase", "codes": [{"system": "ICD-10-GM", "code": "C79.5", "display": "Sekundäre bösartige Neubildung des Knochens"}], "clinical_status": "active", "verification": "confirmed", "onset_date": "2026-10-20"},
+    {"label": "Hirnmetastasen", "codes": [{"system": "ICD-10-GM", "code": "C79.3", "display": "Sekundäre bösartige Neubildung des Gehirns"}], "verification": "refuted"},
+    {"label": "Arterielle Hypertonie", "codes": [{"system": "ICD-10-GM", "code": "I10.90", "display": "Essentielle Hypertonie, nicht näher bezeichnet"}], "clinical_status": "active", "verification": "confirmed", "onset_date": "2018"}
+  ],
+  "biomarkers": [
+    {"marker": "EGFR", "result": "mutated", "variant": "exon 19 deletion"},
+    {"marker": "ALK", "result": "negative"},
+    {"marker": "ROS1", "result": "negative"},
+    {"marker": "KRAS", "result": "wildtype"},
+    {"marker": "PD-L1", "result": "positive", "value": 10, "unit": "%"}
+  ],
+  "observations": [
+    {"analyte": "hemoglobin", "loinc": "718-7", "value": 12.4, "unit": "g/dL", "date": "2026-11-24", "ref_low": 12.0, "ref_high": 16.0},
+    {"analyte": "platelets", "loinc": "777-3", "value": 245, "unit": "10*9/L", "date": "2026-11-24"},
+    {"analyte": "anc", "loinc": "751-8", "value": 4.1, "unit": "10*9/L", "date": "2026-11-24"},
+    {"analyte": "creatinine", "loinc": "2160-0", "value": 0.8, "unit": "mg/dL", "date": "2026-11-24", "ref_high": 1.1},
+    {"analyte": "egfr", "loinc": "62238-1", "value": 82, "unit": "mL/min/{1.73_m2}", "date": "2026-11-24"},
+    {"analyte": "bilirubin_total", "loinc": "1975-2", "value": 0.6, "unit": "mg/dL", "date": "2026-11-24", "ref_high": 1.2},
+    {"analyte": "ast", "loinc": "1920-8", "value": 28, "unit": "U/L", "date": "2026-11-24", "ref_high": 35},
+    {"analyte": "alt", "loinc": "1742-6", "value": 24, "unit": "U/L", "date": "2026-11-24", "ref_high": 35},
+    {"analyte": "albumin", "loinc": "1751-7", "value": 3.9, "unit": "g/dL", "date": "2026-11-24"}
+  ],
+  "scores": [{"scale": "ECOG", "value": 1, "date": "2026-11-24"}],
+  "therapies": [],
+  "reproductive": {"pregnant": false, "breastfeeding": false, "childbearing_potential": false, "postmenopausal": true}
+}

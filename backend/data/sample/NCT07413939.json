@@ -1,0 +1,191 @@
+{
+  "nct_id": "NCT07413939",
+  "registry_ids": {
+    "eu_ct": [
+      "2025-524498-17-00"
+    ],
+    "nct": [
+      "NCT07413939"
+    ]
+  },
+  "title": "RO7771950 Versus Tucatinib in Combination With Trastuzumab and Capecitabine in People With Locally Advanced or Metastatic Breast Cancer That is Human Epidermal Growth Factor Receptor 2 (HER2)-Positive",
+  "official_title": "A Two-part, Seamless, Multicenter, Randomized, Open-label, Adaptive Phase II/III Study of the Blood-brain Barrier Penetrant RO7771950 Versus Tucatinib, Both in Combination With Trastuzumab and Capecitabine, in Patients With Pretreated Unresectable Locally Advanced or Metastatic HER2-Positive Breast Cancer, With or Without Central Nervous System Metastases",
+  "acronym": "BREnnA",
+  "overall_status": "RECRUITING",
+  "start_date": "2026-05-21",
+  "last_update": "2026-12-04",
+  "study_type": "INTERVENTIONAL",
+  "phases": [
+    "PHASE2",
+    "PHASE3"
+  ],
+  "conditions": [
+    "HER2-positive Breast Cancer"
+  ],
+  "keywords": [],
+  "mesh_terms": [],
+  "mesh_ancestors": [],
+  "interventions": [
+    {
+      "type": "DRUG",
+      "name": "RO7771950"
+    },
+    {
+      "type": "DRUG",
+      "name": "Tucatinib"
+    },
+    {
+      "type": "DRUG",
+      "name": "Trastuzumab"
+    },
+    {
+      "type": "DRUG",
+      "name": "Capecitabine"
+    }
+  ],
+  "sponsor": "Hoffmann-La Roche",
+  "sponsor_class": "INDUSTRY",
+  "brief_summary": "The purpose of this study is to assess the efficacy and safety of RO7771950 in combination with trastuzumab and capecitabine, compared to tucatinib in combination with trastuzumab and capecitabine.",
+  "eligibility": {
+    "criteria_text": "Inclusion Criteria:\n\n* Pathologically documented locally advanced inoperable (LAI) or metastatic breast cancer (MBC) with confirmed HER2-positive status by central laboratory.\n* Measurable disease as per by RECIST v1.1 in stage 1. Non-measurable disease allowed in stage 2.\n* Previously treated (stable or progressive) or previously untreated CNS metastases, or leptomeningeal metastases.\n* At least one prior line of anti-HER2-based therapy for LAI or metastatic disease.\n* Prior anti-HER2 antibody-drug conjugate (ADC), such as trastuzumab-deruxtecan (T-DXd) or trastuzumab emtansine (T-DM1), in any treatment setting. Participants without prior ADC therapy may only be enrolled if approved standard-of-care (SOC) anti-HER2 ADC is not locally accessible at screening, or if there is a prospectively documented clinical contraindication.\n* Prior tyrosine kinase inhibitor (TKI) in the (neo)adjuvant setting provided completion is \\> 12 months ahead of LAI occurrence. Prior treatment with TKIs for LAI/MBC is not permitted.\n* Has protocol-defined adequate organ and bone marrow function.\n* Eastern Cooperative Oncology Group (ECOG) performance status 0 or 1.\n* Baseline left ventricular ejection fraction (LVEF) ≥ 50%.\n\nExclusion Criteria:\n\n* Concurrent anti-cancer treatment, or treatment with investigational therapy within 28 days prior to initiation of study treatment.\n* Known active/untreated hepatitis B or C or chronic liver disease.\n* Clinically significant cardiovascular disease or risk, including heart failure (New York Heart Association (NYHA) ≥ II), ischemic heart disease or recent coronary events/interventions, clinically significant arrhythmias or electrocardiogram (ECG) abnormalities, QT prolongation or risk of ventricular dysrhythmias, poorly controlled hypertension, peripheral arterial disease, dilated cardiomyopathy, or unstable angina.\n* Clinically significant electrolyte abnormalities (e.g., hypokalemia, hypomagnesemia, hypocalcemia), or family history of sudden unexplained death or long QT syndrome.\n* Concomitant use of any drug or herbal medicine known to strongly inhibit or induce CYP3A4 or CYP2C8 activity, oral coumarin-derivative anticoagulants.",
+    "criteria_hash": "140259d3074e717d",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": null,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Reference Study ID Number: WO46069 https://forpatients.roche.com/ No attachments to email below.",
+      "role": "CONTACT",
+      "phone": "888-662-6728 (U.S. only)",
+      "email": "global-roche-genentech-trials@gene.com"
+    },
+    {
+      "name": "Fastest response: use the inquiry form. https://www.gene.com/contact-us/submit-medical-inquiry",
+      "role": "CONTACT"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "KEM - Evang. Huyssens-Stiftung Essen-Huttrop",
+      "city": "Essen",
+      "zip": "45136",
+      "state": "North Rhine-Westphalia",
+      "status": "RECRUITING",
+      "lat": 51.45657,
+      "lon": 7.01228,
+      "contacts": []
+    },
+    {
+      "facility": "Städtisches Klinikum Dessau",
+      "city": "Dessau",
+      "zip": "06847",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.83864,
+      "lon": 12.24555,
+      "contacts": []
+    },
+    {
+      "facility": "Universitätsklinikum Hamburg-Eppendorf (UKE)",
+      "city": "Hamburg",
+      "zip": "20246",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 53.55073,
+      "lon": 9.99302,
+      "contacts": []
+    },
+    {
+      "facility": "Medizinische Hochschule Zentrum Frauenheilkunde Abt.Gynäkologische Onkologie",
+      "city": "Hanover",
+      "zip": "30625",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.37052,
+      "lon": 9.73322,
+      "contacts": []
+    },
+    {
+      "facility": "Nationales Centrum für Tumorerkrankungen (NCT)",
+      "city": "Heidelberg",
+      "zip": "69120",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.40768,
+      "lon": 8.69079,
+      "contacts": []
+    },
+    {
+      "facility": "InVO - Institut für Versorgungsforschung in der Onkologie GbR",
+      "city": "Koblenz",
+      "zip": "56068",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.35357,
+      "lon": 7.57883,
+      "contacts": []
+    },
+    {
+      "facility": "Dres. Andreas Köhler und Roswitha Fuchs",
+      "city": "Langen",
+      "zip": "63225",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.98955,
+      "lon": 8.66852,
+      "contacts": []
+    },
+    {
+      "facility": "Rotkreuzklinikum München",
+      "city": "München",
+      "zip": "80637",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.60698,
+      "lon": 13.31243,
+      "contacts": []
+    },
+    {
+      "facility": "St. Vincenz-Krankenhaus GmbH Paderborn Frauen- und Kinderklinik St. Louise",
+      "city": "Paderborn",
+      "zip": "33098",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.71905,
+      "lon": 8.75439,
+      "contacts": []
+    },
+    {
+      "facility": "Marien-Hospital Witten",
+      "city": "Witten",
+      "zip": "58452",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.44362,
+      "lon": 7.35258,
+      "contacts": []
+    },
+    {
+      "facility": "Helios Klinik Wuppertal",
+      "city": "Wuppertal",
+      "zip": "42283",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.25627,
+      "lon": 7.14816,
+      "contacts": []
+    }
+  ],
+  "n_sites_de": 11,
+  "n_recruiting_sites_de": 11,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "mammakarzinom"
+}

@@ -1,0 +1,100 @@
+{
+  "nct_id": "NCT07137598",
+  "registry_ids": {
+    "nct": [
+      "NCT07137598"
+    ]
+  },
+  "title": "A Study to Assess the Efficacy and Safety of RO7790121 in Participants With Moderate to Severe Rheumatoid Arthritis Who Have Not Responded to or Who Cannot Tolerate Tumor Necrosis Factor (TNF) and/or Janus Kinase (JAK Inhibitors)",
+  "official_title": "A Phase II, Multicenter, Double-Blind, Placebo-Controlled Study to Assess the Efficacy and Safety of RO7790121 in Participants With Moderate to Severe Rheumatoid Arthritis Who Have an Inadequate Response or Intolerance to TNF and/or JAK Inhibitors",
+  "acronym": null,
+  "overall_status": "RECRUITING",
+  "start_date": "2025-12-05",
+  "last_update": "2026-11-17",
+  "study_type": "INTERVENTIONAL",
+  "phases": [
+    "PHASE2"
+  ],
+  "conditions": [
+    "Rheumatoid Arthritis"
+  ],
+  "keywords": [],
+  "mesh_terms": [
+    "Arthritis, Rheumatoid"
+  ],
+  "mesh_ancestors": [
+    "Arthritis",
+    "Joint Diseases",
+    "Musculoskeletal Diseases",
+    "Rheumatic Diseases",
+    "Connective Tissue Diseases",
+    "Skin and Connective Tissue Diseases",
+    "Autoimmune Diseases",
+    "Immune System Diseases"
+  ],
+  "interventions": [
+    {
+      "type": "DRUG",
+      "name": "Afimkibart"
+    },
+    {
+      "type": "DRUG",
+      "name": "Placebo"
+    }
+  ],
+  "sponsor": "Hoffmann-La Roche",
+  "sponsor_class": "INDUSTRY",
+  "brief_summary": "This study will assess the efficacy and safety of Afimkibart (also known as RO7790121) compared with placebo in participants with moderate to severe rheumatoid arthritis (RA) who have an inadequate response or intolerance to TNF and/or JAK inhibitors.",
+  "eligibility": {
+    "criteria_text": "Inclusion Criteria:\n\n* Has moderate to severe active RA defined by the presence of \\>=6 swollen joints and \\>=6 tender joints at screening and baseline (based on 66/68-joint count)\n* Diagnosis of RA for \\>=3 months and also fulfills the 2010 American College of Rheumatology (ACR)/European Alliance of Associations for Rheumatology (EULAR) classification criteria for RA\n* Demonstrated an inadequate response or loss of response to or intolerance to \\>=1 conventional synthetic disease-modifying antirheumatic drug (csDMARD)\n\nExclusion Criteria:\n\n* Have failed more than two TNF inhibitors or JAK inhibitors\n* Class IV RA according to ACR revised response criteria (Hochberg et al. 1992)\n* Past or current use of other biologic disease-modifying antirheumatic drugs (bDMARDs) (excluding TNF inhibitors) or rituximab\n* Treatment with investigational therapy within 4 weeks or within 5 half-lives of the investigational therapy, whichever is longer, prior to initiation of study treatment.\n* History of any arthritis with onset prior to age 17 years or current diagnosis of inflammatory joint disease other than RA\n* Has been treated with intra-articular, intramuscular, intravenous, trigger point or tender point, intra-bursa, or intra-tendon sheath corticosteroids in the preceding 8 weeks prior to the first dose of study drug\n* History of a severe allergic reaction or anaphylactic reaction or known hypersensitivity to any component of the study drug (or its excipients) and/or other products in the same class\n* Any major surgery within 6 weeks prior to screening or a major surgery planned during the study\n* Any serious, chronic and/or unstable pre-existing medical, psychiatric, or other- condition\n* History of malignancy, with the exception non-metastatic basal cell or cutaneous squamous cell cancer adequately treated with electrodesiccation and curettage or resection or in situ cervical cancer adequately treated and cured\n* Participants with severe chronic or recurrent viral, bacterial, parasitic, or fungal infections\n* History of active hepatitis B virus (HBV), hepatitis C virus (HCV), or human immunodeficiency virus (HIV) infection\n* History of organ transplant\n* Any identified confirmed congenital or acquired immunodeficiency\n* Abnormal laboratory values and liver function test",
+    "criteria_hash": "c153529ab71c71f5",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": null,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Reference Study ID Number: WA45846 https://forpatients.roche.com/ No attachments to email below.",
+      "role": "CONTACT",
+      "phone": "888-662-6728 (U.S. and Canada)",
+      "email": "global.rochegenentechtrials@roche.com"
+    },
+    {
+      "name": "Fastest response: use the inquiry form. https://www.gene.com/contact-us/submit-medical-inquiry",
+      "role": "CONTACT"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "Rheumazentrum Ruhrgebiet",
+      "city": "Herne",
+      "zip": "44649",
+      "state": "North Rhine-Westphalia",
+      "status": "RECRUITING",
+      "lat": 51.5388,
+      "lon": 7.22572,
+      "contacts": []
+    },
+    {
+      "facility": "Städtisches Klinik Dresden-Friedrichstadt",
+      "city": "Dresden",
+      "zip": "01067",
+      "state": "Saxony",
+      "status": "RECRUITING",
+      "lat": 51.05089,
+      "lon": 13.73832,
+      "contacts": []
+    }
+  ],
+  "n_sites_de": 2,
+  "n_recruiting_sites_de": 2,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "andere"
+}

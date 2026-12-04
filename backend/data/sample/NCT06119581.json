@@ -1,0 +1,431 @@
+{
+  "nct_id": "NCT06119581",
+  "registry_ids": {
+    "eu_ct": [
+      "2023-503412-33-00"
+    ],
+    "nct": [
+      "NCT06119581"
+    ],
+    "utn": [
+      "U1111-1288-0565"
+    ]
+  },
+  "title": "A Study of First-Line Olomorasib (LY3537982) and Pembrolizumab With or Without Chemotherapy in Patients With Advanced KRAS G12C-Mutant Non-small Cell Lung Cancer",
+  "official_title": "SUNRAY-01, A Global Pivotal Study in Participants With KRAS G12C-Mutant, Locally Advanced or Metastatic Non-Small Cell Lung Cancer Comparing First-Line Treatment of LY3537982 and Pembrolizumab vs Placebo and Pembrolizumab in Those With PD-L1 Expression ≥50% or LY3537982 and Pembrolizumab, Pemetrexed, Platinum vs Placebo and Pembrolizumab, Pemetrexed, Platinum Regardless of PD-L1 Expression",
+  "acronym": "SUNRAY-01",
+  "overall_status": "RECRUITING",
+  "start_date": "2023-12-21",
+  "last_update": "2026-12-03",
+  "study_type": "INTERVENTIONAL",
+  "phases": [
+    "PHASE3"
+  ],
+  "conditions": [
+    "Carcinoma, Non-Small-Cell Lung",
+    "Neoplasm Metastasis"
+  ],
+  "keywords": [
+    "Advanced Non-Small Cell Lung Cancer",
+    "KRAS G12 Lung Cancer",
+    "Advanced Lung Cancer",
+    "Metastatic Lung Cancer",
+    "KRAS G12C inhibitor",
+    "KRAS G12C Positive",
+    "KRAS Mutation",
+    "KRAS G12 Mutation",
+    "Lung Cancer Mutation",
+    "Olomorasib",
+    "Lung Diseases",
+    "Neoplastic Processes",
+    "Pathologic Processes",
+    "Neoplasm Metastasis",
+    "Non-Small Cell Lung Cancer",
+    "Non-Small Cell Lung Cancer (NSCLC)",
+    "Antineoplastic Agents",
+    "Respiratory Tract Neoplasms",
+    "Thoracic Neoplasms",
+    "Neoplasms by Site",
+    "Neoplasms",
+    "Respiratory Tract Diseases",
+    "Carcinoma, Bronchogenic",
+    "Bronchial Neoplasms",
+    "Lung Neoplasms"
+  ],
+  "mesh_terms": [
+    "Carcinoma, Non-Small-Cell Lung",
+    "Neoplasm Metastasis",
+    "Lung Neoplasms",
+    "Lung Diseases",
+    "Neoplastic Processes",
+    "Pathologic Processes",
+    "Respiratory Tract Neoplasms",
+    "Thoracic Neoplasms",
+    "Neoplasms by Site",
+    "Neoplasms",
+    "Respiratory Tract Diseases",
+    "Carcinoma, Bronchogenic",
+    "Bronchial Neoplasms"
+  ],
+  "mesh_ancestors": [
+    "Pathological Conditions, Signs and Symptoms",
+    "Bronchial Diseases"
+  ],
+  "interventions": [
+    {
+      "type": "DRUG",
+      "name": "LY3537982"
+    },
+    {
+      "type": "DRUG",
+      "name": "Pembrolizumab"
+    },
+    {
+      "type": "DRUG",
+      "name": "Placebo"
+    },
+    {
+      "type": "DRUG",
+      "name": "Cisplatin"
+    },
+    {
+      "type": "DRUG",
+      "name": "Carboplatin"
+    },
+    {
+      "type": "DRUG",
+      "name": "Pemetrexed"
+    }
+  ],
+  "sponsor": "Eli Lilly and Company",
+  "sponsor_class": "INDUSTRY",
+  "brief_summary": "The purpose of this study is to assess if adding LY3537982 (olomorasib) in combination with standard of care anti-cancer drugs is more effective than standard of care in participants with untreated advanced NSCLC. NSCLC must have a change in a gene called KRAS G12C. Study participation, including follow-up, could last up to 3 years, depending on how you and your lung cancer are doing.",
+  "eligibility": {
+    "criteria_text": "Inclusion Criteria:\n\n* Histologically or cytologically confirmed NSCLC with Stage IIIB-IIIC or Stage IV disease, not suitable for curative intent radical surgery or radiation therapy.\n* Part B and Safety Lead-In Part B: the histology of the tumor must be predominantly non-squamous (in line with pemetrexed label).\n* Must have disease with evidence of KRAS G12C mutation.\n* Must have known programmed death-ligand 1 (PD-L1) expression\n\n  * Part A: Greater than or equal to (≥)50 percent (%).\n  * Part B: 0% to 100%.\n  * Part C: \\<50%.\n* Must have measurable disease per RECIST v1.1.\n* Must have an ECOG performance status of 0 or 1.\n* Estimated life expectancy ≥12 weeks.\n* Ability to swallow capsules.\n* Must have adequate laboratory parameters.\n* Contraceptive use should be consistent with local regulations for those participating in clinical studies.\n* Women of childbearing potential must\n\n  * Have a negative pregnancy test.\n  * Not be breastfeeding during treatment\n\nExclusion Criteria:\n\n* Have a documented additional validated targetable oncogenic driver mutation or alteration in genes such as epidermal growth factor receptor (EGFR), anaplastic lymphoma kinase (ALK), BRAF (V600E), human epidermal growth factor receptor 2 (HER2), MET (exon 14), ROS1, rearranged during transfection (RET), or neurotrophic tyrosine receptor kinase (NTRK)1/2/3.\n* Have had any of the following prior to randomization:\n\n  \\-- Prior systemic therapy (chemotherapy, immunotherapy, targeted therapy, or biological therapy) for advanced or metastatic NSCLC.\n\n  \\--- 1 cycle of standard-of-care treatment prior to study enrollment will be allowed for cases where immediate treatment is clinically indicated:\n* Have known active central nervous system metastases and/or carcinomatous meningitis.\n\nExclusion Criteria for Participants receiving Pemetrexed and Platinum (Part B and Safety Lead-In Part B)\n\n* Have predominantly squamous cell histology for NSCLC\n* Only for participants with mild to moderate renal insufficiency: Unable to avoid aspirin, ibuprofen, or other nonsteroidal anti-inflammatory drugs (NSAIDs) two days before (5 days for long acting NSAIDs), day of, and two days after administration of pemetrexed\n* Is unable or unwilling to take folic acid or vitamin B12 supplementation.",
+    "criteria_hash": "de82925720d61106",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": null,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Trial questions or participation questions: 1-877-CTLILLY (1-877-285-4559) or",
+      "role": "CONTACT",
+      "phone": "1-317-615-4559",
+      "email": "LillyTrials@Lilly.com"
+    },
+    {
+      "name": "Physicians interested in becoming principal investigators please contact",
+      "role": "CONTACT",
+      "email": "clinical_inquiry_hub@lilly.com"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "Evangelische Lungenklinik Berlin",
+      "city": "Berlin",
+      "zip": "13125",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.52437,
+      "lon": 13.41053,
+      "contacts": [
+        {
+          "name": "Christian Grohe",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Charité Campus Virchow-Klinikum",
+      "city": "Berlin",
+      "zip": "13353",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.52437,
+      "lon": 13.41053,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "004930450553044"
+        },
+        {
+          "name": "Nikolaj Frost",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Helios Klinikum Emil von Behring Berlin-Zehlendorf",
+      "city": "Berlin",
+      "zip": "14165",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.52437,
+      "lon": 13.41053,
+      "contacts": [
+        {
+          "name": "Jens Kollmeier",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Klinikum Chemnitz",
+      "city": "Chemnitz",
+      "zip": "09116",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.8357,
+      "lon": 12.92922,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "4937133343550"
+        },
+        {
+          "name": "Stefan Hammerschmidt",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "MV-Zentrum für Onkologie und Hämatologie",
+      "city": "Cologne",
+      "zip": "50677",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.93333,
+      "lon": 6.95,
+      "contacts": [
+        {
+          "name": "Jan-Phillip Weber",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "HELIOS Klinikum Erfurt",
+      "city": "Erfurt",
+      "zip": "99089",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 50.97734,
+      "lon": 11.03536,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "03617812586"
+        },
+        {
+          "name": "Eva-Maria Barkowsky",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Universitaetsklinikum Freiburg",
+      "city": "Freiburg im Breisgau",
+      "zip": "79106",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 47.9959,
+      "lon": 7.85222,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "0049 761 27036630"
+        },
+        {
+          "name": "Justyna Rawluk",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Asklepios Fachkliniken München-Gauting",
+      "city": "Gauting",
+      "zip": "82131",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 48.06919,
+      "lon": 11.37703,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "004989857914001"
+        },
+        {
+          "name": "Niels Reinmuth",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Franziskus-Hospital Harderberg",
+      "city": "Georgsmarienhütte",
+      "zip": "49124",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 52.20296,
+      "lon": 8.0448,
+      "contacts": [
+        {
+          "name": "Petra Hoffknecht",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "LungenClinic Grosshansdorf",
+      "city": "Großhansdorf",
+      "zip": "22927",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 53.66528,
+      "lon": 10.28552,
+      "contacts": [
+        {
+          "name": "Martin Reck",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Krankenhaus Martha-Maria Halle-Dölau",
+      "city": "Halle",
+      "zip": "06120",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.48158,
+      "lon": 11.97947,
+      "contacts": [
+        {
+          "name": "Miriam Moeller",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Hämato-Onkologie Hamburg, Prof. Laack und Partner",
+      "city": "Hamburg",
+      "zip": "20251",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 53.55073,
+      "lon": 9.99302,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "4940280065620"
+        },
+        {
+          "name": "Eckart Laack",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Asklepios Klinik Harburg",
+      "city": "Hamburg",
+      "zip": "21075",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 53.55073,
+      "lon": 9.99302,
+      "contacts": [
+        {
+          "name": "Claas Wesseler",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Thoraxklinik-Heidelberg gGmbH",
+      "city": "Heidelberg",
+      "zip": "69126",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.40768,
+      "lon": 8.69079,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "49 6221 3968304"
+        },
+        {
+          "name": "Helge Bischoff",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Universitätsklinikum Münster - Albert Schweitzer Campus",
+      "city": "Münster",
+      "zip": "48149",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 51.96236,
+      "lon": 7.62571,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "492518352712"
+        },
+        {
+          "name": "Annalen Bleckmann",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Klinikum Nürnberg Nord",
+      "city": "Nuremberg",
+      "zip": "90419",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.45421,
+      "lon": 11.07752,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "0911398114963"
+        },
+        {
+          "name": "Markus Horneber",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    },
+    {
+      "facility": "Universitaetsklinikum Tuebingen",
+      "city": "Tübingen",
+      "zip": "72076",
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 48.52266,
+      "lon": 9.05222,
+      "contacts": [
+        {
+          "role": "CONTACT",
+          "phone": "4970712982711"
+        },
+        {
+          "name": "Thorben Gross",
+          "role": "PRINCIPAL_INVESTIGATOR"
+        }
+      ]
+    }
+  ],
+  "n_sites_de": 17,
+  "n_recruiting_sites_de": 17,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "nsclc"
+}

@@ -1,0 +1,95 @@
+{
+  "nct_id": "NCT06302777",
+  "registry_ids": {
+    "nct": [
+      "NCT06302777"
+    ]
+  },
+  "title": "MAIN-IMAGE Registry",
+  "official_title": "Multifactorial Analysis of Coronary Artery Plaques Using INtracoronary IMAGing for Exploration of Atherosclerotic Determinants and Progression - the MAIN-IMAGE Registry",
+  "acronym": "MAIN-IMAGE",
+  "overall_status": "RECRUITING",
+  "start_date": "2023-09-26",
+  "last_update": "2024-03-12",
+  "study_type": "OBSERVATIONAL",
+  "phases": [],
+  "conditions": [
+    "Coronary Artery Disease"
+  ],
+  "keywords": [],
+  "mesh_terms": [
+    "Coronary Artery Disease"
+  ],
+  "mesh_ancestors": [
+    "Coronary Disease",
+    "Myocardial Ischemia",
+    "Heart Diseases",
+    "Cardiovascular Diseases",
+    "Arteriosclerosis",
+    "Arterial Occlusive Diseases",
+    "Vascular Diseases"
+  ],
+  "interventions": [],
+  "sponsor": "Goethe University",
+  "sponsor_class": "OTHER",
+  "brief_summary": "All comers registry with patients with chronic coronary syndrome or acute coronary syndrome who underwent intracoronary imaging during cardiac catherization. The aim is to identify plaque characteristics on OCT or IVUS that are associated with adverse cardiac events including myocardial infarction and atherosclerotic progression.",
+  "eligibility": {
+    "criteria_text": "Inclusion Criteria:\n\npatients undergoing pre-intervention optical coherence tomography imaging\n\nExclusion Criteria:\n\n\\-",
+    "criteria_hash": "75ffb40125b95984",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": null,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Lena Seegers, MD",
+      "role": "CONTACT",
+      "phone": "+4963016666",
+      "email": "lena.seegers@herz-frankfurt.de"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "Frankfurt University Hospital",
+      "city": "Frankfurt am Main",
+      "zip": "60590",
+      "state": "Hesse",
+      "status": "RECRUITING",
+      "lat": 50.11552,
+      "lon": 8.68417,
+      "contacts": [
+        {
+          "name": "Lena Seegers",
+          "role": "CONTACT",
+          "phone": "+496963016666"
+        }
+      ]
+    },
+    {
+      "facility": "Frankfurt University Hospital",
+      "city": "Frankfurt",
+      "zip": null,
+      "state": null,
+      "status": "RECRUITING",
+      "lat": 49.68333,
+      "lon": 10.53333,
+      "contacts": [
+        {
+          "name": "Lena Seegers",
+          "role": "CONTACT"
+        }
+      ]
+    }
+  ],
+  "n_sites_de": 2,
+  "n_recruiting_sites_de": 2,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "andere"
+}

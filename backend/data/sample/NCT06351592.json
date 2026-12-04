@@ -1,0 +1,101 @@
+{
+  "nct_id": "NCT06351592",
+  "registry_ids": {
+    "eu_ct": [
+      "2023-510344-20-00"
+    ],
+    "nct": [
+      "NCT06351592"
+    ]
+  },
+  "title": "First in Human (FIH) Study of ALN-SOD in Adult Participants With Amyotrophic Lateral Sclerosis Associated With Mutation in the SOD1 Gene (SOD1-ALS)",
+  "official_title": "First in Human Study to Evaluate the Safety, Tolerability, Pharmacokinetics and Pharmacodynamics of Multiple Ascending Doses of Intrathecally Administered ALN-SOD in Participants With Amyotrophic Lateral Sclerosis and SOD1 Mutations",
+  "acronym": "GOALS",
+  "overall_status": "RECRUITING",
+  "start_date": "2024-08-28",
+  "last_update": "2026-09-11",
+  "study_type": "INTERVENTIONAL",
+  "phases": [
+    "PHASE1",
+    "PHASE2"
+  ],
+  "conditions": [
+    "Amyotrophic Lateral Sclerosis (ALS)",
+    "Mutation in the Superoxide Dismutase-1 (SOD1) Gene"
+  ],
+  "keywords": [
+    "Symptomatic",
+    "Known pathogenic mutation",
+    "Predicted pathogenic mutation"
+  ],
+  "mesh_terms": [
+    "Amyotrophic Lateral Sclerosis"
+  ],
+  "mesh_ancestors": [
+    "Spinal Cord Diseases",
+    "Central Nervous System Diseases",
+    "Nervous System Diseases",
+    "Motor Neuron Disease",
+    "Neurodegenerative Diseases",
+    "TDP-43 Proteinopathies",
+    "Neuromuscular Diseases",
+    "Proteostasis Deficiencies",
+    "Metabolic Diseases",
+    "Nutritional and Metabolic Diseases"
+  ],
+  "interventions": [
+    {
+      "type": "DRUG",
+      "name": "ALN-SOD"
+    },
+    {
+      "type": "OTHER",
+      "name": "Diluent"
+    },
+    {
+      "type": "DRUG",
+      "name": "Placebo (PB)"
+    }
+  ],
+  "sponsor": "Regeneron Pharmaceuticals",
+  "sponsor_class": "INDUSTRY",
+  "brief_summary": "This study is researching an experimental drug called ALN-SOD (called \"study drug\"). This study is focused on people with Amyotrophic Lateral Sclerosis (ALS) caused by a change in a gene called the Superoxide Dismutase-1 (SOD1) gene. This type of ALS is known as \"SOD1-ALS\". This is the first time that ALN-SOD will be given to people.\n\nThe aim of the study is to see how safe and tolerable the study drug is.\n\nThe study is looking at several other research questions, including:\n\n* The effect the study drug has on specific biomarkers, which are substances in the blood or in the fluid that surrounds the brain and spinal cord, known as Cerebrospinal Fluid (CSF)\n* How much study drug is in the blood and in the CSF, at different times\n* Whether the body makes antibodies against the study drug (which could make the drug less effective or could lead to side effects)\n* What effects the study drug has on ALS symptoms",
+  "eligibility": {
+    "criteria_text": "Key Inclusion Criteria:\n\n1. Weakness attributable to ALS and a SOD1 variant that has been previously described as associated with ALS or is considered likely to cause ALS, as defined in the protocol\n2. Slow Vital Capacity (SVC) ≥50% predicted value based on age, gender and height, measured in upright position\n3. Body Mass Index (BMI) ≤35 kg/m2 at time of screening\n4. If participants are taking riluzole or edaravone, they must be on a stable dose for at least 4 weeks prior to initial dosing visit and are expected to remain at that dose until the end of the study\n5. Platelet count \\>50,000/microliter\n6. Has normal blood pressure readings, as defined in the protocol\n\nKey Exclusion Criteria:\n\n1. Concurrent participation in another interventional clinical trial\n2. Has had a tracheostomy\n3. Has dementia, as assessed by the investigator\n4. Has uncontrolled psychiatric disease, including psychosis, active or recent suicidal ideation, untreated major depression, in the past 30 days\n5. Has a medical history of brain or spinal disease/injury that would interfere with the Lumbar Puncture (LP) process, CSF circulation or safety assessment, as defined in the protocol\n6. Presence of an implanted shunt for the drainage of CSF or an implanted Central Nervous System (CNS) catheter\n7. Presents any concern to the study investigator that might confound the results of the study or poses an additional risk to the participant by their participation in the study\n8. Was hospitalized (ie, \\>24 hours) for any reason other than ALS within 30 days of screening\n9. Has received treatment with tofersen within 6 months prior to screening\n\nNOTE: Other protocol defined inclusion / exclusion criteria apply",
+    "criteria_hash": "ca834851237cb6a0",
+    "sex": "ALL",
+    "min_age_years": 18.0,
+    "max_age_years": null,
+    "healthy_volunteers": false,
+    "std_ages": [
+      "ADULT",
+      "OLDER_ADULT"
+    ]
+  },
+  "central_contacts": [
+    {
+      "name": "Clinical Trials Administrator",
+      "role": "CONTACT",
+      "phone": "844-734-6643",
+      "email": "clinicaltrials@regeneron.com"
+    }
+  ],
+  "sites_de": [
+    {
+      "facility": "Universitaetsklinikum Ulm AoR",
+      "city": "Ulm",
+      "zip": "89081",
+      "state": "Baden-Wurttemberg",
+      "status": "RECRUITING",
+      "lat": 48.39841,
+      "lon": 9.99155,
+      "contacts": []
+    }
+  ],
+  "n_sites_de": 1,
+  "n_recruiting_sites_de": 1,
+  "n_unknown_status_sites_de": 0,
+  "visible": true,
+  "source": "ctgov",
+  "sample_stratum": "als"
+}
