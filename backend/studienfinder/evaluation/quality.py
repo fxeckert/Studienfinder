@@ -247,3 +247,59 @@ def _print(r: dict) -> None:
             f"Hochrechnung {c['n_all']} Studien: ${c['projection_all_trials_usd']} "
             f"(Batch −50 %: ${c['projection_all_trials_batch_usd']}); nur sichtbare {c['n_visible']}: ${c['projection_visible_trials_usd']}"
         )
+
+
+def summarize_manual_review() -> dict:
+    """Fasst die manuellen Prüfurteile (data/evaluation/manual-review/*.json) zusammen."""
+    review_dir = EVAL_DIR / "manual-review"
+    files = sorted(review_dir.glob("*.json")) if review_dir.exists() else []
+    if not files:
+        return {}
+    sample = {t["nct_id"]: t for t in load_sample()}
+    structured = {}
+    for f in STRUCTURED_DIR.glob("NCT*.json"):
+        d = json.loads(f.read_text())
+        if d.get("ok"):
+            structured[d["nct_id"]] = {c["id"]: c for c in d["rule_set"]["criteria"]}
+    verdicts = collections.Counter()
+    by_form = collections.defaultdict(collections.Counter)
+    by_stratum = collections.defaultdict(collections.Counter)
+    by_category = collections.defaultdict(collections.Counter)
+    by_conf = collections.defaultdict(collections.Counter)
+    error_types = collections.Counter()
+    major_examples, missed = [], []
+    for f in files:
+        for t in json.loads(f.read_text())["trials"]:
+            nct = t["nct_id"]
+            crits = structured.get(nct, {})
+            missed += [(nct, b) for b in t.get("missed_bullets", [])]
+            for r in t["criteria"]:
+                c = crits.get(r["id"])
+                if c is None or r["id"].startswith("S"):
+                    continue
+                v = r["verdict"]
+                verdicts[v] += 1
+                by_form[c["formalizability"]][v] += 1
+                by_category[c["category"]][v] += 1
+                by_conf[c["confidence"]][v] += 1
+                by_stratum[sample.get(nct, {}).get("sample_stratum", "?")][v] += 1
+                if v != "correct":
+                    error_types.update(r.get("error_types", []))
+                if v == "major":
+                    major_examples.append({"nct_id": nct, "id": r["id"], "error_types": r.get("error_types", []), "note": r.get("note", "")})
+    n = sum(verdicts.values())
+    out = {
+        "n_reviewed_criteria": n,
+        "verdicts": dict(verdicts),
+        "verdicts_pct": {k: round(100 * v / n, 1) for k, v in verdicts.items()} if n else {},
+        "by_formalizability": {k: dict(v) for k, v in by_form.items()},
+        "by_confidence": {k: dict(v) for k, v in by_conf.items()},
+        "by_stratum": {k: dict(v) for k, v in sorted(by_stratum.items())},
+        "by_category": {k: dict(v) for k, v in sorted(by_category.items())},
+        "error_types": dict(error_types.most_common()),
+        "missed_bullets": missed,
+        "major": major_examples,
+    }
+    (EVAL_DIR / "manual-review-summary.json").write_text(json.dumps(out, ensure_ascii=False, indent=2))
+    print(f"Manuelle Prüfung: {n} Kriterien → {out['verdicts_pct']} %; Fehlertypen {out['error_types']}; vergessene Spiegelstriche {len(missed)}")
+    return out

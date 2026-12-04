@@ -1,0 +1,387 @@
+{
+  "nct_id": "NCT07220564",
+  "ok": true,
+  "rule_set": {
+    "schema_version": "0.1.0",
+    "nct_id": "NCT07220564",
+    "criteria_hash": "9c0a752d862bbaa8",
+    "generator": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "generated_at": "2026-12-04T20:04:59+00:00"
+    },
+    "criteria": [
+      {
+        "id": "S1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Registry: age limits",
+        "summary_de": "Alter 18–64 Jahre",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "between",
+            "value": 18.0,
+            "value_high": 64.0,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "S2",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Registry: sex = male",
+        "summary_de": "Nur Männer",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "sex",
+            "negated": false,
+            "values": [
+              "male"
+            ]
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Body weight greater than or equal to (≥) 45 kilograms (kgs).",
+        "summary_de": "Körpergewicht mindestens 45 kg",
+        "category": "clinical_measurement",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "Body weight",
+            "analyte": "body_weight",
+            "loinc": "29463-7",
+            "comparator": "ge",
+            "value": 45,
+            "value_high": null,
+            "unit": "kg"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I2",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Diagnosis of congenital haemophilia A with factor VIII (FVIII) activity less than or equal to (≤) 15 percentage (%) with or without FVIII inhibitors, based on medical records.",
+        "summary_de": "Angeborene Hämophilie A mit Faktor-VIII-Aktivität höchstens 15 %",
+        "category": "primary_diagnosis",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Congenital haemophilia A (hereditary factor VIII deficiency)",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "D66",
+                "display": "Hereditary factor VIII deficiency"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "Factor VIII activity",
+            "analyte": "other",
+            "loinc": null,
+            "comparator": "le",
+            "value": 15,
+            "value_high": null,
+            "unit": "%"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E1",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Current or prior exposure to any prophylactic treatment for haemophilia A within 5 half-lives of the medicinal product by the time of screening.",
+        "summary_de": "Kürzliche oder laufende vorbeugende Hämophilie-A-Behandlung",
+        "category": "prior_therapy",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Prophylactic treatment for haemophilia A",
+            "therapy_class": "other",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior_or_current",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": "prophylaxis",
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "too_complex",
+        "patient_question_de": "Haben Sie innerhalb der letzten fünf Halbwertszeiten des Medikaments eine vorbeugende Hämophilie-Behandlung erhalten oder erhalten Sie sie noch?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E2",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Body mass index ≥30.0 kilogram per square meter (kg/m\\^2).",
+        "summary_de": "Body-Mass-Index 30 oder höher",
+        "category": "clinical_measurement",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "Body mass index",
+            "analyte": "bmi",
+            "loinc": "39156-5",
+            "comparator": "ge",
+            "value": 30.0,
+            "value_high": null,
+            "unit": "kg/m2"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E3",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Increased risk of thrombosis, e.g. known history of personal or first-degree relative(s) with unprovoked deep vein thrombosis.",
+        "summary_de": "Erhöhtes Thromboserisiko, z. B. unprovozierte Thrombose bei sich oder Verwandten",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Personal history of unprovoked deep vein thrombosis",
+            "codes": [],
+            "clinical_status": "any",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "vague_or_subjective",
+        "patient_question_de": "Hatten Sie selbst oder ein Elternteil, Geschwister oder Kind jemals eine tiefe Venenthrombose ohne erkennbaren Auslöser oder besteht bei Ihnen ein anderweitig erhöhtes Thromboserisiko?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E4",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Any clinical signs or established diagnosis of venous or arterial thromboembolic disease.",
+        "summary_de": "Anzeichen oder Diagnose einer venösen oder arteriellen Thromboembolie",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Venous thromboembolic disease",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "I26",
+                "display": "Pulmonary embolism"
+              },
+              {
+                "system": "ICD-10-GM",
+                "code": "I80",
+                "display": "Phlebitis and thrombophlebitis"
+              },
+              {
+                "system": "ICD-10-GM",
+                "code": "I82",
+                "display": "Other venous embolism and thrombosis"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Arterial thromboembolic disease",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "I74",
+                "display": "Arterial embolism and thrombosis"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Wurde bei Ihnen eine Thrombose, Embolie oder andere thromboembolische Erkrankung festgestellt oder gibt es Anzeichen dafür?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E5",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Any known coagulation disorders other than haemophilia A.",
+        "summary_de": "Andere bekannte Gerinnungsstörung außer Hämophilie A",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Haemophilia B (hereditary factor IX deficiency)",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "D67",
+                "display": "Hereditary factor IX deficiency"
+              }
+            ],
+            "clinical_status": "any",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Von Willebrand disease",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "D68.0",
+                "display": "Von Willebrand disease"
+              }
+            ],
+            "clinical_status": "any",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Disseminated intravascular coagulation",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "D65",
+                "display": "Disseminated intravascular coagulation"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": "Ist bei Ihnen außer der Hämophilie A eine weitere Blutgerinnungsstörung bekannt?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E6",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Ongoing or planned immune tolerance induction therapy.",
+        "summary_de": "Laufende oder geplante Immuntoleranz-Induktionstherapie",
+        "category": "concomitant_medication",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Immune tolerance induction therapy",
+            "therapy_class": "other",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "current",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "protocol_procedure_or_logistics",
+        "patient_question_de": "Erhalten Sie derzeit eine Immuntoleranz-Induktionstherapie oder ist eine solche geplant?",
+        "confidence": "high"
+      },
+      {
+        "id": "E7",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Presence of clinically significant gastrointestinal disorders potentially affecting absorption of drugs and/or nutrients, as judged by the investigator.",
+        "summary_de": "Relevante Magen-Darm-Erkrankung, die Aufnahme von Medikamenten beeinträchtigt",
+        "category": "comorbidity",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "investigator_judgment",
+        "patient_question_de": "Haben Sie eine Magen-Darm-Erkrankung, die die Aufnahme von Medikamenten oder Nährstoffen beeinträchtigen könnte?",
+        "confidence": "high"
+      }
+    ],
+    "trial_notes": "Inclusion bullets 'Male' and 'Age 18-64 years' duplicate the structured registry fields and were not extracted. Factor VIII inhibitors are permitted, so ICD-10-GM D68 (which includes D68.31 FVIII antibodies) was deliberately not used for E5."
+  },
+  "validation_issues": [],
+  "meta": {
+    "request_id": "req_011ChhHUe8kUWUYN8ymcvPtG",
+    "model_requested": "claude-opus-5-5",
+    "model_served": "claude-opus-5-5",
+    "fallback_ran": false,
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "duration_s": 49.2,
+    "usage": {
+      "input_tokens": 603,
+      "output_tokens": 6599,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8884
+    },
+    "cost_usd": 0.1362
+  }
+}

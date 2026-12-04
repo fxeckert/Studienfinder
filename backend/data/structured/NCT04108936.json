@@ -1,0 +1,88 @@
+{
+  "nct_id": "NCT04108936",
+  "ok": true,
+  "rule_set": {
+    "schema_version": "0.1.0",
+    "nct_id": "NCT04108936",
+    "criteria_hash": "b806fbd97a554952",
+    "generator": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "generated_at": "2026-12-04T20:03:38+00:00"
+    },
+    "criteria": [
+      {
+        "id": "S1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Registry: age limits",
+        "summary_de": "Alter 18–80 Jahre",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "between",
+            "value": 18.0,
+            "value_high": 80.0,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "suspicious peritoneal carcinomatosis",
+        "summary_de": "Verdacht auf Tumorbefall des Bauchfells (Peritonealkarzinose)",
+        "category": "primary_diagnosis",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Peritoneal carcinomatosis (secondary malignant neoplasm of peritoneum)",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C78.6",
+                "display": "Secondary malignant neoplasm of retroperitoneum and peritoneum"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Besteht bei Ihnen der Verdacht auf einen Tumorbefall des Bauchfells (Peritonealkarzinose)?",
+        "confidence": "medium"
+      }
+    ],
+    "trial_notes": "Exclusion criterion '<18 years' only repeats the registry minimum age (18 years) and was therefore not extracted as a separate criterion. Inclusion requires only a suspected (not confirmed) peritoneal carcinomatosis; a confirmed diagnosis (ICD-10 C78.6) satisfies it, but a mere clinical suspicion cannot be checked from structured data."
+  },
+  "validation_issues": [],
+  "meta": {
+    "request_id": "req_011ChhHReD893j4nqKyTfvHH",
+    "model_requested": "claude-opus-5-5",
+    "model_served": "claude-opus-5-5",
+    "fallback_ran": false,
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "duration_s": 8.5,
+    "usage": {
+      "input_tokens": 233,
+      "output_tokens": 933,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8884
+    },
+    "cost_usd": 0.0214
+  }
+}

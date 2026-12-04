@@ -1,0 +1,430 @@
+{
+  "nct_id": "NCT06324357",
+  "ok": true,
+  "rule_set": {
+    "schema_version": "0.1.0",
+    "nct_id": "NCT06324357",
+    "criteria_hash": "12f378cafdc1e628",
+    "generator": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "generated_at": "2026-12-04T20:02:56+00:00"
+    },
+    "criteria": [
+      {
+        "id": "I1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Patients ≥18 years of age or over the legal age of consent in countries where that is greater than 18 years at the time of signature of the informed consent form (ICF)",
+        "summary_de": "Mindestens 18 Jahre bzw. volljährig nach Landesrecht",
+        "category": "demographics",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "ge",
+            "value": 18,
+            "value_high": null,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "other",
+        "patient_question_de": "Haben Sie das in Ihrem Land geltende Volljährigkeitsalter erreicht?",
+        "confidence": "high"
+      },
+      {
+        "id": "I2",
+        "type": "inclusion",
+        "cohort": "Cohorts A–K, O, P",
+        "original_text": "Cohorts A to K and Cohort O and P: Documented Human epidermal growth factor receptor 2 overexpressing and/or amplified (HER2+), metastatic breast cancer (mBC) or metastatic gastric adenocarcinoma, gastroesophageal junction adenocarcinoma, or esophageal adenocarcinoma (mGEAC).",
+        "summary_de": "HER2-positiver metastasierter Brust-, Magen- oder Speiseröhrenkrebs",
+        "category": "primary_diagnosis",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Breast cancer or gastric, gastroesophageal junction or esophageal adenocarcinoma",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C50",
+                "display": "Malignant neoplasm of breast"
+              },
+              {
+                "system": "ICD-10-GM",
+                "code": "C16",
+                "display": "Malignant neoplasm of stomach"
+              },
+              {
+                "system": "ICD-10-GM",
+                "code": "C15",
+                "display": "Malignant neoplasm of oesophagus"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Metastatic disease",
+            "status": "metastatic"
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "HER2 overexpressed and/or amplified (HER2+)",
+            "marker": "HER2",
+            "result": "positive",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I3",
+        "type": "inclusion",
+        "cohort": "Cohorts L (L-ext), M, N",
+        "original_text": "Cohorts L (L-ext), M, and N (metastatic colorectal cancer (mCRC)): Documented Human epidermal growth factor receptor 2 (HER2) overexpression/amplification",
+        "summary_de": "HER2-positiver metastasierter Darmkrebs",
+        "category": "primary_diagnosis",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Colorectal cancer",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C18-C20",
+                "display": "Malignant neoplasm of colon, rectosigmoid junction and rectum"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Metastatic disease",
+            "status": "metastatic"
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "HER2 overexpression/amplification",
+            "marker": "HER2",
+            "result": "positive",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I4",
+        "type": "inclusion",
+        "cohort": "Phase II",
+        "original_text": "For (Phase II): Patient must provide tumor tissue",
+        "summary_de": "Bereitstellung von Tumorgewebe (Phase II)",
+        "category": "other",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "protocol_procedure_or_logistics",
+        "patient_question_de": "Ist Tumorgewebe von Ihnen verfügbar oder sind Sie bereit, eine Gewebeprobe bereitzustellen?",
+        "confidence": "high"
+      },
+      {
+        "id": "I5",
+        "type": "inclusion",
+        "cohort": "Cohorts A–K, O, P",
+        "original_text": "History of prior treatment lines in palliative setting: For cohorts A, B, C, D, E, F, G, H, I, I-ext, J, J-ext, K, O and P documented investigator assessed progression",
+        "summary_de": "Vorbehandlung im palliativen Setting mit dokumentiertem Fortschreiten",
+        "category": "prior_therapy",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Prior systemic anticancer therapy in palliative setting with progression",
+            "therapy_class": "systemic_anticancer_therapy",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": "palliative",
+            "outcome": "progressed"
+          },
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Documented disease progression",
+            "status": "progressive"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": null,
+        "confidence": "low"
+      },
+      {
+        "id": "I6",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Presence of at least one measurable lesion according to RECIST 1.1",
+        "summary_de": "Mindestens ein messbarer Tumorherd",
+        "category": "disease_stage_status",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Measurable disease per RECIST 1.1",
+            "status": "measurable_disease"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I7",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Eastern Cooperative Oncology Group (ECOG) score of 0 or 1",
+        "summary_de": "ECOG-Leistungsstatus 0 oder 1",
+        "category": "performance_functional_status",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "score",
+            "negated": false,
+            "label": "ECOG performance status 0-1",
+            "scale": "ECOG",
+            "comparator": "le",
+            "value": 1,
+            "value_high": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I8",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Adequate organ function based on laboratory values Further inclusion criteria apply.",
+        "summary_de": "Ausreichende Organfunktion laut Laborwerten",
+        "category": "laboratory",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E1",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Mean resting corrected QT interval (QT interval corrected for heart rate by Fridericia´s formula (QTcF)) >470 msec.",
+        "summary_de": "QTc-Zeit im EKG über 470 ms",
+        "category": "clinical_measurement",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "QTcF (Fridericia) > 470 ms",
+            "analyte": "qtc",
+            "loinc": null,
+            "comparator": "gt",
+            "value": 470,
+            "value_high": null,
+            "unit": "ms"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E2",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Any factors that increase the risk of QT interval corrected for heart rate (QTc) prolongation or risk of arrhythmic events such as heart failure, hypokalemia, congenital long QT syndrome, personal or family history of long QT syndrome or unexplained sudden death under 40 years-of-age.",
+        "summary_de": "Risikofaktoren für Herzrhythmusstörungen, z. B. Herzschwäche, Long-QT-Syndrom",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Heart failure",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "I50",
+                "display": "Heart failure"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Hypokalemia",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "E87.6",
+                "display": "Hypokalaemia"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Long QT syndrome (congenital or personal history)",
+            "codes": [],
+            "clinical_status": "any",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "vague_or_subjective",
+        "patient_question_de": "Gibt es in Ihrer Familie ein Long-QT-Syndrom oder einen ungeklärten plötzlichen Tod vor dem 40. Lebensjahr?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E3",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Ejection fraction <50% or the lower limit of normal of the institutional standard within 28 days prior to randomization",
+        "summary_de": "Pumpleistung des Herzens unter 50 % oder unter Normalwert",
+        "category": "clinical_measurement",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "LVEF < 50%",
+            "analyte": "lvef",
+            "loinc": null,
+            "comparator": "lt",
+            "value": 50,
+            "value_high": null,
+            "unit": "%"
+          },
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "LVEF below institutional lower limit of normal",
+            "analyte": "lvef",
+            "loinc": null,
+            "comparator": "lt",
+            "value": 1,
+            "value_high": null,
+            "unit": "xLLN"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "E4",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "History of (non-infectious) interstitial lung disease (ILD)/pneumonitis that required steroids, current ILD/pneumonitis, or where suspected ILD/pneumonitis cannot be ruled out by imaging at screening Further exclusion criteria apply.",
+        "summary_de": "Aktuelle oder früher mit Kortison behandelte Lungenentzündung/ILD",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Interstitial lung disease",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "J84",
+                "display": "Other interstitial pulmonary diseases"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Non-infectious pneumonitis",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Hatten Sie jemals eine nicht-infektiöse Lungenentzündung (Pneumonitis/ILD), die mit Kortison behandelt werden musste?",
+        "confidence": "medium"
+      }
+    ],
+    "trial_notes": "Cohort-specific criteria: Cohorts A–K, O, P (HER2+ mBC or mGEAC) vs. Cohorts L (L-ext), M, N (HER2+ mCRC); tumor tissue requirement only for Phase II. Registry text states 'Further inclusion/exclusion criteria apply', so the list is incomplete. I1 partially duplicates the registry age limit but adds local legal age of consent."
+  },
+  "validation_issues": [],
+  "meta": {
+    "request_id": "req_011ChhHJimmEcHHbsChKgyEg",
+    "model_requested": "claude-opus-5-5",
+    "model_served": "claude-opus-5-5",
+    "fallback_ran": false,
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "duration_s": 60.8,
+    "usage": {
+      "input_tokens": 1027,
+      "output_tokens": 8535,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8884
+    },
+    "cost_usd": 0.1766
+  }
+}

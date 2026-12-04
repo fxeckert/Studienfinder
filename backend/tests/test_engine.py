@@ -178,3 +178,112 @@ def test_registry_id_classification():
     assert classify_id("2015-001234-56") == [("eudract", "2015-001234-56")]
     assert classify_id("DRKS00039775") == [("drks", "DRKS00039775")]
     assert ("nct", "NCT01234567") in classify_id("see NCT01234567")
+
+
+def test_current_therapy_minimum_duration_is_not_washout():
+    p = profile("P3-als")  # Riluzol seit 2026-06-01, laufend
+    stable = therapy("specific_substance", substances=["riluzole"], timing="current",
+                     tw={"relation": "more_than_ago", "amount": 4, "unit": "weeks", "reference": "enrollment"})
+    assert run(p, crit(conditions=[stable])).met is TV.TRUE
+    too_long = dict(stable, time_window={"relation": "more_than_ago", "amount": 12, "unit": "months", "reference": "enrollment"})
+    assert run(p, crit(conditions=[too_long])).met is TV.FALSE
+    # „stabile Riluzol-Dosis ≥ 4 Wochen ODER kein Riluzol“
+    none = therapy("specific_substance", substances=["riluzole"], timing="current", negated=True)
+    assert run(p, crit(conditions=[stable, none], logic="any")).met is TV.TRUE
+
+
+def test_transport_roundtrip():
+    from studienfinder.rules_schema import from_transport
+    blank = {"negated": False, "label": "", "codes": [], "comparator": "none", "numbers": [], "unit": "",
+             "allowed_values": [], "clinical_status": "none", "time_window": [], "stage_system": "none",
+             "disease_status": "none", "marker": "", "biomarker_result": "none", "variant": "", "analyte": "none",
+             "loinc": "", "score_scale": "none", "therapy_class": "none", "substances": [], "atc_codes": [],
+             "timing": "none", "lines_comparator": "none", "lines_count": [], "setting": "", "outcome": "none",
+             "reproductive_status": "none"}
+    out = {"trial_notes": "", "criteria": [{
+        "id": "I1", "type": "inclusion", "cohort": "", "original_text": "x", "summary_de": "x", "category": "laboratory",
+        "formalizability": "full", "logic": "all", "remainder_logic": "none", "not_formalized_reason": "none",
+        "patient_question_de": "", "confidence": "high", "conditions": [
+            dict(blank, kind="observation", label="Hb", analyte="hemoglobin", comparator="ge", numbers=[9], unit="g/dL"),
+            dict(blank, kind="therapy", label="chemo", therapy_class="chemotherapy", timing="prior",
+                 lines_comparator="ge", lines_count=[2], outcome="any",
+                 time_window=[{"relation": "more_than_ago", "amount": 4, "unit": "weeks", "reference": "enrollment"}]),
+        ]}]}
+    crits, _, notes = from_transport(out)
+    c = crits[0]
+    assert c["cohort"] is None and c["remainder_logic"] is None and c["patient_question_de"] is None and not notes
+    o, t = c["conditions"]
+    assert o == {"kind": "observation", "negated": False, "label": "Hb", "analyte": "hemoglobin", "loinc": None,
+                 "comparator": "ge", "value": 9, "value_high": None, "unit": "g/dL"}
+    assert t["lines_comparator"] == "ge" and t["lines_value"] == 2 and t["time_window"]["amount"] == 4 and t["setting"] is None
+
+
+def test_other_malignancy_ignores_primary_and_its_metastases():
+    p = profile("P1-nsclc-egfr")  # C34.1 (primär) + Knochenmetastasen C79.5
+    other = crit("exclusion", [cond([{"system": "ICD-10-GM", "code": "C00-C97", "display": "Malignancy"}], status="any")],
+                 category="comorbidity")
+    r = run(p, other)
+    assert r.met is TV.TRUE and r.conditions[0].assumed  # keine *andere* Krebserkrankung (Diagnosen vollständig)
+    # Kriterium zur Grunderkrankung selbst zählt die Primärdiagnose weiterhin
+    basket = crit(conditions=[cond([{"system": "ICD-10-GM", "code": "C00-C97", "display": "Solid tumour"}])],
+                  category="primary_diagnosis")
+    assert run(p, basket).met is TV.TRUE
+    # ein zweites Malignom in der Vorgeschichte greift
+    p["conditions"].append({"label": "Mammakarzinom 2010", "codes": [{"system": "ICD-10-GM", "code": "C50.9", "display": ""}],
+                            "clinical_status": "resolved", "verification": "confirmed", "onset_date": "2010-01-01",
+                            "abatement_date": "2011-01-01"})
+    assert run(p, other).met is TV.FALSE
+
+
+def test_variant_classes():
+    from studienfinder.matching.engine import variant_satisfies
+    assert variant_satisfies("EGFR", ["activating mutation"], "exon 19 deletion") is TV.TRUE
+    assert variant_satisfies("EGFR", ["sensitizing mutation"], "exon 20 insertion") is TV.UNKNOWN
+    assert variant_satisfies("EGFR", ["common mutation"], "L858R") is TV.TRUE
+    assert variant_satisfies("EGFR", ["exon 20 insertion"], "exon 19 deletion") is TV.FALSE
+    assert variant_satisfies("BRCA2", ["pathogenic germline mutation"], "") is TV.TRUE
+    assert variant_satisfies("KRAS", ["g12c"], "") is TV.UNKNOWN
+    assert variant_satisfies("MET", ["exon 14 skipping"], "amplification") is TV.FALSE
+    p1 = profile("P1-nsclc-egfr")
+    ex = crit("exclusion", [{"kind": "biomarker", "negated": False, "label": "EGFR", "marker": "EGFR", "result": "mutated",
+                             "variant": "activating mutation", "comparator": None, "value": None, "unit": None}])
+    assert run(p1, ex).met is TV.FALSE  # Exon-19-Deletion ist aktivierend → Ausschluss greift
+
+
+def test_named_substances_do_not_fall_back_to_broad_class():
+    p = profile("P2-mamma-hr-pos")  # Ribociclib (L01EF02) = zielgerichtet, aber kein PARP-Hemmer
+    parp = therapy("targeted_therapy", substances=["olaparib", "talazoparib"], atc=["L01XK01", "L01XK04"])
+    r = run(p, crit("exclusion", [parp]))
+    assert r.met is TV.UNKNOWN  # nicht fälschlich „ausgeschlossen“
+    cdk = therapy("targeted_therapy", substances=["palbociclib", "ribociclib", "abemaciclib"])
+    assert run(p, crit(conditions=[cdk])).met is TV.TRUE
+
+
+def test_disease_area_filter_and_core_relevance():
+    from studienfinder.matching.engine import match_trial, profile_areas
+    p3 = profile("P3-als")
+    assert "Nervous System Diseases" in profile_areas(p3)
+    registry = {"nct_id": "NCTX", "title": "Koronar-Register", "mesh_terms": ["Coronary Artery Disease"],
+                "mesh_ancestors": ["Heart Diseases", "Cardiovascular Diseases"], "sites_de": []}
+    rs = {"criteria": [crit(form="none")]}
+    assert match_trial(p3, registry, rs, REF).status == "nicht relevant"
+    als_trial = dict(registry, mesh_ancestors=["Nervous System Diseases"])
+    assert match_trial(p3, als_trial, rs, REF).status == "möglicherweise passend"
+    # Kern der Diagnose-Regel verneint, Rest „oder …“ offen → trotzdem nicht relevant
+    peritoneal = crit(conditions=[cond([{"system": "ICD-10-GM", "code": "C78.6", "display": ""}])], form="partial",
+                      remainder="or", category="primary_diagnosis")
+    assert match_trial(p3, dict(registry, mesh_ancestors=[]), {"criteria": [peritoneal]}, REF).status == "nicht relevant"
+
+
+def test_uncoded_procedures_and_her2_low():
+    p = profile("P2-mamma-hr-pos")  # nur Brust-OP 2019
+    bypass = crit("exclusion", [{**therapy("surgery"), "label": "Gastric bypass surgery"}])
+    assert run(p, bypass).met is TV.UNKNOWN
+    recent = crit("exclusion", [{**therapy("surgery", tw={"relation": "within_past", "amount": 4, "unit": "weeks", "reference": "enrollment"}),
+                                 "label": "Gastric bypass surgery"}])
+    assert run(p, recent).met is TV.TRUE  # OP 2019 liegt außerhalb des Fensters
+    major = crit(conditions=[{**therapy("surgery"), "label": "Major surgery"}])
+    assert run(p, major).met is TV.TRUE
+    her2pos = crit(conditions=[{"kind": "biomarker", "negated": False, "label": "HER2", "marker": "HER2", "result": "positive",
+                                "variant": None, "comparator": None, "value": None, "unit": None}])
+    assert run(p, her2pos).met is TV.FALSE

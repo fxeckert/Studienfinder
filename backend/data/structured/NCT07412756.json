@@ -1,0 +1,352 @@
+{
+  "nct_id": "NCT07412756",
+  "ok": true,
+  "rule_set": {
+    "schema_version": "0.1.0",
+    "nct_id": "NCT07412756",
+    "criteria_hash": "fd2a3281b84d4f1e",
+    "generator": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "generated_at": "2026-12-04T20:05:44+00:00"
+    },
+    "criteria": [
+      {
+        "id": "S1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Registry: age limits",
+        "summary_de": "Alter 18–75 Jahre",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "between",
+            "value": 18.0,
+            "value_high": 75.0,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Meet the diagnostic criteria for major depressive disorder",
+        "summary_de": "Diagnose einer schweren (majoren) Depression",
+        "category": "primary_diagnosis",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Major depressive disorder",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "F32",
+                "display": "Depressive episode"
+              },
+              {
+                "system": "ICD-10-GM",
+                "code": "F33",
+                "display": "Recurrent depressive disorder"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I2",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Are on a stable standard of care medication for major depressive disorder",
+        "summary_de": "Stabile Standardmedikation gegen Depression",
+        "category": "concomitant_medication",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Current antidepressant medication for major depressive disorder",
+            "therapy_class": "drug_class_other",
+            "substances": [],
+            "atc_codes": [
+              "N06A"
+            ],
+            "timing": "current",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "vague_or_subjective",
+        "patient_question_de": "Nehmen Sie seit einiger Zeit unverändert ein Standardmedikament gegen Ihre Depression ein?",
+        "confidence": "medium"
+      },
+      {
+        "id": "I3",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Are reliable and willing to make themselves available for the duration of the study and attend required study visits, and are willing and able to follow study procedures as required, such as self-inject study intervention; store and use the provided blinded study intervention, as directed; maintain electronic and paper study diaries, as applicable, and complete the required questionnaires",
+        "summary_de": "Bereit, an Studienbesuchen und -abläufen teilzunehmen (z. B. Selbstinjektion)",
+        "category": "consent_compliance",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "consent_or_willingness",
+        "patient_question_de": "Sind Sie bereit und in der Lage, alle Studienbesuche wahrzunehmen, sich das Studienmedikament selbst zu spritzen und Tagebücher sowie Fragebögen auszufüllen?",
+        "confidence": "high"
+      },
+      {
+        "id": "E1",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Have a lifetime history or current diagnosis of the following: schizophrenia or other psychotic disorder; bipolar disorder; borderline personality disorder, or any eating disorder.",
+        "summary_de": "Psychose, bipolare Störung, Borderline oder Essstörung (jemals)",
+        "category": "comorbidity",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Schizophrenia or other psychotic disorder",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "F20-F29",
+                "display": "Schizophrenia, schizotypal and delusional disorders"
+              }
+            ],
+            "clinical_status": "any",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Bipolar disorder",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "F31",
+                "display": "Bipolar affective disorder"
+              }
+            ],
+            "clinical_status": "any",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Borderline personality disorder",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "F60.3",
+                "display": "Emotionally unstable personality disorder"
+              }
+            ],
+            "clinical_status": "any",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Eating disorder",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "F50",
+                "display": "Eating disorders"
+              }
+            ],
+            "clinical_status": "any",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E2",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Have type 1 diabetes mellitus, or a history of ketoacidosis, or hyperosmolar state or coma.",
+        "summary_de": "Typ-1-Diabetes oder früher Ketoazidose bzw. hyperosmolares Koma",
+        "category": "comorbidity",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Type 1 diabetes mellitus",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "E10",
+                "display": "Type 1 diabetes mellitus"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Ketoacidosis (history)",
+            "codes": [],
+            "clinical_status": "any",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Hyperosmolar hyperglycemic state or coma (history)",
+            "codes": [],
+            "clinical_status": "any",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "E3",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Evidence of moderate or severe substance or alcohol use disorder within 180 days of screening",
+        "summary_de": "Mittlere oder schwere Sucht (Alkohol/Drogen) in den letzten 180 Tagen",
+        "category": "lifestyle_substance",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Substance or alcohol use disorder",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "F10-F19",
+                "display": "Mental and behavioural disorders due to psychoactive substance use"
+              }
+            ],
+            "clinical_status": "any",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 180,
+              "unit": "days",
+              "reference": "enrollment"
+            }
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Hatten Sie in den letzten 180 Tagen eine mittelschwere oder schwere Alkohol- oder Drogenabhängigkeit?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E4",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Are actively suicidal or deemed a significant risk for suicide",
+        "summary_de": "Akute Suizidgedanken oder hohes Suizidrisiko",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Active suicidal ideation",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "investigator_judgment",
+        "patient_question_de": "Haben Sie derzeit Gedanken, sich das Leben zu nehmen?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E5",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Have participated in a clinical study and received active treatment, or unknown if they received active treatment, within 90 days or 5 half-lives (whichever is longer) before screening",
+        "summary_de": "Teilnahme an anderer Medikamentenstudie in den letzten 90 Tagen",
+        "category": "study_participation",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Investigational treatment in a clinical study",
+            "therapy_class": "investigational_agent",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 90,
+              "unit": "days",
+              "reference": "enrollment"
+            },
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "too_complex",
+        "patient_question_de": "Haben Sie in den letzten 90 Tagen (oder kürzlicher als 5 Halbwertszeiten des Prüfmedikaments) an einer klinischen Studie mit Prüfmedikament teilgenommen?",
+        "confidence": "medium"
+      }
+    ],
+    "trial_notes": "Single-cohort trial. Sub-bullets in I3 are examples ('such as') and were kept in one criterion; sub-bullets in E1/E2 are alternatives (logic 'any'). Age/sex limits from registry not duplicated."
+  },
+  "validation_issues": [],
+  "meta": {
+    "request_id": "req_011ChhHYNP4avXxNnyscRgUL",
+    "model_requested": "claude-opus-5-5",
+    "model_served": "claude-opus-5-5",
+    "fallback_ran": false,
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "duration_s": 43.6,
+    "usage": {
+      "input_tokens": 593,
+      "output_tokens": 5835,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8884
+    },
+    "cost_usd": 0.1208
+  }
+}

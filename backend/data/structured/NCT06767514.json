@@ -1,0 +1,653 @@
+{
+  "nct_id": "NCT06767514",
+  "ok": true,
+  "rule_set": {
+    "schema_version": "0.1.0",
+    "nct_id": "NCT06767514",
+    "criteria_hash": "9857a040d17a20d0",
+    "generator": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "generated_at": "2026-12-04T20:02:05+00:00"
+    },
+    "criteria": [
+      {
+        "id": "S1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Registry: age limits",
+        "summary_de": "Mindestalter 18 Jahre",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "ge",
+            "value": 18.0,
+            "value_high": null,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Eastern Cooperative Oncology Group (ECOG) performance status score of 0 - 1",
+        "summary_de": "ECOG-Leistungsstatus 0 oder 1",
+        "category": "performance_functional_status",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "score",
+            "negated": false,
+            "label": "ECOG performance status 0-1",
+            "scale": "ECOG",
+            "comparator": "le",
+            "value": 1,
+            "value_high": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I2",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Expected life expectancy ≥ 3 months",
+        "summary_de": "Lebenserwartung mindestens 3 Monate",
+        "category": "other",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I3",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Metastatic (Stage IV) NSCLC",
+        "summary_de": "Metastasierter nicht-kleinzelliger Lungenkrebs (Stadium IV)",
+        "category": "disease_stage_status",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Non-small cell lung cancer",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C34",
+                "display": "Malignant neoplasm of bronchus and lung"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "stage",
+            "negated": false,
+            "label": "Stage IV NSCLC",
+            "system": "UICC_AJCC",
+            "values": [
+              "IV",
+              "IVA",
+              "IVB"
+            ]
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I4",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Histologically or cytologically confirmed squamous or non-squamous NSCLC",
+        "summary_de": "Gesicherter nicht-kleinzelliger Lungenkrebs (Plattenepithel oder nicht-Plattenepithel)",
+        "category": "primary_diagnosis",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Non-small cell lung cancer, squamous or non-squamous, histologically or cytologically confirmed",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C34",
+                "display": "Malignant neoplasm of bronchus and lung"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I5",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Tumor demonstrates high PD-L1 expression ( TPS\\>50%) based on a 22C3 immunohistochemistry ( IHC) clinical assay approved / cleared by local health authorities.",
+        "summary_de": "Hohe PD-L1-Expression im Tumor (TPS über 50 %)",
+        "category": "biomarker",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "PD-L1 TPS > 50% (22C3 IHC assay)",
+            "marker": "PD-L1",
+            "result": "high",
+            "variant": "TPS (22C3)",
+            "comparator": "gt",
+            "value": 50,
+            "unit": "%"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "protocol_procedure_or_logistics",
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I6",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "At least one measurable noncerebral lesion according to RECIST 1.1",
+        "summary_de": "Mindestens ein messbarer Tumorherd außerhalb des Gehirns",
+        "category": "disease_stage_status",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Measurable disease per RECIST 1.1 (noncerebral lesion)",
+            "status": "measurable_disease"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I7",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "No prior systemic treatment for metastatic NSCLC.",
+        "summary_de": "Keine bisherige systemische Behandlung des metastasierten Lungenkrebses",
+        "category": "prior_therapy",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": true,
+            "label": "Prior systemic anticancer therapy for metastatic NSCLC",
+            "therapy_class": "systemic_anticancer_therapy",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": "metastatic",
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E1",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Histologic or cytopathologic evidence of the presence of small cell lung carcinoma for which first-line approved therapies are indicated. For patients with non-squamous histology, actionable driver mutation testing results are required before randomization.",
+        "summary_de": "Kleinzelliger Lungenkrebs-Anteil im Gewebe",
+        "category": "primary_diagnosis",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Small cell lung carcinoma component",
+            "codes": [
+              {
+                "system": "ICD-O-3-M",
+                "code": "8041/3",
+                "display": "Small cell carcinoma, NOS"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "protocol_procedure_or_logistics",
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "E2",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Has received any prior therapy for NSCLC in the metastatic setting.",
+        "summary_de": "Bereits Behandlung des metastasierten Lungenkrebses erhalten",
+        "category": "prior_therapy",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Any prior anticancer therapy for NSCLC in the metastatic setting",
+            "therapy_class": "other",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": "metastatic",
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "E3",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Concurrent enrollment in another clinical study, unless patient is enrolled in a non-interventional clinical study or is completing survival follow -up.",
+        "summary_de": "Gleichzeitige Teilnahme an einer anderen interventionellen Studie",
+        "category": "study_participation",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "protocol_procedure_or_logistics",
+        "patient_question_de": "Nehmen Sie derzeit an einer anderen klinischen Studie mit Behandlung teil (nicht nur Beobachtung oder Nachsorge)?",
+        "confidence": "high"
+      },
+      {
+        "id": "E4",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Known actionable genomic alterations for which first-line approved therapies are indicated",
+        "summary_de": "Bekannte behandelbare Genveränderung mit zugelassener Erstlinientherapie",
+        "category": "biomarker",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "EGFR sensitizing mutation",
+            "marker": "EGFR",
+            "result": "mutated",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "ALK rearrangement",
+            "marker": "ALK",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "ROS1 rearrangement",
+            "marker": "ROS1",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "BRAF V600E mutation",
+            "marker": "BRAF",
+            "result": "mutated",
+            "variant": "V600E",
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "RET fusion",
+            "marker": "RET",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "NTRK fusion",
+            "marker": "NTRK",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "MET exon 14 skipping mutation",
+            "marker": "MET",
+            "result": "mutated",
+            "variant": "exon 14 skipping",
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Wurde bei Ihrem Tumor eine Genveränderung gefunden, für die es eine zugelassene gezielte Erstbehandlung gibt?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E5",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Symptomatic CNS metastases, CNS metastasis ≥ 1.5 cm, CNS radiation within 7 days prior to randomization, potential need for CNS radiation within the first cycle, or leptomeningeal disease",
+        "summary_de": "Beschwerden verursachende oder große Hirnmetastasen, Hirnbestrahlung, Hirnhautbefall",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Symptomatic CNS metastases",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "CNS radiotherapy within 7 days prior to randomization",
+            "therapy_class": "radiotherapy",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 7,
+              "unit": "days",
+              "reference": "randomization"
+            },
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Leptomeningeal disease (leptomeningeal metastases)",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Haben Sie Hirnmetastasen, die Beschwerden verursachen oder mindestens 1,5 cm groß sind, oder ist eine Hirnbestrahlung geplant?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E6",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Other prior malignancy (including previously treated NSCLC) unless the patient has undergone curative therapy with no evidence of recurrence of the disease for 3 years prior to randomization",
+        "summary_de": "Andere Krebserkrankung, nicht seit 3 Jahren geheilt",
+        "category": "comorbidity",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "too_complex",
+        "patient_question_de": "Hatten Sie eine andere Krebserkrankung (auch früheren Lungenkrebs), die nicht heilend behandelt wurde oder in den letzten 3 Jahren wieder aufgetreten ist?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E7",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Active autoimmune or lung disease requiring systemic therapy",
+        "summary_de": "Aktive Autoimmun- oder Lungenerkrankung mit systemischer Behandlung",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Active autoimmune disease requiring systemic therapy",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Active lung disease requiring systemic therapy",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Haben Sie eine aktive Autoimmun- oder Lungenerkrankung, die mit Tabletten, Spritzen oder Infusionen behandelt werden muss?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E8",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Has pre-existing peripheral neuropathy that is ≥ Grade 2 by CTCAE version 5",
+        "summary_de": "Bestehende Nervenschädigung an Händen/Füßen ab Grad 2",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Peripheral neuropathy (CTCAE grade >= 2)",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Haben Sie eine Nervenschädigung an Händen oder Füßen, die Ihre Alltagsaktivitäten einschränkt?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E9",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Severe infection within 4 weeks prior to randomization",
+        "summary_de": "Schwere Infektion in den letzten 4 Wochen",
+        "category": "infection",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Severe infection",
+            "codes": [],
+            "clinical_status": "any",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 4,
+              "unit": "weeks",
+              "reference": "randomization"
+            }
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "vague_or_subjective",
+        "patient_question_de": "Hatten Sie in den letzten 4 Wochen eine schwere Infektion?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E10",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Major surgical procedures or serious trauma within 4 weeks prior to randomization",
+        "summary_de": "Große Operation oder schwere Verletzung in den letzten 4 Wochen",
+        "category": "prior_therapy",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Major surgery within 4 weeks prior to randomization",
+            "therapy_class": "surgery",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 4,
+              "unit": "weeks",
+              "reference": "randomization"
+            },
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Serious trauma",
+            "codes": [],
+            "clinical_status": "any",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 4,
+              "unit": "weeks",
+              "reference": "randomization"
+            }
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "vague_or_subjective",
+        "patient_question_de": "Hatten Sie in den letzten 4 Wochen eine größere Operation oder eine schwere Verletzung?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E11",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "History of noninfectious pneumonia requiring systemic corticosteroids, or current interstitial lung disease",
+        "summary_de": "Frühere nicht-infektiöse Lungenentzündung mit Kortison oder aktuelle interstitielle Lungenerkrankung",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Noninfectious pneumonitis requiring systemic corticosteroids",
+            "codes": [],
+            "clinical_status": "any",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Interstitial lung disease",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "J84",
+                "display": "Other interstitial pulmonary diseases"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Hatten Sie je eine nicht durch Erreger verursachte Lungenentzündung, die mit Kortison behandelt werden musste?",
+        "confidence": "medium"
+      }
+    ],
+    "trial_notes": "Inclusion bullet 'Age ≥ 18 years' omitted as it duplicates the registry age field. Actionable genomic alterations in E4 listed as common NSCLC drivers with approved first-line targeted therapies; list may be incomplete (remainder 'or'). E6 (other malignancy) not formalized because the study NSCLC itself would match generic malignancy codes."
+  },
+  "validation_issues": [],
+  "meta": {
+    "request_id": "req_011ChhHCdohPve1TALgMr5ke",
+    "model_requested": "claude-opus-5-5",
+    "model_served": "claude-opus-5-5",
+    "fallback_ran": false,
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "duration_s": 92.1,
+    "usage": {
+      "input_tokens": 925,
+      "output_tokens": 12927,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8884
+    },
+    "cost_usd": 0.264
+  }
+}

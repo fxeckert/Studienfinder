@@ -1,0 +1,452 @@
+{
+  "nct_id": "NCT06351592",
+  "ok": true,
+  "rule_set": {
+    "schema_version": "0.1.0",
+    "nct_id": "NCT06351592",
+    "criteria_hash": "ca834851237cb6a0",
+    "generator": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "generated_at": "2026-12-04T20:04:36+00:00"
+    },
+    "criteria": [
+      {
+        "id": "S1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Registry: age limits",
+        "summary_de": "Mindestalter 18 Jahre",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "ge",
+            "value": 18.0,
+            "value_high": null,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Weakness attributable to ALS and a SOD1 variant that has been previously described as associated with ALS or is considered likely to cause ALS, as defined in the protocol",
+        "summary_de": "Muskelschwäche durch ALS mit krankheitsverursachender SOD1-Genveränderung",
+        "category": "primary_diagnosis",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Amyotrophic lateral sclerosis",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "G12.2",
+                "display": "Motor neuron disease"
+              },
+              {
+                "system": "ORPHA",
+                "code": "803",
+                "display": "Amyotrophic lateral sclerosis"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "SOD1 variant associated with or likely causing ALS",
+            "marker": "SOD1",
+            "result": "mutated",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": "Haben Sie eine durch ALS verursachte Muskelschwäche?",
+        "confidence": "medium"
+      },
+      {
+        "id": "I2",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Slow Vital Capacity (SVC) ≥50% predicted value based on age, gender and height, measured in upright position",
+        "summary_de": "Langsame Vitalkapazität mindestens 50 % des Sollwerts",
+        "category": "clinical_measurement",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "Slow vital capacity percent predicted (upright)",
+            "analyte": "vital_capacity_percent_predicted",
+            "loinc": null,
+            "comparator": "ge",
+            "value": 50,
+            "value_high": null,
+            "unit": "%"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I3",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Body Mass Index (BMI) ≤35 kg/m2 at time of screening",
+        "summary_de": "Body-Mass-Index höchstens 35 kg/m²",
+        "category": "clinical_measurement",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "Body mass index",
+            "analyte": "bmi",
+            "loinc": "39156-5",
+            "comparator": "le",
+            "value": 35,
+            "value_high": null,
+            "unit": "kg/m2"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I4",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "If participants are taking riluzole or edaravone, they must be on a stable dose for at least 4 weeks prior to initial dosing visit and are expected to remain at that dose until the end of the study",
+        "summary_de": "Riluzol oder Edaravon nur bei stabiler Dosis seit mindestens 4 Wochen",
+        "category": "concomitant_medication",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "too_complex",
+        "patient_question_de": "Falls Sie Riluzol oder Edaravon einnehmen: Nehmen Sie es seit mindestens 4 Wochen in unveränderter Dosis ein und können Sie diese beibehalten?",
+        "confidence": "medium"
+      },
+      {
+        "id": "I5",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Platelet count \\>50,000/microliter",
+        "summary_de": "Blutplättchen über 50.000 pro Mikroliter",
+        "category": "laboratory",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "Platelet count",
+            "analyte": "platelets",
+            "loinc": null,
+            "comparator": "gt",
+            "value": 50,
+            "value_high": null,
+            "unit": "10*9/L"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I6",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Has normal blood pressure readings, as defined in the protocol",
+        "summary_de": "Normaler Blutdruck laut Studienprotokoll",
+        "category": "clinical_measurement",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": "Ist Ihr Blutdruck normal?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E1",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Concurrent participation in another interventional clinical trial",
+        "summary_de": "Gleichzeitige Teilnahme an einer anderen Interventionsstudie",
+        "category": "study_participation",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "protocol_procedure_or_logistics",
+        "patient_question_de": "Nehmen Sie derzeit an einer anderen klinischen Studie mit Behandlung teil?",
+        "confidence": "high"
+      },
+      {
+        "id": "E2",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Has had a tracheostomy",
+        "summary_de": "Luftröhrenschnitt (Tracheostoma) in der Vorgeschichte",
+        "category": "comorbidity",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Tracheostomy (ever performed)",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "Z93.0",
+                "display": "Tracheostomy status"
+              }
+            ],
+            "clinical_status": "any",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": "Wurde bei Ihnen jemals ein Luftröhrenschnitt (Tracheostoma) angelegt?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E3",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Has dementia, as assessed by the investigator",
+        "summary_de": "Demenz nach Einschätzung des Prüfarztes",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Dementia",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "F00-F03",
+                "display": "Dementia"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "investigator_judgment",
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "E4",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Has uncontrolled psychiatric disease, including psychosis, active or recent suicidal ideation, untreated major depression, in the past 30 days",
+        "summary_de": "Unkontrollierte psychische Erkrankung in den letzten 30 Tagen",
+        "category": "comorbidity",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Psychosis",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 30,
+              "unit": "days",
+              "reference": "enrollment"
+            }
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Suicidal ideation",
+            "codes": [],
+            "clinical_status": "any",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 30,
+              "unit": "days",
+              "reference": "enrollment"
+            }
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Hatten Sie in den letzten 30 Tagen eine unbehandelte oder unkontrollierte psychische Erkrankung, z. B. Psychose, Suizidgedanken oder unbehandelte schwere Depression?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E5",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Has a medical history of brain or spinal disease/injury that would interfere with the Lumbar Puncture (LP) process, CSF circulation or safety assessment, as defined in the protocol",
+        "summary_de": "Gehirn- oder Wirbelsäulenerkrankung, die Lumbalpunktion beeinträchtigt",
+        "category": "comorbidity",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Hatten Sie jemals eine Erkrankung oder Verletzung von Gehirn oder Wirbelsäule, die eine Lumbalpunktion erschweren könnte?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E6",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Presence of an implanted shunt for the drainage of CSF or an implanted Central Nervous System (CNS) catheter",
+        "summary_de": "Implantierter Liquor-Shunt oder Katheter im Nervensystem",
+        "category": "comorbidity",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Presence of implanted cerebrospinal fluid drainage shunt",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "Z98.2",
+                "display": "Presence of cerebrospinal fluid drainage device"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Presence of implanted central nervous system catheter",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": "Haben Sie einen implantierten Shunt zur Ableitung von Hirnwasser oder einen Katheter im Gehirn/Rückenmark?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E7",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Presents any concern to the study investigator that might confound the results of the study or poses an additional risk to the participant by their participation in the study",
+        "summary_de": "Bedenken des Prüfarztes hinsichtlich Risiko oder Studienergebnissen",
+        "category": "other",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "investigator_judgment",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E8",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Was hospitalized (ie, \\>24 hours) for any reason other than ALS within 30 days of screening",
+        "summary_de": "Krankenhausaufenthalt über 24 Stunden (nicht wegen ALS) in letzten 30 Tagen",
+        "category": "other",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": "Waren Sie in den letzten 30 Tagen länger als 24 Stunden aus einem anderen Grund als ALS im Krankenhaus?",
+        "confidence": "high"
+      },
+      {
+        "id": "E9",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Has received treatment with tofersen within 6 months prior to screening",
+        "summary_de": "Behandlung mit Tofersen in den letzten 6 Monaten",
+        "category": "prior_therapy",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Tofersen treatment within 6 months",
+            "therapy_class": "specific_substance",
+            "substances": [
+              "tofersen"
+            ],
+            "atc_codes": [],
+            "timing": "prior_or_current",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 6,
+              "unit": "months",
+              "reference": "enrollment"
+            },
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      }
+    ],
+    "trial_notes": "Only key criteria are listed; the registry notes that other protocol-defined inclusion/exclusion criteria apply. Several criteria refer to protocol definitions (SOD1 variant classification, normal blood pressure, CNS disease interfering with lumbar puncture)."
+  },
+  "validation_issues": [],
+  "meta": {
+    "request_id": "req_011ChhHSGKGiwmzeMWejUcFR",
+    "model_requested": "claude-opus-5-5",
+    "model_served": "claude-opus-5-5",
+    "fallback_ran": false,
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "duration_s": 57.7,
+    "usage": {
+      "input_tokens": 869,
+      "output_tokens": 7753,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8884
+    },
+    "cost_usd": 0.1603
+  }
+}

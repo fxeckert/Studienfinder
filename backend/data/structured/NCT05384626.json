@@ -1,0 +1,636 @@
+{
+  "nct_id": "NCT05384626",
+  "ok": true,
+  "rule_set": {
+    "schema_version": "0.1.0",
+    "nct_id": "NCT05384626",
+    "criteria_hash": "882fdb8ec8b45211",
+    "generator": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "generated_at": "2026-12-04T20:01:56+00:00"
+    },
+    "criteria": [
+      {
+        "id": "S1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Registry: age limits",
+        "summary_de": "Mindestalter 12 Jahre",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "ge",
+            "value": 12.0,
+            "value_high": null,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I1",
+        "type": "inclusion",
+        "cohort": "All cohorts except Phase 2 Cohort 2f and DDI sub-study Cohorts G and H",
+        "original_text": "Age ≥18 years",
+        "summary_de": "Mindestalter 18 Jahre",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "ge",
+            "value": 18,
+            "value_high": null,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I2",
+        "type": "inclusion",
+        "cohort": "Phase 2 Cohort 2f",
+        "original_text": "Phase 2 Cohort 2f only: Age ≥12 years and weighing \\>40 kg.",
+        "summary_de": "Mindestens 12 Jahre alt und über 40 kg schwer",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "ge",
+            "value": 12,
+            "value_high": null,
+            "unit": "years"
+          },
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "Body weight greater than 40 kg",
+            "analyte": "body_weight",
+            "loinc": "29463-7",
+            "comparator": "gt",
+            "value": 40,
+            "value_high": null,
+            "unit": "kg"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I3",
+        "type": "inclusion",
+        "cohort": "DDI sub-study Cohorts G and H",
+        "original_text": "DDI sub-study Cohorts G and H only: age 18-60 years, inclusive",
+        "summary_de": "Alter zwischen 18 und 60 Jahren",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "between",
+            "value": 18,
+            "value_high": 60,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I4",
+        "type": "inclusion",
+        "cohort": "Phase 1",
+        "original_text": "Phase 1: Histologically or cytologically confirmed locally advanced or metastatic solid tumor with a documented ALK rearrangement or activating ALK mutation.",
+        "summary_de": "Fortgeschrittener solider Tumor mit ALK-Umlagerung oder aktivierender ALK-Mutation",
+        "category": "primary_diagnosis",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Malignant solid tumor",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Locally advanced or metastatic",
+            "status": "advanced"
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "ALK rearrangement",
+            "marker": "ALK",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "too_complex",
+        "patient_question_de": "Wurde in Ihrem Tumor eine ALK-Umlagerung oder eine aktivierende ALK-Mutation nachgewiesen?",
+        "confidence": "medium"
+      },
+      {
+        "id": "I5",
+        "type": "inclusion",
+        "cohort": "Phase 2 (except Cohort 2f)",
+        "original_text": "Phase 2 Cohorts except 2f: Histologically or cytologically confirmed locally advanced or metastatic NSCLC with a documented ALK rearrangement",
+        "summary_de": "Fortgeschrittener nicht-kleinzelliger Lungenkrebs mit ALK-Umlagerung",
+        "category": "primary_diagnosis",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Non-small cell lung cancer",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C34",
+                "display": "Malignant neoplasm of bronchus and lung"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Locally advanced or metastatic",
+            "status": "advanced"
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "ALK rearrangement",
+            "marker": "ALK",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I6",
+        "type": "inclusion",
+        "cohort": "Phase 2 Cohort 2f",
+        "original_text": "Phase 2 Cohort 2f: Histologically or cytologically confirmed locally advanced or metastatic solid tumor with a documented ALK rearrangement or activating ALK mutation detected by certified assay.",
+        "summary_de": "Fortgeschrittener solider Tumor mit ALK-Umlagerung oder aktivierender ALK-Mutation",
+        "category": "primary_diagnosis",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Malignant solid tumor",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Locally advanced or metastatic",
+            "status": "advanced"
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "ALK rearrangement",
+            "marker": "ALK",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "too_complex",
+        "patient_question_de": "Wurde in Ihrem Tumor eine ALK-Umlagerung oder eine aktivierende ALK-Mutation mit einem zertifizierten Test nachgewiesen?",
+        "confidence": "medium"
+      },
+      {
+        "id": "I7",
+        "type": "inclusion",
+        "cohort": "DDI sub-study",
+        "original_text": "DDI sub-study cohorts: Histologically or cytologically confirmed locally advanced or metastatic NSCLC with a documented ALK rearrangement",
+        "summary_de": "Fortgeschrittener nicht-kleinzelliger Lungenkrebs mit ALK-Umlagerung",
+        "category": "primary_diagnosis",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Non-small cell lung cancer",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C34",
+                "display": "Malignant neoplasm of bronchus and lung"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Locally advanced or metastatic",
+            "status": "advanced"
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "ALK rearrangement",
+            "marker": "ALK",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I8",
+        "type": "inclusion",
+        "cohort": "DDI sub-study",
+        "original_text": "DDI sub-study cohorts: Must have previously received ≥1 ALK TKI; no prior investigational agents targeting ALK; any number of prior chemotherapy and/or immunotherapy",
+        "summary_de": "Mindestens ein ALK-Hemmer erhalten, keine experimentellen ALK-Wirkstoffe",
+        "category": "prior_therapy",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Prior ALK tyrosine kinase inhibitor",
+            "therapy_class": "targeted_therapy",
+            "substances": [
+              "crizotinib",
+              "ceritinib",
+              "alectinib",
+              "brigatinib",
+              "lorlatinib",
+              "ensartinib"
+            ],
+            "atc_codes": [
+              "L01ED01",
+              "L01ED02",
+              "L01ED03",
+              "L01ED04",
+              "L01ED05"
+            ],
+            "timing": "prior",
+            "time_window": null,
+            "lines_comparator": "ge",
+            "lines_value": 1,
+            "setting": null,
+            "outcome": "any"
+          },
+          {
+            "kind": "therapy",
+            "negated": true,
+            "label": "Prior investigational agent targeting ALK",
+            "therapy_class": "investigational_agent",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I9",
+        "type": "inclusion",
+        "cohort": "Phase 1",
+        "original_text": "Phase 1: Must have evaluable disease (target or nontarget) according to RECIST 1.1",
+        "summary_de": "Auswertbare Tumorerkrankung nach RECIST 1.1",
+        "category": "disease_stage_status",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Evaluable disease per RECIST 1.1",
+            "status": "evaluable_disease"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I10",
+        "type": "inclusion",
+        "cohort": "Phase 2",
+        "original_text": "Phase 2: Must have measurable disease according to RECIST 1.1",
+        "summary_de": "Messbare Tumorerkrankung nach RECIST 1.1",
+        "category": "disease_stage_status",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Measurable disease per RECIST 1.1",
+            "status": "measurable_disease"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I11",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Adequate organ function and bone marrow reserve",
+        "summary_de": "Ausreichende Organ- und Knochenmarkfunktion",
+        "category": "laboratory",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "vague_or_subjective",
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E1",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Patient's cancer has a known oncogenic driver alteration other than ALK.",
+        "summary_de": "Anderer bekannter Treiber-Genveränderung im Tumor außer ALK",
+        "category": "biomarker",
+        "formalizability": "partial",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "EGFR activating mutation",
+            "marker": "EGFR",
+            "result": "mutated",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "ROS1 rearrangement",
+            "marker": "ROS1",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "KRAS mutation",
+            "marker": "KRAS",
+            "result": "mutated",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "BRAF V600E mutation",
+            "marker": "BRAF",
+            "result": "mutated",
+            "variant": "V600E",
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "RET rearrangement",
+            "marker": "RET",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "MET exon 14 skipping mutation",
+            "marker": "MET",
+            "result": "mutated",
+            "variant": "exon 14 skipping",
+            "comparator": null,
+            "value": null,
+            "unit": null
+          },
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "NTRK fusion",
+            "marker": "NTRK1",
+            "result": "fusion_rearrangement",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "too_complex",
+        "patient_question_de": "Wurde in Ihrem Tumor neben ALK eine weitere krebstreibende Genveränderung nachgewiesen?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E2",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Known allergy/hypersensitivity to excipients of NVL-655.",
+        "summary_de": "Bekannte Allergie gegen Hilfsstoffe des Studienmedikaments",
+        "category": "allergy_intolerance",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": "Ist bei Ihnen eine Allergie oder Unverträglichkeit gegen Bestandteile von NVL-655 (Neladalkib) bekannt?",
+        "confidence": "high"
+      },
+      {
+        "id": "E3",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Major surgery within 4 weeks of the study entry",
+        "summary_de": "Größere Operation in den letzten 4 Wochen",
+        "category": "prior_therapy",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Major surgery",
+            "therapy_class": "surgery",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": {
+              "relation": "within_past",
+              "amount": 4,
+              "unit": "weeks",
+              "reference": "enrollment"
+            },
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "requires_clinical_assessment",
+        "patient_question_de": "Hatten Sie in den letzten 4 Wochen eine größere Operation?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E4",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Ongoing or anticancer therapy",
+        "summary_de": "Laufende Krebstherapie",
+        "category": "prior_therapy",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Ongoing anticancer therapy",
+            "therapy_class": "systemic_anticancer_therapy",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "current",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": "Erhalten Sie derzeit eine Krebsbehandlung?",
+        "confidence": "low"
+      },
+      {
+        "id": "E5",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Actively receiving systemic treatment or direct medical intervention on another therapeutic clinical study.",
+        "summary_de": "Aktuelle Behandlung in einer anderen Therapiestudie",
+        "category": "study_participation",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Current treatment in another therapeutic clinical study",
+            "therapy_class": "investigational_agent",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "current",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "or",
+        "not_formalized_reason": "protocol_procedure_or_logistics",
+        "patient_question_de": "Erhalten Sie derzeit eine Behandlung im Rahmen einer anderen klinischen Therapiestudie?",
+        "confidence": "medium"
+      }
+    ],
+    "trial_notes": "Multi-part trial: Phase 1 (any ALK-altered solid tumor), Phase 2 cohorts (ALK+ NSCLC) with Cohort 2f (any ALK-altered solid tumor, age ≥12, >40 kg), and a DDI sub-study (Cohorts G and H aged 18-60). Inclusion bullet 1 was split by cohort; the 'all cohorts except 2f/DDI G-H' age ≥18 rule refines the registry minimum age of 12. Inclusion 6 split into Phase 1 (evaluable) and Phase 2 (measurable). Exclusion 4 text appears truncated ('Ongoing or anticancer therapy'); interpreted as current anticancer therapy. ALK TKI substance list in I8 is an illustrative set of approved/known ALK TKIs, not given in the source. The list of other oncogenic drivers in E1 is illustrative and not exhaustive."
+  },
+  "validation_issues": [],
+  "meta": {
+    "request_id": "req_011ChhHCdyNSn4Uts128ctb3",
+    "model_requested": "claude-opus-5-5",
+    "model_served": "claude-opus-5-5",
+    "fallback_ran": false,
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "duration_s": 82.7,
+    "usage": {
+      "input_tokens": 876,
+      "output_tokens": 11922,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8884
+    },
+    "cost_usd": 0.2437
+  }
+}

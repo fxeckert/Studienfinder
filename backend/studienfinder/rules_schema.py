@@ -168,8 +168,8 @@ CRITERION = _obj(
 )
 
 
-def llm_output_schema() -> dict:
-    """Schema der Antwort, die Claude per Structured Output liefern muss."""
+def canonical_output_schema() -> dict:
+    """Typisiertes Regelformat (Kriterienliste), wie es App und Engine verwenden."""
     return {
         "type": "object",
         "properties": {
@@ -189,7 +189,7 @@ def llm_output_schema() -> dict:
 
 def rule_set_schema() -> dict:
     """Schema des Regelpakets pro Studie, wie es die App herunterlädt."""
-    llm = llm_output_schema()
+    llm = canonical_output_schema()
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": f"https://studienfinder.example/schema/criteria-rules/{SCHEMA_VERSION}",
@@ -212,6 +212,163 @@ def rule_set_schema() -> dict:
 def write_schema_file() -> None:
     RULES_SCHEMA_PATH.parent.mkdir(parents=True, exist_ok=True)
     RULES_SCHEMA_PATH.write_text(json.dumps(rule_set_schema(), ensure_ascii=False, indent=2) + "\n")
+
+
+# --------------------------------------------------------------------------- LLM-Transportformat
+#
+# Structured Outputs kompiliert das Schema zu einer Grammatik. Grenzen laut Doku: max. 16 Parameter
+# mit Union-Typ (anyOf / nullable) und eine interne Größengrenze. Das typisierte Format oben (10-fache
+# anyOf über die Bedingungsarten + nullable Felder) überschreitet sie. Deshalb füllt das LLM ein
+# flaches Transportformat OHNE Unions: leere Werte sind "", "none" oder []. ``from_transport``
+# überführt es verlustfrei in das typisierte Regelformat, das anschließend validiert wird.
+
+NONE = "none"
+
+
+def _enum_n(values: list[str], description: str | None = None) -> dict:
+    out = {"type": "string", "enum": [*values, NONE]}
+    if description:
+        out["description"] = description
+    return out
+
+
+def _arr(item: dict, description: str) -> dict:
+    return {"type": "array", "items": item, "description": description}
+
+
+TRANSPORT_CONDITION = _obj({
+    "kind": {"type": "string", "enum": list(CONDITION_KINDS)},
+    "negated": _s("boolean"),
+    "label": _s("string", description="Short precise English label of this condition."),
+    "codes": _arr({"$ref": "#/$defs/code"}, "kind=condition: diagnosis codes; otherwise []."),
+    "comparator": _enum_n(COMPARATORS, "kinds age/biomarker/observation/score: comparison operator; otherwise none."),
+    "numbers": _arr(_s("number"), "Threshold(s) for comparator: [value] or [low, high] for between; otherwise []."),
+    "unit": _s("string", description="age: years|months; observation: UCUM or xULN/xLLN; biomarker: unit of the threshold; otherwise \"\"."),
+    "allowed_values": _arr(_s("string"), "kind=sex: female/male; kind=stage: allowed stages; otherwise []."),
+    "clinical_status": _enum_n(["active", "any", "resolved"], "kind=condition only."),
+    "time_window": _arr({"$ref": "#/$defs/time_window"}, "kinds condition/therapy: zero or one time window."),
+    "stage_system": _enum_n(STAGE_SYSTEMS, "kind=stage only."),
+    "disease_status": _enum_n(DISEASE_STATUSES, "kind=disease_status only."),
+    "marker": _s("string", description="kind=biomarker: marker name; otherwise \"\"."),
+    "biomarker_result": _enum_n(BIOMARKER_RESULTS, "kind=biomarker only."),
+    "variant": _s("string", description="kind=biomarker: specific variant(s) or \"\"."),
+    "analyte": _enum_n(ANALYTE_KEYS, "kind=observation only."),
+    "loinc": _s("string", description="kind=observation: LOINC code if certain, else \"\"."),
+    "score_scale": _enum_n(SCORE_SCALES, "kind=score only."),
+    "therapy_class": _enum_n(THERAPY_CLASSES, "kind=therapy only."),
+    "substances": _arr(_s("string"), "kind=therapy: lowercase INN names; otherwise []."),
+    "atc_codes": _arr(_s("string"), "kind=therapy: ATC codes if certain; otherwise []."),
+    "timing": _enum_n(["prior", "current", "prior_or_current"], "kind=therapy only."),
+    "lines_comparator": _enum_n(COMPARATORS, "kind=therapy: comparator for the number of prior lines."),
+    "lines_count": _arr(_s("number"), "kind=therapy: [number of lines] if lines_comparator is set, else []."),
+    "setting": _s("string", description="kind=therapy: treatment setting (e.g. metastatic, adjuvant) or \"\"."),
+    "outcome": _enum_n(["any", "progressed", "intolerant", "responded"], "kind=therapy: response to that therapy."),
+    "reproductive_status": _enum_n(REPRODUCTIVE_STATUSES, "kind=reproductive_status only."),
+})
+
+TRANSPORT_CRITERION = _obj({
+    "id": CRITERION["properties"]["id"],
+    "type": _enum(["inclusion", "exclusion"]),
+    "cohort": _s("string", description="Cohort/part the criterion applies to; \"\" if it applies to all participants."),
+    "original_text": CRITERION["properties"]["original_text"],
+    "summary_de": CRITERION["properties"]["summary_de"],
+    "category": _enum(CATEGORIES),
+    "formalizability": _enum(["full", "partial", "none"]),
+    "logic": _enum(["all", "any"]),
+    "conditions": {"type": "array", "items": {"$ref": "#/$defs/condition"}},
+    "remainder_logic": _enum_n(["and", "or"], "Only for formalizability=partial; otherwise none."),
+    "not_formalized_reason": _enum_n(NOT_FORMALIZED_REASONS, "For partial/none; none if full."),
+    "patient_question_de": _s("string", description="German yes/no self-assessment question or \"\"."),
+    "confidence": _enum(["high", "medium", "low"]),
+})
+
+
+def llm_transport_schema() -> dict:
+    """Union-freies Schema für Claude Structured Outputs."""
+    return {
+        "type": "object",
+        "properties": {
+            "criteria": {"type": "array", "items": {"$ref": "#/$defs/criterion"}},
+            "trial_notes": _s("string", description="Remarks on the trial as a whole (cohort structure, ambiguities); \"\" if none."),
+        },
+        "required": ["criteria", "trial_notes"],
+        "additionalProperties": False,
+        "$defs": {"criterion": TRANSPORT_CRITERION, "condition": TRANSPORT_CONDITION, "code": CODE, "time_window": TIME_WINDOW},
+    }
+
+
+def _none(v):
+    return None if v in ("", NONE) else v
+
+
+def _condition_from_transport(t: dict) -> dict:
+    k = t["kind"]
+    nums = t.get("numbers") or []
+    value = nums[0] if nums else None
+    value_high = nums[1] if len(nums) > 1 else None
+    tw = (t.get("time_window") or [None])[0]
+    base = {"kind": k, "negated": bool(t.get("negated"))}
+    if k == "age":
+        return {**base, "comparator": _none(t["comparator"]) or "ge", "value": value if value is not None else 0,
+                "value_high": value_high, "unit": t.get("unit") if t.get("unit") in ("years", "months") else "years"}
+    if k == "sex":
+        return {**base, "values": [v for v in t.get("allowed_values", []) if v in ("female", "male")]}
+    if k == "condition":
+        return {**base, "label": t["label"], "codes": t.get("codes", []),
+                "clinical_status": _none(t.get("clinical_status")) or "any", "time_window": tw}
+    if k == "stage":
+        return {**base, "label": t["label"], "system": _none(t.get("stage_system")) or "OTHER", "values": t.get("allowed_values", [])}
+    if k == "disease_status":
+        return {**base, "label": t["label"], "status": _none(t.get("disease_status")) or "other"}
+    if k == "biomarker":
+        return {**base, "label": t["label"], "marker": t.get("marker") or t["label"],
+                "result": _none(t.get("biomarker_result")) or "other", "variant": _none(t.get("variant")),
+                "comparator": _none(t.get("comparator")), "value": value, "unit": _none(t.get("unit"))}
+    if k == "observation":
+        return {**base, "label": t["label"], "analyte": _none(t.get("analyte")) or "other", "loinc": _none(t.get("loinc")),
+                "comparator": _none(t.get("comparator")) or "eq", "value": value if value is not None else 0,
+                "value_high": value_high, "unit": t.get("unit") or ""}
+    if k == "score":
+        return {**base, "label": t["label"], "scale": _none(t.get("score_scale")) or "OTHER",
+                "comparator": _none(t.get("comparator")) or "eq", "value": value if value is not None else 0, "value_high": value_high}
+    if k == "therapy":
+        lines = t.get("lines_count") or []
+        return {**base, "label": t["label"], "therapy_class": _none(t.get("therapy_class")) or "other",
+                "substances": t.get("substances", []), "atc_codes": t.get("atc_codes", []),
+                "timing": _none(t.get("timing")) or "prior", "time_window": tw,
+                "lines_comparator": _none(t.get("lines_comparator")) if lines else None,
+                "lines_value": lines[0] if lines and _none(t.get("lines_comparator")) else None,
+                "setting": _none(t.get("setting")), "outcome": _none(t.get("outcome")) or "any"}
+    if k == "reproductive_status":
+        return {**base, "status": _none(t.get("reproductive_status")) or "pregnant"}
+    raise ValueError(f"unbekannte Bedingungsart {k}")
+
+
+def from_transport(output: dict) -> tuple[list[dict], str, list[str]]:
+    """Transportformat → typisierte Kriterien. Gibt (Kriterien, Hinweise, Umwandlungsbefunde) zurück."""
+    notes: list[str] = []
+    criteria = []
+    for c in output["criteria"]:
+        conds = []
+        for t in c.get("conditions", []):
+            try:
+                conds.append(_condition_from_transport(t))
+            except (KeyError, ValueError) as e:
+                notes.append(f"{c['id']}: Bedingung nicht umwandelbar ({e})")
+            if t["kind"] in ("age", "observation", "score") and not t.get("numbers"):
+                notes.append(f"{c['id']}: {t['kind']} ohne Schwellenwert")
+            if t.get("comparator") == "between" and len(t.get("numbers") or []) < 2:
+                notes.append(f"{c['id']}: between mit weniger als zwei Zahlen")
+        criteria.append({
+            "id": c["id"], "type": c["type"], "cohort": _none(c.get("cohort")),
+            "original_text": c["original_text"], "summary_de": c["summary_de"], "category": c["category"],
+            "formalizability": c["formalizability"], "logic": c["logic"], "conditions": conds,
+            "remainder_logic": _none(c.get("remainder_logic")),
+            "not_formalized_reason": _none(c.get("not_formalized_reason")),
+            "patient_question_de": _none(c.get("patient_question_de")),
+            "confidence": c["confidence"],
+        })
+    return criteria, output.get("trial_notes", ""), notes
 
 
 # --------------------------------------------------------------------------- Validierung

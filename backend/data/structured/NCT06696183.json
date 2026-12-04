@@ -1,0 +1,400 @@
+{
+  "nct_id": "NCT06696183",
+  "ok": true,
+  "rule_set": {
+    "schema_version": "0.1.0",
+    "nct_id": "NCT06696183",
+    "criteria_hash": "24b32a5b5db15e0e",
+    "generator": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "generated_at": "2026-12-04T20:03:29+00:00"
+    },
+    "criteria": [
+      {
+        "id": "S1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Registry: age limits",
+        "summary_de": "Mindestalter 18 Jahre",
+        "category": "demographics",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "age",
+            "negated": false,
+            "comparator": "ge",
+            "value": 18.0,
+            "value_high": null,
+            "unit": "years"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I1",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Newly diagnosed AML (according to WHO 2022 or ICC 2022 criteria) with a minimum BM blast count of >=20%, excluding APL",
+        "summary_de": "Neu diagnostizierte AML mit mindestens 20 % Blasten im Knochenmark, keine APL",
+        "category": "primary_diagnosis",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Acute myeloid leukemia",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C92.0",
+                "display": "Acute myeloblastic leukaemia [AML]"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          },
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Newly diagnosed AML",
+            "status": "newly_diagnosed"
+          },
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "Bone marrow blast count",
+            "analyte": "other",
+            "loinc": null,
+            "comparator": "ge",
+            "value": 20,
+            "value_high": null,
+            "unit": "%"
+          },
+          {
+            "kind": "condition",
+            "negated": true,
+            "label": "Acute promyelocytic leukemia (APL)",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "C92.4",
+                "display": "Acute promyelocytic leukaemia [PCL]"
+              }
+            ],
+            "clinical_status": "any",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "medium"
+      },
+      {
+        "id": "I2",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "FLT3 mutation at initial diagnosis",
+        "summary_de": "FLT3-Mutation bei Erstdiagnose",
+        "category": "biomarker",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "biomarker",
+            "negated": false,
+            "label": "FLT3 mutation at initial diagnosis",
+            "marker": "FLT3",
+            "result": "mutated",
+            "variant": null,
+            "comparator": null,
+            "value": null,
+            "unit": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "I3",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Ineligibility of standard induction chemotherapy",
+        "summary_de": "Nicht geeignet für intensive Standard-Induktionschemotherapie",
+        "category": "performance_functional_status",
+        "formalizability": "none",
+        "logic": "all",
+        "conditions": [],
+        "remainder_logic": null,
+        "not_formalized_reason": "investigator_judgment",
+        "patient_question_de": "Hat Ihr Arzt festgestellt, dass für Sie keine intensive Standard-Chemotherapie infrage kommt?",
+        "confidence": "high"
+      },
+      {
+        "id": "I4",
+        "type": "inclusion",
+        "cohort": null,
+        "original_text": "Pre-treatment with approved combination of Venetoclax + Azacitidine (one cycle only)",
+        "summary_de": "Vorbehandlung mit genau einem Zyklus Venetoclax plus Azacitidin",
+        "category": "prior_therapy",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Venetoclax plus azacitidine",
+            "therapy_class": "specific_substance",
+            "substances": [
+              "venetoclax",
+              "azacitidine"
+            ],
+            "atc_codes": [
+              "L01XX52",
+              "L01BC07"
+            ],
+            "timing": "prior",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": "AML",
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "insufficient_information",
+        "patient_question_de": "Haben Sie genau einen Zyklus Venetoclax plus Azacitidin erhalten?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E1",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "R/R AML",
+        "summary_de": "Rückfall oder nicht ansprechende (refraktäre) AML",
+        "category": "disease_stage_status",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Relapsed AML",
+            "status": "recurrent_or_relapsed"
+          },
+          {
+            "kind": "disease_status",
+            "negated": false,
+            "label": "Refractory AML",
+            "status": "refractory"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E2",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Previous treatment for AML (except HU and/or one cycle VEN+AZA according to SOC)",
+        "summary_de": "Frühere AML-Behandlung, außer Hydroxyurea und/oder ein Zyklus Venetoclax/Azacitidin",
+        "category": "prior_therapy",
+        "formalizability": "partial",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Prior anticancer treatment for AML (other than hydroxyurea and/or one cycle venetoclax + azacitidine)",
+            "therapy_class": "systemic_anticancer_therapy",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "prior",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": "AML",
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": "and",
+        "not_formalized_reason": "too_complex",
+        "patient_question_de": "Haben Sie außer Hydroxyurea und einem Zyklus Venetoclax/Azacitidin bereits eine andere Behandlung gegen AML erhalten?",
+        "confidence": "medium"
+      },
+      {
+        "id": "E3",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Previous treatment with Gilteritinib",
+        "summary_de": "Frühere Behandlung mit Gilteritinib",
+        "category": "prior_therapy",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Gilteritinib",
+            "therapy_class": "targeted_therapy",
+            "substances": [
+              "gilteritinib"
+            ],
+            "atc_codes": [
+              "L01EX13"
+            ],
+            "timing": "prior",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E4",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Known active CNS involvement",
+        "summary_de": "Bekannter aktiver Befall des zentralen Nervensystems",
+        "category": "disease_stage_status",
+        "formalizability": "full",
+        "logic": "all",
+        "conditions": [
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Central nervous system involvement by leukemia",
+            "codes": [],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E5",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "QTcF >450 ms or long QT Syndrome at screening",
+        "summary_de": "QTc-Zeit über 450 ms oder Long-QT-Syndrom",
+        "category": "clinical_measurement",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "observation",
+            "negated": false,
+            "label": "QTcF (Fridericia-corrected QT interval)",
+            "analyte": "qtc",
+            "loinc": null,
+            "comparator": "gt",
+            "value": 450,
+            "value_high": null,
+            "unit": "ms"
+          },
+          {
+            "kind": "condition",
+            "negated": false,
+            "label": "Long QT syndrome",
+            "codes": [
+              {
+                "system": "ICD-10-GM",
+                "code": "I45.81",
+                "display": "Long-QT-Syndrom"
+              }
+            ],
+            "clinical_status": "active",
+            "time_window": null
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": null,
+        "confidence": "high"
+      },
+      {
+        "id": "E6",
+        "type": "exclusion",
+        "cohort": null,
+        "original_text": "Treatment with concomitant strong CYP3A inducers or St. John's wort",
+        "summary_de": "Gleichzeitige Einnahme starker CYP3A-Induktoren oder Johanniskraut",
+        "category": "concomitant_medication",
+        "formalizability": "full",
+        "logic": "any",
+        "conditions": [
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "Strong CYP3A inducers",
+            "therapy_class": "drug_class_other",
+            "substances": [],
+            "atc_codes": [],
+            "timing": "current",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          },
+          {
+            "kind": "therapy",
+            "negated": false,
+            "label": "St. John's wort (Hypericum perforatum)",
+            "therapy_class": "specific_substance",
+            "substances": [
+              "hypericum perforatum"
+            ],
+            "atc_codes": [],
+            "timing": "current",
+            "time_window": null,
+            "lines_comparator": null,
+            "lines_value": null,
+            "setting": null,
+            "outcome": "any"
+          }
+        ],
+        "remainder_logic": null,
+        "not_formalized_reason": null,
+        "patient_question_de": "Nehmen Sie derzeit Johanniskraut oder ein Medikament ein, das als starker CYP3A-Induktor gilt?",
+        "confidence": "medium"
+      }
+    ],
+    "trial_notes": "Only 'main' criteria are listed in the registry; full protocol criteria may differ. Inclusion requires exactly one prior cycle of venetoclax + azacitidine, which conflicts superficially with 'newly diagnosed'; interpreted as newly diagnosed AML pre-treated with one SOC cycle."
+  },
+  "validation_issues": [],
+  "meta": {
+    "request_id": "req_011ChhHNECArzxrHB2BkY4CH",
+    "model_requested": "claude-opus-5-5",
+    "model_served": "claude-opus-5-5",
+    "fallback_ran": false,
+    "effort": "high",
+    "stop_reason": "end_turn",
+    "duration_s": 46.3,
+    "usage": {
+      "input_tokens": 486,
+      "output_tokens": 6508,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8884
+    },
+    "cost_usd": 0.1339
+  }
+}

@@ -32,6 +32,29 @@ def load_rule_sets() -> dict[str, dict]:
     return out
 
 
+def _decisive_reason(r) -> str:
+    """Begründung der Bedingung, die das „nicht erfüllt“ verursacht: bei Einschluss eine verneinte,
+    bei Ausschluss eine zutreffende (dann greift der Ausschluss)."""
+    crit = r.criterion
+    if crit["type"] == "inclusion":
+        hit = next((c for c in r.conditions if c.value is TV.FALSE), None)
+        return hit.reason if hit else ""
+    hit = next((c for c in r.conditions if c.value is TV.TRUE), None)
+    return f"Ausschluss greift: {hit.reason}" if hit else "Ausschluss greift"
+
+
+def _profile_fields(r) -> list[str]:
+    """Fehlende Profilangaben; freie LLM-Labels (englisch, Analyt/Skala „other“) durch die deutsche Zusammenfassung ersetzen."""
+    out = []
+    for f in r.missing:
+        raw = any(
+            f == cond.get("label") and (cond.get("analyte") == "other" or cond.get("scale") == "OTHER")
+            for cond in r.criterion["conditions"]
+        )
+        out.append(r.criterion["summary_de"] if raw else f)
+    return out
+
+
 def explain(m: TrialMatch, verbose: bool = False) -> list[str]:
     n = len(m.results)
     met = m.count(TV.TRUE)
@@ -53,15 +76,14 @@ def explain(m: TrialMatch, verbose: bool = False) -> list[str]:
         lines.append(f"    Klärt das Studienzentrum ({len(center)}): {examples}{' …' if len(center) > 3 else ''}")
     if failed:
         for r in failed[:3]:
-            reason = next((c.reason for c in r.conditions if c.value is not TV.UNKNOWN), "")
-            lines.append(f"    Nicht erfüllt: {r.criterion['summary_de']} – {reason}")
+            lines.append(f"    Nicht erfüllt: {r.criterion['summary_de']} – {_decisive_reason(r)}")
     if missing:
-        fields = sorted({f for r in missing for f in r.missing})
+        fields = sorted({f for r in missing for f in _profile_fields(r)})
         if fields:
             lines.append(f"    Im Profil ergänzen: {', '.join(fields[:6])}")
     questions = [r.criterion.get("patient_question_de") for r in center if r.criterion.get("patient_question_de")]
     if questions:
-        lines.append(f"    Selbstauskunft ({len(questions)} Fragen), z. B.: {questions[0]}")
+        lines.append(f"    Selbstauskunft ({len(questions)} {'Frage' if len(questions) == 1 else 'Fragen'}), z. B.: {questions[0]}")
     if m.nearest_site:
         s = m.nearest_site
         lines.append(f"    Nächstes rekrutierendes Zentrum: {s['facility']} ({s['city']}), ca. {s['km']} km")
@@ -91,7 +113,9 @@ def run_demo(patient_ids: list[str] | None = None, verbose: bool = False) -> Non
             block = explain(m, verbose)
             print("\n".join(block))
             out += block + [""]
-        tail = f"({hidden} weitere Studien ausgeblendet: Grunderkrankung passt nicht)"
+        by_disease = sum(1 for m in matches if m.relevance_note == "Grunderkrankung passt nicht")
+        tail = (f"({hidden} weitere {'Studie' if hidden == 1 else 'Studien'} ausgeblendet: "
+                f"{by_disease}× Grunderkrankung passt nicht, {hidden - by_disease}× anderer Krankheitsbereich laut Register)")
         print(tail)
         out += [tail, "```", ""]
     EVAL_DIR.mkdir(parents=True, exist_ok=True)
