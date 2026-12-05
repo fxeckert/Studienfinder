@@ -108,12 +108,3 @@ struct ResultsBulletText: View {
         }
     }
 }
-
-extension Text {
-    /// Englischer Text aus dem Register; die Sprachkennung hilft VoiceOver bei der Aussprache.
-    init(registryEnglish string: String) {
-        var attributed = AttributedString(string)
-        attributed.languageIdentifier = "en"
-        self.init(attributed)
-    }
-}

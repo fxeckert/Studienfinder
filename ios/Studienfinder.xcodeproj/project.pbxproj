@@ -21,17 +21,26 @@
 			remoteGlobalIDString = 5F0000000000000000001001;
 			remoteInfo = Studienfinder;
 		};
+		5F0000000000000000000A23 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5F0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5F0000000000000000001001;
+			remoteInfo = Studienfinder;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		5F0000000000000000000D01 /* Studienfinder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Studienfinder.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5F0000000000000000000D02 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		5F0000000000000000000D03 /* StudienfinderUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StudienfinderUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5F0000000000000000000D04 /* StudienfinderTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StudienfinderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5F0000000000000000000E01 /* Studienfinder */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Studienfinder; sourceTree = "<group>"; };
 		5F0000000000000000000E02 /* StudienfinderUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = StudienfinderUITests; sourceTree = "<group>"; };
+		5F0000000000000000000E03 /* StudienfinderTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = StudienfinderTests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -53,6 +62,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5F0000000000000000000F21 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -61,6 +77,7 @@
 			children = (
 				5F0000000000000000000E01 /* Studienfinder */,
 				5F0000000000000000000E02 /* StudienfinderUITests */,
+				5F0000000000000000000E03 /* StudienfinderTests */,
 				5F0000000000000000000603 /* Config */,
 				5F0000000000000000000602 /* Products */,
 			);
@@ -71,6 +88,7 @@
 			children = (
 				5F0000000000000000000D01 /* Studienfinder.app */,
 				5F0000000000000000000D03 /* StudienfinderUITests.xctest */,
+				5F0000000000000000000D04 /* StudienfinderTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -134,6 +152,27 @@
 			productReference = 5F0000000000000000000D03 /* StudienfinderUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		5F0000000000000000001003 /* StudienfinderTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5F0000000000000000000804 /* Build configuration list for PBXNativeTarget "StudienfinderTests" */;
+			buildPhases = (
+				5F0000000000000000000921 /* Sources */,
+				5F0000000000000000000F21 /* Frameworks */,
+				5F0000000000000000000421 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5F0000000000000000000A24 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				5F0000000000000000000E03 /* StudienfinderTests */,
+			);
+			name = StudienfinderTests;
+			productName = StudienfinderTests;
+			productReference = 5F0000000000000000000D04 /* StudienfinderTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -148,6 +187,10 @@
 						CreatedOnToolsVersion = 27.0;
 					};
 					5F0000000000000000001002 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 5F0000000000000000001001;
+					};
+					5F0000000000000000001003 = {
 						CreatedOnToolsVersion = 27.0;
 						TestTargetID = 5F0000000000000000001001;
 					};
@@ -173,6 +216,7 @@
 			targets = (
 				5F0000000000000000001001 /* Studienfinder */,
 				5F0000000000000000001002 /* StudienfinderUITests */,
+				5F0000000000000000001003 /* StudienfinderTests */,
 			);
 		};
 /* End PBXProject section */
@@ -186,6 +230,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		5F0000000000000000000411 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5F0000000000000000000421 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -233,6 +284,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5F0000000000000000000921 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -240,6 +298,11 @@
 			isa = PBXTargetDependency;
 			target = 5F0000000000000000001001 /* Studienfinder */;
 			targetProxy = 5F0000000000000000000A21 /* PBXContainerItemProxy */;
+		};
+		5F0000000000000000000A24 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5F0000000000000000001001 /* Studienfinder */;
+			targetProxy = 5F0000000000000000000A23 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -389,6 +452,40 @@
 			};
 			name = Release;
 		};
+		5F0000000000000000000731 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.studienfinder.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Studienfinder.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Studienfinder";
+			};
+			name = Debug;
+		};
+		5F0000000000000000000732 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.studienfinder.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Studienfinder.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Studienfinder";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -415,6 +512,15 @@
 			buildConfigurations = (
 				5F0000000000000000000721 /* Debug */,
 				5F0000000000000000000722 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5F0000000000000000000804 /* Build configuration list for PBXNativeTarget "StudienfinderTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5F0000000000000000000731 /* Debug */,
+				5F0000000000000000000732 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
