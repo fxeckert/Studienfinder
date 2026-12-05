@@ -1,0 +1,221 @@
+{
+ "biomarkers": [
+  {
+   "marker": "KRAS",
+   "result": "mutated",
+   "variant": "G12C"
+  },
+  {
+   "marker": "ER",
+   "result": "positive",
+   "unit": "%",
+   "value": 90
+  },
+  {
+   "marker": "C9orf72",
+   "result": "negative"
+  },
+  {
+   "marker": "ALK",
+   "result": "negative"
+  },
+  {
+   "marker": "PD-L1",
+   "result": "positive",
+   "unit": "%",
+   "value": 10
+  }
+ ],
+ "birth_date": "1947-05-23",
+ "completeness": {
+  "conditions": true,
+  "therapies": false
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C34.1",
+     "display": "Bösartige Neubildung: Oberlappen (-Bronchus)",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "locally_advanced": false,
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": true,
+    "recurrent_or_relapsed": false
+   },
+   "histology": "adenocarcinoma",
+   "label": "Adenokarzinom der Lunge, Oberlappen",
+   "onset_date": "2026-10-20",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVB"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "E78.0",
+     "display": "Reine Hypercholesterinämie",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hypercholesterinämie",
+   "onset_date": "2020",
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "Z93.0",
+     "display": "Vorhandensein eines Tracheostomas",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Tracheostoma",
+   "verification": "refuted"
+  },
+  {
+   "abatement_date": "2012-09-01",
+   "clinical_status": "resolved",
+   "codes": [
+    {
+     "code": "C43.5",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "histology": "melanoma",
+   "label": "Melanom 2012",
+   "onset_date": "2012-04-01",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "München",
+  "lat": 48.1374,
+  "lon": 11.5755
+ },
+ "id": "R13-zufall",
+ "observations": [
+  {
+   "analyte": "systolic_bp",
+   "date": "2026-11-12",
+   "unit": "mm[Hg]",
+   "value": 128
+  },
+  {
+   "analyte": "bilirubin_total",
+   "date": "2026-11-28",
+   "ref_high": 21,
+   "unit": "umol/L",
+   "value": 9
+  },
+  {
+   "analyte": "hemoglobin",
+   "date": "2026-11-24",
+   "loinc": "718-7",
+   "ref_high": 16.0,
+   "ref_low": 12.0,
+   "unit": "g/dL",
+   "value": 12.4
+  },
+  {
+   "analyte": "egfr",
+   "date": "2026-11-24",
+   "loinc": "62238-1",
+   "unit": "mL/min/{1.73_m2}",
+   "value": 82
+  },
+  {
+   "analyte": "platelets",
+   "date": "2026-11-28",
+   "unit": "/nL",
+   "value": 231
+  }
+ ],
+ "reproductive": {},
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "ECOG",
+   "value": 0
+  }
+ ],
+ "sex": "female",
+ "therapies": [
+  {
+   "atc_codes": [
+    "N07XX14"
+   ],
+   "label": "Edaravon",
+   "start_date": "2026-02-01",
+   "substances": [
+    "edaravone"
+   ],
+   "therapy_classes": [
+    "specific_substance"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BG04",
+    "L01EF02"
+   ],
+   "end_date": "2026-09-30",
+   "label": "Letrozol + Ribociclib (1. Linie metastasiert)",
+   "line": 1,
+   "outcome": "progressed",
+   "setting": "metastatic",
+   "start_date": "2025-02-01",
+   "substances": [
+    "letrozole",
+    "ribociclib"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy",
+    "targeted_therapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "N07XX02"
+   ],
+   "end_date": null,
+   "label": "Riluzol",
+   "start_date": "2026-06-01",
+   "substances": [
+    "riluzole"
+   ],
+   "therapy_classes": [
+    "specific_substance"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BA01"
+   ],
+   "end_date": "2024-10-31",
+   "label": "Tamoxifen (adjuvant)",
+   "setting": "adjuvant",
+   "start_date": "2019-10-20",
+   "substances": [
+    "tamoxifen"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy"
+   ]
+  }
+ ]
+}

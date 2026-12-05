@@ -1,0 +1,16 @@
+{
+ "biomarkers": [],
+ "birth_date": "1965-06-14",
+ "completeness": {
+  "conditions": false,
+  "therapies": false
+ },
+ "conditions": [],
+ "description_de": "FIKTIV. Variante: nur Geburtsdatum und Geschlecht",
+ "fictional": true,
+ "id": "V18-minimal",
+ "observations": [],
+ "scores": [],
+ "sex": "female",
+ "therapies": []
+}

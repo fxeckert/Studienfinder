@@ -1,0 +1,149 @@
+{
+ "biomarkers": [
+  {
+   "marker": "MET",
+   "result": "amplified"
+  }
+ ],
+ "birth_date": "2002-08-20",
+ "completeness": {
+  "conditions": true,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C50.4",
+     "display": "Bösartige Neubildung: Oberer äußerer Quadrant der Brustdrüse",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": false,
+    "progressive": true,
+    "recurrent_or_relapsed": true
+   },
+   "histology": null,
+   "label": "Invasives Mammakarzinom (NST) links",
+   "onset_date": "2019-01-15",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IIIA"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "C79.3",
+     "display": "Sekundäre bösartige Neubildung des Gehirns",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hirnmetastasen",
+   "verification": "refuted"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "id": "R39-zufall",
+ "observations": [
+  {
+   "analyte": "ast",
+   "date": "2026-11-28",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 48
+  },
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-12",
+   "ref_high": 106,
+   "unit": "umol/L",
+   "value": 71
+  },
+  {
+   "analyte": "anc",
+   "date": "2026-11-24",
+   "loinc": "751-8",
+   "unit": "10*9/L",
+   "value": 4.1
+  },
+  {
+   "analyte": "ast",
+   "date": "2026-11-24",
+   "loinc": "1920-8",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 28
+  }
+ ],
+ "reproductive": {
+  "breastfeeding": false,
+  "pregnant": false
+ },
+ "scores": [],
+ "sex": "female",
+ "therapies": [
+  {
+   "atc_codes": [
+    "L02BG04",
+    "L01EF02"
+   ],
+   "end_date": "2026-09-30",
+   "label": "Letrozol + Ribociclib (1. Linie metastasiert)",
+   "line": 1,
+   "outcome": "progressed",
+   "setting": "metastatic",
+   "start_date": "2025-02-01",
+   "substances": [
+    "letrozole",
+    "ribociclib"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy",
+    "targeted_therapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BA01"
+   ],
+   "end_date": "2024-10-31",
+   "label": "Tamoxifen (adjuvant)",
+   "setting": "adjuvant",
+   "start_date": "2019-10-20",
+   "substances": [
+    "tamoxifen"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01XA02",
+    "L01BA04"
+   ],
+   "end_date": "2026-05-01",
+   "label": "Carboplatin/Pemetrexed",
+   "line": 2,
+   "setting": "metastatic",
+   "start_date": "2026-01-05",
+   "substances": [
+    "carboplatin",
+    "pemetrexed"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  }
+ ]
+}

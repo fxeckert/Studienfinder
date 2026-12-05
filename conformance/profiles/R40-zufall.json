@@ -1,0 +1,142 @@
+{
+ "biomarkers": [],
+ "birth_date": "1985-12-17",
+ "completeness": {
+  "conditions": true,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "Motoneuron-Krankheit",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "803",
+     "display": "Amyotrophic lateral sclerosis",
+     "system": "ORPHA"
+    }
+   ],
+   "disease_status": {
+    "progressive": true
+   },
+   "label": "Amyotrophe Lateralsklerose (sporadisch)",
+   "onset_date": "2026-01-10",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IV"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "C79.3",
+     "display": "Sekundäre bösartige Neubildung des Gehirns",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hirnmetastasen",
+   "verification": "refuted"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "E03.9",
+     "display": "Hypothyreose, nicht näher bezeichnet",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hypothyreose",
+   "onset_date": "2015",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Köln",
+  "lat": 50.9375,
+  "lon": 6.9603
+ },
+ "id": "R40-zufall",
+ "observations": [
+  {
+   "analyte": "bilirubin_total",
+   "date": "2026-11-30",
+   "ref_high": 1.2,
+   "unit": "mg/dL",
+   "value": 2.1
+  }
+ ],
+ "reproductive": {
+  "breastfeeding": false,
+  "pregnant": false
+ },
+ "scores": [],
+ "sex": "female",
+ "therapies": [
+  {
+   "atc_codes": [
+    "L02BA01"
+   ],
+   "end_date": "2024-10-31",
+   "label": "Tamoxifen (adjuvant)",
+   "setting": "adjuvant",
+   "start_date": "2019-10-20",
+   "substances": [
+    "tamoxifen"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01DB03",
+    "L01AA01",
+    "L01CD01"
+   ],
+   "end_date": "2019-08-20",
+   "label": "Adjuvante Chemotherapie (EC → Paclitaxel)",
+   "outcome": "responded",
+   "setting": "adjuvant",
+   "start_date": "2019-03-05",
+   "substances": [
+    "epirubicin",
+    "cyclophosphamide",
+    "paclitaxel"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BG04",
+    "L01EF02"
+   ],
+   "end_date": "2026-09-30",
+   "label": "Letrozol + Ribociclib (1. Linie metastasiert)",
+   "line": 1,
+   "outcome": "progressed",
+   "setting": "metastatic",
+   "start_date": "2025-02-01",
+   "substances": [
+    "letrozole",
+    "ribociclib"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy",
+    "targeted_therapy"
+   ]
+  }
+ ]
+}

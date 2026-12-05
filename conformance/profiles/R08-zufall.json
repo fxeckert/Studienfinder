@@ -1,0 +1,119 @@
+{
+ "biomarkers": [
+  {
+   "marker": "PD-L1",
+   "result": "positive",
+   "unit": "%",
+   "value": 10
+  },
+  {
+   "marker": "BRCA2",
+   "result": "mutated",
+   "variant": "germline, pathogenic"
+  },
+  {
+   "marker": "ALK",
+   "result": "negative"
+  }
+ ],
+ "birth_date": "1974-10-19",
+ "completeness": {
+  "conditions": false,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C50.4",
+     "display": "Bösartige Neubildung: Oberer äußerer Quadrant der Brustdrüse",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": false,
+    "progressive": true,
+    "recurrent_or_relapsed": true
+   },
+   "histology": "lobular_carcinoma",
+   "label": "Invasives Mammakarzinom (NST) links",
+   "onset_date": "2019-01-15",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IV"
+    },
+    {
+     "system": "TNM_M",
+     "value": "M1"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C79.5",
+     "display": "Sekundäre bösartige Neubildung des Knochens",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Knochenmetastasen",
+   "onset_date": "2025-01-20",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Köln",
+  "lat": 50.9375,
+  "lon": 6.9603
+ },
+ "id": "R08-zufall",
+ "observations": [
+  {
+   "analyte": "alt",
+   "date": "2026-11-28",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 52
+  },
+  {
+   "analyte": "ast",
+   "date": "2026-11-24",
+   "loinc": "1920-8",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 28
+  },
+  {
+   "analyte": "diastolic_bp",
+   "date": "2026-11-12",
+   "unit": "mm[Hg]",
+   "value": 80
+  },
+  {
+   "analyte": "platelets",
+   "date": "2026-11-24",
+   "loinc": "777-3",
+   "unit": "10*9/L",
+   "value": 245
+  }
+ ],
+ "reproductive": {},
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "ECOG",
+   "value": 0
+  }
+ ],
+ "sex": "female",
+ "therapies": []
+}

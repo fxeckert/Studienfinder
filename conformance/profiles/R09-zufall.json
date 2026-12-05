@@ -1,0 +1,158 @@
+{
+ "biomarkers": [
+  {
+   "marker": "SOD1",
+   "result": "mutated",
+   "variant": "A4V"
+  },
+  {
+   "marker": "PD-L1",
+   "result": "positive",
+   "unit": "%",
+   "value": 10
+  },
+  {
+   "marker": "ESR1",
+   "result": "wildtype",
+   "variant": "ctDNA: keine ESR1-Mutation"
+  }
+ ],
+ "birth_date": "1975-08-23",
+ "completeness": {
+  "conditions": false,
+  "therapies": false
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "Motoneuron-Krankheit",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "803",
+     "display": "Amyotrophic lateral sclerosis",
+     "system": "ORPHA"
+    }
+   ],
+   "disease_status": {
+    "progressive": true
+   },
+   "label": "Amyotrophe Lateralsklerose (sporadisch)",
+   "onset_date": "2026-01-10",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IIIA"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "F03",
+     "display": "Nicht näher bezeichnete Demenz",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Demenz",
+   "verification": "refuted"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "id": "R09-zufall",
+ "observations": [
+  {
+   "analyte": "platelets",
+   "date": "2026-11-24",
+   "loinc": "777-3",
+   "unit": "10*9/L",
+   "value": 245
+  },
+  {
+   "analyte": "creatinine_clearance",
+   "date": "2026-11-30",
+   "unit": "mL/min",
+   "value": 42
+  },
+  {
+   "analyte": "bilirubin_total",
+   "date": "2026-11-30",
+   "ref_high": 1.2,
+   "unit": "mg/dL",
+   "value": 2.1
+  },
+  {
+   "analyte": "platelets",
+   "date": "2026-11-28",
+   "unit": "/nL",
+   "value": 231
+  },
+  {
+   "analyte": "anc",
+   "date": "2026-11-24",
+   "loinc": "751-8",
+   "unit": "10*9/L",
+   "value": 4.1
+  }
+ ],
+ "reproductive": {
+  "childbearing_potential": true,
+  "pregnant": false
+ },
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "ECOG",
+   "value": 0
+  }
+ ],
+ "sex": "male",
+ "therapies": [
+  {
+   "atc_codes": [
+    "L01FF02"
+   ],
+   "end_date": "2025-12-01",
+   "label": "Pembrolizumab",
+   "line": 1,
+   "outcome": "progressed",
+   "setting": "metastatic",
+   "start_date": "2025-01-10",
+   "substances": [
+    "pembrolizumab"
+   ],
+   "therapy_classes": [
+    "immunotherapy"
+   ]
+  },
+  {
+   "end_date": "2019-02-10",
+   "label": "Brusterhaltende Operation",
+   "setting": "curative",
+   "start_date": "2019-02-10",
+   "therapy_classes": [
+    "surgery"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01XK01"
+   ],
+   "label": "Olaparib",
+   "setting": "metastatic",
+   "start_date": "2026-10-01",
+   "substances": [
+    "olaparib"
+   ],
+   "therapy_classes": [
+    "targeted_therapy"
+   ]
+  }
+ ]
+}

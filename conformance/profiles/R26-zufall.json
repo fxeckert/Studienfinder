@@ -1,0 +1,160 @@
+{
+ "biomarkers": [
+  {
+   "marker": "KRAS",
+   "result": "mutated",
+   "variant": "G12C"
+  },
+  {
+   "marker": "PD-L1",
+   "result": "positive",
+   "unit": "%",
+   "value": 10
+  },
+  {
+   "marker": "HER2",
+   "result": "positive",
+   "variant": "IHC 3+"
+  },
+  {
+   "marker": "PIK3CA",
+   "result": "wildtype"
+  },
+  {
+   "marker": "EGFR",
+   "result": "mutated",
+   "variant": "exon 19 deletion"
+  }
+ ],
+ "birth_date": "1953-06-11",
+ "completeness": {
+  "conditions": true,
+  "therapies": false
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C50.4",
+     "display": "Bösartige Neubildung: Oberer äußerer Quadrant der Brustdrüse",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": false,
+    "progressive": true,
+    "recurrent_or_relapsed": true
+   },
+   "histology": null,
+   "label": "Invasives Mammakarzinom (NST) links",
+   "onset_date": "2019-01-15",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVA"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C79.5",
+     "display": "Sekundäre bösartige Neubildung des Knochens",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Knochenmetastasen",
+   "onset_date": "2025-01-20",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Köln",
+  "lat": 50.9375,
+  "lon": 6.9603
+ },
+ "id": "R26-zufall",
+ "observations": [
+  {
+   "analyte": "egfr",
+   "date": "2026-11-30",
+   "unit": "mL/min/{1.73_m2}",
+   "value": 75
+  }
+ ],
+ "reproductive": {
+  "postmenopausal": true
+ },
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "ECOG",
+   "value": 2
+  }
+ ],
+ "sex": "male",
+ "therapies": [
+  {
+   "atc_codes": [
+    "L01FD04"
+   ],
+   "end_date": "2024-11-01",
+   "label": "Trastuzumab deruxtecan",
+   "outcome": "intolerant",
+   "setting": "metastatic",
+   "start_date": "2024-02-01",
+   "substances": [
+    "trastuzumab deruxtecan"
+   ],
+   "therapy_classes": [
+    "antibody_drug_conjugate"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BG04",
+    "L01EF02"
+   ],
+   "end_date": "2026-09-30",
+   "label": "Letrozol + Ribociclib (1. Linie metastasiert)",
+   "line": 1,
+   "outcome": "progressed",
+   "setting": "metastatic",
+   "start_date": "2025-02-01",
+   "substances": [
+    "letrozole",
+    "ribociclib"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy",
+    "targeted_therapy"
+   ]
+  },
+  {
+   "end_date": "2019-02-10",
+   "label": "Brusterhaltende Operation",
+   "setting": "curative",
+   "start_date": "2019-02-10",
+   "therapy_classes": [
+    "surgery"
+   ]
+  },
+  {
+   "end_date": "2019-10-15",
+   "label": "Adjuvante Bestrahlung Brust links",
+   "setting": "adjuvant",
+   "start_date": "2019-09-10",
+   "therapy_classes": [
+    "radiotherapy"
+   ]
+  }
+ ]
+}

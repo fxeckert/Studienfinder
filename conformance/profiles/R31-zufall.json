@@ -1,0 +1,165 @@
+{
+ "biomarkers": [
+  {
+   "marker": "ROS1",
+   "result": "negative"
+  },
+  {
+   "marker": "ESR1",
+   "result": "wildtype",
+   "variant": "ctDNA: keine ESR1-Mutation"
+  },
+  {
+   "marker": "MET",
+   "result": "amplified"
+  },
+  {
+   "marker": "ER",
+   "result": "positive",
+   "unit": "%",
+   "value": 90
+  }
+ ],
+ "birth_date": "1952-07-19",
+ "completeness": {
+  "conditions": true,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C34.1",
+     "display": "Bösartige Neubildung: Oberlappen (-Bronchus)",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "locally_advanced": false,
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": true,
+    "recurrent_or_relapsed": false
+   },
+   "histology": "adenocarcinoma",
+   "label": "Adenokarzinom der Lunge, Oberlappen",
+   "onset_date": "2026-10-20",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVA"
+    },
+    {
+     "system": "TNM_M",
+     "value": "M1b"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "B20-B24",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "HIV",
+   "verification": "refuted"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "J18.9",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Pneumonie",
+   "onset_date": "2026-11-28",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Köln",
+  "lat": 50.9375,
+  "lon": 6.9603
+ },
+ "id": "R31-zufall",
+ "observations": [
+  {
+   "analyte": "platelets",
+   "date": "2026-11-28",
+   "unit": "/nL",
+   "value": 231
+  },
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-28",
+   "ref_high": 90,
+   "unit": "umol/L",
+   "value": 62
+  },
+  {
+   "analyte": "alt",
+   "date": "2026-11-28",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 52
+  }
+ ],
+ "reproductive": {
+  "childbearing_potential": true,
+  "pregnant": false
+ },
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "ECOG",
+   "value": 2
+  }
+ ],
+ "sex": "female",
+ "therapies": [
+  {
+   "atc_codes": [
+    "L01XA02",
+    "L01BA04"
+   ],
+   "end_date": "2026-05-01",
+   "label": "Carboplatin/Pemetrexed",
+   "line": 2,
+   "setting": "metastatic",
+   "start_date": "2026-01-05",
+   "substances": [
+    "carboplatin",
+    "pemetrexed"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01FF02"
+   ],
+   "end_date": "2025-12-01",
+   "label": "Pembrolizumab",
+   "line": 1,
+   "outcome": "progressed",
+   "setting": "metastatic",
+   "start_date": "2025-01-10",
+   "substances": [
+    "pembrolizumab"
+   ],
+   "therapy_classes": [
+    "immunotherapy"
+   ]
+  }
+ ]
+}

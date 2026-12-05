@@ -1,0 +1,155 @@
+{
+ "biomarkers": [
+  {
+   "marker": "ALK",
+   "result": "negative"
+  },
+  {
+   "marker": "MSI",
+   "result": "high"
+  },
+  {
+   "marker": "BRCA1",
+   "result": "wildtype"
+  }
+ ],
+ "birth_date": "1992-01-10",
+ "completeness": {
+  "conditions": false,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C34.1",
+     "display": "Bösartige Neubildung: Oberlappen (-Bronchus)",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "locally_advanced": false,
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": true,
+    "recurrent_or_relapsed": false
+   },
+   "histology": "adenocarcinoma",
+   "label": "Adenokarzinom der Lunge, Oberlappen",
+   "onset_date": "2026-10-20",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVA"
+    },
+    {
+     "system": "TNM_M",
+     "value": "M1b"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "C79.3",
+     "display": "Sekundäre bösartige Neubildung des Gehirns",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hirnmetastasen",
+   "verification": "refuted"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Berlin",
+  "lat": 52.52,
+  "lon": 13.405
+ },
+ "id": "R24-zufall",
+ "observations": [
+  {
+   "analyte": "diastolic_bp",
+   "date": "2026-11-12",
+   "unit": "mm[Hg]",
+   "value": 80
+  },
+  {
+   "analyte": "hemoglobin",
+   "date": "2026-11-30",
+   "unit": "g/dL",
+   "value": 8.5
+  },
+  {
+   "analyte": "ast",
+   "date": "2026-11-28",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 48
+  }
+ ],
+ "reproductive": {
+  "postmenopausal": true
+ },
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "ECOG",
+   "value": 0
+  }
+ ],
+ "sex": "male",
+ "therapies": [
+  {
+   "atc_codes": [
+    "L01DB03",
+    "L01AA01",
+    "L01CD01"
+   ],
+   "end_date": "2019-08-20",
+   "label": "Adjuvante Chemotherapie (EC → Paclitaxel)",
+   "outcome": "responded",
+   "setting": "adjuvant",
+   "start_date": "2019-03-05",
+   "substances": [
+    "epirubicin",
+    "cyclophosphamide",
+    "paclitaxel"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  },
+  {
+   "end_date": "2019-10-15",
+   "label": "Adjuvante Bestrahlung Brust links",
+   "setting": "adjuvant",
+   "start_date": "2019-09-10",
+   "therapy_classes": [
+    "radiotherapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01XA02",
+    "L01BA04"
+   ],
+   "end_date": "2026-05-01",
+   "label": "Carboplatin/Pemetrexed",
+   "line": 2,
+   "setting": "metastatic",
+   "start_date": "2026-01-05",
+   "substances": [
+    "carboplatin",
+    "pemetrexed"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  }
+ ]
+}

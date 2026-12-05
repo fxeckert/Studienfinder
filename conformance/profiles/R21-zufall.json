@@ -1,0 +1,139 @@
+{
+ "biomarkers": [
+  {
+   "marker": "BRCA2",
+   "result": "mutated",
+   "variant": "germline, pathogenic"
+  },
+  {
+   "marker": "EGFR",
+   "result": "mutated",
+   "variant": "exon 19 deletion"
+  }
+ ],
+ "birth_date": "1984-12-18",
+ "completeness": {
+  "conditions": true,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C50.4",
+     "display": "Bösartige Neubildung: Oberer äußerer Quadrant der Brustdrüse",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": false,
+    "progressive": true,
+    "recurrent_or_relapsed": true
+   },
+   "histology": "ductal_carcinoma",
+   "label": "Invasives Mammakarzinom (NST) links",
+   "onset_date": "2019-01-15",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IV"
+    }
+   ],
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "München",
+  "lat": 48.1374,
+  "lon": 11.5755
+ },
+ "id": "R21-zufall",
+ "observations": [
+  {
+   "analyte": "hemoglobin",
+   "date": "2026-11-28",
+   "ref_high": 9.9,
+   "ref_low": 7.4,
+   "unit": "mmol/L",
+   "value": 8.1
+  },
+  {
+   "analyte": "hemoglobin",
+   "date": "2026-11-24",
+   "loinc": "718-7",
+   "ref_high": 16.0,
+   "ref_low": 12.0,
+   "unit": "g/dL",
+   "value": 12.4
+  },
+  {
+   "analyte": "lvef",
+   "date": "2026-10-02",
+   "unit": "%",
+   "value": 62
+  },
+  {
+   "analyte": "bilirubin_total",
+   "date": "2026-11-30",
+   "ref_high": 1.2,
+   "unit": "mg/dL",
+   "value": 2.1
+  },
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-12",
+   "ref_high": 106,
+   "unit": "umol/L",
+   "value": 71
+  },
+  {
+   "analyte": "ast",
+   "date": "2026-11-28",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 48
+  }
+ ],
+ "reproductive": {
+  "postmenopausal": true
+ },
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "ECOG",
+   "value": 0
+  }
+ ],
+ "sex": "male",
+ "therapies": [
+  {
+   "end_date": "2019-10-15",
+   "label": "Adjuvante Bestrahlung Brust links",
+   "setting": "adjuvant",
+   "start_date": "2019-09-10",
+   "therapy_classes": [
+    "radiotherapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "N07XX02"
+   ],
+   "end_date": null,
+   "label": "Riluzol",
+   "start_date": "2026-06-01",
+   "substances": [
+    "riluzole"
+   ],
+   "therapy_classes": [
+    "specific_substance"
+   ]
+  }
+ ]
+}

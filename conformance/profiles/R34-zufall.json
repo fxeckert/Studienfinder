@@ -1,0 +1,142 @@
+{
+ "biomarkers": [
+  {
+   "marker": "FUS",
+   "result": "wildtype"
+  }
+ ],
+ "birth_date": "1970-12-01",
+ "completeness": {
+  "conditions": true,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "Motoneuron-Krankheit",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "803",
+     "display": "Amyotrophic lateral sclerosis",
+     "system": "ORPHA"
+    }
+   ],
+   "disease_status": {
+    "progressive": true
+   },
+   "label": "Amyotrophe Lateralsklerose (sporadisch)",
+   "onset_date": "2026-01-10",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVA"
+    }
+   ],
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Hamburg",
+  "lat": 53.5511,
+  "lon": 9.9937
+ },
+ "id": "R34-zufall",
+ "observations": [
+  {
+   "analyte": "alt",
+   "date": "2026-11-24",
+   "loinc": "1742-6",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 24
+  },
+  {
+   "analyte": "systolic_bp",
+   "date": "2026-11-12",
+   "unit": "mm[Hg]",
+   "value": 128
+  },
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-24",
+   "loinc": "2160-0",
+   "ref_high": 1.1,
+   "unit": "mg/dL",
+   "value": 0.8
+  },
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-28",
+   "ref_high": 90,
+   "unit": "umol/L",
+   "value": 62
+  }
+ ],
+ "reproductive": {},
+ "scores": [],
+ "sex": "female",
+ "therapies": [
+  {
+   "atc_codes": [
+    "L01FF02"
+   ],
+   "end_date": "2025-12-01",
+   "label": "Pembrolizumab",
+   "line": 1,
+   "outcome": "progressed",
+   "setting": "metastatic",
+   "start_date": "2025-01-10",
+   "substances": [
+    "pembrolizumab"
+   ],
+   "therapy_classes": [
+    "immunotherapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01XA02",
+    "L01BA04"
+   ],
+   "end_date": "2026-05-01",
+   "label": "Carboplatin/Pemetrexed",
+   "line": 2,
+   "setting": "metastatic",
+   "start_date": "2026-01-05",
+   "substances": [
+    "carboplatin",
+    "pemetrexed"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01DB03",
+    "L01AA01",
+    "L01CD01"
+   ],
+   "end_date": "2019-08-20",
+   "label": "Adjuvante Chemotherapie (EC → Paclitaxel)",
+   "outcome": "responded",
+   "setting": "adjuvant",
+   "start_date": "2019-03-05",
+   "substances": [
+    "epirubicin",
+    "cyclophosphamide",
+    "paclitaxel"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  }
+ ]
+}

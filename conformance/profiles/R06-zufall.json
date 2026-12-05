@@ -1,0 +1,144 @@
+{
+ "biomarkers": [],
+ "birth_date": "1985-04-27",
+ "completeness": {
+  "conditions": true,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "Motoneuron-Krankheit",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "803",
+     "display": "Amyotrophic lateral sclerosis",
+     "system": "ORPHA"
+    }
+   ],
+   "disease_status": {
+    "progressive": true
+   },
+   "label": "Amyotrophe Lateralsklerose (sporadisch)",
+   "onset_date": "2026-01-10",
+   "primary": true,
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "B18.1",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Chronische Hepatitis B",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Hamburg",
+  "lat": 53.5511,
+  "lon": 9.9937
+ },
+ "id": "R06-zufall",
+ "observations": [
+  {
+   "analyte": "ast",
+   "date": "2026-11-28",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 48
+  },
+  {
+   "analyte": "ast",
+   "date": "2026-11-24",
+   "loinc": "1920-8",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 28
+  },
+  {
+   "analyte": "platelets",
+   "date": "2026-11-12",
+   "unit": "/nL",
+   "value": 210
+  }
+ ],
+ "reproductive": {
+  "childbearing_potential": true,
+  "pregnant": false
+ },
+ "scores": [],
+ "sex": "female",
+ "therapies": [
+  {
+   "atc_codes": [
+    "L01DB03",
+    "L01AA01",
+    "L01CD01"
+   ],
+   "end_date": "2019-08-20",
+   "label": "Adjuvante Chemotherapie (EC → Paclitaxel)",
+   "outcome": "responded",
+   "setting": "adjuvant",
+   "start_date": "2019-03-05",
+   "substances": [
+    "epirubicin",
+    "cyclophosphamide",
+    "paclitaxel"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  },
+  {
+   "end_date": "2019-02-10",
+   "label": "Brusterhaltende Operation",
+   "setting": "curative",
+   "start_date": "2019-02-10",
+   "therapy_classes": [
+    "surgery"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BA01"
+   ],
+   "end_date": "2024-10-31",
+   "label": "Tamoxifen (adjuvant)",
+   "setting": "adjuvant",
+   "start_date": "2019-10-20",
+   "substances": [
+    "tamoxifen"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01FF02"
+   ],
+   "end_date": "2025-12-01",
+   "label": "Pembrolizumab",
+   "line": 1,
+   "outcome": "progressed",
+   "setting": "metastatic",
+   "start_date": "2025-01-10",
+   "substances": [
+    "pembrolizumab"
+   ],
+   "therapy_classes": [
+    "immunotherapy"
+   ]
+  }
+ ]
+}

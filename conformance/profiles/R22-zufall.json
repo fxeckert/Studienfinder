@@ -1,0 +1,134 @@
+{
+ "biomarkers": [
+  {
+   "marker": "ER",
+   "result": "positive",
+   "unit": "%",
+   "value": 90
+  },
+  {
+   "marker": "ESR1",
+   "result": "wildtype",
+   "variant": "ctDNA: keine ESR1-Mutation"
+  },
+  {
+   "marker": "PR",
+   "result": "positive",
+   "unit": "%",
+   "value": 40
+  },
+  {
+   "marker": "PIK3CA",
+   "result": "wildtype"
+  },
+  {
+   "marker": "SOD1",
+   "result": "wildtype"
+  }
+ ],
+ "birth_date": "1975-02-20",
+ "completeness": {
+  "conditions": true,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "Motoneuron-Krankheit",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "803",
+     "display": "Amyotrophic lateral sclerosis",
+     "system": "ORPHA"
+    }
+   ],
+   "disease_status": {
+    "progressive": true
+   },
+   "histology": "adenocarcinoma",
+   "label": "Amyotrophe Lateralsklerose (sporadisch)",
+   "onset_date": "2026-01-10",
+   "primary": true,
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "Z93.0",
+     "display": "Vorhandensein eines Tracheostomas",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Tracheostoma",
+   "verification": "refuted"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "E78.0",
+     "display": "Reine Hypercholesterinämie",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hypercholesterinämie",
+   "onset_date": "2020",
+   "verification": "confirmed"
+  },
+  {
+   "abatement_date": "2023-06-01",
+   "clinical_status": "resolved",
+   "codes": [
+    {
+     "code": "J84.1",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Interstitielle Lungenerkrankung",
+   "onset_date": "2023-01-01",
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C79.5",
+     "display": "Sekundäre bösartige Neubildung des Knochens",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Knochenmetastasen",
+   "onset_date": "2025-01-20",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "id": "R22-zufall",
+ "observations": [
+  {
+   "analyte": "diastolic_bp",
+   "date": "2026-11-12",
+   "unit": "mm[Hg]",
+   "value": 80
+  }
+ ],
+ "reproductive": {
+  "breastfeeding": false,
+  "pregnant": false
+ },
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "KARNOFSKY",
+   "value": 70
+  }
+ ],
+ "sex": "male",
+ "therapies": []
+}

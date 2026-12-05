@@ -1,0 +1,168 @@
+{
+ "biomarkers": [
+  {
+   "marker": "ER",
+   "result": "positive",
+   "unit": "%",
+   "value": 90
+  },
+  {
+   "marker": "PD-L1",
+   "result": "positive",
+   "unit": "%",
+   "value": 10
+  },
+  {
+   "marker": "PIK3CA",
+   "result": "wildtype"
+  }
+ ],
+ "birth_date": "1983-08-22",
+ "completeness": {
+  "conditions": false,
+  "therapies": false
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "Motoneuron-Krankheit",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "803",
+     "display": "Amyotrophic lateral sclerosis",
+     "system": "ORPHA"
+    }
+   ],
+   "disease_status": {
+    "progressive": true
+   },
+   "histology": null,
+   "label": "Amyotrophe Lateralsklerose (sporadisch)",
+   "onset_date": "2026-01-10",
+   "primary": true,
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C79.5",
+     "display": "Sekundäre bösartige Neubildung des Knochens",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Knochenmetastasen",
+   "onset_date": "2025-01-20",
+   "verification": "confirmed"
+  },
+  {
+   "abatement_date": "2023-06-01",
+   "clinical_status": "resolved",
+   "codes": [
+    {
+     "code": "J84.1",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Interstitielle Lungenerkrankung",
+   "onset_date": "2023-01-01",
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "ORPHA:803",
+     "display": "",
+     "system": "ORPHA"
+    }
+   ],
+   "label": "ALS",
+   "onset_date": "2025-11-01",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "id": "R29-zufall",
+ "observations": [
+  {
+   "analyte": "alt",
+   "date": "2026-11-28",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 52
+  }
+ ],
+ "reproductive": {},
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "ECOG",
+   "value": 1
+  }
+ ],
+ "sex": "female",
+ "therapies": [
+  {
+   "atc_codes": [
+    "N07XX14"
+   ],
+   "label": "Edaravon",
+   "start_date": "2026-02-01",
+   "substances": [
+    "edaravone"
+   ],
+   "therapy_classes": [
+    "specific_substance"
+   ]
+  },
+  {
+   "atc_codes": [
+    "N07XX02"
+   ],
+   "end_date": null,
+   "label": "Riluzol",
+   "start_date": "2026-06-01",
+   "substances": [
+    "riluzole"
+   ],
+   "therapy_classes": [
+    "specific_substance"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BA01"
+   ],
+   "end_date": "2024-10-31",
+   "label": "Tamoxifen (adjuvant)",
+   "setting": "adjuvant",
+   "start_date": "2019-10-20",
+   "substances": [
+    "tamoxifen"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy"
+   ]
+  },
+  {
+   "end_date": "2026-11-25",
+   "label": "Bestrahlung Thorax",
+   "start_date": "2026-11-10",
+   "therapy_classes": [
+    "radiotherapy"
+   ]
+  }
+ ]
+}

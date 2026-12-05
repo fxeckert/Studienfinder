@@ -1,0 +1,159 @@
+{
+ "biomarkers": [
+  {
+   "marker": "ER",
+   "result": "positive",
+   "unit": "%",
+   "value": 90
+  },
+  {
+   "marker": "SOD1",
+   "result": "wildtype"
+  },
+  {
+   "marker": "HER2",
+   "result": "positive",
+   "variant": "IHC 3+"
+  },
+  {
+   "marker": "BRCA2",
+   "result": "mutated",
+   "variant": "germline, pathogenic"
+  },
+  {
+   "marker": "EGFR",
+   "result": "mutated",
+   "variant": "exon 19 deletion"
+  }
+ ],
+ "birth_date": "1982-12-25",
+ "completeness": {
+  "conditions": true,
+  "therapies": false
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C50.4",
+     "display": "Bösartige Neubildung: Oberer äußerer Quadrant der Brustdrüse",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": false,
+    "progressive": true,
+    "recurrent_or_relapsed": true
+   },
+   "histology": "ductal_carcinoma",
+   "label": "Invasives Mammakarzinom (NST) links",
+   "onset_date": "2019-01-15",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IV"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "B18.1",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Chronische Hepatitis B",
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "C79.3",
+     "display": "Sekundäre bösartige Neubildung des Gehirns",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hirnmetastasen",
+   "verification": "refuted"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "E11.9",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Typ-2-Diabetes",
+   "onset_date": "2018-05-01",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Hamburg",
+  "lat": 53.5511,
+  "lon": 9.9937
+ },
+ "id": "R30-zufall",
+ "observations": [
+  {
+   "analyte": "bilirubin_total",
+   "date": "2026-11-24",
+   "loinc": "1975-2",
+   "ref_high": 1.2,
+   "unit": "mg/dL",
+   "value": 0.6
+  },
+  {
+   "analyte": "alt",
+   "date": "2026-11-24",
+   "loinc": "1742-6",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 24
+  }
+ ],
+ "reproductive": {
+  "postmenopausal": true
+ },
+ "scores": [
+  {
+   "date": "2026-11-20",
+   "scale": "ALSFRS_R",
+   "value": 38
+  }
+ ],
+ "sex": "male",
+ "therapies": [
+  {
+   "atc_codes": [
+    "L01DB03",
+    "L01AA01",
+    "L01CD01"
+   ],
+   "end_date": "2019-08-20",
+   "label": "Adjuvante Chemotherapie (EC → Paclitaxel)",
+   "outcome": "responded",
+   "setting": "adjuvant",
+   "start_date": "2019-03-05",
+   "substances": [
+    "epirubicin",
+    "cyclophosphamide",
+    "paclitaxel"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  }
+ ]
+}

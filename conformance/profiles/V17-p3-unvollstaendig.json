@@ -1,0 +1,152 @@
+{
+ "biomarkers": [
+  {
+   "marker": "SOD1",
+   "result": "wildtype"
+  },
+  {
+   "marker": "C9orf72",
+   "result": "negative"
+  },
+  {
+   "marker": "FUS",
+   "result": "wildtype"
+  }
+ ],
+ "birth_date": "1968-09-30",
+ "completeness": {
+  "conditions": false,
+  "therapies": false
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "Motoneuron-Krankheit",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "803",
+     "display": "Amyotrophic lateral sclerosis",
+     "system": "ORPHA"
+    }
+   ],
+   "disease_status": {
+    "progressive": true
+   },
+   "label": "Amyotrophe Lateralsklerose (sporadisch)",
+   "onset_date": "2026-01-10",
+   "primary": true,
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "Z93.0",
+     "display": "Vorhandensein eines Tracheostomas",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Tracheostoma",
+   "verification": "refuted"
+  },
+  {
+   "codes": [
+    {
+     "code": "F03",
+     "display": "Nicht näher bezeichnete Demenz",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Demenz",
+   "verification": "refuted"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "E78.0",
+     "display": "Reine Hypercholesterinämie",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hypercholesterinämie",
+   "onset_date": "2020",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Variante: P3 nicht vollständig bestätigt",
+ "fictional": true,
+ "home": {
+  "city": "München",
+  "lat": 48.1374,
+  "lon": 11.5755
+ },
+ "id": "V17-p3-unvollstaendig",
+ "observations": [
+  {
+   "analyte": "vital_capacity_percent_predicted",
+   "date": "2026-11-12",
+   "unit": "%",
+   "value": 78
+  },
+  {
+   "analyte": "bmi",
+   "date": "2026-11-12",
+   "unit": "kg/m2",
+   "value": 23.5
+  },
+  {
+   "analyte": "platelets",
+   "date": "2026-11-12",
+   "unit": "/nL",
+   "value": 210
+  },
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-12",
+   "ref_high": 106,
+   "unit": "umol/L",
+   "value": 71
+  },
+  {
+   "analyte": "systolic_bp",
+   "date": "2026-11-12",
+   "unit": "mm[Hg]",
+   "value": 128
+  },
+  {
+   "analyte": "diastolic_bp",
+   "date": "2026-11-12",
+   "unit": "mm[Hg]",
+   "value": 80
+  }
+ ],
+ "reproductive": {},
+ "scores": [
+  {
+   "date": "2026-11-12",
+   "scale": "ALSFRS_R",
+   "value": 39
+  }
+ ],
+ "sex": "male",
+ "therapies": [
+  {
+   "atc_codes": [
+    "N07XX02"
+   ],
+   "end_date": null,
+   "label": "Riluzol",
+   "start_date": "2026-06-01",
+   "substances": [
+    "riluzole"
+   ],
+   "therapy_classes": [
+    "specific_substance"
+   ]
+  }
+ ]
+}

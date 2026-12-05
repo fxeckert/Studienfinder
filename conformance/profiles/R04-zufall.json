@@ -1,0 +1,196 @@
+{
+ "biomarkers": [
+  {
+   "marker": "BRCA2",
+   "result": "mutated",
+   "variant": "germline, pathogenic"
+  },
+  {
+   "marker": "HER2",
+   "result": "low",
+   "variant": "IHC 1+"
+  },
+  {
+   "marker": "ER",
+   "result": "positive",
+   "unit": "%",
+   "value": 90
+  }
+ ],
+ "birth_date": "1975-04-07",
+ "completeness": {
+  "conditions": true,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C50.4",
+     "display": "Bösartige Neubildung: Oberer äußerer Quadrant der Brustdrüse",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": false,
+    "progressive": true,
+    "recurrent_or_relapsed": true
+   },
+   "histology": "ductal_carcinoma",
+   "label": "Invasives Mammakarzinom (NST) links",
+   "onset_date": "2019-01-15",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "II"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "J18.9",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Pneumonie",
+   "onset_date": "2026-11-28",
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "B20-B24",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "HIV",
+   "verification": "refuted"
+  },
+  {
+   "codes": [
+    {
+     "code": "C79.3",
+     "display": "Sekundäre bösartige Neubildung des Gehirns",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hirnmetastasen",
+   "verification": "refuted"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Köln",
+  "lat": 50.9375,
+  "lon": 6.9603
+ },
+ "id": "R04-zufall",
+ "observations": [
+  {
+   "analyte": "bilirubin_total",
+   "date": "2026-11-24",
+   "loinc": "1975-2",
+   "ref_high": 1.2,
+   "unit": "mg/dL",
+   "value": 0.6
+  },
+  {
+   "analyte": "platelets",
+   "date": "2026-11-24",
+   "loinc": "777-3",
+   "unit": "10*9/L",
+   "value": 245
+  },
+  {
+   "analyte": "bilirubin_total",
+   "date": "2026-11-28",
+   "ref_high": 21,
+   "unit": "umol/L",
+   "value": 9
+  },
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-24",
+   "loinc": "2160-0",
+   "ref_high": 1.1,
+   "unit": "mg/dL",
+   "value": 0.8
+  },
+  {
+   "analyte": "lvef",
+   "date": "2026-10-02",
+   "unit": "%",
+   "value": 62
+  },
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-28",
+   "ref_high": 90,
+   "unit": "umol/L",
+   "value": 62
+  }
+ ],
+ "reproductive": {},
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "ECOG",
+   "value": 2
+  }
+ ],
+ "sex": "male",
+ "therapies": [
+  {
+   "atc_codes": [
+    "N07XX14"
+   ],
+   "label": "Edaravon",
+   "start_date": "2026-02-01",
+   "substances": [
+    "edaravone"
+   ],
+   "therapy_classes": [
+    "specific_substance"
+   ]
+  },
+  {
+   "atc_codes": [
+    "H02AB06"
+   ],
+   "label": "Prednisolon",
+   "start_date": "2026-11-15",
+   "substances": [
+    "prednisolone"
+   ],
+   "therapy_classes": [
+    "systemic_corticosteroids"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01FD04"
+   ],
+   "end_date": "2024-11-01",
+   "label": "Trastuzumab deruxtecan",
+   "outcome": "intolerant",
+   "setting": "metastatic",
+   "start_date": "2024-02-01",
+   "substances": [
+    "trastuzumab deruxtecan"
+   ],
+   "therapy_classes": [
+    "antibody_drug_conjugate"
+   ]
+  }
+ ]
+}

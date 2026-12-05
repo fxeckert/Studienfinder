@@ -1,0 +1,162 @@
+{
+ "biomarkers": [
+  {
+   "marker": "KRAS",
+   "result": "mutated",
+   "variant": "G12C"
+  }
+ ],
+ "birth_date": "2000-07-06",
+ "completeness": {
+  "conditions": false,
+  "therapies": false
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C34.1",
+     "display": "Bösartige Neubildung: Oberlappen (-Bronchus)",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "locally_advanced": false,
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": true,
+    "recurrent_or_relapsed": false
+   },
+   "histology": "adenocarcinoma",
+   "label": "Adenokarzinom der Lunge, Oberlappen",
+   "onset_date": "2026-10-20",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVA"
+    },
+    {
+     "system": "TNM_M",
+     "value": "M1b"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C79.5",
+     "display": "Sekundäre bösartige Neubildung des Knochens",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Knochenmetastasen",
+   "onset_date": "2025-01-20",
+   "verification": "confirmed"
+  },
+  {
+   "abatement_date": "2012-09-01",
+   "clinical_status": "resolved",
+   "codes": [
+    {
+     "code": "C43.5",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "histology": "melanoma",
+   "label": "Melanom 2012",
+   "onset_date": "2012-04-01",
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "F03",
+     "display": "Nicht näher bezeichnete Demenz",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Demenz",
+   "verification": "refuted"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Berlin",
+  "lat": 52.52,
+  "lon": 13.405
+ },
+ "id": "R35-zufall",
+ "observations": [],
+ "reproductive": {
+  "childbearing_potential": true,
+  "pregnant": false
+ },
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "ECOG",
+   "value": 1
+  }
+ ],
+ "sex": "female",
+ "therapies": [
+  {
+   "end_date": "2026-11-25",
+   "label": "Bestrahlung Thorax",
+   "start_date": "2026-11-10",
+   "therapy_classes": [
+    "radiotherapy"
+   ]
+  },
+  {
+   "end_date": "2019-10-15",
+   "label": "Adjuvante Bestrahlung Brust links",
+   "setting": "adjuvant",
+   "start_date": "2019-09-10",
+   "therapy_classes": [
+    "radiotherapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BA01"
+   ],
+   "end_date": "2024-10-31",
+   "label": "Tamoxifen (adjuvant)",
+   "setting": "adjuvant",
+   "start_date": "2019-10-20",
+   "substances": [
+    "tamoxifen"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BG04",
+    "L01EF02"
+   ],
+   "end_date": "2026-09-30",
+   "label": "Letrozol + Ribociclib (1. Linie metastasiert)",
+   "line": 1,
+   "outcome": "progressed",
+   "setting": "metastatic",
+   "start_date": "2025-02-01",
+   "substances": [
+    "letrozole",
+    "ribociclib"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy",
+    "targeted_therapy"
+   ]
+  }
+ ]
+}

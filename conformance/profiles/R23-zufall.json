@@ -1,0 +1,229 @@
+{
+ "biomarkers": [
+  {
+   "marker": "PIK3CA",
+   "result": "wildtype"
+  },
+  {
+   "marker": "ER",
+   "result": "positive",
+   "unit": "%",
+   "value": 90
+  },
+  {
+   "marker": "PR",
+   "result": "positive",
+   "unit": "%",
+   "value": 40
+  },
+  {
+   "marker": "EGFR",
+   "result": "mutated",
+   "variant": "exon 19 deletion"
+  },
+  {
+   "marker": "MSI",
+   "result": "high"
+  }
+ ],
+ "birth_date": "2003-07-23",
+ "completeness": {
+  "conditions": true,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C34.1",
+     "display": "Bösartige Neubildung: Oberlappen (-Bronchus)",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "locally_advanced": false,
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": true,
+    "recurrent_or_relapsed": false
+   },
+   "histology": "adenocarcinoma",
+   "label": "Adenokarzinom der Lunge, Oberlappen",
+   "onset_date": "2026-10-20",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVA"
+    },
+    {
+     "system": "TNM_M",
+     "value": "M1b"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "ORPHA:803",
+     "display": "",
+     "system": "ORPHA"
+    }
+   ],
+   "label": "ALS",
+   "onset_date": "2025-11-01",
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "C79.3",
+     "display": "Sekundäre bösartige Neubildung des Gehirns",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hirnmetastasen",
+   "verification": "refuted"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "E78.0",
+     "display": "Reine Hypercholesterinämie",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hypercholesterinämie",
+   "onset_date": "2020",
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "B20-B24",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "HIV",
+   "verification": "refuted"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "id": "R23-zufall",
+ "observations": [
+  {
+   "analyte": "platelets",
+   "date": "2026-11-24",
+   "loinc": "777-3",
+   "unit": "10*9/L",
+   "value": 245
+  },
+  {
+   "analyte": "egfr",
+   "date": "2026-11-24",
+   "loinc": "62238-1",
+   "unit": "mL/min/{1.73_m2}",
+   "value": 82
+  },
+  {
+   "analyte": "albumin",
+   "date": "2026-11-24",
+   "loinc": "1751-7",
+   "unit": "g/dL",
+   "value": 3.9
+  },
+  {
+   "analyte": "alt",
+   "date": "2026-11-24",
+   "loinc": "1742-6",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 24
+  },
+  {
+   "analyte": "bilirubin_total",
+   "date": "2026-11-24",
+   "loinc": "1975-2",
+   "ref_high": 1.2,
+   "unit": "mg/dL",
+   "value": 0.6
+  }
+ ],
+ "reproductive": {
+  "childbearing_potential": true,
+  "pregnant": false
+ },
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "KARNOFSKY",
+   "value": 70
+  }
+ ],
+ "sex": "female",
+ "therapies": [
+  {
+   "end_date": "2026-11-25",
+   "label": "Bestrahlung Thorax",
+   "start_date": "2026-11-10",
+   "therapy_classes": [
+    "radiotherapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01DB03",
+    "L01AA01",
+    "L01CD01"
+   ],
+   "end_date": "2019-08-20",
+   "label": "Adjuvante Chemotherapie (EC → Paclitaxel)",
+   "outcome": "responded",
+   "setting": "adjuvant",
+   "start_date": "2019-03-05",
+   "substances": [
+    "epirubicin",
+    "cyclophosphamide",
+    "paclitaxel"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BA01"
+   ],
+   "end_date": "2024-10-31",
+   "label": "Tamoxifen (adjuvant)",
+   "setting": "adjuvant",
+   "start_date": "2019-10-20",
+   "substances": [
+    "tamoxifen"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy"
+   ]
+  },
+  {
+   "end_date": "2019-02-10",
+   "label": "Brusterhaltende Operation",
+   "setting": "curative",
+   "start_date": "2019-02-10",
+   "therapy_classes": [
+    "surgery"
+   ]
+  }
+ ]
+}
