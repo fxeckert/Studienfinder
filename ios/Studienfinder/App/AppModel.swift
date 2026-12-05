@@ -24,8 +24,10 @@
 //  │    `model.isSettingsPresented = true`.                                                             │
 //  │  • Every profile replacement resets the navigation (question sheet, pushed trial, settings sheet). │
 //  │ Banners and disclaimers                                                                            │
-//  │  • RootView shows catalog banners (app_status "degraded", expired data, `notices`) above           │
-//  │    ResultsView (via `safeAreaInset`). ResultsView must not repeat them.                            │
+//  │  • Catalog banners (app_status "degraded", expired data, `notices`): `CatalogBanners(model:)`      │
+//  │    (DesignSystem/Banner.swift), shown by the result screens themselves (Entdecken, Merkliste).     │
+//  │  • FICTIONAL marker: `.exampleProfileMarker(model.showsFictionalMarker)` on every screen with      │
+//  │    profile or trial content (pushed screens and sheets included).                                  │
 //  │  • Mandatory page footer for result/detail pages: `DisclaimerFooter(dataAsOf: model.dataAsOf)`     │
 //  │    (DesignSystem/StatusBadge.swift). Fixed texts live in `Wording` (DesignSystem/Wording.swift).   │
 //  │  • Status display: never show `MatchStatus.labelDE`. Use `StatusBadge(status:)`,                   │
@@ -370,7 +372,7 @@ final class AppModel {
     /// the empty state of Entdecken and the progress of "Mein Weg".
     var hasPrimaryDisease: Bool { profile.map(Self.hasPrimaryDisease) ?? false }
 
-    static func hasPrimaryDisease(_ profile: Profile) -> Bool {
+    nonisolated static func hasPrimaryDisease(_ profile: Profile) -> Bool {
         profile.conditions.contains { $0.primary == true && $0.verification != "refuted" }
     }
 

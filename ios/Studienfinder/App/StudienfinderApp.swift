@@ -39,7 +39,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        true
+        TabBarStyle.apply()
+        return true
     }
 
     /// Blocks third-party keyboards: they could transmit what is typed into the health profile.

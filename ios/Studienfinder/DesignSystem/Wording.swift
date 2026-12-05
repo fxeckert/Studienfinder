@@ -312,9 +312,6 @@ enum Wording {
         static let discover = "Entdecken"
         static let saved = "Merkliste"
         static let info = "Info"
-        // Bisherige Tab-Titel der RootView, bis sie die vier Tabs zeigt (P0e); danach entfernen.
-        static let results = "Ergebnisse"
-        static let profile = "Profil"
     }
 
     // MARK: Components (Bauplan 2.4, VoiceOver-Muster 11.3)
