@@ -10,17 +10,19 @@
 //  │    AppModel` if you need bindings such as `$model.selectedTab`).                                   │
 //  │  • It is also in the environment: `@Environment(AppModel.self) private var model` works in every   │
 //  │    subview, sheets included. `AppLock` is in the environment as well (`@Environment(AppLock.self)`).│
-//  │ Navigation                                                                                         │
+//  │ Navigation (shared types in App/SharedTypes.swift: AppTab, TrialRoute, PathRequest, …)            │
 //  │  • RootView wraps every tab in its own `NavigationStack`. Entry views must NOT create one.         │
 //  │  • Push a trial detail with `NavigationLink(value: TrialRoute(nctId: match.nctId)) { … }`.         │
 //  │    RootView registers `.navigationDestination(for: TrialRoute.self)` → `TrialDetailView(model:nctId:)`│
 //  │    in every tab.                                                                                   │
-//  │  • "Angabe ergänzen": call `model.openProfile(focus: missingText)` (a `CriterionResult.missing`     │
-//  │    string). It switches to the Profile tab and sets `model.profileFocus`; ProfileOverviewView reads │
-//  │    it (e.g. in `.onChange(of: model.profileFocus, initial: true)`) and calls                       │
-//  │    `model.consumeProfileFocus()` once it has navigated.                                            │
-//  │  • Settings are a sheet owned by RootView (gear button in every tab's toolbar). Open it from       │
-//  │    anywhere with `model.isSettingsPresented = true`.                                               │
+//  │  • Questions of "Mein Weg": `model.openPath(.missingLabel(missingText), singleQuestion: true)` (a   │
+//  │    `CriterionResult.missing` string), `.question(id)`, `.station(s)` or `.resume`. RootView shows   │
+//  │    `PathQuestionSheet` for `model.pathRequest`; ignored for example profiles.                      │
+//  │  • `model.profileFocus` (read by ProfileOverviewView, "Alle Angaben") stays for the detail editors; │
+//  │    call `model.consumeProfileFocus()` once it has navigated.                                       │
+//  │  • Settings are a sheet owned by RootView. Open it from anywhere with                              │
+//  │    `model.isSettingsPresented = true`.                                                             │
+//  │  • Every profile replacement resets the navigation (question sheet, pushed trial, settings sheet). │
 //  │ Banners and disclaimers                                                                            │
 //  │  • RootView shows catalog banners (app_status "degraded", expired data, `notices`) above           │
 //  │    ResultsView (via `safeAreaInset`). ResultsView must not repeat them.                            │
@@ -33,7 +35,9 @@
 //  │    off the main actor. Read state via `model.state`, `model.profile`, `model.matches`,             │
 //  │    `model.sections`, `model.match(for:)`, `model.trial(for:)`.                                     │
 //  │  • Replacing the profile (`useExample`, `startOwnProfile`, `importProfile`) discards the current   │
-//  │    one: confirm with the user first.                                                               │
+//  │    one, including saved list, notes and question progress: confirm with the user first.            │
+//  │  • Saved list (`toggleSaved`), notes (`setSelfAssessmentNote`) and question progress               │
+//  │    (`recordAnswer`, `pauseQuestionFlow`) live encrypted in the same `StoredState` as the profile.  │
 //  └────────────────────────────────────────────────────────────────────────────────────────────────────┘
 //
 //  Privacy: nothing in here writes health data or trial IDs to UserDefaults, logs, activities or
@@ -45,19 +49,7 @@ import StudienfinderCore
 import Catalog
 import ProfileStore
 
-// MARK: - Shared value types
-
-/// Navigation value for a trial detail page (`TrialDetailView(model:nctId:)`).
-struct TrialRoute: Hashable, Sendable {
-    let nctId: String
-}
-
-/// Tabs of the main interface.
-enum AppTab: Hashable, Sendable {
-    case results
-    case profile
-    case info
-}
+// MARK: - Value types (navigation types: App/SharedTypes.swift)
 
 /// A FICTIONAL example profile shipped in `Resources/ExampleProfiles`.
 struct ExampleProfile: Identifiable, Sendable {
@@ -69,6 +61,10 @@ struct ExampleProfile: Identifiable, Sendable {
     let summary: String
     /// SF Symbol for lists.
     let systemImage: String
+    /// Short name of the fictional person, e.g. "Frau A.".
+    let personName: String
+    /// Short disease name for the person line, e.g. "Lungenkrebs".
+    let diseaseShort: String
     let profile: Profile
 }
 
@@ -142,11 +138,14 @@ final class AppModel {
 
     // MARK: UI coordination (read/write)
 
-    var selectedTab: AppTab = .results
-    /// Set by `openProfile(focus:)`: the missing piece of information the Profile tab should jump to.
+    var selectedTab: AppTab = .discover
+    /// Section the detail editors ("Alle Angaben") should open; ProfileOverviewView consumes it.
     var profileFocus: String?
     var isSettingsPresented = false
-    /// Trial detail to open in the results tab without a tap (UI tests / screenshots); nil after going back.
+    /// Question sheet of "Mein Weg" (RootView: `.sheet(item:)`, which sets it back to nil when closing).
+    /// Set through `openPath(_:singleQuestion:)`.
+    var pathRequest: PathRequest?
+    /// Trial to open in the tab Entdecken without a tap (UI tests / screenshots); nil after going back.
     var pendingTrialRoute: TrialRoute?
     /// Non-fatal error to show as alert (RootView presents it).
     var alertMessage: String?
@@ -161,8 +160,19 @@ final class AppModel {
     @ObservationIgnored private var saveChain: Task<Bool, Never>?
     @ObservationIgnored private var matchGeneration = 0
     @ObservationIgnored private let exportDirectory: URL
+    /// Simulated catalog state (`-uiTestingCatalogState`, DEBUG); nil in release builds.
+    @ObservationIgnored private let catalogTestState: CatalogTestState?
     private var trialIndex: [String: TrialEntry] = [:]
     private var matchIndex: [String: Int] = [:]
+    /// True after `-uiTestingOwnFixture` loaded a FICTIONAL example as own profile; reset by every profile change.
+    private var fixtureProfileLoaded = false
+
+    #if DEBUG
+    /// Number of encrypted save operations started (`commit`), for the module tests.
+    @ObservationIgnored private(set) var testingSaveCount = 0
+    /// Number of engine runs (`recompute`), for the module tests.
+    @ObservationIgnored private(set) var testingMatchRunCount = 0
+    #endif
 
     init(
         catalogConfiguration: CatalogConfiguration = .development,
@@ -176,26 +186,64 @@ final class AppModel {
         self.profileStore = profileStore ?? ProfileStore()
         self.cleansUpOrphanedKey = cleansUpOrphanedKey
         self.launchScenario = launchScenario
+        self.catalogTestState = launchScenario.catalogState
         self.exportDirectory = FileManager.default.temporaryDirectory
             .appending(path: "Export", directoryHint: .isDirectory)
     }
 
-    /// The model for this launch: regular storage, or fresh temporary storage with `-uiTesting` (DEBUG only).
+    /// The model for this launch: regular storage, or fresh temporary storage with `-uiTesting` or while the app
+    /// only hosts the unit tests (DEBUG only; the host does not call `start()`, the tests build their own models).
     static func forCurrentLaunch() -> AppModel {
-        guard LaunchArgument.isUITesting else { return AppModel() }
-        UITestingStorage.reset()
+        #if DEBUG
+        if LaunchArgument.isUITesting {
+            UITestingStorage.reset()
+            let configuration = CatalogConfiguration.development
+            return AppModel(
+                catalogConfiguration: configuration,
+                catalogStore: CatalogStore(
+                    configuration: configuration, cacheDirectory: UITestingStorage.catalogCacheDirectory,
+                    stateDirectory: UITestingStorage.catalogStateDirectory
+                ),
+                profileStore: ProfileStore(directory: UITestingStorage.profileDirectory, keyStore: InMemoryKeyStore()),
+                cleansUpOrphanedKey: false,
+                launchScenario: LaunchArgument.scenario
+            )
+        }
+        if LaunchArgument.isUnitTestHost {
+            try? FileManager.default.removeItem(at: UITestingStorage.unitTestHostDirectory)
+            return makeForTesting(directory: UITestingStorage.unitTestHostDirectory)
+        }
+        #endif
+        return AppModel()
+    }
+
+    #if DEBUG
+    /// Model for module tests: catalog cache, catalog state and profile in subfolders of `directory`, key in memory.
+    /// The real Keychain and the real profile stay untouched. Call `start()` to load catalog and examples.
+    static func makeForTesting(directory: URL, launchScenario: LaunchScenario = LaunchScenario()) -> AppModel {
         let configuration = CatalogConfiguration.development
         return AppModel(
             catalogConfiguration: configuration,
             catalogStore: CatalogStore(
-                configuration: configuration, cacheDirectory: UITestingStorage.catalogCacheDirectory,
-                stateDirectory: UITestingStorage.catalogStateDirectory
+                configuration: configuration,
+                cacheDirectory: directory.appending(path: "Catalog", directoryHint: .isDirectory),
+                stateDirectory: directory.appending(path: "CatalogState", directoryHint: .isDirectory)
             ),
-            profileStore: ProfileStore(directory: UITestingStorage.profileDirectory, keyStore: InMemoryKeyStore()),
+            profileStore: ProfileStore(
+                directory: directory.appending(path: "Profile", directoryHint: .isDirectory),
+                keyStore: InMemoryKeyStore()
+            ),
             cleansUpOrphanedKey: false,
-            launchScenario: LaunchArgument.scenario
+            launchScenario: launchScenario
         )
     }
+
+    /// Waits for pending saves and reads the stored state back from the encrypted file (module tests).
+    func storedStateForTesting() async throws -> StoredState? {
+        _ = await saveChain?.value
+        return try await profileStore.load()
+    }
+    #endif
 
     // MARK: Derived values
 
@@ -208,10 +256,14 @@ final class AppModel {
     var suppressedTrials: [SuppressedTrial] { catalog?.suppressed ?? [] }
     /// Only true when a CDN base URL is configured (not yet: start snapshot only).
     var canRefreshCatalog: Bool { catalogConfiguration.baseURL != nil }
-    var isCatalogExpired: Bool { catalog?.isExpired ?? false }
+    var isCatalogExpired: Bool {
+        if catalogTestState == .expired { return true }
+        return catalog?.isExpired ?? false
+    }
 
     /// Message for `app_status.mode == "degraded"`, otherwise nil.
     var degradedMessage: String? {
+        if catalogTestState == .degraded { return Wording.App.degradedDefault }
         guard let status = catalog?.manifest.appStatus, status.isDegraded else { return nil }
         return status.messageDe.isEmpty ? Wording.App.degradedDefault : status.messageDe
     }
@@ -223,12 +275,14 @@ final class AppModel {
 
     /// Number of trials missing because a pack of the release could not be loaded (0 = catalog complete).
     var missingTrialCount: Int {
-        catalog?.missingTrialCount ?? 0
+        if catalogTestState == .incomplete { return Self.testMissingTrialCount }
+        return catalog?.missingTrialCount ?? 0
     }
 
     /// True if parts of the release (pack, place list, NOTICE) could not be loaded.
     var isCatalogIncomplete: Bool {
-        !(catalog?.isComplete ?? true)
+        if catalogTestState == .incomplete { return true }
+        return !(catalog?.isComplete ?? true)
     }
 
     /// Results split into the three visible sections (spec 5.3), each keeping the ranked order.
@@ -257,6 +311,67 @@ final class AppModel {
     /// Stored self-assessment answer (Selbstauskunft) for one criterion, nil = not answered.
     func selfAssessment(nctId: String, criterionId: String) -> Bool? {
         state?.selfAssessment[nctId]?[criterionId]
+    }
+
+    /// Note to a self-assessment question: yes/no from `selfAssessment`, "Weiß nicht" from `selfAssessmentUnknown`.
+    func selfAssessmentNote(nctId: String, criterionId: String) -> SelfAssessmentNote? {
+        guard let state else { return nil }
+        if let answer = state.selfAssessment[nctId]?[criterionId] {
+            return answer ? .yes : .no
+        }
+        return state.selfAssessmentUnknown[nctId]?.contains(criterionId) == true ? .unknown : nil
+    }
+
+    /// Progress of the question flow on "Mein Weg".
+    var questionFlow: QuestionFlowState { state?.questionFlow ?? QuestionFlowState() }
+
+    /// Saved list: NCT numbers, most recently saved first.
+    var savedTrialIDs: [String] { state?.savedTrialIDs ?? [] }
+
+    /// Saved list with catalog entry and match (both nil when the trial left the catalog).
+    var savedItems: [SavedTrialItem] {
+        savedTrialIDs.map { SavedTrialItem(nctId: $0, trial: trialIndex[$0], match: match(for: $0)) }
+    }
+
+    func isSaved(_ nctId: String) -> Bool {
+        savedTrialIDs.contains(nctId)
+    }
+
+    /// The FICTIONAL example currently shown, found by profile id (survives changed example files); nil for an own profile.
+    var currentExample: ExampleProfile? {
+        guard let state, state.isExample else { return nil }
+        return examples.first { $0.id == state.profile.id }
+    }
+
+    /// "Frau A." while an example is shown.
+    var exampleShortName: String? { currentExample?.personName }
+
+    /// "Frau A., 61, Lungenkrebs" while an example is shown (age from `birthDate` at `refDate`).
+    var examplePersonLine: String? {
+        guard let example = currentExample else { return nil }
+        return Self.personLine(
+            name: example.personName, birthDate: state?.profile.birthDate, disease: example.diseaseShort, on: refDate
+        )
+    }
+
+    /// DEBUG: the own profile was loaded from a FICTIONAL example with `-uiTestingOwnFixture`. Release: always false.
+    var isFixtureProfile: Bool {
+        #if DEBUG
+        fixtureProfileLoaded
+        #else
+        false
+        #endif
+    }
+
+    /// Parameter for `.exampleProfileMarker(_:)` on every screen with profile or trial content.
+    var showsFictionalMarker: Bool { isExampleProfile || isFixtureProfile }
+
+    /// True if the profile has a primary disease that is not refuted. Shared predicate for the start tab,
+    /// the empty state of Entdecken and the progress of "Mein Weg".
+    var hasPrimaryDisease: Bool { profile.map(Self.hasPrimaryDisease) ?? false }
+
+    static func hasPrimaryDisease(_ profile: Profile) -> Bool {
+        profile.conditions.contains { $0.primary == true && $0.verification != "refuted" }
     }
 
     // MARK: Lifecycle
@@ -305,6 +420,7 @@ final class AppModel {
 
         if state != nil { isMatching = true }
         applyPhase()
+        if phase == .ready { selectedTab = startTab }
         if state != nil { await recompute() }
         await applyLaunchScenario()
 
@@ -329,23 +445,32 @@ final class AppModel {
     }
 
     /// Finishes the onboarding with an own (empty) profile (`nil`) or a FICTIONAL example.
+    /// An own profile starts on "Mein Weg" (the question flow does not start by itself), an example on "Entdecken".
     func completeOnboarding(example: ExampleProfile?) async {
         let newState = example.map(makeState(for:)) ?? makeEmptyState()
-        selectedTab = example == nil ? .profile : .results
+        resetNavigation()
+        fixtureProfileLoaded = false
+        selectedTab = example == nil ? .path : .discover
         await commit(newState, rematch: true)
         applyPhase()
     }
 
     /// Replaces the current profile with a FICTIONAL example (confirm with the user first).
+    /// Discards saved list, notes and progress; closes open sheets (also the Settings sheet).
     func useExample(_ example: ExampleProfile) async {
+        resetNavigation()
+        fixtureProfileLoaded = false
+        selectedTab = .discover
         await commit(makeState(for: example), rematch: true)
-        selectedTab = .results
     }
 
     /// Replaces the current profile with an empty own profile (confirm with the user first).
+    /// Discards saved list, notes and progress; closes open sheets (also the Settings sheet).
     func startOwnProfile() async {
+        resetNavigation()
+        fixtureProfileLoaded = false
+        selectedTab = .path
         await commit(makeEmptyState(), rematch: true)
-        selectedTab = .profile
     }
 
     // MARK: Mutations
@@ -366,18 +491,115 @@ final class AppModel {
     }
 
     /// Stores (or with `nil` removes) a self-assessment answer. Stays on the device; no re-matching.
+    /// Wrapper around `setSelfAssessmentNote`: true → yes, false → no, nil → no note.
     func setSelfAssessment(nctId: String, criterionId: String, answer: Bool?) async {
+        await setSelfAssessmentNote(nctId: nctId, criterionId: criterionId, note: answer.map { $0 ? .yes : .no })
+    }
+
+    /// Stores a note to a self-assessment question (also for example profiles; discarded on a profile change).
+    /// Only a note: it never changes the evaluation (no re-matching).
+    func setSelfAssessmentNote(nctId: String, criterionId: String, note: SelfAssessmentNote?) async {
         guard var newState = state else { return }
         var answers = newState.selfAssessment[nctId] ?? [:]
-        answers[criterionId] = answer
+        var unknown = newState.selfAssessmentUnknown[nctId] ?? []
+        switch note {
+        case .yes, .no:
+            answers[criterionId] = note == .yes
+            unknown.removeAll { $0 == criterionId }
+        case .unknown:
+            answers[criterionId] = nil
+            if !unknown.contains(criterionId) { unknown = (unknown + [criterionId]).sorted() }
+        case nil:
+            answers[criterionId] = nil
+            unknown.removeAll { $0 == criterionId }
+        }
         newState.selfAssessment[nctId] = answers.isEmpty ? nil : answers
+        newState.selfAssessmentUnknown[nctId] = unknown.isEmpty ? nil : unknown
+        guard newState != state else { return }
         await commit(newState, rematch: false)
     }
 
-    /// Switches to the Profile tab and asks it to open the form for `focus` (a `CriterionResult.missing` text).
+    /// Wrapper for older callers: with `focus` (a `CriterionResult.missing` text) the matching question opens as a
+    /// single question; without it the tab "Mein Weg" is shown.
     func openProfile(focus: String? = nil) {
-        profileFocus = focus
-        selectedTab = .profile
+        if let focus {
+            openPath(.missingLabel(focus), singleQuestion: true)
+        } else {
+            selectedTab = .path
+        }
+    }
+
+    // MARK: Question flow ("Mein Weg")
+
+    /// Opens the question sheet. Ignored for example profiles (and without profile); does not switch tabs.
+    func openPath(_ target: PathRequest.Target, singleQuestion: Bool = false) {
+        guard state != nil, !isExampleProfile else { return }
+        pathRequest = PathRequest(target: target, singleQuestion: singleQuestion)
+    }
+
+    /// One "Weiter": profile change, answered question and resume point in ONE encrypted save.
+    /// Re-runs the engine only if the profile changed. Does nothing without profile or for an example profile.
+    /// - Parameters:
+    ///   - gateAnswer: answer to a gate question ("yes" | "no" | "unknown"), stored in `gateAnswers`.
+    ///   - invalidating: question ids removed from `answeredQuestionIDs` and `gateAnswers` before `questionID` is
+    ///     marked (change of disease).
+    func recordAnswer(
+        questionID: String,
+        gateAnswer: String? = nil,
+        resumeAt nextQuestionID: String?,
+        invalidating: Set<String> = [],
+        mutate: ((inout Profile) -> Void)? = nil
+    ) async {
+        guard var newState = state, !newState.isExample else { return }
+        let before = newState.profile
+        mutate?(&newState.profile)
+        newState.questionFlow = Self.advancedFlow(
+            newState.questionFlow, questionID: questionID, gateAnswer: gateAnswer,
+            resumeAt: nextQuestionID, invalidating: invalidating
+        )
+        await commit(newState, rematch: newState.profile != before)
+    }
+
+    /// Like `recordAnswer`, for the place of residence: sets `placeName` and `profile.home` like `setPlace`.
+    /// Re-runs the engine only if the place changed.
+    func recordPlaceAnswer(_ place: Place?, questionID: String, resumeAt nextQuestionID: String?) async {
+        guard var newState = state, !newState.isExample else { return }
+        let before = (newState.placeName, newState.profile)
+        newState.placeName = place?.name
+        newState.profile.home = place.map { Home(city: $0.name, lat: $0.lat, lon: $0.lon) }
+        newState.questionFlow = Self.advancedFlow(
+            newState.questionFlow, questionID: questionID, gateAnswer: nil, resumeAt: nextQuestionID, invalidating: []
+        )
+        let placeChanged = newState.placeName != before.0 || newState.profile != before.1
+        await commit(newState, rematch: placeChanged)
+    }
+
+    /// "Später weiter" and swiping the sheet away: stores only the resume point (no re-matching).
+    func pauseQuestionFlow(resumeAt questionID: String?) async {
+        guard var newState = state, !newState.isExample else { return }
+        newState.questionFlow.resumeQuestionID = questionID
+        guard newState != state else { return }
+        await commit(newState, rematch: false)
+    }
+
+    // MARK: Saved list
+
+    /// Saves a trial (in front) or removes it. Allowed for example profiles too (discarded on a profile change).
+    func toggleSaved(_ nctId: String) async {
+        guard var newState = state else { return }
+        if newState.savedTrialIDs.contains(nctId) {
+            newState.savedTrialIDs.removeAll { $0 == nctId }
+        } else {
+            newState.savedTrialIDs.insert(nctId, at: 0)
+        }
+        await commit(newState, rematch: false)
+    }
+
+    /// Removes a trial from the saved list (also one that left the catalog).
+    func removeSaved(_ nctId: String) async {
+        guard var newState = state, newState.savedTrialIDs.contains(nctId) else { return }
+        newState.savedTrialIDs.removeAll { $0 == nctId }
+        await commit(newState, rematch: false)
     }
 
     /// Clears `profileFocus` after the Profile tab handled it.
@@ -425,7 +647,9 @@ final class AppModel {
         isMatching = false
         profileFocus = nil
         profileUnreadable = false
-        selectedTab = .results
+        fixtureProfileLoaded = false
+        resetNavigation()
+        selectedTab = .path
         removeExportFiles()
         if catalog == nil {
             await start()
@@ -459,43 +683,129 @@ final class AppModel {
         let imported = try await profileStore.importEncrypted(data, recoveryCode: recoveryCode)
         state = imported
         profileUnreadable = false
+        fixtureProfileLoaded = false
+        // The Settings sheet stays open for the success message (closed by Settings itself).
+        pathRequest = nil
+        pendingTrialRoute = nil
         resolvePlace()
-        selectedTab = .results
+        selectedTab = .path
         applyPhase()
         await recompute()
     }
 
     // MARK: - Private helpers
 
-    /// Applies `-uiTestingExample/-Tab/-Trial/-Settings` once (DEBUG builds with `-uiTesting` only).
+    /// Applies the profile-related launch arguments once (DEBUG builds with `-uiTesting` only, Bauplan 4.8):
+    /// own fixture or example, saved list, tab, trial, question and Settings. The display arguments (appearance,
+    /// gallery, lock screen, onboarding page) are read from `LaunchArgument` by the views.
     private func applyLaunchScenario() async {
         let scenario = launchScenario
         launchScenario = LaunchScenario()
         guard scenario != LaunchScenario() else { return }
-        if state == nil, phase == .onboarding, let id = scenario.exampleID,
-           let example = examples.first(where: { $0.id == id }) {
-            await completeOnboarding(example: example)
+        let isForcedPhase = forcedTestPhase != nil
+        if state == nil, phase == .onboarding || isForcedPhase {
+            if let id = scenario.ownFixtureID, let example = examples.first(where: { $0.id == id }) {
+                await loadOwnFixture(example)
+            } else if let id = scenario.exampleID, let example = examples.first(where: { $0.id == id }) {
+                await completeOnboarding(example: example)
+            }
         }
-        guard phase == .ready else { return }
+        if state != nil, !scenario.savedIDs.isEmpty {
+            await setSavedTrialIDs(scenario.savedIDs)
+        }
+        guard phase == .ready else {
+            // Disabled/failed screens have no tabs; the Settings sheet hangs at the root and stays reachable.
+            if isForcedPhase, scenario.showsSettings { isSettingsPresented = true }
+            return
+        }
         if let tab = scenario.tab {
             selectedTab = tab
         }
         if let trial = scenario.trial {
             let nctId = trial == "first" ? (sections.possible.first ?? matches.first)?.nctId : trial
             if let nctId, match(for: nctId) != nil {
-                selectedTab = .results
+                selectedTab = .discover
                 pendingTrialRoute = TrialRoute(nctId: nctId)
             }
+        }
+        if let questionID = scenario.questionID {
+            openPath(.question(questionID))
         }
         if scenario.showsSettings {
             isSettingsPresented = true
         }
     }
 
+    /// `-uiTestingOwnFixture`: the FICTIONAL example's data as OWN profile (`isExample == false`), marked as fixture.
+    private func loadOwnFixture(_ example: ExampleProfile) async {
+        var fixture = makeState(for: example)
+        fixture.isExample = false
+        resetNavigation()
+        fixtureProfileLoaded = true
+        selectedTab = Self.hasPrimaryDisease(fixture.profile) ? .discover : .path
+        await commit(fixture, rematch: true)
+        applyPhase()
+    }
+
+    /// `-uiTestingSaved`: replaces the saved list (order as given, without duplicates).
+    private func setSavedTrialIDs(_ ids: [String]) async {
+        guard var newState = state else { return }
+        var seen = Set<String>()
+        newState.savedTrialIDs = ids.filter { seen.insert($0).inserted }
+        await commit(newState, rematch: false)
+    }
+
+    /// Start tab after loading (Bauplan 4.3): example → Entdecken; own profile without primary disease → Mein Weg;
+    /// otherwise Entdecken. Launch arguments override it.
+    private var startTab: AppTab {
+        if isExampleProfile { return .discover }
+        return hasPrimaryDisease ? .discover : .path
+    }
+
+    /// Closes the question sheet, a pushed trial from a launch argument and the Settings sheet, so nothing of the
+    /// previous profile stays on screen. Called on every profile change.
+    private func resetNavigation() {
+        pathRequest = nil
+        pendingTrialRoute = nil
+        isSettingsPresented = false
+    }
+
+    /// Flow state after one answer: first `invalidating`, then mark `questionID`, gate answer, resume point.
+    private static func advancedFlow(
+        _ flow: QuestionFlowState,
+        questionID: String,
+        gateAnswer: String?,
+        resumeAt nextQuestionID: String?,
+        invalidating: Set<String>
+    ) -> QuestionFlowState {
+        var flow = flow
+        if !invalidating.isEmpty {
+            flow.answeredQuestionIDs.removeAll { invalidating.contains($0) }
+            flow.gateAnswers = flow.gateAnswers.filter { !invalidating.contains($0.key) }
+        }
+        flow.markAnswered(questionID)
+        if let gateAnswer {
+            flow.gateAnswers[questionID] = gateAnswer
+        }
+        flow.resumeQuestionID = nextQuestionID
+        return flow
+    }
+
+    /// Phase forced by `-uiTestingCatalogState disabled|failed` (fixed texts), otherwise nil.
+    private var forcedTestPhase: Phase? {
+        switch catalogTestState {
+        case .disabled: .disabled(Wording.App.disabledDefault)
+        case .failed: .failed(Self.describe(CatalogError.corrupt("Testzustand")))
+        case .expired, .incomplete, .degraded, nil: nil
+        }
+    }
+
     private func applyPhase() {
         guard let catalog else { return }
         let status = catalog.manifest.appStatus
-        if status.isDisabled {
+        if let forced = forcedTestPhase {
+            phase = forced
+        } else if status.isDisabled {
             phase = .disabled(status.messageDe.isEmpty ? Wording.App.disabledDefault : status.messageDe)
         } else {
             phase = state == nil ? .onboarding : .ready
@@ -540,6 +850,9 @@ final class AppModel {
 
     /// Serialises saves so an older state can never overwrite a newer one.
     private func enqueueSave(_ stateToSave: StoredState) -> Task<Bool, Never> {
+        #if DEBUG
+        testingSaveCount += 1
+        #endif
         let previous = saveChain
         let store = profileStore
         let task = Task<Bool, Never> {
@@ -557,6 +870,9 @@ final class AppModel {
 
     /// Runs the matching engine in the background; stale results (superseded by a newer run) are dropped.
     private func recompute() async {
+        #if DEBUG
+        testingMatchRunCount += 1
+        #endif
         matchGeneration += 1
         let generation = matchGeneration
         guard let profile = state?.profile, let trials = catalog?.trials else {
@@ -607,10 +923,11 @@ final class AppModel {
 
     /// Loads the three FICTIONAL example profiles (flat in the bundle).
     static func loadExamples(bundle: Bundle = .main) -> [ExampleProfile] {
-        let catalog: [(resource: String, title: String, systemImage: String)] = [
-            ("P1-nsclc-egfr", "Lungenkrebs mit EGFR-Mutation", "lungs"),
-            ("P2-mamma-hr-pos", "Brustkrebs, hormonrezeptorpositiv", "person.crop.circle"),
-            ("P3-als", "ALS (Amyotrophe Lateralsklerose)", "brain.head.profile"),
+        // Fixed table: title, symbol and the person line ("Frau A., 61, Lungenkrebs") of each FICTIONAL person.
+        let catalog: [(resource: String, title: String, systemImage: String, personName: String, diseaseShort: String)] = [
+            ("P1-nsclc-egfr", "Lungenkrebs mit EGFR-Mutation", "lungs", "Frau A.", "Lungenkrebs"),
+            ("P2-mamma-hr-pos", "Brustkrebs, hormonrezeptorpositiv", "person.crop.circle", "Frau B.", "Brustkrebs"),
+            ("P3-als", "ALS (Amyotrophe Lateralsklerose)", "brain.head.profile", "Herr C.", "ALS"),
         ]
         let decoder = StudienfinderJSON.decoder()
         return catalog.compactMap { entry in
@@ -624,10 +941,31 @@ final class AppModel {
                 title: entry.title,
                 summary: profile.descriptionDe ?? Wording.Onboarding.fictionalMarker,
                 systemImage: entry.systemImage,
+                personName: entry.personName,
+                diseaseShort: entry.diseaseShort,
                 profile: profile
             )
         }
     }
+
+    /// "Frau A., 61, Lungenkrebs"; without a full birth date (YYYY-MM-DD) the age is left out.
+    static func personLine(name: String, birthDate: String?, disease: String, on date: CalendarDate) -> String {
+        var parts = [name]
+        if let age = age(birthDate: birthDate, on: date) { parts.append(String(age)) }
+        parts.append(disease)
+        return parts.joined(separator: ", ")
+    }
+
+    /// Age in completed years at `date`; nil without a full birth date or for a birth date after `date`.
+    static func age(birthDate: String?, on date: CalendarDate) -> Int? {
+        guard let birthDate, let birth = CalendarDate(iso: birthDate), birth <= date else { return nil }
+        var years = date.year - birth.year
+        if (date.month, date.day) < (birth.month, birth.day) { years -= 1 }
+        return years
+    }
+
+    /// Missing trials reported by `-uiTestingCatalogState incomplete`.
+    static let testMissingTrialCount = 3
 
     /// German, user-facing description of package errors.
     static func describe(_ error: any Error) -> String {

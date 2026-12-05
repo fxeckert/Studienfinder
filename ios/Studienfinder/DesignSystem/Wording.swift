@@ -53,9 +53,9 @@ enum Wording {
         static let unlikely = "Wahrscheinlich nicht passend"
         static let otherArea = "Anderer Krankheitsbereich"
 
-        static let possibleExplanation = "Nach Ihren Angaben ist kein automatisch ausgewertetes Kriterium sicher nicht erfüllt. Offene Punkte – auch Regeln, die noch nicht fachlich geprüft sind – klärt das Studienzentrum."
-        static let unlikelyExplanation = "Nach Ihren Angaben ist mindestens ein Kriterium nicht erfüllt oder die Grunderkrankung passt wahrscheinlich nicht. Die Aufbereitung kann Fehler enthalten – deshalb sehen Sie diese Studien mit Grund."
-        static let otherAreaExplanation = "Die Studie gehört laut Register zu einem anderen Krankheitsbereich als Ihre Diagnosen."
+        static let possibleExplanation = "Laut Ihren Angaben ist kein automatisch ausgewertetes Kriterium sicher nicht erfüllt. Offenes klärt das Studienzentrum."
+        static let unlikelyExplanation = "Laut Ihren Angaben ist mindestens ein Kriterium nicht erfüllt oder die Grunderkrankung passt wahrscheinlich nicht. Die Aufbereitung kann irren – deshalb bleiben diese Studien sichtbar."
+        static let otherAreaExplanation = "Gehört laut Register zu einem anderen Krankheitsbereich als Ihre Diagnosen."
     }
 
     // MARK: Criterion level
@@ -112,6 +112,78 @@ enum Wording {
         static func step(_ index: Int, of total: Int) -> String {
             "Schritt \(index) von \(total)"
         }
+
+        // Drei Seiten nach Bauplan 4.2 („Start“, „Gut zu wissen“, „Ihre Daten“). Die Texte oben bleiben, bis PI aufräumt.
+
+        // Seite 1 „Start“
+        static let startTitle = "Studien finden – Schritt für Schritt"
+        static let startText = "Beantworten Sie kurze Fragen – die App gleicht Ihre Antworten mit den Kriterien von Studien in Deutschland ab."
+        static let startChipOnDevice = "Bleibt auf diesem iPhone"
+        static let startChipCenter = "Eignung prüft nur das Studienzentrum"
+        static let startButton = "Los geht’s"
+        static let startExampleFirst = "Erst ein fiktives Beispiel ansehen"
+
+        // Seite 2 „Gut zu wissen“
+        static let knowTitle = "Eine Vorauswahl – keine Empfehlung"
+        static let knowText = "Ob eine Teilnahme möglich und sinnvoll ist, entscheiden allein das Studienzentrum und Ihre Ärztin oder Ihr Arzt."
+        static let knowNoMedicalDevice = "Kein Medizinprodukt, keine ärztliche Beratung. Im Notfall: 112."
+        /// „Studien aus ClinicalTrials.gov · Stand: 04.12.2026“
+        static func knowSource(_ date: CalendarDate?) -> String {
+            "Studien aus ClinicalTrials.gov · \(Wording.dataAsOf(date))"
+        }
+        /// Fehlerquote ohne Tippen sichtbar (Spec §5 Nr. 1); der Statusname steht wörtlich darin (Spec §1).
+        static let knowAI = "Eine KI hat die Kriterien aufbereitet. In einer Prüfung hatten rund 2 % einen schweren Fehler – deshalb sehen Sie auch Studien, die „\(Wording.Status.unlikely)“ sind, mit Grund."
+        static let knowMore = "Mehr erfahren"
+
+        // Seite 3 „Ihre Daten“
+        static let dataTitle = "Ihre Daten bleiben bei Ihnen"
+        static let dataText = "Verschlüsselt auf diesem iPhone. Kein Konto, keine Werbung, keine Nutzungsanalyse – Ihre Angaben werden nicht übertragen."
+        static let dataBackup = "Es gibt kein automatisches Backup. Sichern können Sie über „\(Wording.Settings.export)“ in den Einstellungen."
+        static let beginTitle = "So beginnen Sie"
+        static let ownOptionTitle = "Eigenes Profil anlegen"
+        static let ownOptionDetail = "Sie beantworten kurze Fragen"
+        /// „Beispiel: Lungenkrebs mit EGFR-Mutation“
+        static func exampleOptionTitle(_ title: String) -> String {
+            "Beispiel: \(title)"
+        }
+        static let exampleOptionDetail = "Erfundene Person – keine echten Patientendaten"
+    }
+
+    // MARK: Start own profile (StartOwnProfileButton, Bauplan 2.4)
+
+    enum StartOwnProfile {
+        static let title = "Eigenes Profil anlegen"
+        static let confirmTitle = "Eigenes Profil anlegen?"
+        static let message = "Das Beispielprofil wird geschlossen, gemerkte Studien und Notizen des Beispiels werden verworfen. Sie beginnen mit einem leeren Profil, das verschlüsselt nur auf diesem iPhone gespeichert wird."
+    }
+
+    // MARK: Mandatory notice (MandatoryNoticeBanner und MandatoryNoticeSheet, Bauplan 2.4 und 6.1)
+
+    enum Notice {
+        /// Titel des Pflicht-Banners auf jeder Ergebnis- und Detailseite.
+        static let title = Wording.eligibilityOnlyByCenter
+        /// „Stand: 04.12.2026 · Von KI aufbereitet – maßgeblich ist der Originaltext“
+        static func subtitle(_ date: CalendarDate?) -> String {
+            "\(Wording.dataAsOf(date)) · \(Wording.aiProcessed)"
+        }
+        /// VoiceOver: ein Element „{Titel}. {Unterzeile}“.
+        static func accessibilityLabel(_ date: CalendarDate?) -> String {
+            "\(title). \(subtitle(date))"
+        }
+        static let accessibilityHint = "Öffnet weitere Hinweise"
+
+        static let sheetTitle = "Wichtige Hinweise"
+        static let done = "Fertig"
+        static let eligibility = "\(Wording.eligibilityOnlyByCenter). Die App zeigt eine Vorauswahl, keine Empfehlung."
+        static let ai = "\(Wording.aiProcessed). Deutsche Kurztitel und Einzeiler hat ebenfalls eine KI erstellt."
+        static let error = Wording.errorHint
+        /// „Stand: 04.12.2026 · Studien aus ClinicalTrials.gov“
+        static func source(_ date: CalendarDate?) -> String {
+            "\(Wording.dataAsOf(date)) · Studien aus ClinicalTrials.gov"
+        }
+        static let noMedicalDevice = "Kein Medizinprodukt, keine ärztliche Beratung. Im Notfall: 112."
+        static let methodology = "Wie die App vorgeht"
+        static let reportProblem = "Fehler melden"
     }
 
     // MARK: Example profiles
@@ -119,6 +191,26 @@ enum Wording {
     static let exampleBanner = "Fiktives Beispielprofil – keine echten Patientendaten"
     /// Shorter form of the marker for the accessibility text sizes.
     static let exampleBannerShort = "Fiktives Beispielprofil"
+
+    /// Texte der FIKTIV-Leiste und des `FictionalBadge` (Bauplan 2.4, 4.5).
+    enum Example {
+        static let fictionalBadge = "FIKTIV"
+        /// „Frau A., 61, Lungenkrebs – keine echten Patientendaten“
+        static func marker(personLine: String) -> String {
+            "\(personLine) – keine echten Patientendaten"
+        }
+        /// Kurzform ab AX-Größen: „FIKTIV · Frau A.“
+        static func markerShort(shortName: String) -> String {
+            "\(fictionalBadge) · \(shortName)"
+        }
+        /// Fiktive Testdaten als eigenes Profil (DEBUG, `-uiTestingOwnFixture`).
+        static let fixtureMarker = "Testdaten – keine echten Patientendaten"
+        /// VoiceOver des `FictionalBadge`: „Fiktives Beispielprofil – keine echten Patientendaten. Frau A., 61, Lungenkrebs“
+        static func badgeAccessibilityLabel(personLine: String?) -> String {
+            guard let personLine, !personLine.isEmpty else { return Wording.exampleBanner }
+            return "\(Wording.exampleBanner). \(personLine)"
+        }
+    }
 
     // MARK: Settings
 
@@ -140,7 +232,7 @@ enum Wording {
         static let importCodeTitle = "Wiederherstellungscode eingeben"
         static let importCodeHint = "Geben Sie den Code ein, der beim Export angezeigt wurde. Groß- und Kleinschreibung spielt keine Rolle."
         static let importConfirm = "Wiederherstellen"
-        static let importReplaceWarning = "Ihr aktuelles Profil auf diesem iPhone wird durch die Sicherung ersetzt."
+        static let importReplaceWarning = "Ihr aktuelles Profil samt Merkliste, Notizen und Fortschritt auf diesem iPhone wird durch die Sicherung ersetzt."
         static let importSuccess = "Ihr Profil wurde wiederhergestellt."
 
         static let protectionSection = "Schutz"
@@ -174,8 +266,8 @@ enum Wording {
 
         static let deleteAll = "Alle Daten löschen"
         static let deleteAllTitle = "Alle Daten löschen?"
-        static let deleteAllMessage = "Ihr Profil und Ihre Selbstauskünfte werden von diesem iPhone gelöscht. Das lässt sich nicht rückgängig machen. Exportieren Sie Ihr Profil vorher, wenn Sie es behalten möchten."
-        static let deleteAllFooter = "Löscht Ihr Profil, Ihre Selbstauskünfte und den Schlüssel. Danach beginnt die App von vorn."
+        static let deleteAllMessage = "Ihr Profil, Ihre Merkliste, Ihre Notizen und Ihr Fortschritt werden von diesem iPhone gelöscht. Das lässt sich nicht rückgängig machen. Exportieren Sie Ihr Profil vorher, wenn Sie es behalten möchten."
+        static let deleteAllFooter = "Löscht Ihr Profil, Merkliste, Notizen, Fortschritt und den Schlüssel. Danach beginnt die App von vorn."
     }
 
     // MARK: App lock
@@ -215,9 +307,139 @@ enum Wording {
     // MARK: Tabs
 
     enum Tabs {
+        static let path = "Mein Weg"
+        static let discover = "Entdecken"
+        static let saved = "Merkliste"
+        static let info = "Info"
+        // Bisherige Tab-Titel der RootView, bis sie die vier Tabs zeigt (P0e); danach entfernen.
         static let results = "Ergebnisse"
         static let profile = "Profil"
-        static let info = "Info"
+    }
+
+    // MARK: Components (Bauplan 2.4, VoiceOver-Muster 11.3)
+
+    /// Feste Texte der Design-System-Komponenten. Inhalte (Titel, Fragen, Gründe) kommen als Parameter.
+    enum Components {
+        /// `PageDots`: „Seite 2 von 3“.
+        static func page(_ index: Int, of total: Int) -> String {
+            "Seite \(index) von \(total)"
+        }
+
+        // TriStateRow
+        static let yes = "Ja"
+        static let no = "Nein"
+        static let unknown = "Weiß nicht"
+        static let noteDeselectHint = "Erneut tippen entfernt die Notiz"
+
+        // AnswerCard
+        static let multipleChoiceHint = "Mehrfachauswahl"
+
+        // StationRow
+        /// VoiceOver-Label „Station Erkrankung“.
+        static func station(_ title: String) -> String {
+            "Station \(title)"
+        }
+        static let stationDone = "Erledigt"
+        static let stationHere = "Sie sind hier"
+        static let stationExample = "Beispiel"
+        static let stationHint = "Öffnet den Steckbrief"
+        /// „Noch 3 Fragen“, „Noch 1 Frage“.
+        static func remainingQuestions(_ count: Int) -> String {
+            count == 1 ? "Noch 1 Frage" : "Noch \(count) Fragen"
+        }
+        /// VoiceOver-Wert der aktuellen Station: „Sie sind hier, noch 3 Fragen“.
+        static func stationHereValue(remaining count: Int) -> String {
+            "\(stationHere), \(count == 1 ? "noch 1 Frage" : "noch \(count) Fragen")"
+        }
+        /// Statuszeile einer offenen oder gesperrten Station: „Offen · zuerst Erkrankung angeben“.
+        static func stationOpen(_ detail: String) -> String {
+            "Offen · \(detail)"
+        }
+        /// VoiceOver-Wert einer offenen oder gesperrten Station: „Offen, zuerst Erkrankung angeben“.
+        static func stationOpenValue(_ detail: String) -> String {
+            "Offen, \(detail)"
+        }
+
+        // QuestionProgressBar
+        /// Sichtbares Label „Station Befunde · Frage 2 von 4“ (`current` 0-basiert wie in der Komponente).
+        static func questionProgress(station: String, current: Int, total: Int) -> String {
+            "Station \(station) · Frage \(current + 1) von \(total)"
+        }
+        /// VoiceOver „Station Befunde, Frage 2 von 4“.
+        static func questionProgressAccessibility(station: String, current: Int, total: Int) -> String {
+            "Station \(station), Frage \(current + 1) von \(total)"
+        }
+
+        // SectionHeader und StatusChip
+        /// „Möglicherweise passend, 3 Studien“ bzw. „…, 1 Studie“.
+        static func sectionHeader(_ title: String, count: Int) -> String {
+            "\(title), \(count == 1 ? "1 Studie" : "\(count) Studien")"
+        }
+        /// „Erklärung zu Möglicherweise passend“.
+        static func explanation(_ title: String) -> String {
+            "Erklärung zu \(title)"
+        }
+        static let collapsed = "eingeklappt"
+        static let expanded = "ausgeklappt"
+        /// „Status: Möglicherweise passend“.
+        static func status(_ title: String) -> String {
+            "Status: \(title)"
+        }
+
+        // CriteriaTiles
+        static let criteriaHeader = "Kriterien nach Ihren Angaben"
+        static let tileOpen = "offen"
+        static let tileMet = "erfüllt"
+        static let tileNotMet = "nicht erfüllt"
+        static let tileHint = "Zeigt diese Kriterien"
+        /// „6 Kriterien offen“, „1 Kriterium offen“ (nie „Punkte“, A1).
+        static func criteriaOpen(_ count: Int) -> String {
+            count == 1 ? "1 Kriterium offen" : "\(count) Kriterien offen"
+        }
+        /// „5 Kriterien erfüllt“, „1 Kriterium erfüllt“.
+        static func criteriaMet(_ count: Int) -> String {
+            count == 1 ? "1 Kriterium erfüllt" : "\(count) Kriterien erfüllt"
+        }
+        /// „0 Kriterien nicht erfüllt“, „1 Kriterium nicht erfüllt“.
+        static func criteriaNotMet(_ count: Int) -> String {
+            count == 1 ? "1 Kriterium nicht erfüllt" : "\(count) Kriterien nicht erfüllt"
+        }
+
+        // ListRowLabel
+        static let rowDone = "erledigt"
+
+        // TrialCard und AITag
+        static let evaluating = "Wird ausgewertet …"
+        static let aiTag = "KI"
+        /// Merken-Knopf der Karte: „COPERNICUS merken“.
+        static func save(_ identifier: String) -> String {
+            "\(identifier) merken"
+        }
+        /// „COPERNICUS von der Merkliste entfernen“.
+        static func unsave(_ identifier: String) -> String {
+            "\(identifier) von der Merkliste entfernen"
+        }
+
+        // PlaceLine.text(trial:match:)
+        /// „Stuttgart · ca. 288 km“ (Entfernung aus `ResultsFormat.distance(km:)`).
+        static func nearestSite(city: String, distance: String) -> String {
+            "\(city) · \(distance)"
+        }
+        /// „3 Zentren in Deutschland“, „1 Zentrum in Deutschland“.
+        static func recruitingSites(_ count: Int) -> String {
+            count == 1 ? "1 Zentrum in Deutschland" : "\(count) Zentren in Deutschland"
+        }
+        static let noRecruitingSite = "Kein rekrutierendes Zentrum in Deutschland"
+    }
+
+    // MARK: Stations of „Mein Weg“ (PathStation.title)
+
+    enum Stations {
+        static let aboutYou = "Über Sie"
+        static let disease = "Erkrankung"
+        static let findings = "Befunde"
+        static let therapies = "Therapien"
+        static let home = "Wohnort"
     }
 
     // MARK: Info

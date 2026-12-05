@@ -35,6 +35,17 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "5F0000000000000000001003"
+               BuildableName = "StudienfinderTests.xctest"
+               BlueprintName = "StudienfinderTests"
+               ReferencedContainer = "container:Studienfinder.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "5F0000000000000000001002"
                BuildableName = "StudienfinderUITests.xctest"
                BlueprintName = "StudienfinderUITests"
