@@ -118,5 +118,9 @@ struct TrialDisplayTests {
         }
         let copernicus = try #require(trials.first { $0.nctId == "NCT06667076" })
         #expect(TrialDisplay.identifierLine(copernicus) == "COPERNICUS · NCT06667076")
+        // Seit P6 trägt die Fixture (gleicher Release wie der Start-Snapshot) Kurztexte für alle 25 Studien.
+        #expect(trials.filter { $0.displayTexts?.shortTitleDe != nil }.count == 25)
+        #expect(TrialDisplay.title(copernicus).isAIText)
+        #expect(!TrialDisplay.title(copernicus).isEnglish)
     }
 }
