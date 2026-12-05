@@ -128,6 +128,20 @@ def targeted_profiles() -> list[dict]:
         for c in p["conditions"]:
             c["onset_date"] = "2020-01-01"
 
+    def peritoneal(p):
+        # Darmkrebs mit Peritonealkarzinose: erfüllt alle Kriterien des Registers NCT04108936 (Status „passend“)
+        p["conditions"] = [
+            {"label": "Adenokarzinom des Sigmas", "primary": True,
+             "codes": [{"system": "ICD-10-GM", "code": "C18.7", "display": "Bösartige Neubildung: Colon sigmoideum"}],
+             "clinical_status": "active", "verification": "confirmed", "onset_date": "2026-03-01", "histology": "adenocarcinoma",
+             "stages": [{"system": "UICC_AJCC", "value": "IVB"}], "disease_status": {"metastatic": True}},
+            {"label": "Peritonealkarzinose",
+             "codes": [{"system": "ICD-10-GM", "code": "C78.6",
+                        "display": "Sekundäre bösartige Neubildung des Retroperitoneums und des Peritoneums"}],
+             "clinical_status": "active", "verification": "confirmed", "onset_date": "2026-10-01"},
+        ]
+        p["biomarkers"], p["therapies"] = [], []
+
     def minimal(p):
         keep = {"id", "fictional", "description_de", "birth_date", "sex"}
         for k in list(p):
@@ -155,6 +169,8 @@ def targeted_profiles() -> list[dict]:
         _variant(p3, "V16-p3-spaeter-beginn", "P3 mit Erkrankungsbeginn 2020", late_onset),
         _variant(p3, "V17-p3-unvollstaendig", "P3 nicht vollständig bestätigt", incomplete),
         _variant(p1, "V18-minimal", "nur Geburtsdatum und Geschlecht", minimal),
+        _variant(p1, "V19-peritonealkarzinose", "Darmkrebs mit Peritonealkarzinose (alle Kriterien eines Registers erfüllt)",
+                 peritoneal),
     ]
     return out
 
@@ -258,6 +274,14 @@ def random_profiles(n: int, seed: int = SEED) -> list[dict]:
 
 # --------------------------------------------------------------------------- Einzelfunktionen
 
+# Zusätzliche Variantenschreibweisen (Austausch mit X, Dreibuchstabencode, Deletion/Insertion auf Proteinebene,
+# Verneinung, Herkunft), die in den Regelpaketen und Profilen (noch) nicht vorkommen
+VARIANT_PROBES_RULE = ["G719X", "V600", "without T790M", "non-V600", "germline", "somatic or germline", "E746_A750del",
+                       "exon 19", "exon 20 insertion", "p.Leu858Arg", "T790M", "R1443*", "exon 14 skipping or D1010H"]
+VARIANT_PROBES_PROFILE = ["G719A", "G719X", "E746_A750del", "L747_P753delinsS", "D770_N771insSVD", "A767_V769dup",
+                          "Y772_A775dup", "other", "T790M", "V600E", "V600K", "somatic", "germline", "p.Leu858Arg",
+                          "exon 19", "exon 19 deletions", "D1010H", "c.3028+1G>T", "R1443*", "ctDNA: keine Mutation"]
+
 
 def unit_cases(trials: list[dict], profiles: list[dict]) -> dict:
     from . import terminology as term
@@ -278,13 +302,21 @@ def unit_cases(trials: list[dict], profiles: list[dict]) -> dict:
     prof_variants = sorted({b.get("variant") or "" for p in profiles for b in p.get("biomarkers", [])} |
                            {"exon 19 deletion", "L858R", "exon 20 insertion", "T790M", "G12C", "V600E", "amplification",
                             "exon 14 skipping", "germline, pathogenic", ""})
-    variant_cases = []
-    for marker in sorted(set(markers_rule) | {"EGFR", "KRAS", "BRAF", "MET", "BRCA1", "BRCA2", "ALK"}):
-        for v in variants_rule + ["activating mutation", "sensitizing mutation", "common mutation", "pathogenic germline mutation"]:
-            alts = [a.strip().lower() for a in __import__("re").split(r"\bor\b|,|/|;", v) if a.strip()]
-            for pv in prof_variants:
-                variant_cases.append({"marker": term.normalize_marker(marker), "alts": alts, "profile_variant": pv.lower(),
-                                      "result": tv(engine.variant_satisfies(term.normalize_marker(marker), alts, pv.lower()))})
+    variant_classes = ["activating mutation", "sensitizing mutation", "common mutation", "pathogenic germline mutation"]
+
+    def variant_case(marker: str, v: str, pv: str) -> dict:
+        alts = [a.strip().lower() for a in __import__("re").split(r"\bor\b|,|/|;", v) if a.strip()]
+        return {"marker": term.normalize_marker(marker), "alts": alts, "profile_variant": pv.lower(),
+                "result": tv(engine.variant_satisfies(term.normalize_marker(marker), alts, pv.lower()))}
+
+    variant_cases = [variant_case(marker, v, pv)
+                     for marker in sorted(set(markers_rule) | {"EGFR", "KRAS", "BRAF", "MET", "BRCA1", "BRCA2", "ALK"})
+                     for v in variants_rule + variant_classes for pv in prof_variants]
+    # Zusatzschreibweisen nur für Marker, bei denen sie vorkommen (sonst wächst die Datei unnötig)
+    probe_profile = sorted(set(VARIANT_PROBES_PROFILE) - set(prof_variants))
+    for marker in ("EGFR", "ERBB2", "BRAF", "MET", "BRCA1"):
+        variant_cases += [variant_case(marker, v, pv) for v in VARIANT_PROBES_RULE for pv in prof_variants + probe_profile]
+        variant_cases += [variant_case(marker, v, pv) for v in variants_rule + variant_classes for pv in probe_profile]
     atcs = sorted({a for t in trials for c in t["rules"]["criteria"] for cond in c["conditions"] for a in cond.get("atc_codes", [])} |
                   {a for p in profiles for t in p.get("therapies", []) for a in t.get("atc_codes", [])} |
                   {"L01EB04", "L01EH03", "L01FD04", "L01FD03", "L01FF02", "L01FX04", "L01EF02", "L02BG04", "L02BA03", "L01XK01",

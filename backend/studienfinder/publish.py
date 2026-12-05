@@ -119,7 +119,7 @@ def shard_of(nct_id: str, shards: int) -> int:
 
 
 def _gz_json(obj: object) -> bytes:
-    raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()
+    raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":"), sort_keys=True, allow_nan=False).encode()
     return gzip.compress(raw, compresslevel=9, mtime=0)  # mtime=0: deterministisch, gleicher Inhalt = gleicher Hash
 
 
@@ -286,7 +286,7 @@ def build_release(out_dir: Path, key: Ed25519PrivateKey, *, shards: int = DEFAUL
                      "terms_url": "https://clinicaltrials.gov/about-site/terms-conditions"}],
         "key_id": key_id(key),
     }
-    mbytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()
+    mbytes = (json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
     (out_dir / "manifest.json").write_bytes(mbytes)
     (out_dir / "manifest.sig").write_text(base64.b64encode(key.sign(mbytes)).decode() + "\n")
     assert verify(mbytes, (out_dir / "manifest.sig").read_text().strip(), public_key_raw(key))

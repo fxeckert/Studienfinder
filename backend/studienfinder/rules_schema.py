@@ -446,6 +446,8 @@ def validate_rule_set(rule_set: dict) -> list[str]:
         for cond in conds:
             if cond.get("comparator") == "between" and cond.get("value_high") is None:
                 issues.append(f"{cid}: between ohne value_high")
+            if cond.get("lines_comparator") == "between":  # Regelformat hat keine Obergrenze für die Linienzahl
+                issues.append(f"{cid}: lines_comparator between ohne Obergrenze (Engine: unbekannt)")
             if cond.get("kind") == "observation" and cond.get("loinc") and not loinc_check_digit_ok(cond["loinc"]):
                 issues.append(f"{cid}: LOINC {cond['loinc']} mit falscher Prüfziffer")
             for code in cond.get("codes", []):
