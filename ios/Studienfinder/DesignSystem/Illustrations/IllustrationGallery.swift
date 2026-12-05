@@ -8,7 +8,6 @@
 
 #if DEBUG
 import SwiftUI
-import UIKit
 import Catalog
 
 struct IllustrationGallery: View {
@@ -55,7 +54,20 @@ struct IllustrationGallery: View {
                     entry("D6 OrganPictogram") {
                         grid(TrialTopic.allCases.map { ($0.rawValue, AnyView(OrganPictogram($0))) }, size: 52)
                     }
-                    entry("D7 TrialHeaderScene (lunge)") { TrialHeaderScene(topic: .lunge).frame(maxWidth: 358) }
+                    entry("D7 TrialHeaderScene (je Bereich)") {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                            TrialHeaderScene(topic: .lunge).frame(maxWidth: 358)
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Theme.Spacing.s)],
+                                      alignment: .leading, spacing: Theme.Spacing.s) {
+                                ForEach(TrialTopic.allCases.filter { $0 != .lunge }, id: \.self) { topic in
+                                    VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+                                        TrialHeaderScene(topic: topic)
+                                        label(topic.rawValue)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     entry("D8 SectionStatusSymbol (normal / small)") {
                         HStack(spacing: Theme.Spacing.m) {
                             ForEach(ResultSection.allCases, id: \.self) { section in
@@ -79,12 +91,19 @@ struct IllustrationGallery: View {
                         }
                     }
                     entry("D11 CenterBadge") { CenterBadge() }
-                    entry("D12 CTAScene") { CTAScene().frame(width: 64, height: 52) }
+                    entry("D12 CTAScene") {
+                        HStack(alignment: .bottom, spacing: Theme.Spacing.m) {
+                            CTAScene().frame(width: 64, height: 52)
+                            CTAScene().frame(width: 128, height: 104)
+                        }
+                    }
                     entry("D13 AppLogo") { AppLogo().frame(width: 30, height: 30) }
-                    entry("D14 Tab-Symbol tab-path / tab-path-fill") {
+                    entry("D14 Tab-Symbol tab-path (inaktiv) / tab-path-fill (aktiv)") {
                         HStack(spacing: Theme.Spacing.m) {
-                            assetImage("tab-path")
-                            assetImage("tab-path-fill")
+                            tabImage("tab-path", color: Palette.inkSecondary)
+                            tabImage("tab-path-fill", color: Palette.accent)
+                            tabImage("tab-path", color: Palette.inkSecondary, size: 48)
+                            tabImage("tab-path-fill", color: Palette.accent, size: 48)
                         }
                     }
                     entry("D15 EmptyScene (discover / saved / path)") {
@@ -94,7 +113,8 @@ struct IllustrationGallery: View {
                             EmptyScene(.path).frame(width: 110)
                         }
                     }
-                    entry("D16 StationDoneScene") { StationDoneScene().frame(maxWidth: 200) }
+                    entry("D15 EmptyScene groß (path)") { EmptyScene(.path).frame(maxWidth: 320) }
+                    entry("D16 StationDoneScene") { StationDoneScene().frame(maxWidth: 300) }
                 }
                 .padding(Theme.Spacing.l)
             }
@@ -145,15 +165,13 @@ struct IllustrationGallery: View {
         }
     }
 
-    @ViewBuilder private func assetImage(_ name: String) -> some View {
-        if UIImage(named: name) != nil {
-            Image(name)
-                .renderingMode(.template)
-                .foregroundStyle(Palette.accent)
-                .frame(width: 24, height: 24)
-        } else {
-            label("\(name) fehlt noch")
-        }
+    /// Tab-Symbol als Vorlage eingefärbt wie in der Tab-Leiste (inaktiv inkSecondary, aktiv accent, 4.3).
+    private func tabImage(_ name: String, color: Color, size: CGFloat = 24) -> some View {
+        Image(name)
+            .resizable()
+            .renderingMode(.template)
+            .foregroundStyle(color)
+            .frame(width: size, height: size)
     }
 }
 #endif
