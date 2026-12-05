@@ -16,6 +16,12 @@ struct ProfileSectionEditor: View {
     let section: ProfileSection
 
     var body: some View {
+        editor
+            // FIKTIV-Leiste auf jedem Detail-Editor (4.5); Aufrufer setzen sie nicht noch einmal.
+            .exampleProfileMarker(model.showsFictionalMarker)
+    }
+
+    @ViewBuilder private var editor: some View {
         switch section {
         case .home:
             ProfileHomeEditor(model: model)
@@ -94,6 +100,8 @@ struct ProfileFormScreen<Draft: ProfileDraft, Content: View>: View {
     /// Stand beim Öffnen; Vergleich für „ungesicherte Änderungen“
     @State private var baseline: Draft?
     @State private var isConfirmingDiscard = false
+    /// Ungültige Zahlen im Formular sperren „Speichern“ (5.7 Nr. 3)
+    @State private var validity = ProfileInputValidity()
     @Environment(\.dismiss) private var dismiss
 
     init(
@@ -116,7 +124,7 @@ struct ProfileFormScreen<Draft: ProfileDraft, Content: View>: View {
     private var hasChanges: Bool { draft != baseline }
     /// Speichern nach eigenen Bearbeitungen oder wenn der Entwurf schon beim Öffnen vom gespeicherten Stand abweicht
     private var isSaveEnabled: Bool {
-        (hasChanges || draft?.hasUnsavedAdjustments == true) && (draft.map(canSave) ?? false)
+        (hasChanges || draft?.hasUnsavedAdjustments == true) && (draft.map(canSave) ?? false) && validity.isValid
     }
 
     var body: some View {
@@ -132,6 +140,7 @@ struct ProfileFormScreen<Draft: ProfileDraft, Content: View>: View {
             }
         }
         .environment(\.profileReadOnly, isReadOnly)
+        .environment(validity)
         .navigationTitle(section.title)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(hasChanges)
@@ -165,7 +174,7 @@ struct ProfileFormScreen<Draft: ProfileDraft, Content: View>: View {
 
     /// Schreibt den Entwurf in das aktuelle Profil (nur diesen Abschnitt) und kehrt zurück.
     private func save() {
-        guard let draft, canSave(draft) else { return }
+        guard let draft, canSave(draft), validity.isValid else { return }
         baseline = draft
         Task {
             await model.update { profile in
