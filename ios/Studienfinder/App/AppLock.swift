@@ -179,38 +179,54 @@ struct DeviceSecurity: Equatable, Sendable {
 
 // MARK: - Lock screen
 
-/// Neutral lock screen, shown in the shield window above everything (see PrivacyShield.swift).
+/// Sperrbildschirm im Fenster des Privacy-Shields über allem (PrivacyShield.swift), in der Optik der Richtung „Weg“
+/// (Bauplan 4.6): App-Logo mit Schloss, Titel, ein Satz und der Primärknopf „Entsperren“ (ID `lock.unlock`).
+/// Setzt `.fontDesign(.rounded)` selbst (Bauplan 2.2), weil er auch ohne die Wurzel der App erscheint.
 struct LockScreenView: View {
     let appLock: AppLock
-    @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 56
+
+    @ScaledMetric(relativeTo: .largeTitle) private var logoSize: CGFloat = 72
 
     var body: some View {
         ScrollView {
             VStack(spacing: Theme.Spacing.xl) {
-                Image(systemName: "lock.fill")
-                    .font(.system(size: iconSize))
-                    .foregroundStyle(.tint)
-                    .accessibilityHidden(true)
+                LockLogo(size: min(logoSize, 120))
+
                 VStack(spacing: Theme.Spacing.s) {
                     Text(Wording.Lock.title)
-                        .font(.title2.weight(.semibold))
-                        .multilineTextAlignment(.center)
+                        .font(Typo.question)
+                        .foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader)
                     Text(Wording.Lock.message)
-                        .font(.body)
-                        .foregroundStyle(Theme.Colors.secondaryText)
-                        .multilineTextAlignment(.center)
+                        .font(Typo.body)
+                        .lineSpacing(Typo.bodyLineSpacing)
+                        .foregroundStyle(Palette.inkSecondary)
                 }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
                 if let message = appLock.errorMessage {
-                    Text(message)
-                        .font(.callout)
-                        .foregroundStyle(Theme.Colors.warning)
-                        .multilineTextAlignment(.center)
+                    Label {
+                        Text(message)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(Palette.warning)
+                            .accessibilityHidden(true)
+                    }
+                    .font(Typo.secondary)
+                    .foregroundStyle(Palette.ink)
+                    .padding(Theme.Spacing.m)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .sfCard(radius: Theme.Radius.bar, padding: 0)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("lock.error")
                 }
+
                 Button(Wording.Lock.unlock) {
                     Task { await appLock.unlock() }
                 }
-                .buttonStyle(.primaryAction)
+                .buttonStyle(.primary)
                 .disabled(appLock.isAuthenticating)
                 .accessibilityIdentifier("lock.unlock")
             }
@@ -220,5 +236,28 @@ struct LockScreenView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .defaultScrollAnchor(.center)
+        .background(Palette.page)
+        .fontDesign(.rounded)
+        .tint(Palette.accent)
+    }
+}
+
+/// App-Logo mit kleinem Schloss unten rechts. Dekorativ; der Titel sagt, dass die App gesperrt ist.
+private struct LockLogo: View {
+    let size: CGFloat
+
+    var body: some View {
+        AppLogo()
+            .frame(width: size, height: size)
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: size * 0.2, weight: .bold))
+                    .foregroundStyle(Palette.accent)
+                    .frame(width: size * 0.42, height: size * 0.42)
+                    .background(Circle().fill(Palette.card))
+                    .overlay(Circle().strokeBorder(Palette.border, lineWidth: Theme.Stroke.hairline))
+                    .offset(x: size * 0.08, y: size * 0.08)
+            }
+            .accessibilityHidden(true)
     }
 }

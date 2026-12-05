@@ -4,6 +4,7 @@
 //  Shows the recovery code of a fresh encrypted export in large type and offers the file via share sheet
 //  (ShareLink) or directly to the Files app (fileExporter). The code is never copied to the pasteboard and
 //  never stored; the temporary file is removed when the sheet closes (AppModel.discardExport()).
+//  Optik der Richtung „Weg“ (Bauplan 4.4). IDs: `export.recoveryCode`, `export.done`.
 
 import SwiftUI
 import UniformTypeIdentifiers
@@ -41,26 +42,31 @@ struct ExportProfileSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isFileExporterPresented = false
     @State private var resultMessage: String?
-    @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 40
+    @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 56
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
-                    Image(systemName: "key.horizontal")
-                        .font(.system(size: iconSize))
-                        .foregroundStyle(.tint)
+                    Image(systemName: "key.horizontal.fill")
+                        .font(.system(size: min(iconSize, 96) * 0.45, weight: .semibold))
+                        .foregroundStyle(Palette.accent)
+                        .frame(width: min(iconSize, 96), height: min(iconSize, 96))
+                        .background(Circle().fill(Palette.pictoTile))
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: Theme.Spacing.m) {
                         Text(Wording.Settings.recoveryCodeTitle)
-                            .font(.title2.weight(.semibold))
+                            .font(Typo.question)
+                            .foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
                         Text(export.recoveryCode)
                             .font(.system(.title, design: .monospaced).weight(.semibold))
+                            .foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .cardStyle()
+                            .sfCard(radius: Theme.Radius.button, padding: Theme.Spacing.l)
                             .accessibilityLabel(Self.spelledOut(export.recoveryCode))
                             .accessibilityIdentifier("export.recoveryCode")
                         Label {
@@ -68,46 +74,53 @@ struct ExportProfileSheet: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         } icon: {
                             Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(Theme.Colors.warning)
+                                .foregroundStyle(Palette.warning)
                                 .accessibilityHidden(true)
                         }
-                        .font(.body)
+                        .font(Typo.secondary)
+                        .foregroundStyle(Palette.ink)
+                        .padding(Theme.Spacing.m)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: Theme.Radius.bar).fill(Palette.sand))
+                        .accessibilityElement(children: .combine)
                     }
 
                     VStack(spacing: Theme.Spacing.m) {
                         ShareLink(item: export.fileURL) {
                             Label(Wording.Settings.shareFile, systemImage: "square.and.arrow.up")
                         }
-                        .buttonStyle(.primaryAction)
+                        .buttonStyle(.primary)
 
                         Button {
                             isFileExporterPresented = true
                         } label: {
                             Label(Wording.Settings.saveToFiles, systemImage: "folder")
                         }
-                        .buttonStyle(.secondaryAction)
+                        .buttonStyle(.secondaryFullWidth)
                     }
 
                     if let resultMessage {
                         Text(resultMessage)
-                            .font(.callout)
-                            .foregroundStyle(Theme.Colors.secondaryText)
+                            .font(Typo.secondary)
+                            .foregroundStyle(Palette.inkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Text(Wording.Settings.backupFooter)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.Colors.secondaryText)
+                        .font(Typo.footnote)
+                        .foregroundStyle(Palette.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(Theme.Spacing.xl)
+                .padding(Theme.Spacing.l)
                 .readableContentWidth()
             }
-            .background(Theme.Colors.groupedBackground)
+            .background(Palette.page)
             .navigationTitle(Wording.Settings.export)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(Wording.Settings.done) { dismiss() }
+                        .accessibilityIdentifier("export.done")
                 }
             }
             .fileExporter(

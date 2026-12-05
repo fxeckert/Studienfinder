@@ -1,8 +1,13 @@
 //  MethodologyView.swift
 //  Studienfinder
 //
-//  How the pre-selection is made, what the statuses mean and the quality numbers of the first evaluation
-//  (Stufe 1, docs/stufe-1-bericht.md).
+//  „Methodik und Qualität“: wofür die App da ist, wie die Vorauswahl entsteht, was die drei Abschnitte bedeuten,
+//  wie sie sortiert sind, was die Kriterien-Zustände heißen und die Qualitätszahlen der ersten Prüfung (Stufe 1,
+//  docs/stufe-1-bericht.md). Optik der Richtung „Weg“: Karten auf der Seitenfläche, `Typo`.
+//  Der Abschnitt „Reihenfolge“ folgt Entscheidung E1: Standard nach Entfernung (Bauplan 6.2, Modus `.distance`).
+//
+//  Signatur `MethodologyView(model:)` eingefroren (Bauplan 13.4): Das Pflicht-Sheet (P0) pusht diese Seite.
+//  ID `methodology.view`.
 
 import SwiftUI
 import StudienfinderCore
@@ -11,64 +16,57 @@ struct MethodologyView: View {
     let model: AppModel
 
     var body: some View {
-        List {
-            Section("So entsteht die Vorauswahl") {
-                StepRow(number: 1, text: "Wir übernehmen rekrutierende Studien mit mindestens einem Studienzentrum in Deutschland aus dem öffentlichen Register ClinicalTrials.gov.")
-                StepRow(number: 2, text: "Ein KI-Sprachmodell übersetzt die Ein- und Ausschlusskriterien in prüfbare Regeln und schreibt deutsche Kurzfassungen. Der englische Originaltext bleibt erhalten und ist maßgeblich.")
-                StepRow(number: 3, text: "Auf Ihrem iPhone vergleicht ein fest eingebautes Regelwerk diese Regeln mit Ihren Angaben – ohne KI und ohne dass Ihre Angaben das Gerät verlassen.")
-                StepRow(number: 4, text: "Fehlt eine Angabe oder lässt sich ein Kriterium nicht automatisch prüfen, bleibt es „offen“. Offene Punkte klärt das Studienzentrum.")
-            }
-
-            Section {
-                ForEach(ResultSection.allCases, id: \.self) { section in
-                    VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                        StatusBadge(section: section)
-                        Text(section.explanation)
-                            .font(.subheadline)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.vertical, Theme.Spacing.xs)
-                    .accessibilityElement(children: .combine)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
+                InfoCard(title: InfoWording.purposeTitle) {
+                    InfoParagraph(Wording.purpose)
                 }
-            } header: {
-                Text("Die drei Abschnitte der Ergebnisse")
-            } footer: {
-                Text("Die Reihenfolge innerhalb eines Abschnitts richtet sich danach, ob die Grunderkrankung nach Ihren Angaben zutrifft, wie viele Kriterien erfüllt sind und wie weit das nächste Zentrum entfernt ist. Sie ist keine Bewertung der Studien.")
-                    .foregroundStyle(Theme.Colors.secondaryText)
-            }
 
-            Section("Kriterien") {
-                CriterionExplanationRow(met: .true, text: "Nach Ihren Angaben erfüllt. Die Begründung steht beim Kriterium.")
-                CriterionExplanationRow(met: .false, text: "Nach Ihren Angaben nicht erfüllt. Die Begründung steht beim Kriterium; prüfen Sie den Originaltext.")
-                CriterionExplanationRow(met: .unknown, text: "Eine Angabe fehlt, das Kriterium ist nicht automatisch prüfbar oder die Regel ist noch nicht ärztlich geprüft.")
-            }
+                InfoCard(title: InfoWording.stepsTitle) {
+                    StepRow(number: 1, text: InfoWording.step1)
+                    StepRow(number: 2, text: InfoWording.step2)
+                    StepRow(number: 3, text: InfoWording.step3)
+                    StepRow(number: 4, text: InfoWording.step4)
+                }
 
-            Section {
-                QualityGrid()
-                    .padding(.vertical, Theme.Spacing.xs)
-                Text("Alle \(Wording.Quality.criteria) Kriterien aus \(Wording.Quality.trials) Studien wurden nach einer festen Bewertungsanleitung geprüft. \(Wording.Quality.correct) waren korrekt aufbereitet. \(Wording.Quality.severeErrors) hatten einen schweren Fehler, also ein falsches sicheres Ergebnis „erfüllt“ oder „nicht erfüllt“; jeder dieser Befunde wurde von zwei unabhängigen Gegenprüfungen bestätigt.")
-                    .font(.subheadline)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("Eine zweite, unabhängige Bewertung von 8 Studien stimmte in \(Wording.Quality.agreement) der Urteile überein (Cohens κ = \(Wording.Quality.kappa)). Die Prüfungen erfolgten durch KI-Prüfer; eine ärztliche Prüfung einer neuen Stichprobe ist vor dem Start vorgesehen.")
-                    .font(.subheadline)
-                    .fixedSize(horizontal: false, vertical: true)
-            } header: {
-                Text("Qualität der Aufbereitung (erste Prüfung)")
-            }
+                InfoCard(title: InfoWording.sectionsTitle) {
+                    ForEach(ResultSection.allCases, id: \.self) { section in
+                        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                            StatusBadge(section: section)
+                            InfoParagraph(section.explanation)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
 
-            Section {
-                Text("Solange die Regeln nicht ärztlich geprüft sind, zählt ein „nicht erfüllt“ bei Kriterien zur Grunderkrankung und zu Vortherapien nur als „offen“. Passt die Grunderkrankung nach Ihren Angaben nicht, erscheint die Studie unter „\(Wording.Status.unlikely)“ – sichtbar und mit Grund, damit Sie einen möglichen Aufbereitungsfehler selbst erkennen können.")
-                    .font(.subheadline)
-                    .fixedSize(horizontal: false, vertical: true)
-            } header: {
-                Text("Vorsichtsregel")
-            }
+                InfoCard(title: InfoWording.orderTitle) {
+                    InfoParagraph(InfoWording.orderDistance)
+                }
+                .accessibilityIdentifier("methodology.order")
 
-            Section {
+                InfoCard(title: InfoWording.criteriaTitle) {
+                    CriterionExplanationRow(met: .true, text: InfoWording.criterionMet)
+                    CriterionExplanationRow(met: .false, text: InfoWording.criterionNotMet)
+                    CriterionExplanationRow(met: .unknown, text: InfoWording.criterionOpen)
+                }
+
+                InfoCard(title: InfoWording.qualityTitle) {
+                    QualityGrid()
+                    InfoParagraph(InfoWording.qualityText)
+                    InfoParagraph(InfoWording.qualityAgreement)
+                }
+
+                InfoCard(title: InfoWording.cautionTitle) {
+                    InfoParagraph(InfoWording.cautionText)
+                }
+
                 DisclaimerFooter(dataAsOf: model.dataAsOf)
-                    .padding(.vertical, Theme.Spacing.xs)
             }
+            .padding(Theme.Spacing.l)
+            .readableContentWidth()
         }
+        .background(Palette.page)
+        .accessibilityIdentifier("methodology.view")
         .navigationTitle(Wording.Info.methodology)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -78,17 +76,25 @@ private struct StepRow: View {
     let number: Int
     let text: String
 
+    @ScaledMetric(relativeTo: .subheadline) private var badgeSize: CGFloat = 28
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.m) {
-            Text("\(number).")
-                .font(.headline.monospacedDigit())
-                .foregroundStyle(.tint)
-            Text(text)
-                .font(.subheadline)
-                .fixedSize(horizontal: false, vertical: true)
+        // Ab AX-Größen steht die Nummer über dem Text, sonst bliebe für den Text zu wenig Breite (11.2).
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Spacing.s))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Theme.Spacing.m))
+        layout {
+            Text("\(number)")
+                .font(Typo.badge.monospacedDigit())
+                .foregroundStyle(Palette.onAccent)
+                .frame(minWidth: badgeSize, minHeight: badgeSize)
+                .background(Circle().fill(Palette.accent))
+                .accessibilityHidden(true)
+            InfoParagraph(text)
         }
-        .padding(.vertical, Theme.Spacing.xxs)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(InfoWording.stepAccessibility(number, text))
     }
 }
 
@@ -99,41 +105,42 @@ private struct CriterionExplanationRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.s) {
             CriterionBadge(met: met)
-            Text(text)
-                .font(.subheadline)
-                .fixedSize(horizontal: false, vertical: true)
+            InfoParagraph(text)
         }
-        .padding(.vertical, Theme.Spacing.xs)
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Key numbers as tiles; wraps into a single column at large text sizes.
+/// Kennzahlen als Kacheln (Fläche tile); ab AX-Größen eine Spalte.
 private struct QualityGrid: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private let tiles: [(value: String, label: String)] = [
-        (Wording.Quality.trials, "Studien"),
-        (Wording.Quality.criteria, "Kriterien"),
-        (Wording.Quality.correct, "korrekt"),
-        (Wording.Quality.severeErrors, "schwere Fehler"),
+        (Wording.Quality.trials, InfoWording.qualityTrials),
+        (Wording.Quality.criteria, InfoWording.qualityCriteria),
+        (Wording.Quality.correct, InfoWording.qualityCorrect),
+        (Wording.Quality.severeErrors, InfoWording.qualitySevere),
     ]
 
     var body: some View {
         let columns = Array(
-            repeating: GridItem(.flexible(), spacing: Theme.Spacing.m, alignment: .topLeading),
+            repeating: GridItem(.flexible(), spacing: Theme.Spacing.s, alignment: .topLeading),
             count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
         )
-        LazyVGrid(columns: columns, alignment: .leading, spacing: Theme.Spacing.m) {
+        LazyVGrid(columns: columns, alignment: .leading, spacing: Theme.Spacing.s) {
             ForEach(tiles, id: \.label) { tile in
                 VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     Text(tile.value)
-                        .font(.title2.weight(.semibold).monospacedDigit())
+                        .font(Typo.tileNumber.monospacedDigit())
+                        .foregroundStyle(Palette.ink)
                     Text(tile.label)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.Colors.secondaryText)
+                        .font(Typo.meta)
+                        .foregroundStyle(Palette.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Theme.Spacing.s10)
+                .frame(maxWidth: .infinity, minHeight: Theme.MinHeight.tile, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: Theme.Radius.bar).fill(Palette.tile))
                 .accessibilityElement(children: .combine)
             }
         }

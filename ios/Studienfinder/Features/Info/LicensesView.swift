@@ -3,6 +3,7 @@
 //
 //  "Quellen und Lizenzen": the NOTICE text shipped with the signed catalog, plus the app's own statement.
 //  NOTICE.txt is hard-wrapped plain text; it is reflowed lightly so it stays readable at large text sizes.
+//  Optik der Richtung „Weg“ (Karte auf der Seitenfläche, `Typo`). ID `licenses.view`.
 
 import SwiftUI
 
@@ -19,25 +20,24 @@ struct LicensesView: View {
                             row(line)
                         }
                     }
-                    .cardStyle()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .sfCard(radius: Theme.Radius.button, padding: Theme.Spacing.l)
                 } else {
-                    Text("Die Quellenangaben des Studienkatalogs sind gerade nicht verfügbar.")
-                        .foregroundStyle(Theme.Colors.secondaryText)
+                    Text(InfoWording.noticeUnavailable)
+                        .font(Typo.secondary)
+                        .foregroundStyle(Palette.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
-                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                    Text("Software")
-                        .font(.headline)
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Die App verwendet nur Frameworks von Apple und keine Bibliotheken oder SDKs von Drittanbietern.")
-                        .font(.subheadline)
-                        .fixedSize(horizontal: false, vertical: true)
+                InfoCard(title: InfoWording.softwareTitle) {
+                    InfoParagraph(InfoWording.softwareText)
                 }
             }
             .padding(Theme.Spacing.l)
             .readableContentWidth()
         }
-        .background(Theme.Colors.groupedBackground)
+        .background(Palette.page)
+        .accessibilityIdentifier("licenses.view")
         .navigationTitle(Wording.Info.licenses)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -51,11 +51,15 @@ struct LicensesView: View {
                 .accessibilityHidden(true)
         case .title:
             Text(line.text)
-                .font(.headline)
+                .font(Typo.button)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
         case .section:
             Text(line.text)
-                .font(.subheadline.weight(.semibold))
+                .font(Typo.cardTitle)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Theme.Spacing.xs)
                 .accessibilityAddTraits(.isHeader)
         case .bullet:
@@ -65,11 +69,13 @@ struct LicensesView: View {
                 Text(line.text)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .font(.callout)
+            .font(Typo.secondary)
+            .foregroundStyle(Palette.ink)
             .padding(.leading, CGFloat(line.indent) * indentUnit)
         case .text:
             Text(line.text)
-                .font(.callout)
+                .font(Typo.secondary)
+                .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, CGFloat(line.indent) * indentUnit)
         }
