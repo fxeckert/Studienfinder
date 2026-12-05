@@ -1,0 +1,174 @@
+{
+ "biomarkers": [
+  {
+   "marker": "BRCA1",
+   "result": "wildtype"
+  }
+ ],
+ "birth_date": "1945-09-18",
+ "completeness": {
+  "conditions": true,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C50.4",
+     "display": "Bösartige Neubildung: Oberer äußerer Quadrant der Brustdrüse",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": false,
+    "progressive": true,
+    "recurrent_or_relapsed": true
+   },
+   "histology": "ductal_carcinoma",
+   "label": "Invasives Mammakarzinom (NST) links",
+   "onset_date": "2019-01-15",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVB"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "abatement_date": "2023-06-01",
+   "clinical_status": "resolved",
+   "codes": [
+    {
+     "code": "J84.1",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Interstitielle Lungenerkrankung",
+   "onset_date": "2023-01-01",
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "I10.90",
+     "display": "Essentielle Hypertonie, nicht näher bezeichnet",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Arterielle Hypertonie",
+   "onset_date": "2018",
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "E78.0",
+     "display": "Reine Hypercholesterinämie",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hypercholesterinämie",
+   "onset_date": "2020",
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "ORPHA:803",
+     "display": "",
+     "system": "ORPHA"
+    }
+   ],
+   "label": "ALS",
+   "onset_date": "2025-11-01",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "id": "R16-zufall",
+ "observations": [],
+ "reproductive": {
+  "postmenopausal": true
+ },
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "KARNOFSKY",
+   "value": 70
+  }
+ ],
+ "sex": "female",
+ "therapies": [
+  {
+   "atc_codes": [
+    "N07XX14"
+   ],
+   "label": "Edaravon",
+   "start_date": "2026-02-01",
+   "substances": [
+    "edaravone"
+   ],
+   "therapy_classes": [
+    "specific_substance"
+   ]
+  },
+  {
+   "end_date": "2026-11-25",
+   "label": "Bestrahlung Thorax",
+   "start_date": "2026-11-10",
+   "therapy_classes": [
+    "radiotherapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BA01"
+   ],
+   "end_date": "2024-10-31",
+   "label": "Tamoxifen (adjuvant)",
+   "setting": "adjuvant",
+   "start_date": "2019-10-20",
+   "substances": [
+    "tamoxifen"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BG04",
+    "L01EF02"
+   ],
+   "end_date": "2026-09-30",
+   "label": "Letrozol + Ribociclib (1. Linie metastasiert)",
+   "line": 1,
+   "outcome": "progressed",
+   "setting": "metastatic",
+   "start_date": "2025-02-01",
+   "substances": [
+    "letrozole",
+    "ribociclib"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy",
+    "targeted_therapy"
+   ]
+  }
+ ]
+}

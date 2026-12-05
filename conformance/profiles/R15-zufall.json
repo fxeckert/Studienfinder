@@ -1,0 +1,175 @@
+{
+ "biomarkers": [
+  {
+   "marker": "C9orf72",
+   "result": "negative"
+  },
+  {
+   "marker": "FUS",
+   "result": "wildtype"
+  },
+  {
+   "marker": "SOD1",
+   "result": "wildtype"
+  },
+  {
+   "marker": "MET",
+   "result": "amplified"
+  },
+  {
+   "marker": "PD-L1",
+   "result": "positive",
+   "unit": "%",
+   "value": 60
+  }
+ ],
+ "birth_date": "2003-02-04",
+ "completeness": {
+  "conditions": true,
+  "therapies": false
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C50.4",
+     "display": "Bösartige Neubildung: Oberer äußerer Quadrant der Brustdrüse",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": false,
+    "progressive": true,
+    "recurrent_or_relapsed": true
+   },
+   "histology": "other",
+   "label": "Invasives Mammakarzinom (NST) links",
+   "onset_date": "2019-01-15",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IV"
+    },
+    {
+     "system": "TNM_M",
+     "value": "M1"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "ORPHA:803",
+     "display": "",
+     "system": "ORPHA"
+    }
+   ],
+   "label": "ALS",
+   "onset_date": "2025-11-01",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "München",
+  "lat": 48.1374,
+  "lon": 11.5755
+ },
+ "id": "R15-zufall",
+ "observations": [
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-24",
+   "loinc": "2160-0",
+   "ref_high": 1.1,
+   "unit": "mg/dL",
+   "value": 0.8
+  },
+  {
+   "analyte": "platelets",
+   "date": "2026-11-12",
+   "unit": "/nL",
+   "value": 210
+  },
+  {
+   "analyte": "platelets",
+   "date": "2026-11-28",
+   "unit": "/nL",
+   "value": 231
+  },
+  {
+   "analyte": "egfr",
+   "date": "2026-11-30",
+   "unit": "mL/min/{1.73_m2}",
+   "value": 75
+  },
+  {
+   "analyte": "ast",
+   "date": "2026-11-28",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 48
+  },
+  {
+   "analyte": "bilirubin_total",
+   "date": "2026-11-30",
+   "ref_high": 1.2,
+   "unit": "mg/dL",
+   "value": 2.1
+  }
+ ],
+ "reproductive": {
+  "breastfeeding": false,
+  "pregnant": false
+ },
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "ECOG",
+   "value": 1
+  }
+ ],
+ "sex": "female",
+ "therapies": [
+  {
+   "atc_codes": [
+    "L01DB03",
+    "L01AA01",
+    "L01CD01"
+   ],
+   "end_date": "2019-08-20",
+   "label": "Adjuvante Chemotherapie (EC → Paclitaxel)",
+   "outcome": "responded",
+   "setting": "adjuvant",
+   "start_date": "2019-03-05",
+   "substances": [
+    "epirubicin",
+    "cyclophosphamide",
+    "paclitaxel"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  },
+  {
+   "end_date": "2026-11-25",
+   "label": "Bestrahlung Thorax",
+   "start_date": "2026-11-10",
+   "therapy_classes": [
+    "radiotherapy"
+   ]
+  }
+ ]
+}

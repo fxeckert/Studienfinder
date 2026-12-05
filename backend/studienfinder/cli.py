@@ -9,6 +9,7 @@
     uv run studienfinder match             # Matching-Demo mit fiktiven Testpatienten
     uv run studienfinder migrate           # Regelpakete und Testprofile auf das aktuelle Format heben
     uv run studienfinder publish           # signiertes Release (Manifest, Pakete, NOTICE) erzeugen
+    uv run studienfinder conformance       # erwartete Ergebnisse für die Swift-Engine erzeugen
 """
 
 from __future__ import annotations
@@ -138,6 +139,13 @@ def cmd_publish(args: argparse.Namespace) -> None:
         print("  nicht veröffentlicht:", p)
 
 
+def cmd_conformance(args: argparse.Namespace) -> None:
+    from .conformance import OUT_DIR, generate
+
+    stats = generate(n_random=args.random)
+    print(f"Konformitätsfälle → {OUT_DIR}: {json.dumps(stats, ensure_ascii=False)}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="studienfinder", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -172,6 +180,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--key", default=None, help="PEM-Datei des privaten Ed25519-Schlüssels (Standard: Entwicklungsschlüssel)")
     p.add_argument("--shards", type=int, default=16)
     p.set_defaults(func=cmd_publish)
+
+    p = sub.add_parser("conformance", help="Konformitätsfälle für die Swift-Engine erzeugen")
+    p.add_argument("--random", type=int, default=40, help="Anzahl zufälliger Profile")
+    p.set_defaults(func=cmd_conformance)
 
     p = sub.add_parser("migrate", help="Regelpakete/Testprofile auf das aktuelle Format heben")
     p.set_defaults(func=cmd_migrate)

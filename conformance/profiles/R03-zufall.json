@@ -1,0 +1,87 @@
+{
+ "biomarkers": [],
+ "birth_date": "1969-06-06",
+ "completeness": {
+  "conditions": false,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C34.1",
+     "display": "Bösartige Neubildung: Oberlappen (-Bronchus)",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "locally_advanced": false,
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": true,
+    "recurrent_or_relapsed": false
+   },
+   "histology": "adenocarcinoma",
+   "label": "Adenokarzinom der Lunge, Oberlappen",
+   "onset_date": "2026-10-20",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVA"
+    }
+   ],
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Köln",
+  "lat": 50.9375,
+  "lon": 6.9603
+ },
+ "id": "R03-zufall",
+ "observations": [],
+ "reproductive": {
+  "breastfeeding": false,
+  "pregnant": false
+ },
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "ECOG",
+   "value": 0
+  }
+ ],
+ "sex": "male",
+ "therapies": [
+  {
+   "atc_codes": [
+    "H02AB06"
+   ],
+   "label": "Prednisolon",
+   "start_date": "2026-11-15",
+   "substances": [
+    "prednisolone"
+   ],
+   "therapy_classes": [
+    "systemic_corticosteroids"
+   ]
+  },
+  {
+   "atc_codes": [
+    "N07XX14"
+   ],
+   "label": "Edaravon",
+   "start_date": "2026-02-01",
+   "substances": [
+    "edaravone"
+   ],
+   "therapy_classes": [
+    "specific_substance"
+   ]
+  }
+ ]
+}

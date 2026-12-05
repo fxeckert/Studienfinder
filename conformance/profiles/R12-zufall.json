@@ -1,0 +1,89 @@
+{
+ "biomarkers": [
+  {
+   "marker": "PD-L1",
+   "result": "positive",
+   "unit": "%",
+   "value": 10
+  }
+ ],
+ "birth_date": "1969-07-24",
+ "completeness": {
+  "conditions": false,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C34.1",
+     "display": "Bösartige Neubildung: Oberlappen (-Bronchus)",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "locally_advanced": false,
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": true,
+    "recurrent_or_relapsed": false
+   },
+   "histology": "adenocarcinoma",
+   "label": "Adenokarzinom der Lunge, Oberlappen",
+   "onset_date": "2026-10-20",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVA"
+    },
+    {
+     "system": "TNM_M",
+     "value": "M1b"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "C79.3",
+     "display": "Sekundäre bösartige Neubildung des Gehirns",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hirnmetastasen",
+   "verification": "refuted"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Berlin",
+  "lat": 52.52,
+  "lon": 13.405
+ },
+ "id": "R12-zufall",
+ "observations": [],
+ "reproductive": {},
+ "scores": [
+  {
+   "date": "2026-11-20",
+   "scale": "ALSFRS_R",
+   "value": 38
+  }
+ ],
+ "sex": "male",
+ "therapies": [
+  {
+   "end_date": "2019-02-10",
+   "label": "Brusterhaltende Operation",
+   "setting": "curative",
+   "start_date": "2019-02-10",
+   "therapy_classes": [
+    "surgery"
+   ]
+  }
+ ]
+}

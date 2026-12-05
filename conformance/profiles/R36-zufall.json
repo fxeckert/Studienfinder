@@ -1,0 +1,173 @@
+{
+ "biomarkers": [
+  {
+   "marker": "ALK",
+   "result": "negative"
+  },
+  {
+   "marker": "PD-L1",
+   "result": "positive",
+   "unit": "%",
+   "value": 60
+  },
+  {
+   "marker": "KRAS",
+   "result": "mutated",
+   "variant": "G12C"
+  },
+  {
+   "marker": "BRCA1",
+   "result": "wildtype"
+  }
+ ],
+ "birth_date": "1995-08-16",
+ "completeness": {
+  "conditions": true,
+  "therapies": false
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "Motoneuron-Krankheit",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "803",
+     "display": "Amyotrophic lateral sclerosis",
+     "system": "ORPHA"
+    }
+   ],
+   "disease_status": {
+    "progressive": true
+   },
+   "histology": "small_cell_carcinoma",
+   "label": "Amyotrophe Lateralsklerose (sporadisch)",
+   "onset_date": "2026-01-10",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "II"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "C79.3",
+     "display": "Sekundäre bösartige Neubildung des Gehirns",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hirnmetastasen",
+   "verification": "refuted"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "id": "R36-zufall",
+ "observations": [
+  {
+   "analyte": "platelets",
+   "date": "2026-11-12",
+   "unit": "/nL",
+   "value": 210
+  },
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-28",
+   "ref_high": 90,
+   "unit": "umol/L",
+   "value": 62
+  },
+  {
+   "analyte": "platelets",
+   "date": "2026-11-24",
+   "loinc": "777-3",
+   "unit": "10*9/L",
+   "value": 245
+  },
+  {
+   "analyte": "lvef",
+   "date": "2026-10-02",
+   "unit": "%",
+   "value": 62
+  },
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-12",
+   "ref_high": 106,
+   "unit": "umol/L",
+   "value": 71
+  }
+ ],
+ "reproductive": {
+  "breastfeeding": false,
+  "pregnant": false
+ },
+ "scores": [],
+ "sex": "female",
+ "therapies": [
+  {
+   "end_date": "2019-02-10",
+   "label": "Brusterhaltende Operation",
+   "setting": "curative",
+   "start_date": "2019-02-10",
+   "therapy_classes": [
+    "surgery"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01DB03",
+    "L01AA01",
+    "L01CD01"
+   ],
+   "end_date": "2019-08-20",
+   "label": "Adjuvante Chemotherapie (EC → Paclitaxel)",
+   "outcome": "responded",
+   "setting": "adjuvant",
+   "start_date": "2019-03-05",
+   "substances": [
+    "epirubicin",
+    "cyclophosphamide",
+    "paclitaxel"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "N07XX02"
+   ],
+   "end_date": null,
+   "label": "Riluzol",
+   "start_date": "2026-06-01",
+   "substances": [
+    "riluzole"
+   ],
+   "therapy_classes": [
+    "specific_substance"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01XK01"
+   ],
+   "label": "Olaparib",
+   "setting": "metastatic",
+   "start_date": "2026-10-01",
+   "substances": [
+    "olaparib"
+   ],
+   "therapy_classes": [
+    "targeted_therapy"
+   ]
+  }
+ ]
+}

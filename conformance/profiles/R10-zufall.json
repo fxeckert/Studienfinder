@@ -1,0 +1,201 @@
+{
+ "biomarkers": [
+  {
+   "marker": "MET",
+   "result": "amplified"
+  },
+  {
+   "marker": "HER2",
+   "result": "positive",
+   "variant": "IHC 3+"
+  },
+  {
+   "marker": "PR",
+   "result": "positive",
+   "unit": "%",
+   "value": 40
+  },
+  {
+   "marker": "PD-L1",
+   "result": "positive",
+   "unit": "%",
+   "value": 10
+  },
+  {
+   "marker": "PIK3CA",
+   "result": "wildtype"
+  }
+ ],
+ "birth_date": "1945-04-08",
+ "completeness": {
+  "conditions": false,
+  "therapies": false
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C50.4",
+     "display": "Bösartige Neubildung: Oberer äußerer Quadrant der Brustdrüse",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": false,
+    "progressive": true,
+    "recurrent_or_relapsed": true
+   },
+   "histology": "ductal_carcinoma",
+   "label": "Invasives Mammakarzinom (NST) links",
+   "onset_date": "2019-01-15",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IV"
+    },
+    {
+     "system": "TNM_M",
+     "value": "M1"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "F03",
+     "display": "Nicht näher bezeichnete Demenz",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Demenz",
+   "verification": "refuted"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "E03.9",
+     "display": "Hypothyreose, nicht näher bezeichnet",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hypothyreose",
+   "onset_date": "2015",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Köln",
+  "lat": 50.9375,
+  "lon": 6.9603
+ },
+ "id": "R10-zufall",
+ "observations": [
+  {
+   "analyte": "anc",
+   "date": "2026-11-28",
+   "unit": "/nL",
+   "value": 3.2
+  },
+  {
+   "analyte": "anc",
+   "date": "2026-11-24",
+   "loinc": "751-8",
+   "unit": "10*9/L",
+   "value": 4.1
+  },
+  {
+   "analyte": "egfr",
+   "date": "2026-11-24",
+   "loinc": "62238-1",
+   "unit": "mL/min/{1.73_m2}",
+   "value": 82
+  },
+  {
+   "analyte": "hemoglobin",
+   "date": "2026-11-28",
+   "ref_high": 9.9,
+   "ref_low": 7.4,
+   "unit": "mmol/L",
+   "value": 8.1
+  },
+  {
+   "analyte": "platelets",
+   "date": "2026-11-24",
+   "loinc": "777-3",
+   "unit": "10*9/L",
+   "value": 245
+  }
+ ],
+ "reproductive": {},
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "ECOG",
+   "value": 0
+  }
+ ],
+ "sex": "female",
+ "therapies": [
+  {
+   "atc_codes": [
+    "L01FD04"
+   ],
+   "end_date": "2024-11-01",
+   "label": "Trastuzumab deruxtecan",
+   "outcome": "intolerant",
+   "setting": "metastatic",
+   "start_date": "2024-02-01",
+   "substances": [
+    "trastuzumab deruxtecan"
+   ],
+   "therapy_classes": [
+    "antibody_drug_conjugate"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01FF02"
+   ],
+   "end_date": "2025-12-01",
+   "label": "Pembrolizumab",
+   "line": 1,
+   "outcome": "progressed",
+   "setting": "metastatic",
+   "start_date": "2025-01-10",
+   "substances": [
+    "pembrolizumab"
+   ],
+   "therapy_classes": [
+    "immunotherapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01DB03",
+    "L01AA01",
+    "L01CD01"
+   ],
+   "end_date": "2019-08-20",
+   "label": "Adjuvante Chemotherapie (EC → Paclitaxel)",
+   "outcome": "responded",
+   "setting": "adjuvant",
+   "start_date": "2019-03-05",
+   "substances": [
+    "epirubicin",
+    "cyclophosphamide",
+    "paclitaxel"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  }
+ ]
+}

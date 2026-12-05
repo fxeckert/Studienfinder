@@ -1,0 +1,149 @@
+{
+ "biomarkers": [
+  {
+   "marker": "PD-L1",
+   "result": "positive",
+   "unit": "%",
+   "value": 60
+  },
+  {
+   "marker": "FUS",
+   "result": "wildtype"
+  },
+  {
+   "marker": "KRAS",
+   "result": "wildtype"
+  }
+ ],
+ "birth_date": "1983-04-19",
+ "completeness": {
+  "conditions": true,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C50.4",
+     "display": "Bösartige Neubildung: Oberer äußerer Quadrant der Brustdrüse",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": false,
+    "progressive": true,
+    "recurrent_or_relapsed": true
+   },
+   "histology": "ductal_carcinoma",
+   "label": "Invasives Mammakarzinom (NST) links",
+   "onset_date": "2019-01-15",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVB"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "abatement_date": "2023-06-01",
+   "clinical_status": "resolved",
+   "codes": [
+    {
+     "code": "J84.1",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Interstitielle Lungenerkrankung",
+   "onset_date": "2023-01-01",
+   "verification": "confirmed"
+  },
+  {
+   "codes": [
+    {
+     "code": "C79.3",
+     "display": "Sekundäre bösartige Neubildung des Gehirns",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hirnmetastasen",
+   "verification": "refuted"
+  },
+  {
+   "codes": [
+    {
+     "code": "Z93.0",
+     "display": "Vorhandensein eines Tracheostomas",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Tracheostoma",
+   "verification": "refuted"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C79.5",
+     "display": "Sekundäre bösartige Neubildung des Knochens",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Knochenmetastase",
+   "onset_date": "2026-10-20",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "id": "R14-zufall",
+ "observations": [],
+ "reproductive": {
+  "childbearing_potential": true,
+  "pregnant": false
+ },
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "ECOG",
+   "value": 1
+  }
+ ],
+ "sex": "male",
+ "therapies": [
+  {
+   "end_date": "2019-02-10",
+   "label": "Brusterhaltende Operation",
+   "setting": "curative",
+   "start_date": "2019-02-10",
+   "therapy_classes": [
+    "surgery"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01DB03",
+    "L01AA01",
+    "L01CD01"
+   ],
+   "end_date": "2019-08-20",
+   "label": "Adjuvante Chemotherapie (EC → Paclitaxel)",
+   "outcome": "responded",
+   "setting": "adjuvant",
+   "start_date": "2019-03-05",
+   "substances": [
+    "epirubicin",
+    "cyclophosphamide",
+    "paclitaxel"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  }
+ ]
+}

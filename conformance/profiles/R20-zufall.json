@@ -1,0 +1,68 @@
+{
+ "biomarkers": [
+  {
+   "marker": "ESR1",
+   "result": "wildtype",
+   "variant": "ctDNA: keine ESR1-Mutation"
+  }
+ ],
+ "birth_date": "1966-05-18",
+ "completeness": {
+  "conditions": false,
+  "therapies": false
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "Motoneuron-Krankheit",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "803",
+     "display": "Amyotrophic lateral sclerosis",
+     "system": "ORPHA"
+    }
+   ],
+   "disease_status": {
+    "progressive": true
+   },
+   "label": "Amyotrophe Lateralsklerose (sporadisch)",
+   "onset_date": "2026-01-10",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IIIB"
+    }
+   ],
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "id": "R20-zufall",
+ "observations": [
+  {
+   "analyte": "creatinine_clearance",
+   "date": "2026-11-30",
+   "unit": "mL/min",
+   "value": 42
+  }
+ ],
+ "reproductive": {
+  "childbearing_potential": true,
+  "pregnant": false
+ },
+ "scores": [
+  {
+   "date": "2026-11-20",
+   "scale": "ALSFRS_R",
+   "value": 38
+  }
+ ],
+ "sex": "female",
+ "therapies": []
+}

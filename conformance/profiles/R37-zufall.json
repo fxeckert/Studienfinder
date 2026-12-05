@@ -1,0 +1,133 @@
+{
+ "biomarkers": [
+  {
+   "marker": "EGFR",
+   "result": "mutated",
+   "variant": "exon 19 deletion"
+  },
+  {
+   "marker": "ER",
+   "result": "positive",
+   "unit": "%",
+   "value": 90
+  }
+ ],
+ "birth_date": "1978-07-19",
+ "completeness": {
+  "conditions": false,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "Motoneuron-Krankheit",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "803",
+     "display": "Amyotrophic lateral sclerosis",
+     "system": "ORPHA"
+    }
+   ],
+   "disease_status": {
+    "progressive": true
+   },
+   "label": "Amyotrophe Lateralsklerose (sporadisch)",
+   "onset_date": "2026-01-10",
+   "primary": true,
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C79.5",
+     "display": "Sekundäre bösartige Neubildung des Knochens",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Knochenmetastasen",
+   "onset_date": "2025-01-20",
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C78.7",
+     "display": "Sekundäre bösartige Neubildung der Leber",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Lebermetastasen",
+   "onset_date": "2026-09-25",
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "B18.1",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Chronische Hepatitis B",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Köln",
+  "lat": 50.9375,
+  "lon": 6.9603
+ },
+ "id": "R37-zufall",
+ "observations": [],
+ "reproductive": {
+  "postmenopausal": true
+ },
+ "scores": [
+  {
+   "date": "2026-11-20",
+   "scale": "ALSFRS_R",
+   "value": 38
+  }
+ ],
+ "sex": "female",
+ "therapies": [
+  {
+   "atc_codes": [
+    "L01DB03",
+    "L01AA01",
+    "L01CD01"
+   ],
+   "end_date": "2019-08-20",
+   "label": "Adjuvante Chemotherapie (EC → Paclitaxel)",
+   "outcome": "responded",
+   "setting": "adjuvant",
+   "start_date": "2019-03-05",
+   "substances": [
+    "epirubicin",
+    "cyclophosphamide",
+    "paclitaxel"
+   ],
+   "therapy_classes": [
+    "chemotherapy"
+   ]
+  },
+  {
+   "end_date": "2019-02-10",
+   "label": "Brusterhaltende Operation",
+   "setting": "curative",
+   "start_date": "2019-02-10",
+   "therapy_classes": [
+    "surgery"
+   ]
+  }
+ ]
+}

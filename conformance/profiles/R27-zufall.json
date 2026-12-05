@@ -1,0 +1,141 @@
+{
+ "biomarkers": [
+  {
+   "marker": "HER2",
+   "result": "positive",
+   "variant": "IHC 3+"
+  }
+ ],
+ "birth_date": "1965-05-12",
+ "completeness": {
+  "conditions": false,
+  "therapies": false
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C34.1",
+     "display": "Bösartige Neubildung: Oberlappen (-Bronchus)",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "locally_advanced": false,
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": true,
+    "recurrent_or_relapsed": false
+   },
+   "histology": "adenocarcinoma",
+   "label": "Adenokarzinom der Lunge, Oberlappen",
+   "onset_date": "2026-10-20",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVA"
+    },
+    {
+     "system": "TNM_M",
+     "value": "M1b"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "B18.1",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Chronische Hepatitis B",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "Berlin",
+  "lat": 52.52,
+  "lon": 13.405
+ },
+ "id": "R27-zufall",
+ "observations": [
+  {
+   "analyte": "anc",
+   "date": "2026-11-28",
+   "unit": "/nL",
+   "value": 3.2
+  },
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-24",
+   "loinc": "2160-0",
+   "ref_high": 1.1,
+   "unit": "mg/dL",
+   "value": 0.8
+  }
+ ],
+ "reproductive": {
+  "postmenopausal": true
+ },
+ "scores": [
+  {
+   "date": "2026-11-20",
+   "scale": "ALSFRS_R",
+   "value": 38
+  }
+ ],
+ "sex": "female",
+ "therapies": [
+  {
+   "atc_codes": [
+    "N07XX02"
+   ],
+   "end_date": null,
+   "label": "Riluzol",
+   "start_date": "2026-06-01",
+   "substances": [
+    "riluzole"
+   ],
+   "therapy_classes": [
+    "specific_substance"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01FD04"
+   ],
+   "end_date": "2024-11-01",
+   "label": "Trastuzumab deruxtecan",
+   "outcome": "intolerant",
+   "setting": "metastatic",
+   "start_date": "2024-02-01",
+   "substances": [
+    "trastuzumab deruxtecan"
+   ],
+   "therapy_classes": [
+    "antibody_drug_conjugate"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01XK01"
+   ],
+   "label": "Olaparib",
+   "setting": "metastatic",
+   "start_date": "2026-10-01",
+   "substances": [
+    "olaparib"
+   ],
+   "therapy_classes": [
+    "targeted_therapy"
+   ]
+  }
+ ]
+}

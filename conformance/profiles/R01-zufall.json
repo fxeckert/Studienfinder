@@ -1,0 +1,145 @@
+{
+ "biomarkers": [],
+ "birth_date": "1966-06-06",
+ "completeness": {
+  "conditions": false,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "Motoneuron-Krankheit",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "803",
+     "display": "Amyotrophic lateral sclerosis",
+     "system": "ORPHA"
+    }
+   ],
+   "disease_status": {
+    "progressive": true
+   },
+   "histology": "small_cell_carcinoma",
+   "label": "Amyotrophe Lateralsklerose (sporadisch)",
+   "onset_date": "2026-01-10",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVA"
+    }
+   ],
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "home": {
+  "city": "München",
+  "lat": 48.1374,
+  "lon": 11.5755
+ },
+ "id": "R01-zufall",
+ "observations": [
+  {
+   "analyte": "anc",
+   "date": "2026-11-28",
+   "unit": "/nL",
+   "value": 3.2
+  },
+  {
+   "analyte": "bilirubin_total",
+   "date": "2026-11-24",
+   "loinc": "1975-2",
+   "ref_high": 1.2,
+   "unit": "mg/dL",
+   "value": 0.6
+  },
+  {
+   "analyte": "diastolic_bp",
+   "date": "2026-11-12",
+   "unit": "mm[Hg]",
+   "value": 80
+  },
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-28",
+   "ref_high": 90,
+   "unit": "umol/L",
+   "value": 62
+  }
+ ],
+ "reproductive": {
+  "childbearing_potential": true,
+  "pregnant": false
+ },
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "KARNOFSKY",
+   "value": 70
+  }
+ ],
+ "sex": "male",
+ "therapies": [
+  {
+   "atc_codes": [
+    "L01XK01"
+   ],
+   "label": "Olaparib",
+   "setting": "metastatic",
+   "start_date": "2026-10-01",
+   "substances": [
+    "olaparib"
+   ],
+   "therapy_classes": [
+    "targeted_therapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L01FF02"
+   ],
+   "end_date": "2025-12-01",
+   "label": "Pembrolizumab",
+   "line": 1,
+   "outcome": "progressed",
+   "setting": "metastatic",
+   "start_date": "2025-01-10",
+   "substances": [
+    "pembrolizumab"
+   ],
+   "therapy_classes": [
+    "immunotherapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BA01"
+   ],
+   "end_date": "2024-10-31",
+   "label": "Tamoxifen (adjuvant)",
+   "setting": "adjuvant",
+   "start_date": "2019-10-20",
+   "substances": [
+    "tamoxifen"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy"
+   ]
+  },
+  {
+   "end_date": "2019-02-10",
+   "label": "Brusterhaltende Operation",
+   "setting": "curative",
+   "start_date": "2019-02-10",
+   "therapy_classes": [
+    "surgery"
+   ]
+  }
+ ]
+}

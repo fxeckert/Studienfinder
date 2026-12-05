@@ -1,0 +1,211 @@
+{
+ "biomarkers": [
+  {
+   "marker": "PD-L1",
+   "result": "positive",
+   "unit": "%",
+   "value": 60
+  },
+  {
+   "marker": "SOD1",
+   "result": "wildtype"
+  }
+ ],
+ "birth_date": "1953-05-18",
+ "completeness": {
+  "conditions": true,
+  "therapies": false
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "G12.2",
+     "display": "Motoneuron-Krankheit",
+     "system": "ICD-10-GM"
+    },
+    {
+     "code": "803",
+     "display": "Amyotrophic lateral sclerosis",
+     "system": "ORPHA"
+    }
+   ],
+   "disease_status": {
+    "progressive": true
+   },
+   "histology": "squamous_cell_carcinoma",
+   "label": "Amyotrophe Lateralsklerose (sporadisch)",
+   "onset_date": "2026-01-10",
+   "primary": true,
+   "verification": "confirmed"
+  },
+  {
+   "abatement_date": "2023-06-01",
+   "clinical_status": "resolved",
+   "codes": [
+    {
+     "code": "J84.1",
+     "display": "",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Interstitielle Lungenerkrankung",
+   "onset_date": "2023-01-01",
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C78.7",
+     "display": "Sekundäre bösartige Neubildung der Leber",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Lebermetastasen",
+   "onset_date": "2026-09-25",
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "I10.90",
+     "display": "Essentielle Hypertonie, nicht näher bezeichnet",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Arterielle Hypertonie",
+   "onset_date": "2018",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Deterministisch zufälliges Profil",
+ "fictional": true,
+ "id": "R33-zufall",
+ "observations": [
+  {
+   "analyte": "platelets",
+   "date": "2026-11-24",
+   "loinc": "777-3",
+   "unit": "10*9/L",
+   "value": 245
+  },
+  {
+   "analyte": "albumin",
+   "date": "2026-11-24",
+   "loinc": "1751-7",
+   "unit": "g/dL",
+   "value": 3.9
+  },
+  {
+   "analyte": "alt",
+   "date": "2026-11-24",
+   "loinc": "1742-6",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 24
+  },
+  {
+   "analyte": "bilirubin_total",
+   "date": "2026-11-24",
+   "loinc": "1975-2",
+   "ref_high": 1.2,
+   "unit": "mg/dL",
+   "value": 0.6
+  },
+  {
+   "analyte": "ast",
+   "date": "2026-11-28",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 48
+  },
+  {
+   "analyte": "platelets",
+   "date": "2026-11-28",
+   "unit": "/nL",
+   "value": 231
+  }
+ ],
+ "reproductive": {
+  "childbearing_potential": true,
+  "pregnant": false
+ },
+ "scores": [
+  {
+   "date": "2026-11-28",
+   "scale": "KARNOFSKY",
+   "value": 70
+  }
+ ],
+ "sex": "male",
+ "therapies": [
+  {
+   "atc_codes": [
+    "L01FF02"
+   ],
+   "end_date": "2025-12-01",
+   "label": "Pembrolizumab",
+   "line": 1,
+   "outcome": "progressed",
+   "setting": "metastatic",
+   "start_date": "2025-01-10",
+   "substances": [
+    "pembrolizumab"
+   ],
+   "therapy_classes": [
+    "immunotherapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BA01"
+   ],
+   "end_date": "2024-10-31",
+   "label": "Tamoxifen (adjuvant)",
+   "setting": "adjuvant",
+   "start_date": "2019-10-20",
+   "substances": [
+    "tamoxifen"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy"
+   ]
+  },
+  {
+   "atc_codes": [
+    "H02AB06"
+   ],
+   "label": "Prednisolon",
+   "start_date": "2026-11-15",
+   "substances": [
+    "prednisolone"
+   ],
+   "therapy_classes": [
+    "systemic_corticosteroids"
+   ]
+  },
+  {
+   "atc_codes": [
+    "L02BG04",
+    "L01EF02"
+   ],
+   "end_date": "2026-09-30",
+   "label": "Letrozol + Ribociclib (1. Linie metastasiert)",
+   "line": 1,
+   "outcome": "progressed",
+   "setting": "metastatic",
+   "start_date": "2025-02-01",
+   "substances": [
+    "letrozole",
+    "ribociclib"
+   ],
+   "therapy_classes": [
+    "endocrine_therapy",
+    "targeted_therapy"
+   ]
+  }
+ ]
+}

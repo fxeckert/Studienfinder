@@ -1,0 +1,199 @@
+{
+ "biomarkers": [
+  {
+   "marker": "EGFR",
+   "result": "mutated",
+   "variant": "exon 19 deletion"
+  },
+  {
+   "marker": "ALK",
+   "result": "negative"
+  },
+  {
+   "marker": "ROS1",
+   "result": "negative"
+  },
+  {
+   "marker": "KRAS",
+   "result": "wildtype"
+  },
+  {
+   "marker": "PD-L1",
+   "result": "positive",
+   "unit": "%",
+   "value": 10
+  }
+ ],
+ "birth_date": "1965-06-14",
+ "completeness": {
+  "conditions": true,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C34.1",
+     "display": "Bösartige Neubildung: Oberlappen (-Bronchus)",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "locally_advanced": false,
+    "measurable_disease": true,
+    "metastatic": true,
+    "newly_diagnosed": true,
+    "recurrent_or_relapsed": false
+   },
+   "histology": "adenocarcinoma",
+   "label": "Adenokarzinom der Lunge, Oberlappen",
+   "onset_date": "2026-10-20",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVA"
+    },
+    {
+     "system": "TNM_M",
+     "value": "M1b"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C79.5",
+     "display": "Sekundäre bösartige Neubildung des Knochens",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Knochenmetastase",
+   "onset_date": "2026-10-20",
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C79.3",
+     "display": "Sekundäre bösartige Neubildung des Gehirns",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Hirnmetastasen",
+   "onset_date": "2026-11-20",
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "I10.90",
+     "display": "Essentielle Hypertonie, nicht näher bezeichnet",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Arterielle Hypertonie",
+   "onset_date": "2018",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Variante: P1 mit aktiven Hirnmetastasen",
+ "fictional": true,
+ "home": {
+  "city": "Köln",
+  "lat": 50.9375,
+  "lon": 6.9603
+ },
+ "id": "V07-p1-hirnmetastasen",
+ "observations": [
+  {
+   "analyte": "hemoglobin",
+   "date": "2026-11-24",
+   "loinc": "718-7",
+   "ref_high": 16.0,
+   "ref_low": 12.0,
+   "unit": "g/dL",
+   "value": 12.4
+  },
+  {
+   "analyte": "platelets",
+   "date": "2026-11-24",
+   "loinc": "777-3",
+   "unit": "10*9/L",
+   "value": 245
+  },
+  {
+   "analyte": "anc",
+   "date": "2026-11-24",
+   "loinc": "751-8",
+   "unit": "10*9/L",
+   "value": 4.1
+  },
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-24",
+   "loinc": "2160-0",
+   "ref_high": 1.1,
+   "unit": "mg/dL",
+   "value": 0.8
+  },
+  {
+   "analyte": "egfr",
+   "date": "2026-11-24",
+   "loinc": "62238-1",
+   "unit": "mL/min/{1.73_m2}",
+   "value": 82
+  },
+  {
+   "analyte": "bilirubin_total",
+   "date": "2026-11-24",
+   "loinc": "1975-2",
+   "ref_high": 1.2,
+   "unit": "mg/dL",
+   "value": 0.6
+  },
+  {
+   "analyte": "ast",
+   "date": "2026-11-24",
+   "loinc": "1920-8",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 28
+  },
+  {
+   "analyte": "alt",
+   "date": "2026-11-24",
+   "loinc": "1742-6",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 24
+  },
+  {
+   "analyte": "albumin",
+   "date": "2026-11-24",
+   "loinc": "1751-7",
+   "unit": "g/dL",
+   "value": 3.9
+  }
+ ],
+ "reproductive": {
+  "breastfeeding": false,
+  "childbearing_potential": false,
+  "postmenopausal": true,
+  "pregnant": false
+ },
+ "scores": [
+  {
+   "date": "2026-11-24",
+   "scale": "ECOG",
+   "value": 1
+  }
+ ],
+ "sex": "female",
+ "therapies": []
+}
