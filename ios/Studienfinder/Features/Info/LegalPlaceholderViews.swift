@@ -11,6 +11,7 @@ struct ImprintView: View {
     var body: some View {
         LegalDocumentView(
             title: Wording.Info.imprint,
+            viewID: "imprint.view",
             sections: [
                 .init(heading: "Angaben gemäß § 5 DDG", body: """
                 \(Wording.Info.legalEntityPlaceholder)
@@ -31,9 +32,10 @@ struct PrivacyPolicyView: View {
     var body: some View {
         LegalDocumentView(
             title: Wording.Info.privacyPolicy,
+            viewID: "privacy.view",
             sections: [
                 .init(heading: "Verantwortlicher", body: "\(Wording.Info.legalEntityPlaceholder), E-Mail: \(Wording.Info.supportEmailPlaceholder)"),
-                .init(heading: "Ihr Profil", body: "Ihre Angaben speichert die App nur auf diesem iPhone, verschlüsselt. Es gibt kein Konto und keinen Server mit Ihren Daten, kein automatisches Backup und keine Synchronisierung. [Rechtsgrundlage und Details ergänzen]"),
+                .init(heading: "Ihr Profil", body: "Ihre Angaben, Ihre Merkliste und Ihre Notizen speichert die App nur auf diesem iPhone, verschlüsselt. Es gibt kein Konto und keinen Server mit Ihren Daten, kein automatisches Backup und keine Synchronisierung. [Rechtsgrundlage und Details ergänzen]"),
                 .init(heading: "Abruf des Studienkatalogs", body: "Die App lädt den öffentlichen Studienkatalog von einem Server in der EU. Dabei wird technisch bedingt Ihre IP-Adresse übertragen, aber keine Angabe aus Ihrem Profil. [Anbieter, Speicherdauer der Server-Protokolle eintragen]"),
                 .init(heading: "E-Mail", body: "Kontakt-Vorlagen und „Fehler melden“ öffnen Ihre Mail-App. Was Sie senden, entscheiden Sie selbst; der Versand läuft über Ihr eigenes Mailkonto. Bitte schicken Sie uns keine Gesundheitsdaten."),
                 .init(heading: "Karten", body: "Die Karte der Studienzentren erscheint nur auf Ihren Wunsch. Die Kartenkacheln lädt Apple (MapKit). [Hinweis auf Apples Datenschutz ergänzen]"),
@@ -45,7 +47,7 @@ struct PrivacyPolicyView: View {
     }
 }
 
-/// Shared layout with a prominent placeholder marker.
+/// Shared layout with a prominent placeholder marker; Optik der Richtung „Weg“ (Karten auf der Seitenfläche).
 private struct LegalDocumentView: View {
     struct Entry: Identifiable {
         let heading: String
@@ -55,39 +57,48 @@ private struct LegalDocumentView: View {
     }
 
     let title: String
+    let viewID: String
     let sections: [Entry]
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var markerLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Spacing.s))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Theme.Spacing.s))
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
-                Label {
-                    Text(Wording.Info.placeholderMarker)
-                        .font(.headline)
-                        .fixedSize(horizontal: false, vertical: true)
-                } icon: {
+                // Ab AX-Größen steht das Warnsymbol über dem Text, damit „PLATZHALTER“ nicht mitten im Wort bricht.
+                markerLayout {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(Theme.Colors.warning)
+                        .foregroundStyle(Palette.warning)
                         .accessibilityHidden(true)
+                    Text(Wording.Info.placeholderMarker)
+                        .font(Typo.cardTitle)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .font(Typo.cardTitle)
                 .padding(Theme.Spacing.l)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.Colors.warning.opacity(0.14), in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
+                .background(RoundedRectangle(cornerRadius: Theme.Radius.bar).fill(Palette.sand))
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("legal.placeholderMarker")
 
                 ForEach(sections) { section in
-                    VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                        Text(section.heading)
-                            .font(.headline)
-                            .accessibilityAddTraits(.isHeader)
-                        Text(section.body)
-                            .font(.body)
-                            .fixedSize(horizontal: false, vertical: true)
+                    InfoCard(title: section.heading) {
+                        InfoParagraph(section.body)
                     }
                 }
             }
             .padding(Theme.Spacing.l)
             .readableContentWidth()
         }
+        .background(Palette.page)
+        .accessibilityIdentifier(viewID)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }
