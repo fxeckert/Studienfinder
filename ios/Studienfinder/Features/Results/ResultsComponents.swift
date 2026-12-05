@@ -1,10 +1,11 @@
 import StudienfinderCore
 import SwiftUI
 
-// Kleine Bausteine des Ergebnisbereichs. Status, Pflichthinweise, Farben und Abstände kommen aus dem DesignSystem
-// (`StatusBadge`, `CriterionBadge`, `DisclaimerFooter`, `Theme`; zurückgenommener Text: `Theme.Colors.secondaryText`).
+// Kleine Bausteine der Studie und ihrer Unterseiten in der Optik „Weg“ (Bauplan 2). Status, Pflichthinweise, Farben,
+// Schriften und Abstände kommen aus dem DesignSystem (`StatusChip`, `CriterionBadge`, `MandatoryNoticeBanner`,
+// `Palette`, `Typo`, `Theme`).
 
-/// Karte auf gruppiertem Hintergrund, für die scrollbaren Detailseiten.
+/// Karte (Fläche card, 1 pt border, Radius 20) für Inhalte der Unterseiten.
 struct ResultsCard<Content: View>: View {
     private let content: Content
 
@@ -16,11 +17,12 @@ struct ResultsCard<Content: View>: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.m) {
             content
         }
-        .cardStyle()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .sfCard()
     }
 }
 
-/// Abschnittsüberschrift (VoiceOver: Überschrift).
+/// Abschnittsüberschrift (VoiceOver: Überschrift) mit optionaler Unterzeile.
 struct ResultsSectionHeader: View {
     let title: String
     var subtitle: String?
@@ -28,12 +30,15 @@ struct ResultsSectionHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
             Text(title)
-                .font(.title3.weight(.semibold))
+                .font(Typo.answerTitle)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             if let subtitle {
                 Text(subtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.Colors.secondaryText)
+                    .font(Typo.secondary)
+                    .foregroundStyle(Palette.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -51,34 +56,21 @@ struct ResultsFactRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
             Text(label)
-                .font(.subheadline)
-                .foregroundStyle(Theme.Colors.secondaryText)
-            if isEnglish {
-                Text(registryEnglish: value)
-            } else {
-                Text(value)
+                .font(Typo.secondary)
+                .foregroundStyle(Palette.inkSecondary)
+            Group {
+                if isEnglish {
+                    Text(registryEnglish: value)
+                } else {
+                    Text(value)
+                }
             }
+            .font(Typo.body)
+            .foregroundStyle(Palette.ink)
         }
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Beschriftung eines Navigationslinks in Karten: Symbol, Text, Pfeil; Trefferfläche mindestens 44 pt.
-struct ResultsLinkLabel: View {
-    let title: String
-    let systemImage: String
-
-    var body: some View {
-        HStack(spacing: Theme.Spacing.m) {
-            Label(title, systemImage: systemImage)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Theme.Colors.secondaryText)
-                .accessibilityHidden(true)
-        }
-        .minimumTapTarget()
     }
 }
 
@@ -88,8 +80,11 @@ struct ResultsDisclosureLabel: View {
 
     var body: some View {
         Text(title)
+            .font(Typo.cardTitle)
+            .foregroundStyle(Palette.ink)
             .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, minHeight: Theme.minTapTarget, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: Theme.MinHeight.tap, alignment: .leading)
             .contentShape(Rectangle())
     }
 }
@@ -104,7 +99,21 @@ struct ResultsBulletText: View {
             Text(verbatim: "•")
                 .accessibilityHidden(true)
             Text(text)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+}
+
+/// Kurzer Hinweissatz unter einer Überschrift (`Typo.secondary`, inkSecondary).
+struct ResultsNote: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(Typo.secondary)
+            .foregroundStyle(Palette.inkSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

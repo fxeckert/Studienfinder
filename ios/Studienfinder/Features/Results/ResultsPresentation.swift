@@ -162,11 +162,59 @@ struct CriterionPresentation: Identifiable {
         return met == .true ? Wording.Criterion.met : Wording.Criterion.notMet
     }
 
-    /// Kurzform eines nicht erfüllten Kriteriums für Listen und den Kopf der Detailansicht.
+    /// Kurzform eines nicht erfüllten Kriteriums für Listen und den Kopf der Studie. Gleicher Wortlaut wie der
+    /// Kurzgrund der Karten in der Perspektive „Sie“ (Bauplan 6.3, 6.9): nie „Ausschluss“ allein, weil sich das wie
+    /// ein Urteil über die Person liest.
     var decisiveText: String {
         isExclusion
-            ? "Ausschlussgrund liegt laut Ihren Angaben vor: \(summary)"
+            ? "Ausschlusskriterium trifft laut Ihren Angaben zu: \(summary)"
             : "Einschlusskriterium laut Ihren Angaben nicht erfüllt: \(summary)"
+    }
+
+    /// Kurze Begründung als Unterzeile in Listen (Kriterienliste, „Klärt das Studienzentrum“; Bauplan 6.6): bei
+    /// erfüllt/nicht erfüllt die Begründung der Engine, bei offen der Grund – „Angabe fehlt: …“, der deutsche Grund
+    /// für „nicht automatisch prüfbar“, „Prüfbarer Teil erfüllt …“ oder „Regel noch nicht fachlich geprüft“.
+    var listReason: String {
+        switch openReason {
+        case nil:
+            return reasonText
+        case .missingInfo:
+            return openReason?.text ?? ResultsWording.missingInfoPrefix
+        case .notFormalizable(let reason, let coreMet):
+            if coreMet { return ResultsWording.notFormalizableCoreMet }
+            return reason.map(Self.capitalizedFirst) ?? ResultsWording.notFormalizableNoReason
+        case .unreviewed:
+            return ResultsWording.unreviewed
+        case .unspecified:
+            return Wording.Criterion.open
+        }
+    }
+
+    private static func capitalizedFirst(_ text: String) -> String {
+        guard let first = text.first else { return text }
+        return first.uppercased() + text.dropFirst()
+    }
+}
+
+/// Ausgewertete Teilgruppe einer Studie (Bauplan 6.4 Nr. 12): `match.cohort` ist eine ID; aufgelöst über
+/// `trial.rules.cohorts`. Deutsch, wenn `descriptionDe` gefüllt ist, sonst das englische Label aus dem Register.
+struct CohortDisplay: Equatable {
+    let text: String
+    /// `true`: englisches Label aus dem Register (VoiceOver mit `Text(registryEnglish:)`).
+    let isEnglish: Bool
+
+    /// `nil`, wenn die Studie keine Teilgruppe meldet oder sich die ID nicht auflösen lässt.
+    init?(match: TrialMatch, trial: TrialEntry) {
+        guard let id = match.cohort, let cohort = trial.rules.cohorts.first(where: { $0.id == id }) else { return nil }
+        if let german = ResultsFormat.nonEmpty(cohort.descriptionDe) {
+            text = german
+            isEnglish = false
+        } else if let label = ResultsFormat.nonEmpty(cohort.label) {
+            text = label
+            isEnglish = true
+        } else {
+            return nil
+        }
     }
 }
 

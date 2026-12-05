@@ -3,11 +3,11 @@ import Foundation
 /// Feste Texte des Ergebnisbereichs nach dem Formulierungsleitfaden (`docs/ios-app-spec.md`, Abschnitt 1).
 ///
 /// Bereichsübergreifende Texte (Statusnamen, Pflichthinweise, „Kriterium erfüllt / nicht erfüllt / offen“) stehen in
-/// `Wording` (DesignSystem) und werden von dort verwendet. Hier steht nur, was allein der Ergebnisbereich braucht.
-/// Keine Eignungs- oder Wirksamkeitsaussagen; „erfüllt / nicht erfüllt / offen“ nur auf Kriterienebene und immer
-/// mit Begründung.
+/// `Wording` (DesignSystem) und werden von dort verwendet. Hier steht nur, was allein der Ergebnisbereich braucht:
+/// die Studie, ihre Unterseiten (Bauplan 6.4–6.6) und die kürzeren Texte aus 6.9. Keine Eignungs- oder
+/// Wirksamkeitsaussagen; „erfüllt / nicht erfüllt / offen“ nur auf Kriterienebene und immer mit Begründung.
 enum ResultsWording {
-    // MARK: Ergebnisliste
+    // MARK: Ergebnisliste (gelesen von der bisherigen Liste, bis P3 sie ersetzt)
 
     static let title = "Ergebnisse"
 
@@ -30,9 +30,38 @@ enum ResultsWording {
     static let noProfileAction = "Zum Profil"
     static let noTrialsTitle = "Keine Studien im Datenbestand"
     static let noTrialsText = "Der aktuelle Datenstand enthält keine Studien. Bitte versuchen Sie es nach einer Aktualisierung erneut."
-    static let trialGoneTitle = "Studie nicht mehr im Datenbestand"
-    static let trialGoneText =
-        "Diese Studie ist im aktuellen Datenstand nicht mehr enthalten, zum Beispiel weil sie beendet oder vorübergehend gesperrt wurde."
+    /// Gemeinsamer Zustand jeder Studienseite, wenn Studie oder Auswertung fehlt (`TrialGoneView`, Bauplan 6.4, 6.6).
+    static let trialGoneTitle = "Studie nicht mehr verfügbar"
+    static let trialGoneText = "Nicht mehr im aktuellen Datenstand, z. B. weil sie beendet wurde."
+    /// Kriterium-Seite, wenn das Kriterium nach einer neuen Auswertung nicht mehr dazugehört.
+    static let criterionGoneTitle = "Kriterium nicht mehr in der Auswertung"
+    static let criterionGoneText = "Nach Ihren letzten Angaben gehört es nicht mehr zur ausgewerteten Teilgruppe."
+
+    // MARK: Studie (Bauplan 6.4)
+
+    static let trialTitle = "Studie"
+    static let originalTextLink = "Originaltext"
+    static let whyThisClassification = "Warum diese Einordnung"
+    static let answerableTitle = "Können Sie beantworten"
+    static let centerClarifiesTitle = "Klärt das Studienzentrum"
+    static let moreTitle = "Mehr erfahren"
+    static let saveForDoctor = "Fürs Arztgespräch merken"
+    static let saved = "Gemerkt"
+    static let savedHint = "Erneut tippen entfernt die Studie von der Merkliste"
+    static let removeFromSaved = "Von der Merkliste entfernen"
+    static let contactAction = "Kontakt aufnehmen"
+    static let sitesHint = "Zeigt alle Zentren"
+
+    /// „2 Kriterien“, „1 Kriterium“ (Zähler von „Können Sie beantworten“ und „Klärt das Studienzentrum“).
+    static func criteriaCount(_ count: Int) -> String {
+        count == 1 ? "1 Kriterium" : "\(count) Kriterien"
+    }
+
+    /// Kennungszeile „COPERNICUS · NCT06667076 · Kurztext von KI erstellt“ (der letzte Teil nur bei KI-Text).
+    static func identifierLine(_ identifierLine: String, aiMarker: String?) -> String {
+        guard let aiMarker else { return identifierLine }
+        return "\(identifierLine) · \(aiMarker)"
+    }
 
     // MARK: Kriterien
 
@@ -44,32 +73,34 @@ enum ResultsWording {
     static let exclusionAbsent = "Der Ausschlussgrund liegt laut Ihren Angaben nicht vor."
     static let exclusionPresent = "Der Ausschlussgrund liegt laut Ihren Angaben vor."
     static let originalTextHeading = "\(Wording.Criterion.originalText) (Englisch)"
-    static let detailsDisclosure = "Originaltext und Einzelbegründungen"
     static let missingInfoPrefix = "Angabe fehlt"
-    static let notFormalizable = "Nicht automatisch prüfbar – klärt das Studienzentrum"
-    static let notFormalizableCoreMet =
-        "Der automatisch prüfbare Teil ist laut Ihren Angaben erfüllt. Den Rest klärt das Studienzentrum."
-    static let unreviewed = "Regel noch nicht fachlich geprüft – offen"
+    static let notFormalizable = "Klärt das Studienzentrum"
+    static let notFormalizableCoreMet = "Prüfbarer Teil erfüllt, den Rest klärt das Studienzentrum."
+    /// Grund in Listen, wenn ein Kriterium ohne nähere Angabe nicht automatisch prüfbar ist.
+    static let notFormalizableNoReason = "Nicht automatisch prüfbar"
+    static let unreviewed = "Regel noch nicht fachlich geprüft"
     static let unreviewedDetail =
-        "Die automatische Auswertung hätte „nicht erfüllt“ ergeben. Regeln zu Grunderkrankung und Vortherapien enthalten in der KI-Aufbereitung häufiger Fehler; solange diese Regel nicht fachlich geprüft ist, zählt sie als offen."
-    static let assumedNote = "angenommen, weil Sie Ihre Diagnosen bzw. Therapien als vollständig bestätigt haben"
+        "Automatisch wäre „nicht erfüllt“ herausgekommen. Regeln zu Grunderkrankung und Vortherapien enthalten häufiger KI-Fehler; bis zur fachlichen Prüfung zählt diese Regel als offen."
+    static let assumedNote = "angenommen, da Sie Ihre Erkrankungen bzw. Behandlungen als vollständig bestätigt haben"
     static let lowConfidence = "Die KI hat diese Regel bei der Aufbereitung als unsicher markiert."
-    static let noCriteria =
-        "Für diese Studie liegen keine aufbereiteten Kriterien vor. Maßgeblich ist der Originaltext im Register."
-    /// Kopf der Detailansicht, wenn die Engine nichts prüfen konnte (`MatchingEngine.noCriteriaNote`, leere Regeln).
-    static let criteriaNotCheckable =
-        "Die Kriterien dieser Studie konnten nicht automatisch geprüft werden. Maßgeblich ist der Originaltext im Register."
-    static let criteriaPartlyNotCheckable =
-        "Ein Teil der Kriterien dieser Studie konnte nicht automatisch geprüft werden. Maßgeblich ist der Originaltext im Register."
+    /// Leerzustand der Kriterienliste (Titel) und Text darunter.
+    static let noCriteria = "Für diese Studie liegen keine aufbereiteten Kriterien vor."
+    static let noCriteriaText = "Maßgeblich ist der Originaltext im Register."
+    /// Zeile der Studie, wenn die Engine nichts prüfen konnte (`MatchingEngine.noCriteriaNote`, leere Regeln).
+    static let criteriaNotCheckable = "Nicht automatisch prüfbar – maßgeblich ist der Originaltext."
+    static let criteriaPartlyNotCheckable = "Teilweise nicht automatisch prüfbar – maßgeblich ist der Originaltext."
     /// Listenzeile statt „0 von 0 Kriterien erfüllt“.
     static let criteriaNotCheckableShort = "Kriterien nicht automatisch prüfbar"
     static let criteriaPartlyNotCheckableShort = "nicht alle Kriterien automatisch prüfbar"
     static let missingInfoTitle = "Fehlende Angaben"
-    static let missingInfoIntro =
-        "Mit diesen Angaben kann die App weitere Kriterien automatisch prüfen. Alles bleibt auf diesem iPhone."
+    static let missingInfoIntro = "Damit kann die App mehr Kriterien automatisch abgleichen. Bleibt auf diesem iPhone."
     static let cohortTitle = "Ausgewertete Teilgruppe (Kohorte)"
+    /// „Ausgewertet: Teilgruppe …“ (Studie, Mehr erfahren).
+    static let cohortLinePrefix = "Ausgewertet: Teilgruppe "
     static let cohortExplanation =
-        "Die Studie hat mehrere Teilgruppen mit eigenen Kriterien. Gezeigt wird die Teilgruppe, bei der laut Ihren Angaben die wenigsten Kriterien nicht erfüllt sind."
+        "Die Studie hat Teilgruppen. Ausgewertet wird die mit den wenigsten nach Ihren Angaben nicht erfüllten Kriterien."
+    static let cohortInfoLabel = "Erklärung zur Teilgruppe"
+    static let cohortSheetTitle = "Teilgruppe"
 
     /// Deutsche Erläuterung zu `not_formalized_reason` aus dem Regelformat (siehe `rules_schema.py`).
     static func notFormalizedReason(_ code: String?) -> String? {
@@ -85,6 +116,63 @@ enum ResultsWording {
         default: nil
         }
     }
+
+    // MARK: Kriterienliste und Kriterium (Bauplan 6.6)
+
+    static let criteriaTitle = "Kriterien"
+    static let allCriteria = "Alle Kriterien"
+    static let emptyGroup = "Keine Kriterien in dieser Gruppe."
+    static let criterionTitle = "Kriterium"
+    static let reasonHeading = "Begründung"
+    static let conditionsHeading = "Geprüfte Bedingungen"
+    static let availableWithOwnProfile = "Mit eigenem Profil verfügbar"
+
+    /// „25 Kriterien · KI-aufbereitet“.
+    static func criteriaSubtitle(_ count: Int) -> String {
+        (count == 1 ? "1 Kriterium" : "\(count) Kriterien") + " · KI-aufbereitet"
+    }
+
+    /// „Angabe ergänzen: Biomarker EGFR“.
+    static func addInformation(_ label: String) -> String {
+        "\(Wording.Criterion.addInformation): \(label)"
+    }
+
+    /// VoiceOver-Kopf einer Kriteriengruppe: „Nicht erfüllt: 2 Kriterien“.
+    static func groupAccessibilityLabel(_ title: String, count: Int) -> String {
+        "\(title): \(criteriaCount(count))"
+    }
+
+    // MARK: Können Sie beantworten (Bauplan 6.6)
+
+    /// „2 Kriterien hängen von Angaben ab, die Sie machen können.“
+    static func answerableSubtitle(_ count: Int) -> String {
+        count == 1
+            ? "1 Kriterium hängt von Angaben ab, die Sie machen können."
+            : "\(count) Kriterien hängen von Angaben ab, die Sie machen können."
+    }
+
+    static let answerableEmptyTitle = "Keine Angaben mehr offen"
+    static let answerableEmptyText =
+        "Zu dieser Studie können Sie laut Ihren Angaben nichts mehr ergänzen. Offenes klärt das Studienzentrum."
+    static let profileSectionTitle = "Im Profil ergänzen"
+    static let sharedLabelHint = "Eine Angabe kann mehrere Kriterien betreffen."
+    static let noteSectionTitle = "Als Notiz beantworten"
+    static let showCriterion = "Kriterium ansehen"
+    static let formerNotesTitle = "Frühere Notizen"
+    static let formerNotesIntro = "Notizen zu Kriterien, die nicht mehr offen sind. Sie zählen nicht mit."
+    static let deleteNote = "Notiz löschen"
+    static let formerNoteMissingCriterion = "Kriterium nicht mehr in der Auswertung"
+
+    /// „Ihre Notiz: Ja“.
+    static func notePrefix(_ answer: String) -> String {
+        "Ihre Notiz: \(answer)"
+    }
+
+    // MARK: Klärt das Studienzentrum (Bauplan 6.6)
+
+    static let centerClarifiesIntro =
+        "Diese Kriterien kann die App nicht automatisch abgleichen. Das kann nur das Studienzentrum klären."
+    static let centerClarifiesEmpty = "Keine Kriterien in dieser Liste"
 
     // MARK: Krankheitsbereiche
 
@@ -126,63 +214,146 @@ enum ResultsWording {
 
     static let selfAssessmentTitle = "Ihre eigene Einschätzung"
     static let selfAssessmentSubtitle = "Selbstauskunft"
-    static let selfAssessmentIntro =
-        "Diese Fragen kann die App nicht automatisch prüfen. Ihre Antworten sind nur eine Notiz für Sie und das Gespräch mit dem Studienzentrum: Sie ändern die Auswertung nicht und bleiben verschlüsselt auf diesem iPhone."
+    static let selfAssessmentIntro = "Nur eine Notiz für Sie – ändert die Auswertung nicht und bleibt auf diesem iPhone."
     static let answerYes = "Ja"
     static let answerNo = "Nein"
     static let answerUnknown = "Weiß nicht"
 
-    // MARK: Studie und Quelle
+    // MARK: Studie und Quelle (Mehr erfahren, Originaltext)
 
     static let aboutTitle = "Über die Studie"
     static let aboutSubtitle = "Angaben aus dem Register"
     static let sourceTitle = "Quelle"
     static let sourceRegistry = "ClinicalTrials.gov (U.S. National Library of Medicine)"
-    static let lastUpdatePosted = "Last Update Posted (Register)"
+    static let lastUpdatePosted = "Zuletzt im Register aktualisiert"
     static let dataRetrieved = "Abgerufen und aufbereitet"
-    static let sourceProcessing =
-        "Die Kriterien wurden aus dem englischen Registertext maschinell und mit KI aufbereitet und können vom Register abweichen. Maßgeblich ist der Originaltext."
+    static let sourceProcessing = "Kriterien mit KI aus dem englischen Registertext aufbereitet. Maßgeblich ist der Originaltext."
     static let openInRegistry = "Im Register öffnen"
     static let openInRegistryNote =
-        "Öffnet clinicaltrials.gov in Safari. Der Betreiber des Registers (USA) sieht dabei, welche Studie Sie aufrufen."
+        "Öffnet clinicaltrials.gov in Safari. Der Registerbetreiber (USA) sieht, welche Studie Sie aufrufen."
+    static let openInRegistryHint = "Öffnet die Studie auf clinicaltrials.gov in Safari."
     static let briefSummaryTitle = "Kurzbeschreibung aus dem Register (Englisch)"
     static let trialNotesTitle = "Anmerkungen der KI-Aufbereitung (Englisch)"
+    static let studyTypeLabel = "Studienart"
+    static let phaseLabel = "Phase"
+    static let registryStatusLabel = "Status im Register"
+    static let sponsorLabel = "Sponsor"
+    static let conditionsLabel = "Erkrankungen laut Register (Englisch)"
+    static let officialTitleLabel = "Offizieller Titel (Englisch)"
+    static let registryLabel = "Register"
+    static let nctLabel = "NCT-Nummer"
+
+    // Originaltext-Sheet
+    static let originalTextTitle = "Originaltext"
+    static let registryTitleHeading = "Titel im Register"
+    static let officialTitleHeading = "Offizieller Titel"
+    static let briefSummaryHeading = "Kurzbeschreibung"
+    static let registryConditionsHeading = "Erkrankungen laut Register"
+    static let aiOriginNote = "Kurztitel und Einzeiler hat eine KI aus diesen Texten erstellt. Maßgeblich ist der Originaltext."
+    static let done = "Fertig"
 
     // MARK: Zentren
 
-    static let sitesTitle = "Studienzentren"
+    static let sitesTitle = "Zentren"
     static let sitesAndContactTitle = "Studienzentren und Kontakt"
-    static let sitesNoPlace =
-        "Wählen Sie im Profil einen Wohnort, dann sortiert die App die Zentren nach Entfernung. Ihr Standort wird dafür nicht abgefragt."
+    static let sitesNoPlace = "Wohnort angeben, um nach Entfernung zu sortieren. Ihr Standort wird nicht abgefragt."
     static let sitesContactUse = "Die Kontaktdaten stammen aus dem Register. Bitte nutzen Sie sie nur für Fragen zu dieser Studie."
     static let noRecruitingSite = "Im Register ist derzeit kein rekrutierendes Zentrum in Deutschland eingetragen."
     static let showMap = "Karte anzeigen"
-    static let mapNotice =
-        "Für die Karte lädt Ihr iPhone Kartenkacheln von Apple. Apple erfährt dabei den angezeigten Kartenausschnitt. Ohne Tippen auf „Karte anzeigen“ wird nichts geladen."
+    static let mapNotice = "Die Karte lädt Kacheln von Apple; Apple sieht den Ausschnitt."
+    static let mapTitle = "Karte"
+    static let mapAccessibilityLabel = "Karte der rekrutierenden Studienzentren"
+    static let centralContactsTitle = "Zentrale Kontakte der Studie"
+    static let requestToSite = "Anfrage an dieses Zentrum"
+    static let siteWithoutName = "Zentrum ohne Namensangabe"
+    static let siteFallbackName = "Zentrum"
+    static let yourHome = "Ihrem Wohnort"
+
+    /// „Rekrutierende Zentren in Deutschland (3)“.
+    static func recruitingSitesTitle(_ count: Int) -> String {
+        "Rekrutierende Zentren in Deutschland (\(count))"
+    }
+
+    /// „Weitere Zentren, derzeit nicht rekrutierend (2)“.
+    static func otherSitesTitle(_ count: Int) -> String {
+        "Weitere Zentren, derzeit nicht rekrutierend (\(count))"
+    }
+
+    /// „Entfernungen ab Köln, Luftlinie“.
+    static func distancesFrom(_ origin: String) -> String {
+        "Entfernungen ab \(origin), Luftlinie"
+    }
+
+    /// „ca. 288 km ab Köln“.
+    static func distance(_ distance: String, from origin: String?) -> String {
+        origin.map { "\(distance) ab \($0)" } ?? distance
+    }
+
+    static func siteStatus(_ status: String) -> String {
+        "Status: \(status)"
+    }
+
+    static func homeMarker(_ name: String) -> String {
+        "Wohnort: \(name)"
+    }
+
+    static func callAccessibility(_ phone: String) -> String {
+        "Anrufen: \(phone)"
+    }
+
+    static func mailAccessibility(_ email: String) -> String {
+        "E-Mail an \(email)"
+    }
+
+    // MARK: Kontakt aufnehmen (Bauplan 6.6)
+
+    static let contactPickerQuestion = "An wen soll die Anfrage gehen?"
+    static let contactGeneralTitle = "Allgemeine Anfrage an die Studie"
+    static let contactGeneralSubtitle = "An die zentralen Kontakte aus dem Register"
+
+    /// Unterzeile eines Zentrums: „Stuttgart · ca. 288 km“, ohne Wohnort nur der Ort.
+    static func siteSubtitle(city: String?, distance: String?) -> String? {
+        let parts = [city, distance].compactMap(\.self)
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
 
     // MARK: Kontakt-Vorlage
 
     static let contactTitle = "Kontakt-Vorlage"
     static let createContact = "Kontakt-Vorlage erstellen"
-    static let contactIntro =
-        "Die Vorlage fragt höflich, ob eine Teilnahme an der Studie möglich ist. Wählen Sie, welche Angaben sie enthält – voreingestellt ist nur das Nötigste."
+    static let contactIntro = "Eine höfliche Anfrage, ob eine Teilnahme möglich ist. Sie wählen, was drinsteht."
     static let contactPrivacyNotice =
-        "Studienfinder sendet nichts selbst. Die Nachricht wird erst verschickt, wenn Sie sie in Ihrer Mail-App absenden. Prüfen Sie den Text vorher – er enthält Gesundheits\u{00AD}angaben."
+        "Die App sendet nichts. Sie senden selbst aus Ihrer Mail-App – bitte prüfen: Der Text enthält Gesundheits\u{00AD}angaben."
     static let outsideEUNotice =
-        "Diese Adresse gehört möglicherweise zu einer Stelle außerhalb der EU. Dort gilt die Datenschutz-Grundverordnung unter Umständen nicht. Teilen Sie nur, was Sie teilen möchten."
+        "Adresse möglicherweise außerhalb der EU – dort gilt die Datenschutz-Grundverordnung (DSGVO) unter Umständen nicht. Teilen Sie nur, was Sie möchten."
     static let noKnownAddress =
         "Im Register ist für diese Studie keine E-Mail-Adresse eingetragen. Sie können eine Adresse selbst eingeben."
     static let implausibleAddress = "Diese Angabe sieht nicht wie eine E-Mail-Adresse aus. Bitte prüfen Sie sie."
     static let selectionOutdated =
         "Sie haben den Text geändert. Damit Ihre Änderungen erhalten bleiben, wird die neue Auswahl nicht automatisch übernommen."
     static let openMail = "In Mail-App öffnen"
+    static let openMailHint = "Öffnet die Nachricht in Ihrer Mail-App. Gesendet wird erst, wenn Sie dort auf Senden tippen."
     static let copyText = "Text kopieren"
-    static let copied = "Text kopiert. Die Kopie bleibt auf diesem iPhone und wird nach 10 Minuten gelöscht."
+    static let copied = "Kopiert – nur auf diesem iPhone, nach 10 Minuten gelöscht."
     static let noMailAppTitle = "Keine Mail-App verfügbar"
     static let noMailAppText = "Richten Sie eine Mail-App ein oder kopieren Sie den Text und fügen Sie ihn selbst ein."
     static let contactExampleTitle = "Keine Anfrage mit dem Beispielprofil"
     static let contactExampleText =
         "Mit einem fiktiven Beispielprofil lässt sich keine Anfrage senden: Die Angaben sind erfunden, die Kontaktadressen der Studienzentren aber echt. Legen Sie ein eigenes Profil an, um eine Kontakt-Vorlage zu erstellen."
-    static let exampleMissingInfoIntro =
-        "Im fiktiven Beispielprofil fehlen diese Angaben. Ergänzen lassen sich Angaben nur in einem eigenen Profil."
+    static let exampleMissingInfoIntro = "Im Beispielprofil fehlen diese Angaben. Ergänzen geht nur im eigenen Profil."
+    static let contactRecipientPrefix = "An: "
+    static let contactFieldsTitle = "Angaben in der Nachricht"
+    static let contactRecipientTitle = "Empfänger"
+    static let contactRecipientPlaceholder = "E-Mail-Adresse"
+    static let contactRecipientAccessibility = "E-Mail-Adresse des Empfängers"
+    static let contactChooseAddress = "Adresse aus dem Register wählen"
+    static let contactPreviewTitle = "Vorschau – Sie können alles ändern"
+    static let contactSubject = "Betreff"
+    static let contactBody = "Nachricht"
+    static let contactBodyAccessibility = "Nachrichtentext"
+    static let contactRegenerate = "Text aus Auswahl neu erstellen"
+    static let contactRegenerateTitle = "Text neu erstellen?"
+    static let contactRegenerateConfirm = "Neu erstellen"
+    static let contactRegenerateCancel = "Abbrechen"
+    static let contactRegenerateMessage = "Ihre Änderungen an Betreff und Text werden durch die Vorlage ersetzt."
 }
