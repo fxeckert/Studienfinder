@@ -166,6 +166,18 @@ struct ProfileDiagnosisDraft: ProfileDraft {
         status[key] = answer == .unknown ? nil : answer
     }
 
+    /// Vor dem Wechsel der Grunderkrankung (Bauplan 5.4 `disease.primary`): Status-Antworten, Beginn, Metastasen-Orte
+    /// und die Angabe zu Hirnmetastasen gehören zur bisherigen Erkrankung und gehen nicht auf die neue über.
+    /// (`setKind` setzt nur Gewebeart, Stadium, Lungenkrebs-Typ und den Code zurück.) Die Einträge C77–C79 entfernt
+    /// `apply` nur bei einem soliden Tumor als Ziel; sonst entfernt sie der Aufrufer ausdrücklich.
+    mutating func resetForDiseaseChange() {
+        status = [:]
+        onsetDate = nil
+        metastasisSites = []
+        brainMetastases = .unknown
+        metastaticDerivedFromSites = false
+    }
+
     mutating func setKind(_ newKind: ProfileDiseaseKind) {
         guard newKind != kind else { return }
         kind = newKind
@@ -261,16 +273,22 @@ struct ProfileDiagnosisDraft: ProfileDraft {
             isNew = true
         }
         let previousHistology = primary.histology
+        let unchanged = primary
 
-        primary.primary = true
-        if primary.clinicalStatus == nil { primary.clinicalStatus = "active" }
-        if primary.verification == nil || primary.verification == "refuted" { primary.verification = "confirmed" }
         primary.onsetDate = onsetDate
         if usesHistology { primary.histology = histology }
         if usesStage { primary.stages = updatedStages(primary.stages) }
         primary.diseaseStatus = updatedDiseaseStatus(primary.diseaseStatus)
-        if isNew || primary.label == nil || previousHistology != primary.histology {
-            primary.label = generatedLabel(kind: kind)
+        // Vorgaben (Status, Bestätigung, Bezeichnung) nur bei einer neuen, geänderten oder widerlegten
+        // Grunderkrankung: Ein unveränderter Entwurf ändert das Profil nicht (Bauplan R17).
+        let needsDefaults = isNew || primary != unchanged || primary.primary != true || primary.verification == "refuted"
+        if needsDefaults {
+            primary.primary = true
+            if primary.clinicalStatus == nil { primary.clinicalStatus = "active" }
+            if primary.verification == nil || primary.verification == "refuted" { primary.verification = "confirmed" }
+            if isNew || primary.label == nil || previousHistology != primary.histology {
+                primary.label = generatedLabel(kind: kind)
+            }
         }
 
         if let index {

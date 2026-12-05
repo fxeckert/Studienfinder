@@ -158,11 +158,19 @@ struct ProfileCompletenessForm: View {
                 LabeledContent(ProfileSection.therapies.title, value: "\(therapyCount)")
             }
             Section {
-                Toggle(ProfileWording.completenessToggle, isOn: $draft.isConfirmed)
+                Toggle(ProfileWording.completenessConditionsToggle, isOn: $draft.conditionsConfirmed)
                     .frame(minHeight: Theme.minTapTarget)
-                    .accessibilityIdentifier("profile.completeness.toggle")
+                    .accessibilityIdentifier("profile.completeness.conditions")
             } footer: {
-                Text(ProfileWording.completenessFooter)
+                Text(ProfileWording.completenessConditionsFooter)
+                    .foregroundStyle(Theme.Colors.secondaryText)
+            }
+            Section {
+                Toggle(ProfileWording.completenessTherapiesToggle, isOn: $draft.therapiesConfirmed)
+                    .frame(minHeight: Theme.minTapTarget)
+                    .accessibilityIdentifier("profile.completeness.therapies")
+            } footer: {
+                Text(ProfileWording.completenessTherapiesFooter)
                     .foregroundStyle(Theme.Colors.secondaryText)
             }
         }

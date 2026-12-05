@@ -95,7 +95,7 @@ private struct ProfileLabEntryPage: View {
 }
 
 /// Felder eines Werts: Zahl, Einheit, Datum und ggf. Normgrenze.
-private struct ProfileLabEntryFields: View {
+struct ProfileLabEntryFields: View {
     @Binding var entry: ProfileLabEntry
 
     var body: some View {
@@ -154,7 +154,7 @@ private struct ProfileLabEntryFields: View {
 // MARK: - Wert hinzufügen
 
 /// Auswahl des Werts (häufige zuerst, durchsuchbar), danach Eingabe auf einer eigenen Seite.
-private struct ProfileAddLabSheet: View {
+struct ProfileAddLabSheet: View {
     let onAdd: (ProfileLabEntry) -> Void
     @State private var query = ""
     @Environment(\.dismiss) private var dismiss

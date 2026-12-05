@@ -291,6 +291,7 @@ struct ProfileDateField: View {
                         }
                     }
                 }
+                .healthDataInput()
                 Button {
                     iso = nil
                 } label: {
@@ -327,22 +328,46 @@ struct ProfileDateField: View {
 
 // MARK: - Zahl
 
-/// Zahlenfeld im deutschen Format („12,4“; Punkt wird ebenfalls akzeptiert). Ungültige Eingaben werden
-/// angezeigt und nicht gespeichert.
+/// Ungültige Eingaben eines Formulars (z. B. „12,,4“ oder ein Wert außerhalb des Bereichs). Solange eine besteht,
+/// ist „Speichern“ gesperrt (Bauplan 5.7 Nr. 3, Profil-Bericht Risiko 7: ungültige Zahlen löschten gespeicherte
+/// Werte). `ProfileFormScreen` legt den Speicher an und gibt ihn über die Umgebung weiter.
+@MainActor @Observable
+final class ProfileInputValidity {
+    private(set) var invalidKeys: Set<String> = []
+
+    var isValid: Bool { invalidKeys.isEmpty }
+
+    func set(_ valid: Bool, for key: String) {
+        if valid {
+            invalidKeys.remove(key)
+        } else {
+            invalidKeys.insert(key)
+        }
+    }
+}
+
+/// Zahlenfeld im deutschen Format („12,4“; Punkt wird ebenfalls akzeptiert). Ungültige Eingaben werden angezeigt,
+/// ändern den Wert nicht und melden sich über `isValid` (und den `ProfileInputValidity` der Umgebung), damit
+/// „Speichern“ bzw. „Weiter“ gesperrt bleibt.
 struct ProfileNumberField: View {
     let title: String
     @Binding var value: Double?
     var unit: String?
     var range: ClosedRange<Double>?
     var allowsDecimals: Bool
+    @Binding var isValid: Bool
     @State private var text: String
+    @State private var validityKey = UUID().uuidString
+    @Environment(ProfileInputValidity.self) private var formValidity: ProfileInputValidity?
 
-    init(title: String, value: Binding<Double?>, unit: String? = nil, range: ClosedRange<Double>? = nil, allowsDecimals: Bool = true) {
+    init(title: String, value: Binding<Double?>, unit: String? = nil, range: ClosedRange<Double>? = nil,
+         allowsDecimals: Bool = true, isValid: Binding<Bool> = .constant(true)) {
         self.title = title
         _value = value
         self.unit = unit
         self.range = range
         self.allowsDecimals = allowsDecimals
+        _isValid = isValid
         _text = State(initialValue: value.wrappedValue.map(ProfileNumbers.display) ?? "")
     }
 
@@ -368,11 +393,22 @@ struct ProfileNumberField: View {
                 Label(problem, systemImage: "exclamationmark.triangle")
                     .font(.footnote)
                     .foregroundStyle(Theme.Colors.warning)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .onChange(of: text) { _, newText in
-            value = parsed(newText)
+            let valid = Self.problem(for: newText, range: range) == nil
+            report(valid)
+            // Ungültiger Text ändert den Wert nicht: Weder „Speichern“ noch „Weiter“ dürfen ihn dann löschen.
+            if valid { value = parsed(newText) }
         }
+        .onAppear { report(Self.problem(for: text, range: range) == nil) }
+        .onDisappear { report(true) }
+    }
+
+    private func report(_ valid: Bool) {
+        if isValid != valid { isValid = valid }
+        formValidity?.set(valid, for: validityKey)
     }
 
     private func parsed(_ text: String) -> Double? {
@@ -382,7 +418,10 @@ struct ProfileNumberField: View {
         return number
     }
 
-    private var problem: String? {
+    private var problem: String? { Self.problem(for: text, range: range) }
+
+    /// Fehlertext zur Eingabe; nil bei leerem oder gültigem Text.
+    static func problem(for text: String, range: ClosedRange<Double>?) -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return nil }
         guard let number = ProfileNumbers.parse(trimmed) else { return ProfileWording.numberInvalid }

@@ -1,9 +1,11 @@
 //  ProfileOverviewView.swift
 //  Studienfinder
 //
-//  Einstieg des Profil-Tabs: Abschnitte mit Ausfüllstand (Symbol + Text) und Kurztext. Legt keinen eigenen
-//  NavigationStack an (RootView umschließt jeden Tab mit einem). Öffnet den Abschnitt zu `model.profileFocus`
-//  („Angabe ergänzen“ aus den Ergebnissen) und quittiert ihn mit `model.consumeProfileFocus()`.
+//  „Alle Angaben“ (Bauplan 5.7): alle 11 Abschnitte mit Kurztext und Ausfüllstand, jeweils als `ListRowLabel` zum
+//  Detail-Editor. Erreichbar über „Mein Weg“ → „Alle Angaben ansehen“ und über die Steckbriefe. Legt keinen eigenen
+//  NavigationStack an. Öffnet den Abschnitt zu `model.profileFocus` und quittiert ihn mit
+//  `model.consumeProfileFocus()`. Im Beispielmodus: FIKTIV-Leiste und oben der Hinweis mit „Eigenes Profil anlegen“.
+//  IDs: Zeilen `profile.section.<raw>`.
 
 import SwiftUI
 import StudienfinderCore
@@ -24,44 +26,72 @@ struct ProfileOverviewView: View {
                 )
             }
         }
+        .background(Palette.page)
         .navigationTitle(ProfileWording.title)
+        // Über der FIKTIV-Leiste zeichnet iOS 26 keinen großen Titel (4.5).
+        .navigationBarTitleDisplayMode(model.showsFictionalMarker ? .inline : .large)
         .navigationDestination(item: $focusedSection) { section in
             ProfileSectionEditor(model: model, section: section)
         }
         .onChange(of: model.profileFocus, initial: true) { _, focus in
             openFocus(focus)
         }
+        .exampleProfileMarker(model.showsFictionalMarker)
     }
 
     private func overview(_ summary: ProfileOverviewSummary) -> some View {
-        List {
-            if model.isExampleProfile {
-                Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
+                if model.isExampleProfile {
                     ProfileExampleNotice(model: model)
+                        .cardStyle()
+                } else {
+                    Label {
+                        Text(ProfileWording.allDetailsIntro)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "lock.shield")
+                            .accessibilityHidden(true)
+                    }
+                    .font(Typo.secondary)
+                    .foregroundStyle(Palette.inkSecondary)
                 }
-            }
 
-            Section {
-                ProfileProgressHeader(complete: summary.completeCount, total: summary.visibleSections.count)
-            }
-
-            ForEach(ProfileOverviewGroup.allCases) { group in
-                let sections = group.sections.filter(summary.isVisible)
-                if !sections.isEmpty {
-                    Section(group.rawValue) {
-                        ForEach(sections) { section in
-                            NavigationLink {
-                                ProfileSectionEditor(model: model, section: section)
-                            } label: {
-                                ProfileOverviewRow(section: section, info: summary.info(for: section))
+                ForEach(ProfileOverviewGroup.allCases) { group in
+                    let sections = group.sections.filter(summary.isVisible)
+                    if !sections.isEmpty {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                            Text(group.rawValue)
+                                .font(Typo.cardTitle)
+                                .foregroundStyle(Palette.inkSecondary)
+                                .accessibilityAddTraits(.isHeader)
+                            ForEach(sections) { section in
+                                row(section, info: summary.info(for: section))
                             }
-                            .accessibilityHint(model.isExampleProfile ? ProfileWording.rowHintView : ProfileWording.rowHintEdit)
-                            .accessibilityIdentifier("profile.section.\(section.rawValue)")
                         }
                     }
                 }
             }
+            .padding(.horizontal, Theme.Spacing.l)
+            .padding(.vertical, Theme.Spacing.l)
+            .readableContentWidth()
         }
+    }
+
+    private func row(_ section: ProfileSection, info: ProfileSectionInfo) -> some View {
+        NavigationLink {
+            ProfileSectionEditor(model: model, section: section)
+        } label: {
+            ListRowLabel(
+                title: section.title,
+                subtitle: "\(info.summary) · \(info.status.title)",
+                systemImage: section.systemImage,
+                isDone: info.status == .complete
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(model.isExampleProfile ? ProfileWording.rowHintView : ProfileWording.rowHintEdit)
+        .accessibilityIdentifier("profile.section.\(section.rawValue)")
     }
 
     /// Öffnet den Abschnitt zur fehlenden Angabe und quittiert den Sprungwunsch.
@@ -72,59 +102,5 @@ struct ProfileOverviewView: View {
             focusedSection = ProfileSection.forMissingLabel(label, profile: model.profile)
         }
         model.consumeProfileFocus()
-    }
-}
-
-/// „7 von 11 Abschnitten vollständig“ mit Fortschrittsbalken und Datenschutzhinweis.
-private struct ProfileProgressHeader: View {
-    let complete: Int
-    let total: Int
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-            Text(ProfileWording.progress(complete: complete, total: total))
-                .font(.headline)
-            ProgressView(value: Double(complete), total: Double(max(total, 1)))
-                .accessibilityHidden(true)
-            Label {
-                Text(ProfileWording.intro)
-                    .fixedSize(horizontal: false, vertical: true)
-            } icon: {
-                Image(systemName: "lock.shield")
-                    .accessibilityHidden(true)
-            }
-            .font(.footnote)
-            .foregroundStyle(Theme.Colors.secondaryText)
-        }
-        .padding(.vertical, Theme.Spacing.xs)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Zeile der Übersicht: Symbol, Titel, Kurztext und Ausfüllstand.
-private struct ProfileOverviewRow: View {
-    let section: ProfileSection
-    let info: ProfileSectionInfo
-    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 28
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.m) {
-            Image(systemName: section.systemImage)
-                .foregroundStyle(Color.accentColor)
-                .frame(width: iconWidth)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                Text(section.title)
-                    .font(.body.weight(.semibold))
-                Text(info.summary)
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.Colors.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                ProfileStatusLabel(status: info.status)
-            }
-        }
-        .padding(.vertical, Theme.Spacing.xs)
-        .frame(minHeight: Theme.minTapTarget)
-        .accessibilityElement(children: .combine)
     }
 }
