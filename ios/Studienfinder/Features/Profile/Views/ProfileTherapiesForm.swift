@@ -99,7 +99,7 @@ private struct ProfileTherapyLinePage: View {
 }
 
 /// Felder einer Behandlung (für Detailseite und „Behandlung hinzufügen“).
-private struct ProfileTherapyLineFields: View {
+struct ProfileTherapyLineFields: View {
     @Binding var line: ProfileTherapyLine
 
     var body: some View {

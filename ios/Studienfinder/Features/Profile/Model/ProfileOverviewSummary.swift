@@ -84,6 +84,8 @@ struct ProfileOverviewSummary: Sendable {
     }
 
     private var isConfirmedComplete: Bool { ProfileCompletenessDraft.isConfirmed(profile) }
+    private var conditionsConfirmed: Bool { profile.completeness?.conditions == true }
+    private var therapiesConfirmed: Bool { profile.completeness?.therapies == true }
 
     func info(for section: ProfileSection) -> ProfileSectionInfo {
         switch section {
@@ -167,13 +169,13 @@ struct ProfileOverviewSummary: Sendable {
     private var otherConditions: ProfileSectionInfo {
         let count = ProfileConditionsDraft.count(in: profile)
         let summary = count == 0 ? "Keine eingetragen" : (count == 1 ? "1 Eintrag" : "\(count) Einträge")
-        return ProfileSectionInfo(status: count > 0 || isConfirmedComplete ? .complete : .open, summary: summary)
+        return ProfileSectionInfo(status: count > 0 || conditionsConfirmed ? .complete : .open, summary: summary)
     }
 
     private var therapies: ProfileSectionInfo {
         let count = profile.therapies.count
         let summary = count == 0 ? "Keine eingetragen" : (count == 1 ? "1 Behandlung" : "\(count) Behandlungen")
-        return ProfileSectionInfo(status: count > 0 || isConfirmedComplete ? .complete : .open, summary: summary)
+        return ProfileSectionInfo(status: count > 0 || therapiesConfirmed ? .complete : .open, summary: summary)
     }
 
     private var labs: ProfileSectionInfo {
@@ -199,7 +201,7 @@ struct ProfileOverviewSummary: Sendable {
     }
 
     /// Werte, die Studien dieser Erkrankung fast immer abfragen.
-    private var requiredLabKeys: [String] {
+    var requiredLabKeys: [String] {
         switch diseaseKind {
         case .lungCancer?, .breastCancer?:
             return ["hemoglobin", "platelets", "anc", "creatinine", "bilirubin_total", "ast", "alt"]
@@ -230,8 +232,13 @@ struct ProfileOverviewSummary: Sendable {
     }
 
     private var completeness: ProfileSectionInfo {
-        isConfirmedComplete
-            ? ProfileSectionInfo(status: .complete, summary: "Diagnosen und Therapien als vollständig bestätigt")
-            : ProfileSectionInfo(status: .open, summary: "Noch nicht bestätigt")
+        if isConfirmedComplete {
+            return ProfileSectionInfo(status: .complete, summary: "Erkrankungen und Behandlungen als vollständig bestätigt")
+        }
+        if ProfileCompletenessDraft.isPartlyConfirmed(profile) {
+            let which = profile.completeness?.conditions == true ? "Erkrankungen" : "Behandlungen"
+            return ProfileSectionInfo(status: .partial, summary: "Teilweise bestätigt: \(which)")
+        }
+        return ProfileSectionInfo(status: .open, summary: "Noch nicht bestätigt")
     }
 }

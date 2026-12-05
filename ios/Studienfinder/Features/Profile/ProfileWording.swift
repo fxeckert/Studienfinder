@@ -16,8 +16,9 @@ struct ProfileECOGLevel: Identifiable, Hashable, Sendable {
 }
 
 enum ProfileWording {
-    static let title = "Profil"
+    static let title = "Alle Angaben"
 
+    static let allDetailsIntro = "Ihre Angaben bleiben verschlüsselt auf diesem iPhone."
     static let intro = "Ihre Angaben bleiben verschlüsselt auf diesem iPhone. Je vollständiger Ihr Profil ist, desto weniger Kriterien bleiben offen."
 
     static func progress(complete: Int, total: Int) -> String {
@@ -158,6 +159,8 @@ enum ProfileWording {
 
     // MARK: Vollständigkeit
 
-    static let completenessToggle = "Meine Diagnosen und Therapien sind vollständig"
-    static let completenessFooter = "Bestätigen Sie dies nur, wenn Sie alle bekannten Erkrankungen und alle bisherigen Behandlungen eingetragen haben. Dann wertet die App fehlende Einträge als „nicht vorhanden“. Ohne Bestätigung bleiben solche Kriterien offen."
+    static let completenessConditionsToggle = "Meine Erkrankungen sind vollständig"
+    static let completenessTherapiesToggle = "Meine Behandlungen und regelmäßigen Medikamente sind vollständig"
+    static let completenessConditionsFooter = "Bestätigen Sie dies nur, wenn Sie alle bekannten Erkrankungen eingetragen haben. Dann wertet die App fehlende Erkrankungen als „nicht vorhanden“. Ohne Bestätigung bleiben solche Kriterien offen."
+    static let completenessTherapiesFooter = "Bestätigen Sie dies nur, wenn Sie alle bisherigen Behandlungen und alle Medikamente eingetragen haben, die Sie regelmäßig nehmen. Dann wertet die App fehlende Behandlungen als „nicht vorhanden“. Ohne Bestätigung bleiben solche Kriterien offen."
 }

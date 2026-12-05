@@ -1,16 +1,17 @@
 //  PathProgress.swift
 //  Studienfinder
 //
-//  Fortschritt des Wegs auf „Mein Weg“ (Bauplan 5.6). Signatur eingefroren (13.4); P2 ersetzt nur den Rumpf.
+//  Fortschritt des Wegs auf „Mein Weg“ (Bauplan 5.6). Signatur eingefroren (13.4).
 //
-//  P0-Platzhalter: grobe Ableitung ohne Fragenkatalog. Je Station stehen nur die Fragen, die immer (bzw. mit
-//  Grunderkrankung) anwendbar sind; „beantwortet“ heißt Eintrag im Fragenfluss oder gespeicherter Wert
-//  (`hasPrimaryDisease`, Felder des Profils, Ausfüllstand aus `ProfileOverviewSummary`):
-//  • Über Sie: `about.birth` (Geburtsdatum), `about.sex` (Geschlecht)
-//  • Erkrankung: `disease.primary` (nur mit Grunderkrankung beantwortet, auch nach „Weiß nicht“ offen)
-//  • Befunde: `findings.labs` (Laborwerte), gesperrt ohne Grunderkrankung
-//  • Therapien: `therapies.treated` (Behandlungen), gesperrt ohne Grunderkrankung
-//  • Wohnort: `home.place` (Ort gewählt)
+//  Regeln:
+//  • Eine Frage ist beantwortet, wenn ihre ID in `flow.answeredQuestionIDs` steht oder `hasStoredValue` zutrifft.
+//  • Ausnahme `disease.primary`: ohne Grunderkrankung (`AppModel.hasPrimaryDisease`) unbeantwortet, auch nach
+//    „Weiß nicht“ – sonst stünde „Noch 0 Fragen“ bei einer nicht erledigten Station und `.resume` liefe ins Leere.
+//  • Befunde und Therapien sind ohne Grunderkrankung gesperrt.
+//  • Erledigt: nicht gesperrt und `remaining == 0`.
+//  • `.resume`: zuerst `flow.resumeQuestionID`, falls anwendbar und unbeantwortet, sonst die erste unbeantwortete
+//    anwendbare Frage in Wegreihenfolge (gesperrte Stationen übersprungen).
+//  • Beispielprofil: kein Fortsetzpunkt; die Ansicht zeigt alle Stationen als „Beispiel“.
 
 import Foundation
 import StudienfinderCore
@@ -27,6 +28,9 @@ struct PathProgress: Equatable {
         /// Erledigt: nicht gesperrt und keine offene Frage.
         var isDone: Bool { !isLocked && remaining == 0 }
         var id: PathStation { station }
+
+        /// Offene Fragen in Katalogreihenfolge.
+        var openIDs: [String] { applicableIDs.filter { !answeredIDs.contains($0) } }
     }
 
     /// Immer 5, in Wegreihenfolge.
@@ -43,12 +47,10 @@ struct PathProgress: Equatable {
         stations.first { !$0.isDone && !$0.isLocked }?.station
     }
 
-    /// Ziel von `.resume`: der gespeicherte Fortsetzpunkt, falls anwendbar und offen, sonst die erste offene Frage
-    /// der nicht gesperrten Stationen. nil = nichts offen (oder Beispielprofil).
+    /// Ziel von `.resume`; nil = nichts offen (oder Beispielprofil).
     var resumeQuestionID: String? {
         guard !isExample else { return nil }
-        let open = stations.filter { !$0.isLocked }
-            .flatMap { station in station.applicableIDs.filter { !station.answeredIDs.contains($0) } }
+        let open = stations.filter { !$0.isLocked }.flatMap(\.openIDs)
         if let flowResumeQuestionID, open.contains(flowResumeQuestionID) {
             return flowResumeQuestionID
         }
@@ -59,44 +61,37 @@ struct PathProgress: Equatable {
         hasFlowEntries || stations.contains { !$0.answeredIDs.isEmpty }
     }
 
-    init(profile: Profile, flow: QuestionFlowState, placeName: String?, isExample: Bool) {
-        let hasPrimaryDisease = AppModel.hasPrimaryDisease(profile)
-        let summary = ProfileOverviewSummary(profile: profile, placeName: placeName)
-        let flowAnswered = Set(flow.answeredQuestionIDs)
+    func station(_ station: PathStation) -> Station? {
+        stations.first { $0.station == station }
+    }
 
-        func station(_ station: PathStation, locked: Bool, _ questions: [(id: String, stored: Bool)]) -> Station {
+    /// Station einer Frage-ID.
+    static func station(of questionID: String) -> PathStation? {
+        PathQuestionCatalog.question(questionID)?.station
+    }
+
+    init(profile: Profile, flow: QuestionFlowState, placeName: String?, isExample: Bool) {
+        let context = PathContext(profile: profile, flow: flow, placeName: placeName)
+        self.init(context: context, isExample: isExample)
+    }
+
+    init(context: PathContext, isExample: Bool) {
+        let locked = !context.hasPrimaryDisease
+        stations = PathStation.allCases.map { station in
+            let questions = PathQuestionCatalog.applicable(station, context)
             let answered = questions.filter { question in
-                // Ausnahme `disease.primary`: ohne Grunderkrankung offen, auch wenn „Weiß nicht“ gespeichert ist.
-                if question.id == "disease.primary" { return hasPrimaryDisease }
-                return question.stored || flowAnswered.contains(question.id)
+                if question.id == "disease.primary" { return context.hasPrimaryDisease }
+                return question.isAnswered(in: context)
             }
             return Station(
-                station: station, applicableIDs: questions.map(\.id), answeredIDs: Set(answered.map(\.id)),
-                isLocked: locked
+                station: station,
+                applicableIDs: questions.map(\.id),
+                answeredIDs: Set(answered.map(\.id)),
+                isLocked: locked && (station == .findings || station == .therapies)
             )
         }
-
-        let locked = !hasPrimaryDisease
-        stations = [
-            station(.aboutYou, locked: false, [
-                ("about.birth", profile.birthDate != nil),
-                ("about.sex", profile.sex != nil),
-            ]),
-            station(.disease, locked: false, [
-                ("disease.primary", hasPrimaryDisease),
-            ]),
-            station(.findings, locked: locked, [
-                ("findings.labs", summary.info(for: .labs).status != .open),
-            ]),
-            station(.therapies, locked: locked, [
-                ("therapies.treated", summary.info(for: .therapies).status != .open),
-            ]),
-            station(.home, locked: false, [
-                ("home.place", placeName != nil),
-            ]),
-        ]
-        flowResumeQuestionID = flow.resumeQuestionID
-        hasFlowEntries = !flow.answeredQuestionIDs.isEmpty
+        flowResumeQuestionID = context.flow.resumeQuestionID
+        hasFlowEntries = !context.flow.answeredQuestionIDs.isEmpty
         self.isExample = isExample
     }
 }

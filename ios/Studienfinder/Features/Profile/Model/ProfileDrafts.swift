@@ -174,19 +174,33 @@ enum ProfileScores {
 
 // MARK: - Vollständigkeit
 
+/// Zwei getrennte Bestätigungen (Bauplan 5.7): Erkrankungen und Behandlungen. `apply` schreibt nur Geändertes; ist
+/// `completeness` noch nil, gilt der andere Wert als false.
 struct ProfileCompletenessDraft: ProfileDraft {
-    var isConfirmed: Bool
+    var conditionsConfirmed: Bool
+    var therapiesConfirmed: Bool
 
     init(profile: Profile) {
-        isConfirmed = Self.isConfirmed(profile)
+        conditionsConfirmed = profile.completeness?.conditions ?? false
+        therapiesConfirmed = profile.completeness?.therapies ?? false
     }
 
+    /// Beides bestätigt.
     static func isConfirmed(_ profile: Profile) -> Bool {
         (profile.completeness?.conditions ?? false) && (profile.completeness?.therapies ?? false)
     }
 
+    /// Nur eines von beiden bestätigt.
+    static func isPartlyConfirmed(_ profile: Profile) -> Bool {
+        (profile.completeness?.conditions ?? false) != (profile.completeness?.therapies ?? false)
+    }
+
     func apply(to profile: inout Profile) {
-        guard isConfirmed != Self.isConfirmed(profile) else { return }
-        profile.completeness = Completeness(conditions: isConfirmed, therapies: isConfirmed)
+        let current = profile.completeness ?? Completeness(conditions: false, therapies: false)
+        guard current.conditions != conditionsConfirmed || current.therapies != therapiesConfirmed else { return }
+        var updated = current
+        if current.conditions != conditionsConfirmed { updated.conditions = conditionsConfirmed }
+        if current.therapies != therapiesConfirmed { updated.therapies = therapiesConfirmed }
+        profile.completeness = updated
     }
 }

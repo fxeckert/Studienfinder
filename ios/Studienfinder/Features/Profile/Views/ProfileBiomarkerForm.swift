@@ -171,10 +171,8 @@ private struct ProfileGuidedMarkerPage: View {
                     }
                 case .variantText:
                     Section {
-                        TextField("Bezeichnung der Mutation", text: $state.variantText, prompt: Text("z. B. G719X"))
-                            .textInputAutocapitalization(.characters)
-                            .healthDataInput()
-                            .frame(minHeight: Theme.minTapTarget)
+                        ProtectedTextField(accessibilityLabel: "Bezeichnung der Mutation", text: $state.variantText,
+                                           placeholder: "z. B. G719X")
                     } header: {
                         Text("Mutation")
                     } footer: {
@@ -199,10 +197,7 @@ private struct ProfileOtherBiomarkerPage: View {
     var body: some View {
         ProfileForm {
             Section {
-                TextField("Biomarker", text: $row.marker, prompt: Text("z. B. BRAF"))
-                    .textInputAutocapitalization(.characters)
-                    .healthDataInput()
-                    .frame(minHeight: Theme.minTapTarget)
+                ProtectedTextField(accessibilityLabel: "Biomarker", text: $row.marker, placeholder: "z. B. BRAF")
                 if !suggestions.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: Theme.Spacing.s) {
@@ -233,9 +228,7 @@ private struct ProfileOtherBiomarkerPage: View {
                     }
                 }
                 .frame(minHeight: Theme.minTapTarget)
-                TextField("Variante", text: $row.variant, prompt: Text("z. B. V600E (optional)"))
-                    .healthDataInput()
-                    .frame(minHeight: Theme.minTapTarget)
+                ProtectedTextField(accessibilityLabel: "Variante", text: $row.variant, placeholder: "z. B. V600E (optional)")
             } header: {
                 Text("Ergebnis")
             } footer: {
