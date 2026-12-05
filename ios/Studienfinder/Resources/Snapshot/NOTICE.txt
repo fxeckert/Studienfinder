@@ -1,0 +1,29 @@
+Studienfinder – Quellen, Lizenzen und Verarbeitung
+==================================================
+
+Datenstand der Studien: 2026-12-04
+Release: 1 (erstellt 2026-12-04T23:58:47+00:00)
+
+1. ClinicalTrials.gov (U.S. National Library of Medicine)
+   Quelle der Studiendaten: https://clinicaltrials.gov
+   Abgerufen über die öffentliche API v2 am 2026-12-04.
+   Die Daten wurden verarbeitet und verändert:
+   - Auswahl rekrutierender Studien mit mindestens einem Studienzentrum in Deutschland.
+   - Normalisierung von Feldern (Zentren, Kontakte, Altersgrenzen, Krankheitsbereiche nach MeSH).
+   - Die Ein- und Ausschlusskriterien wurden maschinell mit einem KI-Sprachmodell (Anthropic Claude)
+     in prüfbare Regeln übersetzt und deutsche Kurzfassungen erzeugt. Diese Aufbereitung kann Fehler
+     enthalten. Maßgeblich ist immer der Originaltext im Register und die Prüfung durch das Studienzentrum.
+   ClinicalTrials.gov ist nicht verantwortlich für diese Aufbereitung. Die NLM befürwortet weder diese App
+   noch ihre Inhalte.
+
+2. Ortskoordinaten
+   Koordinaten der Studienzentren und der Ortsliste stammen aus den Zentrumsangaben von ClinicalTrials.gov.
+
+3. Medizinische Klassifikationen
+   Diagnosen werden mit Codes der ICD-10-GM bezeichnet (Bundesinstitut für Arzneimittel und
+   Medizinprodukte, BfArM, im Auftrag des BMG). Wirkstoffgruppen orientieren sich an der ATC-Klassifikation
+   (amtliche deutsche Fassung ATC-GM, BfArM). Die App enthält keine Texte dieser Klassifikationen, nur
+   Codes und eigene laienverständliche Bezeichnungen.
+
+Diese App ersetzt keine ärztliche Beratung. Sie trifft keine Aussage über Eignung, Nutzen oder Risiken
+einer Studienteilnahme.
