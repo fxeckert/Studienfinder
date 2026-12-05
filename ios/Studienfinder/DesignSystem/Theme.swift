@@ -140,8 +140,11 @@ extension View {
 
 /// Bisheriger Primärknopf; leitet auf `PrimaryButtonStyle` (`.primary`) weiter (Bauplan 2.4).
 struct PrimaryActionButtonStyle: ButtonStyle {
+    /// Eigenes `isEnabled`: Dieser Stil ist installiert, eine hier erzeugte `PrimaryButtonStyle()`-Instanz nicht.
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
-        PrimaryButtonStyle().makeBody(configuration: configuration)
+        PrimaryButtonStyle.body(configuration: configuration, size: .regular, isEnabled: isEnabled)
     }
 }
 

@@ -145,6 +145,10 @@ $(SRCROOT)/Studienfinder/Resources/Assets.xcassets/AccentColor.colorset/Contents
 $(SRCROOT)/Studienfinder/Resources/Assets.xcassets/AppIcon.appiconset
 $(SRCROOT)/Studienfinder/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json
 $(SRCROOT)/Studienfinder/Resources/Assets.xcassets/Contents.json
+$(SRCROOT)/Studienfinder/Resources/Assets.xcassets/tab-path-fill.imageset
+$(SRCROOT)/Studienfinder/Resources/Assets.xcassets/tab-path-fill.imageset/Contents.json
+$(SRCROOT)/Studienfinder/Resources/Assets.xcassets/tab-path.imageset
+$(SRCROOT)/Studienfinder/Resources/Assets.xcassets/tab-path.imageset/Contents.json
 $(SRCROOT)/Studienfinder/Resources/ExampleProfiles
 $(SRCROOT)/Studienfinder/Resources/ExampleProfiles/P1-nsclc-egfr.json
 $(SRCROOT)/Studienfinder/Resources/ExampleProfiles/P2-mamma-hr-pos.json
