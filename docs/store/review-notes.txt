@@ -1,0 +1,25 @@
+Studienfinder – Notes for App Review
+
+PURPOSE
+Studienfinder is a free information tool (German UI) that helps people get an overview of recruiting clinical trials with study sites in Germany. Users enter their own diagnosis, findings and prior treatments; the app compares them with the trials' published eligibility criteria and groups trials as "Möglicherweise passend" (possibly suitable), "Wahrscheinlich nicht passend" (probably not suitable, always with the reason) or "Anderer Krankheitsbereich" (other disease area). It never states that a user is eligible. Eligibility is decided only by the study site and the user's physician; the app says so on every result screen.
+
+NO LOGIN, NO ACCOUNT, NO USER DATA ON SERVERS
+There is no account and no backend for user data. The profile is stored only on the device, encrypted with AES-GCM (CryptoKit), key in the Keychain (WhenUnlockedThisDeviceOnly), excluded from backups. Matching runs entirely on device. The app only downloads public trial data (a signed static catalog) and sends no user data anywhere. No analytics, ads or third-party SDKs.
+
+HOW TO REVIEW
+On first launch, read the onboarding and choose "Fiktives Beispielprofil ansehen", e.g. the lung cancer example (all example profiles are fictional and labelled as such). You will see the results list; tap a trial to see each criterion with the original registry text, the reason and missing information. "Zentren" shows recruiting sites; "Kontakt" prepares an e-mail that the user edits and sends via the Mail app (never sent automatically). Settings: encrypted export/import, delete all data, optional Face ID lock.
+
+DATA SOURCE AND METHOD
+Trial data come from ClinicalTrials.gov (U.S. National Library of Medicine), source and processing date shown in the app ("Info > Über die Daten", "Quellen & Lizenzen"). Eligibility criteria were translated into machine-checkable rules with the help of an AI model in our data pipeline; the app labels this, always shows the original text and the data date, and discloses the measured error rate (Info > Methodik). Uncertain negative results for diagnosis and prior therapy are shown as "open" rather than "not suitable".
+
+DOWNLOADED DATA (Guidelines 2.5.2 / 2.5.19)
+The catalog consists only of data files (JSON) in a fixed schema, signed with Ed25519 and interpreted solely by the matching engine compiled into the app. It contains no code. Three visible, documented features are controlled by the catalog: (1) a notice banner shown at the top of the results, (2) a list of individual trials withheld because of reported data errors (listed with reason under "Info > Über die Daten"), (3) an emergency switch that shows a full-screen message if the data must not be used (e.g. a severe data error). A complete catalog snapshot is bundled, so the app works offline on first launch without any download.
+
+MEDICAL DEVICE STATUS
+The app's intended purpose is information about and mediation to publicly registered trials; it does not diagnose, treat, monitor or predict, and makes no statement about a user's health. We therefore declared it as not a regulated medical device. A status determination by the German authority BfArM has been [requested on DATE / is in preparation].
+
+ENCRYPTION
+Only OS-provided cryptography (CryptoKit, Keychain, HTTPS) to protect the user's own data and verify data integrity: ITSAppUsesNonExemptEncryption = NO.
+
+CONTACT
+[Name, phone, e-mail of the legal entity]
