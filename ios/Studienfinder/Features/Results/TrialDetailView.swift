@@ -1,256 +1,470 @@
+import Catalog
 import StudienfinderCore
 import SwiftUI
 
-/// Studiendetail (Spezifikation 5.4): Status mit entscheidenden Gründen, Kohorte, Kriterien nach Ergebnis,
-/// fehlende Angaben, Selbstauskunft, Zentren und Kontakt, Angaben zur Studie und Quelle.
+/// Studie (Bauplan 6.4): Kopfszene, deutscher Kurztitel (KI-markiert), Einzeiler, Kennungszeile mit „Originaltext“,
+/// Status und Ort, Pflicht-Banner, Grund (bei „Wahrscheinlich nicht passend“ und „Anderer Krankheitsbereich“),
+/// Kacheln, „Können Sie beantworten“, „Klärt das Studienzentrum“, Teilgruppe und „Mehr erfahren“. Untere Leiste:
+/// eigenes Profil „Fürs Arztgespräch merken“ und „Kontakt aufnehmen“; Beispiel nur „Eigenes Profil anlegen“ (Merken
+/// dann über das Lesezeichen in der Werkzeugleiste, kein Kontakt-Einstieg).
+///
+/// Signatur unverändert (`TrialDetailView(model:nctId:)`, Ziel von `TrialRoute` in allen Stacks).
 struct TrialDetailView: View {
     let model: AppModel
     let nctId: String
 
+    @State private var route: TrialDetailRoute?
+    @State private var isOriginalTextPresented = false
+    @State private var isCohortInfoPresented = false
+
     var body: some View {
         Group {
             if let match = model.match(for: nctId), let trial = model.trial(for: nctId) {
-                content(match: match, trial: trial)
+                TrialDetailContent(
+                    model: model, trial: trial, match: match,
+                    navigate: { route = $0 },
+                    showOriginalText: { isOriginalTextPresented = true },
+                    showCohortInfo: { isCohortInfoPresented = true })
             } else {
-                ContentUnavailableView {
-                    Label(ResultsWording.trialGoneTitle, systemImage: "doc.questionmark")
-                } description: {
-                    Text(ResultsWording.trialGoneText)
-                }
-            }
-        }
-        .navigationTitle("Studiendetail")
-        .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("trialDetail.view")
-        .exampleProfileMarker(model.isExampleProfile)
-    }
-
-    private func content(match: TrialMatch, trial: TrialEntry) -> some View {
-        let criteria = match.results.map(CriterionPresentation.init)
-        let missingLabels = Self.uniqueMissingLabels(criteria)
-        return ScrollView {
-            VStack(alignment: .leading, spacing: Theme.Spacing.l) {
-                TrialDetailHeader(match: match, trial: trial, criteria: criteria)
-
-                DisclaimerFooter(dataAsOf: model.dataAsOf)
-                    .cardStyle()
-
-                if !missingLabels.isEmpty {
-                    MissingInformationCard(model: model, labels: missingLabels)
-                }
-
-                CriteriaGroupsView(model: model, criteria: criteria)
-
-                SelfAssessmentView(model: model, nctId: nctId, criteria: criteria)
-
-                TrialSitesCard(model: model, match: match, trial: trial)
-
-                TrialAboutCard(trial: trial)
-
-                TrialSourceCard(trial: trial, dataAsOf: model.dataAsOf)
-            }
-            .padding(Theme.Spacing.l)
-            .readableContentWidth()
-        }
-        .background(Theme.Colors.groupedBackground)
-    }
-
-    /// Fehlende Angaben aller offenen Kriterien, in der Reihenfolge ihres ersten Auftretens.
-    static func uniqueMissingLabels(_ criteria: [CriterionPresentation]) -> [String] {
-        var seen = Set<String>()
-        return criteria.flatMap(\.missingLabels).filter { seen.insert($0).inserted }
-    }
-}
-
-// MARK: - Kopf
-
-/// Titel, Status, entscheidende Gründe und ausgewertete Kohorte.
-private struct TrialDetailHeader: View {
-    let match: TrialMatch
-    let trial: TrialEntry
-    let criteria: [CriterionPresentation]
-
-    var body: some View {
-        ResultsCard {
-            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                Text(registryEnglish: trial.title)
-                    .font(.title3.weight(.semibold))
-                    .accessibilityAddTraits(.isHeader)
-                Text(identifierLine)
-                    .font(.footnote.monospaced())
-                    .foregroundStyle(Theme.Colors.secondaryText)
-            }
-
-            StatusBadge(status: match.status)
-
-            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                ForEach(Array(DecisiveReasons.lines(for: match, criteria: criteria, trial: trial).enumerated()), id: \.offset) {
-                    ResultsBulletText(text: $0.element)
-                        .font(.subheadline)
-                }
-            }
-            .accessibilityElement(children: .combine)
-
-            if let cohort {
-                Divider()
-                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                    Text(ResultsWording.cohortTitle)
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.Colors.secondaryText)
-                    Text(registryEnglish: cohort.label)
-                    if let description = ResultsFormat.nonEmpty(cohort.descriptionDe) {
-                        Text(description)
-                            .font(.subheadline)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.s14) {
+                        MandatoryNoticeBanner(dataAsOf: model.dataAsOf)
+                        TrialGoneView()
                     }
-                    Text(ResultsWording.cohortExplanation)
-                        .font(.footnote)
+                    .padding(.horizontal, Theme.Spacing.l)
+                    .padding(.vertical, Theme.Spacing.m)
+                    .readableContentWidth()
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("trialDetail.view")
                 }
-                .accessibilityElement(children: .combine)
             }
+        }
+        .background(Palette.page)
+        .navigationTitle(ResultsWording.trialTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $route) { route in
+            destination(route)
+        }
+        .exampleProfileMarker(model.showsFictionalMarker)
+        // Solange ein Sheet offen ist, gehört die Studie darunter nicht zum Bildschirm: VoiceOver und UI-Tests sehen
+        // dann genau eine FIKTIV-Leiste und ein Pflicht-Banner, die des Sheets (Bauplan 4.5). Die Sheets hängen
+        // deshalb außerhalb dieses Modifiers.
+        .accessibilityHidden(isOriginalTextPresented || isCohortInfoPresented)
+        .sheet(isPresented: $isOriginalTextPresented) {
+            if let trial = model.trial(for: nctId) {
+                OriginalTextSheet(trial: trial, isAIText: TrialDisplay.isAIText(trial))
+            } else {
+                OriginalTextGoneSheet(model: model)
+            }
+        }
+        .sheet(isPresented: $isCohortInfoPresented) {
+            CohortInfoSheet(model: model)
         }
     }
 
-    private var identifierLine: String {
-        [trial.nctId, ResultsFormat.nonEmpty(trial.acronym)].compactMap(\.self).joined(separator: " · ")
-    }
-
-    /// Kohorten-Label aus dem Katalog (`trial.rules.cohorts`).
-    private var cohort: Cohort? {
-        guard let id = match.cohort else { return nil }
-        return trial.rules.cohorts.first { $0.id == id }
+    @ViewBuilder
+    private func destination(_ route: TrialDetailRoute) -> some View {
+        switch route {
+        case .criteria(let filter):
+            CriteriaListView(model: model, nctId: nctId, filter: filter)
+        case .sites:
+            SitesView(model: model, nctId: nctId)
+        case .answerable:
+            AnswerableView(model: model, nctId: nctId)
+        case .centerClarifies:
+            CenterClarifiesView(model: model, nctId: nctId)
+        case .more:
+            TrialMoreView(model: model, nctId: nctId)
+        case .contact:
+            ContactSitePickerView(model: model, nctId: nctId)
+        }
     }
 }
 
-// MARK: - Zentren und Kontakt
+/// Ziele der Studie, die nicht über eine Listenzeile, sondern über Komponenten mit Aktion erreicht werden
+/// (Kacheln, Ortszeile, untere Leiste).
+enum TrialDetailRoute: Hashable {
+    case criteria(CriterionTileKind?)
+    case sites
+    case answerable
+    case centerClarifies
+    case more
+    case contact
+}
 
-/// Nächstes Zentrum, Link zur Zentrenliste und zur Kontakt-Vorlage.
-private struct TrialSitesCard: View {
+// MARK: - Inhalt
+
+private struct TrialDetailContent: View {
     let model: AppModel
+    let trial: TrialEntry
     let match: TrialMatch
-    let trial: TrialEntry
+    let navigate: (TrialDetailRoute) -> Void
+    let showOriginalText: () -> Void
+    let showCohortInfo: () -> Void
+
+    @State private var viewportHeight: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @ScaledMetric(relativeTo: .callout) private var infoSize: CGFloat = 18
 
     var body: some View {
-        let recruiting = trial.sitesDe.filter(RuleCodes.isRecruiting).count
-        ResultsSectionHeader(title: ResultsWording.sitesAndContactTitle)
-        ResultsCard {
-            if let site = match.nearestSite {
-                ResultsFactRow(
-                    label: "Nächstes rekrutierendes Zentrum (Luftlinie)",
-                    value: [ResultsFormat.nonEmpty(site.facility), ResultsFormat.nonEmpty(site.city),
-                            ResultsFormat.distance(km: site.km)]
-                        .compactMap(\.self)
-                        .joined(separator: ", "))
-            } else if recruiting == 0 {
-                Text(ResultsWording.noRecruitingSite)
-                    .font(.subheadline)
-            }
-
-            NavigationLink {
-                SitesView(model: model, nctId: trial.nctId)
-            } label: {
-                ResultsLinkLabel(
-                    title: recruiting == 1
-                        ? "Zentren in Deutschland (1 rekrutierend)"
-                        : "Zentren in Deutschland (\(recruiting) rekrutierend)",
-                    systemImage: "building.2")
-            }
-
-            Divider()
-
-            NavigationLink {
-                ContactView(model: model, nctId: trial.nctId)
-            } label: {
-                ResultsLinkLabel(title: ResultsWording.createContact, systemImage: "envelope")
-            }
-        }
-    }
-}
-
-// MARK: - Über die Studie
-
-private struct TrialAboutCard: View {
-    let trial: TrialEntry
-
-    var body: some View {
-        ResultsSectionHeader(title: ResultsWording.aboutTitle, subtitle: ResultsWording.aboutSubtitle)
-        ResultsCard {
-            if let studyType = ResultsFormat.studyType(trial.studyType) {
-                ResultsFactRow(label: "Studienart", value: studyType)
-            }
-            if let phases = ResultsFormat.phases(trial.phases) {
-                ResultsFactRow(label: "Phase", value: phases)
-            }
-            if let status = ResultsFormat.registryStatus(trial.overallStatus) {
-                ResultsFactRow(label: "Status im Register", value: status)
-            }
-            if let sponsor = ResultsFormat.nonEmpty(trial.sponsor) {
-                ResultsFactRow(label: "Sponsor", value: sponsor, isEnglish: true)
-            }
-            if !trial.conditions.isEmpty {
-                ResultsFactRow(
-                    label: "Erkrankungen laut Register (Englisch)",
-                    value: trial.conditions.joined(separator: ", "),
-                    isEnglish: true)
-            }
-            if let officialTitle = ResultsFormat.nonEmpty(trial.officialTitle), officialTitle != trial.title {
-                ResultsFactRow(label: "Offizieller Titel (Englisch)", value: officialTitle, isEnglish: true)
-            }
-            if let summary = ResultsFormat.nonEmpty(trial.briefSummary) {
-                DisclosureGroup {
-                    Text(registryEnglish: summary)
-                        .font(.callout)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, Theme.Spacing.xs)
-                } label: {
-                    ResultsDisclosureLabel(title: ResultsWording.briefSummaryTitle)
+        let criteria = match.results.map(CriterionPresentation.init)
+        let split = TrialCriteriaSplit(criteria: criteria)
+        let summary = TrialMatchSummary(match)
+        ActionBarScrollView {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s14) {
+                headerScene
+                titleBlock
+                statusRow(summary.section)
+                MandatoryNoticeBanner(dataAsOf: model.dataAsOf)
+                if summary.section != .possible {
+                    reasonBox(criteria: criteria)
                 }
-            }
-        }
-    }
-}
-
-// MARK: - Quelle
-
-/// NCT-Nummer, „Last Update Posted“, Abrufdatum und Registerlink (öffnet Safari).
-private struct TrialSourceCard: View {
-    let trial: TrialEntry
-    let dataAsOf: CalendarDate?
-    @Environment(\.openURL) private var openURL
-
-    var body: some View {
-        ResultsSectionHeader(title: ResultsWording.sourceTitle)
-        ResultsCard {
-            ResultsFactRow(label: "Register", value: ResultsWording.sourceRegistry)
-            ResultsFactRow(label: "NCT-Nummer", value: trial.nctId)
-            if let lastUpdate = ResultsFormat.nonEmpty(trial.lastUpdate) {
-                ResultsFactRow(label: ResultsWording.lastUpdatePosted, value: Wording.formattedISO(lastUpdate))
-            }
-            ResultsFactRow(label: ResultsWording.dataRetrieved, value: Wording.formatted(dataAsOf))
-            Text(ResultsWording.sourceProcessing)
-                .font(.footnote)
-
-            if let url = ExternalLinks.registry(nctId: trial.nctId) {
+                coverageLine(summary.coverage)
+                if summary.coverage != .none {
+                    CriteriaTiles(
+                        counts: CriteriaCounts(open: match.count(.unknown), met: match.count(.true),
+                                               notMet: match.count(.false))
+                    ) { kind in
+                        navigate(.criteria(kind))
+                    }
+                }
+                criteriaRows(split)
+                cohortLine
                 Button {
-                    openURL(url)
+                    navigate(.more)
                 } label: {
-                    Label(ResultsWording.openInRegistry, systemImage: "safari")
+                    ListRowLabel(title: ResultsWording.moreTitle, symbol: .more)
                 }
-                .buttonStyle(.secondaryAction)
-                .accessibilityHint("Öffnet die Studie auf clinicaltrials.gov in Safari.")
-                Text(ResultsWording.openInRegistryNote)
-                    .font(.footnote)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("trial.more")
             }
-
-            if let notes = ResultsFormat.nonEmpty(trial.rules.trialNotes) {
-                DisclosureGroup {
-                    Text(registryEnglish: notes)
-                        .font(.callout)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, Theme.Spacing.xs)
-                } label: {
-                    ResultsDisclosureLabel(title: ResultsWording.trialNotesTitle)
+            .padding(.horizontal, Theme.Spacing.l)
+            .padding(.vertical, Theme.Spacing.m)
+            .readableContentWidth()
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("trialDetail.view")
+        } bar: {
+            actionBar
+        }
+        .background(Palette.page)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.height
+        } action: { height in
+            viewportHeight = height
+        }
+        .toolbar {
+            if model.isExampleProfile {
+                ToolbarItem(placement: .topBarTrailing) {
+                    let isSaved = model.isSaved(trial.nctId)
+                    RoundIconButton(
+                        systemImage: "bookmark",
+                        accessibilityLabel: isSaved ? ResultsWording.removeFromSaved : ResultsWording.saveForDoctor,
+                        isSelected: isSaved
+                    ) {
+                        Task { await model.toggleSaved(trial.nctId) }
+                    }
+                    .accessibilityIdentifier("trial.save")
                 }
             }
         }
+    }
+
+    // MARK: Kopf
+
+    /// Kopfszene; ab AX-Größen höchstens 72 hoch (die Szene selbst), im Querformat höchstens 25 % der Höhe.
+    @ViewBuilder private var headerScene: some View {
+        if verticalSizeClass == .compact, viewportHeight > 0 {
+            TrialHeaderScene(topic: TrialTopic.forTrial(trial))
+                .frame(maxWidth: .infinity, maxHeight: viewportHeight * 0.25)
+        } else {
+            TrialHeaderScene(topic: TrialTopic.forTrial(trial))
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var titleBlock: some View {
+        let heading = TrialDisplay.title(trial)
+        let isAIText = TrialDisplay.isAIText(trial)
+        return VStack(alignment: .leading, spacing: Theme.Spacing.s6) {
+            Group {
+                if heading.isEnglish {
+                    Text(registryEnglish: heading.text)
+                } else {
+                    Text(heading.text)
+                }
+            }
+            .font(Typo.display)
+            .tracking(Typo.displayTracking)
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+
+            if let oneLiner = TrialDisplay.oneLiner(trial) {
+                Text(oneLiner)
+                    .font(Typo.body)
+                    .lineSpacing(Typo.bodyLineSpacing)
+                    .foregroundStyle(Palette.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            let identifier = Text(ResultsWording.identifierLine(
+                TrialDisplay.identifierLine(trial), aiMarker: isAIText ? TrialDisplay.aiMarker : nil))
+                .font(Typo.footnote)
+                .foregroundStyle(Palette.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            let link = Button(ResultsWording.originalTextLink, action: showOriginalText)
+                .buttonStyle(.textLinkSmall)
+                .accessibilityIdentifier("trial.originalText")
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+                    identifier
+                    link
+                }
+            } else {
+                HStack(alignment: .center, spacing: Theme.Spacing.s) {
+                    identifier
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    link
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func statusRow(_ section: ResultSection) -> some View {
+        let chip = StatusChip(section: section)
+        let place = PlaceLine(text: PlaceLine.text(trial: trial, match: match)) {
+            navigate(.sites)
+        }
+        .accessibilityHint(ResultsWording.sitesHint)
+        .accessibilityIdentifier("trial.sites")
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                chip
+                place
+            }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Theme.Spacing.s) {
+                    chip
+                    Spacer(minLength: Theme.Spacing.s)
+                    place
+                }
+                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                    chip
+                    place
+                }
+            }
+        }
+    }
+
+    // MARK: Grund und Abdeckung
+
+    /// Neutrale Grundbox (Fläche tile wie die Kacheln, kein Sand und kein Gelb: das wäre bei negativem Status eine
+    /// Ampel). Die ersten zwei Gründe; bei mehr führt „Warum diese Einordnung“ zu „Mehr erfahren“.
+    @ViewBuilder
+    private func reasonBox(criteria: [CriterionPresentation]) -> some View {
+        let lines = DecisiveReasons.lines(for: match, criteria: criteria, trial: trial)
+        if !lines.isEmpty {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                ForEach(Array(lines.prefix(2).enumerated()), id: \.offset) { _, line in
+                    Text(line)
+                        .font(Typo.body)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if lines.count > 2 {
+                    Button(ResultsWording.whyThisClassification) {
+                        navigate(.more)
+                    }
+                    .buttonStyle(.textLink)
+                    .accessibilityIdentifier("trial.allReasons")
+                }
+            }
+            .padding(Theme.Spacing.m)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: Theme.Radius.bar).fill(Palette.tile))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("trial.reasons")
+        }
+    }
+
+    @ViewBuilder
+    private func coverageLine(_ coverage: CriteriaCheckCoverage) -> some View {
+        switch coverage {
+        case .full:
+            EmptyView()
+        case .partial:
+            ResultsNote(text: ResultsWording.criteriaPartlyNotCheckable)
+        case .none:
+            ResultsNote(text: ResultsWording.criteriaNotCheckable)
+        }
+    }
+
+    // MARK: Offene Kriterien
+
+    @ViewBuilder
+    private func criteriaRows(_ split: TrialCriteriaSplit) -> some View {
+        let answerable = split.answerableCount
+        let center = split.centerCount
+        if answerable > 0 || center > 0 {
+            VStack(spacing: Theme.Spacing.s) {
+                if answerable > 0 {
+                    Button {
+                        navigate(.answerable)
+                    } label: {
+                        ListRowLabel(
+                            title: ResultsWording.answerableTitle, count: answerable,
+                            countLabel: ResultsWording.criteriaCount(answerable), symbol: .question)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("trial.answerable")
+                }
+                if center > 0 {
+                    Button {
+                        navigate(.centerClarifies)
+                    } label: {
+                        ListRowLabel(
+                            title: ResultsWording.centerClarifiesTitle, count: center,
+                            countLabel: ResultsWording.criteriaCount(center), symbol: .clipboard)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("trial.centerClarifies")
+                }
+            }
+        }
+    }
+
+    /// „Ausgewertet: Teilgruppe …“ mit (i) zur Erklärung; nur wenn sich die Kohorten-ID auflösen lässt.
+    @ViewBuilder private var cohortLine: some View {
+        if let cohort = CohortDisplay(match: match, trial: trial) {
+            HStack(alignment: .center, spacing: Theme.Spacing.s) {
+                CohortText(cohort: cohort)
+                    .font(Typo.secondary)
+                    .foregroundStyle(Palette.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button(action: showCohortInfo) {
+                    Image(systemName: "info.circle")
+                        .font(.system(size: infoSize, weight: .semibold))
+                        .foregroundStyle(Palette.accent)
+                        .frame(width: Theme.MinHeight.tap, height: Theme.MinHeight.tap)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(ResultsWording.cohortInfoLabel)
+                .accessibilityIdentifier("trial.cohortInfo")
+            }
+        }
+    }
+
+    // MARK: Untere Leiste
+
+    @ViewBuilder private var actionBar: some View {
+        if model.isExampleProfile {
+            StartOwnProfileButton(model: model, style: .primaryBar)
+        } else {
+            let isSaved = model.isSaved(trial.nctId)
+            Button {
+                Task { await model.toggleSaved(trial.nctId) }
+            } label: {
+                HStack(spacing: Theme.Spacing.s6) {
+                    if isSaved {
+                        Image(systemName: "bookmark.fill")
+                            .accessibilityHidden(true)
+                    }
+                    Text(isSaved ? ResultsWording.saved : ResultsWording.saveForDoctor)
+                }
+            }
+            .buttonStyle(.primaryBar)
+            .accessibilityLabel(isSaved ? ResultsWording.saved : ResultsWording.saveForDoctor)
+            .accessibilityAddTraits(isSaved ? .isSelected : [])
+            .accessibilityHint(isSaved ? ResultsWording.savedHint : "")
+            .accessibilityIdentifier("trial.save")
+            .gentleFeedback(.impact(weight: .light), trigger: isSaved)
+
+            Button(ResultsWording.contactAction) {
+                navigate(.contact)
+            }
+            .buttonStyle(SecondaryButtonStyle(fullWidth: dynamicTypeSize.isAccessibilitySize))
+            .accessibilityIdentifier("trial.contact")
+        }
+    }
+}
+
+// MARK: - Teilgruppe
+
+/// „Ausgewertet: Teilgruppe …“; das englische Label aus dem Register mit Sprachkennung für VoiceOver.
+struct CohortText: View {
+    let cohort: CohortDisplay
+
+    var body: some View {
+        let value = cohort.isEnglish ? Text(registryEnglish: cohort.text) : Text(cohort.text)
+        Text("\(Text(verbatim: ResultsWording.cohortLinePrefix))\(value)")
+    }
+}
+
+/// Erklärung zur ausgewerteten Teilgruppe (Info-Sheet der Studie).
+private struct CohortInfoSheet: View {
+    let model: AppModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                Text(ResultsWording.cohortExplanation)
+                    .font(Typo.body)
+                    .lineSpacing(Typo.bodyLineSpacing)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(Theme.Spacing.l)
+                    .readableContentWidth()
+            }
+            .background(Palette.page)
+            .navigationTitle(ResultsWording.cohortSheetTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(ResultsWording.done) { dismiss() }
+                }
+            }
+            .exampleProfileMarker(model.showsFictionalMarker)
+        }
+        .presentationDetents([.medium, .large])
+    }
+}
+
+/// Originaltext, wenn die Studie verschwindet, während das Sheet offen ist (neuer Datenstand): `TrialGoneView`.
+private struct OriginalTextGoneSheet: View {
+    let model: AppModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Theme.Spacing.s14) {
+                    MandatoryNoticeBanner(dataAsOf: model.dataAsOf)
+                    TrialGoneView()
+                }
+                .padding(.horizontal, Theme.Spacing.l)
+                .padding(.vertical, Theme.Spacing.m)
+                .readableContentWidth()
+            }
+            .accessibilityIdentifier("originalText.view")
+            .background(Palette.page)
+            .navigationTitle(ResultsWording.originalTextTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(ResultsWording.done) { dismiss() }
+                        .accessibilityIdentifier("originalText.done")
+                }
+            }
+            .exampleProfileMarker(model.showsFictionalMarker)
+        }
+        .presentationDetents([.medium, .large])
     }
 }
