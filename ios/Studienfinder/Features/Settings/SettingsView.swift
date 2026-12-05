@@ -1,8 +1,14 @@
 //  SettingsView.swift
 //  Studienfinder
 //
-//  Settings (spec 5.7): export / import, app lock, data status and refresh, "Alle Daten löschen",
-//  warning when no device passcode is set. Presented as a sheet by RootView.
+//  Einstellungen (Spec 5.7, Bauplan 4.4, Inventar 4.10) als Sheet an der Wurzel (RootView), damit sie auch bei
+//  disabled/failed erreichbar sind. Inhalt wie bisher, in der Optik der Richtung „Weg“ (Seitenfläche, Karten, `Typo`):
+//  Warnung ohne Gerätecode, Beispielprofil wechseln (nur im Beispiel), Export mit Wiederherstellungscode, Import,
+//  App-Sperre, Studienkatalog mit Aktualisieren (auch Pull-to-Refresh), Alle Daten löschen.
+//
+//  UI-Test-IDs: `settings.noPasscodeWarning`, `settings.switchExample` (+ `settings.switchExample.<Profil-ID>` im
+//  Auswahldialog), `settings.export`, `settings.import`, `settings.appLock`, `settings.refresh` bzw.
+//  `settings.refreshUnavailable`, `settings.deleteAll`, `settings.deleteAll.confirm`, `settings.done`.
 
 import SwiftUI
 import StudienfinderCore
@@ -18,22 +24,34 @@ struct SettingsView: View {
     @State private var export: ProfileExport?
     @State private var isExporting = false
     @State private var isImportPresented = false
+    @State private var isSwitchExamplePresented = false
     @State private var isDeleteConfirmationPresented = false
     @State private var isDeleting = false
     @State private var errorMessage: String?
     @State private var infoMessage: String?
+    /// Nach einem Import schließt das Sheet erst, wenn die Erfolgsmeldung bestätigt ist (Bauplan 4.7).
+    @State private var closesAfterMessage = false
 
     var body: some View {
         NavigationStack {
-            List {
-                if deviceSecurity?.hasPasscode == false {
-                    passcodeWarningSection
+            ScrollView {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
+                    if deviceSecurity?.hasPasscode == false {
+                        passcodeWarning
+                    }
+                    if model.isExampleProfile {
+                        exampleGroup
+                    }
+                    backupGroup
+                    protectionGroup
+                    catalogGroup
+                    deleteGroup
                 }
-                backupSection
-                protectionSection
-                catalogSection
-                deleteSection
+                .padding(.horizontal, Theme.Spacing.l)
+                .padding(.vertical, Theme.Spacing.l)
+                .readableContentWidth()
             }
+            .background(Palette.page)
             .navigationTitle(Wording.Settings.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -42,6 +60,7 @@ struct SettingsView: View {
                         .accessibilityIdentifier("settings.done")
                 }
             }
+            .exampleProfileMarker(model.showsFictionalMarker)
             .modifier(CatalogRefreshable(model: model))
             .task { deviceSecurity = .current() }
             .onChange(of: scenePhase) { _, newPhase in
@@ -53,9 +72,10 @@ struct SettingsView: View {
             }
             .profileImport(isPresented: $isImportPresented, model: model) {
                 infoMessage = Wording.Settings.importSuccess
+                closesAfterMessage = true
             }
             .alert(Wording.Settings.deleteAllTitle, isPresented: $isDeleteConfirmationPresented) {
-                Button("Abbrechen", role: .cancel) {}
+                Button(SettingsWording.cancel, role: .cancel) {}
                 Button(Wording.Settings.deleteAll, role: .destructive, action: deleteAll)
                     .accessibilityIdentifier("settings.deleteAll.confirm")
             } message: {
@@ -73,177 +93,234 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: Sections
+    // MARK: Groups
 
-    private var passcodeWarningSection: some View {
-        Section {
-            Label {
-                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                    Text(Wording.Settings.noPasscodeTitle)
-                        .font(.headline)
-                    Text(Wording.Settings.noPasscodeBody)
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.Colors.secondaryText)
-                }
-            } icon: {
-                Image(systemName: "exclamationmark.lock.fill")
-                    .foregroundStyle(Theme.Colors.warning)
-                    .accessibilityHidden(true)
+    private var passcodeWarning: some View {
+        HStack(alignment: .top, spacing: Theme.Spacing.m) {
+            Image(systemName: "exclamationmark.lock.fill")
+                .font(Typo.answerTitle)
+                .foregroundStyle(Palette.warning)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                Text(Wording.Settings.noPasscodeTitle)
+                    .font(Typo.cardTitle)
+                    .foregroundStyle(Palette.ink)
+                Text(Wording.Settings.noPasscodeBody)
+                    .font(Typo.secondary)
+                    .foregroundStyle(Palette.inkSecondary)
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("settings.noPasscodeWarning")
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(Theme.Spacing.m)
+        .background(RoundedRectangle(cornerRadius: Theme.Radius.bar).fill(Palette.sand))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("settings.noPasscodeWarning")
+    }
+
+    /// Nur im Beispielmodus: anderes fiktives Beispiel oder eigenes Profil (Bauplan 4.4).
+    private var exampleGroup: some View {
+        SettingsGroup(title: SettingsWording.exampleSection, footer: SettingsWording.exampleFooter) {
+            Button {
+                isSwitchExamplePresented = true
+            } label: {
+                ListRowLabel(
+                    title: SettingsWording.switchExample,
+                    subtitle: SettingsWording.switchExampleSubtitle,
+                    systemImage: "person.2"
+                )
+            }
+            .buttonStyle(.plain)
+            .disabled(otherExamples.isEmpty)
+            .accessibilityIdentifier("settings.switchExample")
+            .confirmationDialog(
+                SettingsWording.switchExampleTitle,
+                isPresented: $isSwitchExamplePresented,
+                titleVisibility: .visible
+            ) {
+                ForEach(otherExamples) { example in
+                    Button(SettingsWording.exampleOption(example.title)) {
+                        // `useExample` schließt das Sheet selbst (Bauplan 4.7).
+                        Task { await model.useExample(example) }
+                    }
+                    .accessibilityIdentifier("settings.switchExample.\(example.id)")
+                }
+                Button(SettingsWording.cancel, role: .cancel) {}
+            } message: {
+                Text(SettingsWording.switchExampleMessage)
+            }
+
+            StartOwnProfileButton(model: model, style: .secondary)
         }
     }
 
-    private var backupSection: some View {
-        Section {
+    private var backupGroup: some View {
+        SettingsGroup(title: Wording.Settings.backupSection, footer: Wording.Settings.backupFooter) {
             Button(action: startExport) {
-                HStack {
-                    Label(Wording.Settings.export, systemImage: "square.and.arrow.up")
-                    if isExporting {
-                        Spacer()
-                        ProgressView()
-                    }
-                }
-                .minimumTapTarget()
+                ListRowLabel(
+                    title: Wording.Settings.export,
+                    subtitle: isExporting ? SettingsWording.exportRunning : SettingsWording.exportSubtitle,
+                    systemImage: "square.and.arrow.up"
+                )
             }
+            .buttonStyle(.plain)
             .disabled(model.state == nil || isExporting || model.profileUnreadable)
             .accessibilityIdentifier("settings.export")
 
             Button {
                 isImportPresented = true
             } label: {
-                Label(Wording.Settings.importBackup, systemImage: "square.and.arrow.down")
-                    .minimumTapTarget()
+                ListRowLabel(
+                    title: Wording.Settings.importBackup,
+                    subtitle: SettingsWording.importSubtitle,
+                    systemImage: "square.and.arrow.down"
+                )
             }
+            .buttonStyle(.plain)
             .accessibilityIdentifier("settings.import")
-        } header: {
-            Text(Wording.Settings.backupSection)
-        } footer: {
-            Text(Wording.Settings.backupFooter)
-                .foregroundStyle(Theme.Colors.secondaryText)
         }
     }
 
-    private var protectionSection: some View {
-        Section {
-            Toggle(isOn: appLockBinding) {
-                Label(Wording.Settings.appLock, systemImage: "faceid")
-            }
-            .disabled(deviceSecurity?.hasPasscode != true || appLock.isAuthenticating)
-            .minimumTapTarget()
-            .accessibilityIdentifier("settings.appLock")
+    private var protectionGroup: some View {
+        SettingsGroup(title: Wording.Settings.protectionSection, footer: appLockFooter) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                Toggle(isOn: appLockBinding) {
+                    Label {
+                        Text(Wording.Settings.appLock)
+                            .font(Typo.cardTitle)
+                            .foregroundStyle(Palette.ink)
+                    } icon: {
+                        Image(systemName: "faceid")
+                            .foregroundStyle(Palette.accent)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .tint(Palette.accent)
+                .frame(minHeight: Theme.MinHeight.tap)
+                .disabled(deviceSecurity?.hasPasscode != true || appLock.isAuthenticating)
+                .accessibilityIdentifier("settings.appLock")
 
-            if let message = appLock.errorMessage {
-                Text(message)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.Colors.warning)
+                if let message = appLock.errorMessage {
+                    Text(message)
+                        .font(Typo.footnote)
+                        .foregroundStyle(Palette.warning)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-        } header: {
-            Text(Wording.Settings.protectionSection)
-        } footer: {
-            Group {
-                if let deviceSecurity, deviceSecurity.hasPasscode {
-                    Text("\(Wording.Settings.appLockFooter) Verfügbar: \(deviceSecurity.methodDescription).")
+            .sfCard(radius: Theme.Radius.button, padding: Theme.Spacing.m)
+        }
+    }
+
+    private var appLockFooter: String {
+        if let deviceSecurity, deviceSecurity.hasPasscode {
+            "\(Wording.Settings.appLockFooter) \(SettingsWording.appLockMethods(deviceSecurity.methodDescription))"
+        } else {
+            Wording.Settings.appLockUnavailable
+        }
+    }
+
+    private var catalogGroup: some View {
+        SettingsGroup(title: Wording.Settings.dataSection, footer: nil) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                if let catalog = model.catalog {
+                    InfoValueRow(label: Wording.Settings.dataAsOfLabel, value: Wording.formatted(catalog.dataAsOf))
+                    Divider()
+                    InfoValueRow(label: Wording.Settings.releaseLabel, value: "\(catalog.manifest.sequence)")
+                    Divider()
+                    InfoValueRow(label: Wording.Settings.trialCountLabel, value: "\(catalog.trials.count)")
+                    Divider()
+                    InfoValueRow(label: Wording.Settings.sourceLabel, value: Self.sourceDescription(catalog))
+                    Divider()
+                    InfoValueRow(label: Wording.Settings.validUntilLabel, value: Wording.formattedISO(catalog.manifest.expiresAt))
+                    if !catalog.isComplete {
+                        Divider()
+                        SettingsNotice(
+                            systemImage: "exclamationmark.triangle",
+                            text: Wording.Settings.incompleteMessage(missingTrials: catalog.missingTrialCount)
+                        )
+                    }
+                    if catalog.isExpired {
+                        Divider()
+                        SettingsNotice(systemImage: "clock.badge.exclamationmark", text: Wording.Settings.expiredWarning)
+                    }
                 } else {
-                    Text(Wording.Settings.appLockUnavailable)
+                    InfoValueRow(label: Wording.Settings.dataAsOfLabel, value: Wording.formatted(nil))
                 }
             }
-            .foregroundStyle(Theme.Colors.secondaryText)
+            .sfCard(radius: Theme.Radius.button, padding: Theme.Spacing.m)
+
+            refreshControl
         }
     }
 
-    @ViewBuilder private var catalogSection: some View {
-        Section {
-            if let catalog = model.catalog {
-                LabeledContent(Wording.Settings.dataAsOfLabel, value: Wording.formatted(catalog.dataAsOf))
-                LabeledContent(Wording.Settings.releaseLabel, value: "\(catalog.manifest.sequence)")
-                LabeledContent(Wording.Settings.trialCountLabel, value: "\(catalog.trials.count)")
-                LabeledContent(Wording.Settings.sourceLabel, value: Self.sourceDescription(catalog))
-                LabeledContent(Wording.Settings.validUntilLabel, value: Wording.formattedISO(catalog.manifest.expiresAt))
-                if !catalog.isComplete {
-                    Label {
-                        Text(Wording.Settings.incompleteMessage(missingTrials: catalog.missingTrialCount))
-                    } icon: {
-                        Image(systemName: "exclamationmark.triangle")
-                            .foregroundStyle(Theme.Colors.warning)
+    @ViewBuilder private var refreshControl: some View {
+        if model.canRefreshCatalog {
+            Button {
+                Task { await model.refreshCatalog() }
+            } label: {
+                HStack(spacing: Theme.Spacing.s) {
+                    if model.refreshState == .running {
+                        ProgressView()
+                    } else {
+                        Image(systemName: "arrow.clockwise")
                             .accessibilityHidden(true)
                     }
-                    .font(.footnote)
+                    Text(model.refreshState == .running ? SettingsWording.refreshRunning : Wording.Settings.refresh)
                 }
-                if catalog.isExpired {
-                    Label {
-                        Text(Wording.Settings.expiredWarning)
-                    } icon: {
-                        Image(systemName: "clock.badge.exclamationmark")
-                            .foregroundStyle(Theme.Colors.warning)
-                            .accessibilityHidden(true)
-                    }
-                    .font(.footnote)
-                }
-            } else {
-                LabeledContent(Wording.Settings.dataAsOfLabel, value: Wording.formatted(nil))
             }
+            .buttonStyle(.secondaryFullWidth)
+            .disabled(model.refreshState == .running)
+            .accessibilityIdentifier("settings.refresh")
 
-            if model.canRefreshCatalog {
-                Button {
-                    Task { await model.refreshCatalog() }
-                } label: {
-                    HStack {
-                        Label(Wording.Settings.refresh, systemImage: "arrow.clockwise")
-                        if model.refreshState == .running {
-                            Spacer()
-                            ProgressView()
-                        }
-                    }
-                    .minimumTapTarget()
-                }
-                .disabled(model.refreshState == .running)
-                .accessibilityIdentifier("settings.refresh")
-
-                if let status = refreshStatusText {
-                    Text(status)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.Colors.secondaryText)
-                }
-            } else {
-                Label {
-                    Text(Wording.Settings.refreshUnavailable)
-                } icon: {
-                    Image(systemName: "arrow.clockwise")
-                        .accessibilityHidden(true)
-                }
-                .foregroundStyle(Theme.Colors.secondaryText)
-                .accessibilityIdentifier("settings.refreshUnavailable")
+            if let status = refreshStatusText {
+                Text(status)
+                    .font(Typo.footnote)
+                    .foregroundStyle(Palette.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-        } header: {
-            Text(Wording.Settings.dataSection)
+        } else {
+            Label {
+                Text(Wording.Settings.refreshUnavailable)
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "arrow.clockwise")
+                    .accessibilityHidden(true)
+            }
+            .font(Typo.secondary)
+            .foregroundStyle(Palette.inkSecondary)
+            .frame(maxWidth: .infinity, minHeight: Theme.MinHeight.tap, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("settings.refreshUnavailable")
         }
     }
 
-    private var deleteSection: some View {
-        Section {
+    private var deleteGroup: some View {
+        SettingsGroup(title: nil, footer: Wording.Settings.deleteAllFooter) {
             Button(role: .destructive) {
                 isDeleteConfirmationPresented = true
             } label: {
-                HStack {
-                    Label(Wording.Settings.deleteAll, systemImage: "trash")
+                HStack(spacing: Theme.Spacing.s) {
                     if isDeleting {
-                        Spacer()
                         ProgressView()
+                    } else {
+                        Image(systemName: "trash")
+                            .accessibilityHidden(true)
                     }
+                    Text(Wording.Settings.deleteAll)
                 }
-                .minimumTapTarget()
             }
+            .buttonStyle(.secondaryFullWidth)
             .disabled(isDeleting)
             .accessibilityIdentifier("settings.deleteAll")
-        } footer: {
-            Text(Wording.Settings.deleteAllFooter)
-                .foregroundStyle(Theme.Colors.secondaryText)
         }
     }
 
     // MARK: Actions and helpers
+
+    /// Die anderen fiktiven Beispiele (ohne das gerade gezeigte).
+    private var otherExamples: [ExampleProfile] {
+        model.examples.filter { $0.id != model.currentExample?.id }
+    }
 
     private var appLockBinding: Binding<Bool> {
         Binding(
@@ -258,9 +335,12 @@ struct SettingsView: View {
         Binding(
             get: { errorMessage != nil || infoMessage != nil },
             set: { isPresented in
-                if !isPresented {
-                    errorMessage = nil
-                    infoMessage = nil
+                guard !isPresented else { return }
+                errorMessage = nil
+                infoMessage = nil
+                if closesAfterMessage {
+                    closesAfterMessage = false
+                    dismiss()
                 }
             }
         )
@@ -306,6 +386,64 @@ struct SettingsView: View {
         case .cached: Wording.Settings.sourceCached
         case .downloaded: Wording.Settings.sourceDownloaded
         }
+    }
+}
+
+// MARK: - Building blocks
+
+/// Gruppe der Einstellungen: Überschrift (`Typo.cardTitle`, Trait Überschrift), Inhalt, optional ein Hinweis darunter.
+private struct SettingsGroup<Content: View>: View {
+    let title: String?
+    let footer: String?
+    private let content: Content
+
+    init(title: String?, footer: String?, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.footer = footer
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            if let title {
+                Text(title)
+                    .font(Typo.cardTitle)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            content
+            if let footer {
+                Text(footer)
+                    .font(Typo.footnote)
+                    .foregroundStyle(Palette.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Systemhinweis im Katalog (unvollständig, veraltet) mit Warnsymbol.
+private struct SettingsNotice: View {
+    let systemImage: String
+    let text: String
+
+    var body: some View {
+        Label {
+            Text(text)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: systemImage)
+                .foregroundStyle(Palette.warning)
+                .accessibilityHidden(true)
+        }
+        .font(Typo.footnote)
+        .foregroundStyle(Palette.ink)
+        .padding(.vertical, Theme.Spacing.s)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
