@@ -2,7 +2,8 @@
 //  Studienfinder
 //
 //  Restore flow, used by Settings and the onboarding: pick a `.studienfinder` file (fileImporter), enter the
-//  recovery code, confirm replacing the current profile, decrypt and save.
+//  recovery code, confirm replacing the current profile, decrypt and save. Optik der Richtung „Weg“ (Bauplan 4.4).
+//  IDs: `import.code`, `import.confirm`, `import.error`.
 
 import SwiftUI
 import UniformTypeIdentifiers
@@ -129,17 +130,28 @@ private struct ImportCodeSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("Datei", value: file.fileName)
+                    LabeledContent {
+                        Text(file.fileName)
+                            .font(Typo.meta)
+                            .foregroundStyle(Palette.ink)
+                    } label: {
+                        Text(SettingsWording.importFileLabel)
+                            .font(Typo.secondary)
+                            .foregroundStyle(Palette.inkSecondary)
+                    }
+                    .listRowBackground(Palette.card)
                 }
 
                 Section {
                     TextField("ABCD-EFGH-IJKL-MNOP-QRST-UVWX-YZ", text: $code, axis: .vertical)
                         .font(.system(.title3, design: .monospaced))
+                        .foregroundStyle(Palette.ink)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .keyboardType(.asciiCapable)
                         .focused($isCodeFocused)
                         .submitLabel(.done)
+                        .frame(minHeight: Theme.MinHeight.tap)
                         .accessibilityLabel(Wording.Settings.importCodeTitle)
                         .accessibilityIdentifier("import.code")
                         .onChange(of: code) { _, newValue in
@@ -147,35 +159,30 @@ private struct ImportCodeSheet: View {
                             let formatted = RecoveryCode.formatted(newValue)
                             if formatted != newValue { code = formatted }
                         }
+                        .listRowBackground(Palette.card)
                 } header: {
                     Text(Wording.Settings.importCodeTitle)
+                        .font(Typo.cardTitle)
+                        .foregroundStyle(Palette.ink)
+                        .textCase(nil)
                 } footer: {
                     Text(Wording.Settings.importCodeHint)
-                        .foregroundStyle(Theme.Colors.secondaryText)
+                        .font(Typo.footnote)
+                        .foregroundStyle(Palette.inkSecondary)
                 }
 
                 if needsReplaceConfirmation {
                     Section {
-                        Label {
-                            Text(Wording.Settings.importReplaceWarning)
-                        } icon: {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(Theme.Colors.warning)
-                                .accessibilityHidden(true)
-                        }
+                        notice(Wording.Settings.importReplaceWarning, systemImage: "exclamationmark.triangle.fill")
+                            .listRowBackground(Palette.sand)
                     }
                 }
 
                 if let errorMessage {
                     Section {
-                        Label {
-                            Text(errorMessage)
-                        } icon: {
-                            Image(systemName: "xmark.octagon.fill")
-                                .foregroundStyle(Theme.Colors.warning)
-                                .accessibilityHidden(true)
-                        }
-                        .accessibilityIdentifier("import.error")
+                        notice(errorMessage, systemImage: "xmark.octagon.fill")
+                            .accessibilityIdentifier("import.error")
+                            .listRowBackground(Palette.sand)
                     }
                 }
 
@@ -187,36 +194,54 @@ private struct ImportCodeSheet: View {
                             performImport()
                         }
                     } label: {
-                        HStack {
-                            Text(Wording.Settings.importConfirm)
+                        HStack(spacing: Theme.Spacing.s) {
                             if isWorking {
-                                Spacer()
                                 ProgressView()
                             }
+                            Text(Wording.Settings.importConfirm)
                         }
-                        .minimumTapTarget()
                     }
+                    .buttonStyle(.primary)
                     .disabled(!isCodeWellFormed || isWorking)
                     .accessibilityIdentifier("import.confirm")
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Palette.page)
             .navigationTitle(Wording.Settings.importBackup)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
+                    Button(SettingsWording.cancel) { dismiss() }
                         .disabled(isWorking)
                 }
             }
             .onAppear { isCodeFocused = true }
             .alert(Wording.Settings.importBackup, isPresented: $isReplaceConfirmationPresented) {
-                Button("Abbrechen", role: .cancel) {}
+                Button(SettingsWording.cancel, role: .cancel) {}
                 Button(Wording.Settings.importConfirm, role: .destructive) { performImport() }
             } message: {
                 Text(Wording.Settings.importReplaceWarning)
             }
         }
         .interactiveDismissDisabled(isWorking)
+    }
+
+    /// Hinweis mit Warnsymbol (Ersetzen des Profils, Fehler beim Import).
+    private func notice(_ text: String, systemImage: String) -> some View {
+        Label {
+            Text(text)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: systemImage)
+                .foregroundStyle(Palette.warning)
+                .accessibilityHidden(true)
+        }
+        .font(Typo.secondary)
+        .foregroundStyle(Palette.ink)
+        .accessibilityElement(children: .combine)
     }
 
     private func performImport() {

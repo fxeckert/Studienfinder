@@ -1,167 +1,141 @@
 //  OnboardingView.swift
 //  Studienfinder
 //
-//  Full-screen onboarding (spec 5.1): four information pages (purpose, limits, doctor, privacy) and the choice
-//  "Eigenes Profil anlegen" / "Fiktives Beispielprofil ansehen", confirmed with "Ich habe verstanden".
-//  Navigation only with visible buttons (no swipe-only gestures, spec section 7).
+//  Onboarding in drei Seiten (Bauplan 4.2, A12): „Start“, „Gut zu wissen“, „Ihre Daten“. Gewechselt wird nur über
+//  die Knöpfe, nicht durch Wischen, damit sich die Pflichtinhalte von Seite 2 und 3 nicht überspringen lassen.
+//  Beide Wege von Seite 1 („Los geht’s“ und „Erst ein fiktives Beispiel ansehen“) führen über Seite 2 und 3; die Wahl
+//  von Seite 1 ist auf Seite 3 vorausgewählt. „Ich habe verstanden“ ruft `model.completeOnboarding(example:)` auf:
+//  eigenes Profil → „Mein Weg“, Beispiel → „Entdecken“ (AppModel).
 //
-//  UI-test identifiers: "onboarding.next", "onboarding.back", "onboarding.option.own",
-//  "onboarding.example.<profile id>" (e.g. "onboarding.example.P1-nsclc-egfr"), "onboarding.confirm",
-//  "onboarding.restore".
+//  DEBUG-Screenshots: `-uiTestingOnboardingPage <1|2|3>` wählt die Startseite (`LaunchArgument.onboardingPage`).
+//
+//  UI-Test-IDs: `onboarding.next` („Los geht’s“, „Weiter“), `onboarding.exampleFirst`, `onboarding.back`,
+//  `onboarding.more`, `onboarding.option.own`, `onboarding.example.<Profil-ID>` (z. B. `onboarding.example.P1-nsclc-egfr`),
+//  `onboarding.confirm`, `onboarding.restore`.
 
 import SwiftUI
+
+/// What the user wants to start with.
+enum OnboardingChoice: Hashable {
+    case ownProfile
+    case example(id: String)
+
+    /// The selected example, or nil for the own profile.
+    func example(in examples: [ExampleProfile]) -> ExampleProfile? {
+        guard case .example(let id) = self else { return nil }
+        return examples.first { $0.id == id }
+    }
+
+    /// False if an example is selected that is not available (defensive; examples ship with the app).
+    func isAvailable(in examples: [ExampleProfile]) -> Bool {
+        switch self {
+        case .ownProfile: true
+        case .example: example(in: examples) != nil
+        }
+    }
+}
 
 struct OnboardingView: View {
     let model: AppModel
 
-    enum Step: Int, CaseIterable, Hashable {
-        case purpose
-        case limits
-        case doctor
-        case privacy
-        case choice
+    /// Die drei Seiten; `rawValue` ist die Seitennummer wie im Launch-Argument.
+    enum Page: Int, CaseIterable, Hashable {
+        case start = 1
+        case know
+        case data
+
+        /// 0-basierte Stelle für `PageDots`.
+        var index: Int { rawValue - 1 }
     }
 
-    @State private var step: Step = .purpose
+    /// Das fiktive Beispiel P1, vorausgewählt nach „Erst ein fiktives Beispiel ansehen“ (Bauplan 4.2).
+    static let firstExampleID = "P1-nsclc-egfr"
+
+    @State private var page: Page
     @State private var choice: OnboardingChoice = .ownProfile
+    @State private var isMovingForward = true
+    /// Erst nach einem Seitenwechsel springt der VoiceOver-Fokus auf den Titel der neuen Seite.
+    @State private var hasNavigated = false
     @State private var isStarting = false
     @State private var isImportPresented = false
+    @State private var availableHeight: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
-        VStack(spacing: 0) {
-            OnboardingProgressHeader(step: step, onBack: goBack)
+    init(model: AppModel) {
+        self.model = model
+        _page = State(initialValue: LaunchArgument.onboardingPage.flatMap(Page.init(rawValue:)) ?? .start)
+    }
 
-            ScrollViewReader { proxy in
-                ScrollView {
-                    page
-                        .id(step)
-                        .padding(.horizontal, Theme.Spacing.xl)
-                        .padding(.vertical, Theme.Spacing.l)
-                        .readableContentWidth()
-                        .transition(pageTransition)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .onChange(of: step) { _, newStep in
-                    proxy.scrollTo(newStep, anchor: .top)
-                }
-            }
+    var body: some View {
+        ZStack {
+            currentPage
+                .id(page)
+                .transition(pageTransition)
         }
-        .background(Theme.Colors.groupedBackground)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            bottomBar
-        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { availableHeight = $0 }
+        .background(OnboardingBackground())
         .profileImport(isPresented: $isImportPresented, model: model)
     }
 
     // MARK: Pages
 
-    @ViewBuilder private var page: some View {
-        switch step {
-        case .purpose:
-            OnboardingInfoPage(
-                systemImage: "magnifyingglass",
-                title: Wording.Onboarding.purposeTitle,
-                lead: Wording.Onboarding.purposeBody,
-                points: [
-                    .init(systemImage: "list.bullet.clipboard", text: "Sie geben Ihre Angaben selbst ein: Diagnosen, Befunde, Therapien."),
-                    .init(systemImage: "checklist", text: "Die App zeigt für jede Studie, welche Kriterien nach Ihren Angaben erfüllt, nicht erfüllt oder offen sind – immer mit Begründung."),
-                    .init(systemImage: "building.2", text: "\(Wording.eligibilityOnlyByCenter)."),
-                ],
-                callout: .init(title: "Zweckbestimmung", text: Wording.purpose),
-                note: Wording.Onboarding.purposeNote
+    @ViewBuilder private var currentPage: some View {
+        switch page {
+        case .start:
+            OnboardingStartPage(
+                availableHeight: availableHeight,
+                showsExampleLink: exampleFirstID != nil,
+                focusesTitle: hasNavigated,
+                onStart: {
+                    choice = .ownProfile
+                    go(to: .know)
+                },
+                onExampleFirst: {
+                    if let id = exampleFirstID { choice = .example(id: id) }
+                    go(to: .know)
+                }
             )
-        case .limits:
-            OnboardingInfoPage(
-                systemImage: "info.circle",
-                title: Wording.Onboarding.limitsTitle,
-                lead: nil,
-                points: [
-                    .init(systemImage: "globe", text: Wording.Onboarding.limitsSource),
-                    .init(systemImage: "calendar", text: Wording.Onboarding.limitsDataAsOf(model.dataAsOf)),
-                    .init(systemImage: "doc.text.magnifyingglass", text: Wording.Onboarding.limitsAI),
-                    .init(systemImage: "eye", text: Wording.Onboarding.limitsVisible),
-                ],
-                callout: .init(title: "Wichtig", text: Wording.errorHint),
-                note: nil
+        case .know:
+            OnboardingKnowPage(
+                dataAsOf: model.dataAsOf,
+                focusesTitle: hasNavigated,
+                onBack: { go(to: .start) },
+                onNext: { go(to: .data) }
             )
-        case .doctor:
-            OnboardingInfoPage(
-                systemImage: "stethoscope",
-                title: Wording.Onboarding.doctorTitle,
-                lead: Wording.Onboarding.doctorBody,
-                points: [],
-                callout: nil,
-                note: Wording.Onboarding.doctorNote
-            )
-        case .privacy:
-            OnboardingInfoPage(
-                systemImage: "lock.shield",
-                title: Wording.Onboarding.privacyTitle,
-                lead: nil,
-                points: [
-                    .init(systemImage: "iphone", text: Wording.Onboarding.privacyPromise),
-                    .init(systemImage: "person.crop.circle.badge.xmark", text: Wording.Onboarding.privacyNoAccount),
-                    .init(systemImage: "square.and.arrow.up", text: "Den Export finden Sie später unter Einstellungen → „\(Wording.Settings.export)“. Die Sicherung ist nur mit Ihrem Wiederherstellungscode lesbar."),
-                ],
-                callout: nil,
-                note: nil
-            )
-        case .choice:
-            OnboardingChoiceView(
+        case .data:
+            OnboardingDataPage(
                 examples: model.examples,
                 choice: $choice,
+                isStarting: isStarting,
+                focusesTitle: hasNavigated,
+                onBack: { go(to: .know) },
+                onConfirm: start,
                 onRestore: { isImportPresented = true }
             )
         }
     }
 
-    // MARK: Bottom bar
-
-    private var bottomBar: some View {
-        VStack(spacing: Theme.Spacing.s) {
-            if step == .choice {
-                Button(action: start) {
-                    if isStarting {
-                        ProgressView()
-                    } else {
-                        Text(Wording.Onboarding.confirm)
-                    }
-                }
-                .buttonStyle(.primaryAction)
-                .disabled(isStarting || !choice.isAvailable(in: model.examples))
-                .accessibilityHint(Wording.Onboarding.confirmSummary)
-                .accessibilityIdentifier("onboarding.confirm")
-            } else {
-                Button(Wording.Onboarding.next, action: goForward)
-                    .buttonStyle(.primaryAction)
-                    .accessibilityIdentifier("onboarding.next")
-            }
-        }
-        .padding(.horizontal, Theme.Spacing.xl)
-        .padding(.vertical, Theme.Spacing.m)
-        .readableContentWidth()
-        .background(.bar)
+    /// P1, sonst das erste mitgelieferte Beispiel; nil ohne Beispiele.
+    private var exampleFirstID: String? {
+        (model.examples.first { $0.id == Self.firstExampleID } ?? model.examples.first)?.id
     }
 
     // MARK: Actions
 
-    /// The old page leaves at once (no overlapping text); the new one fades in, sliding only without Reduce Motion.
+    /// Die alte Seite verschwindet sofort (kein überlappender Text); die neue blendet ein und gleitet nur ohne
+    /// „Bewegung reduzieren“ aus der Richtung des Wechsels herein.
     private var pageTransition: AnyTransition {
-        .asymmetric(
-            insertion: reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity),
-            removal: .identity
-        )
+        let insertion: AnyTransition = reduceMotion
+            ? .opacity
+            : .move(edge: isMovingForward ? .trailing : .leading).combined(with: .opacity)
+        return .asymmetric(insertion: insertion, removal: .identity)
     }
 
-    private func goForward() {
-        guard let next = Step(rawValue: step.rawValue + 1) else { return }
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { step = next }
-    }
-
-    private func goBack() {
-        guard let previous = Step(rawValue: step.rawValue - 1) else { return }
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { step = previous }
+    private func go(to next: Page) {
+        isMovingForward = next.rawValue > page.rawValue
+        hasNavigated = true
+        withAnimation(Motion.standard(reduceMotion)) { page = next }
     }
 
     private func start() {
@@ -171,40 +145,5 @@ struct OnboardingView: View {
             await model.completeOnboarding(example: example)
             isStarting = false
         }
-    }
-}
-
-// MARK: - Progress header
-
-private struct OnboardingProgressHeader: View {
-    let step: OnboardingView.Step
-    let onBack: () -> Void
-
-    private var index: Int { step.rawValue + 1 }
-    private var total: Int { OnboardingView.Step.allCases.count }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-            HStack {
-                if step != .purpose {
-                    Button(action: onBack) {
-                        Label(Wording.Onboarding.back, systemImage: "chevron.backward")
-                    }
-                    .minimumTapTarget()
-                    .accessibilityIdentifier("onboarding.back")
-                }
-                Spacer(minLength: Theme.Spacing.m)
-                Text(Wording.Onboarding.step(index, of: total))
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(Theme.Colors.secondaryText)
-                    .minimumTapTarget()
-            }
-            ProgressView(value: Double(index), total: Double(total))
-                .accessibilityHidden(true)
-        }
-        .padding(.horizontal, Theme.Spacing.xl)
-        .padding(.top, Theme.Spacing.s)
-        .padding(.bottom, Theme.Spacing.s)
-        .readableContentWidth()
     }
 }
