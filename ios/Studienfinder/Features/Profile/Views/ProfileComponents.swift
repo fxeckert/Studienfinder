@@ -102,28 +102,6 @@ struct ProfileExampleNotice: View {
     }
 }
 
-/// „Eigenes Profil anlegen“ mit Rückfrage; schließt das Beispielprofil (Profil-Tab, Ergebnisse, Kontakt-Vorlage).
-struct StartOwnProfileButton: View {
-    let model: AppModel
-    @State private var isConfirming = false
-
-    var body: some View {
-        Button(ProfileWording.startOwnProfile) {
-            isConfirming = true
-        }
-        .buttonStyle(.secondaryAction)
-        .accessibilityIdentifier("profile.startOwnProfile")
-        .confirmationDialog(ProfileWording.startOwnProfileTitle, isPresented: $isConfirming, titleVisibility: .visible) {
-            Button(ProfileWording.startOwnProfile) {
-                Task { await model.startOwnProfile() }
-            }
-            Button(ProfileWording.cancel, role: .cancel) {}
-        } message: {
-            Text(ProfileWording.startOwnProfileMessage)
-        }
-    }
-}
-
 // MARK: - Ja / Nein / Weiß nicht
 
 /// Frage mit drei gleichwertigen Antworten. Die gewählte Antwort ist durch Häkchen, Schriftstärke und

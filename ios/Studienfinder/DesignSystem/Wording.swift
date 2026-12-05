@@ -155,6 +155,7 @@ enum Wording {
         static let title = "Eigenes Profil anlegen"
         static let confirmTitle = "Eigenes Profil anlegen?"
         static let message = "Das Beispielprofil wird geschlossen, gemerkte Studien und Notizen des Beispiels werden verworfen. Sie beginnen mit einem leeren Profil, das verschlüsselt nur auf diesem iPhone gespeichert wird."
+        static let cancel = "Abbrechen"
     }
 
     // MARK: Mandatory notice (MandatoryNoticeBanner und MandatoryNoticeSheet, Bauplan 2.4 und 6.1)
@@ -410,6 +411,12 @@ enum Wording {
 
         // TrialCard und AITag
         static let evaluating = "Wird ausgewertet …"
+        /// Zusatz zu „6 Kriterien offen“, wenn ein Teil nicht automatisch prüfbar ist (Bauplan 6.3).
+        static let partlyNotCheckable = ", teils nicht prüfbar"
+        /// Fuß ohne offene Kriterien bei voller Abdeckung (nie „0 von 0“).
+        static let noneOpen = "Keine Kriterien offen"
+        /// Fuß, wenn kein Kriterium automatisch prüfbar ist.
+        static let notCheckable = "Nicht automatisch prüfbar"
         static let aiTag = "KI"
         /// Merken-Knopf der Karte: „COPERNICUS merken“.
         static func save(_ identifier: String) -> String {

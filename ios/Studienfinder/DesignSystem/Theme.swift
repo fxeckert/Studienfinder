@@ -1,8 +1,9 @@
 //  Theme.swift
 //  Studienfinder
 //
-//  Colours, spacing and small layout helpers. Colours are chosen for WCAG AA contrast (≥ 4.5:1 against the
-//  system backgrounds in light and dark mode) and are never the only carrier of meaning (always symbol + text).
+//  Spacing, radii, strokes, minimum heights and small layout helpers. Colours come from `Palette` (Bauplan 2.1);
+//  `Theme.Colors` stays as a compatibility layer with the old names. Colours are never the only carrier of meaning
+//  (always symbol + text).
 
 import SwiftUI
 import UIKit
@@ -16,6 +17,43 @@ enum Theme {
         static let l: CGFloat = 16
         static let xl: CGFloat = 24
         static let xxl: CGFloat = 32
+        // Ergänzt für Richtung „Weg“ (Bauplan 2.3).
+        static let s6: CGFloat = 6
+        static let s10: CGFloat = 10
+        static let s14: CGFloat = 14
+        static let s18: CGFloat = 18
+    }
+
+    /// Eckenradien (Bauplan 2.3).
+    enum Radius {
+        static let hero: CGFloat = 28
+        static let progressCard: CGFloat = 24
+        static let station: CGFloat = 22
+        static let card: CGFloat = 20
+        static let button: CGFloat = 18
+        static let bar: CGFloat = 16
+        static let tile: CGFloat = 14
+        static let fictional: CGFloat = 8
+        static let aiTag: CGFloat = 5
+    }
+
+    /// Linienstärken der Rahmen (Bauplan 2.3).
+    enum Stroke {
+        static let hairline: CGFloat = 1
+        static let answer: CGFloat = 2
+        static let fictional: CGFloat = 1.5
+    }
+
+    /// Mindesthöhen; alle Höhen sind Mindesthöhen, damit Dynamic Type nichts abschneidet (Bauplan 2.3).
+    enum MinHeight {
+        static let tap: CGFloat = 44
+        static let primary: CGFloat = 56
+        static let bar: CGFloat = 52
+        static let listRow: CGFloat = 56
+        static let cta: CGFloat = 64
+        static let tile: CGFloat = 72
+        static let station: CGFloat = 84
+        static let answer: CGFloat = 92
     }
 
     static let cornerRadius: CGFloat = 12
@@ -24,32 +62,32 @@ enum Theme {
     /// Maximum width of running text, so lines stay readable on wide screens (landscape, iPhone Duo inner display).
     static let readableWidth: CGFloat = 680
 
+    /// Kompatibilitätsschicht (Bauplan 2.1, Regel 3): alte Namen, neue Werte aus `Palette`. Status ist neutral –
+    /// die drei Statusnamen haben keine eigene Farbe mehr. PI entfernt die Statusnamen, wenn niemand sie mehr nutzt.
     enum Colors {
         /// "Möglicherweise passend" / "Kriterium erfüllt".
-        static let possible = Color(light: 0x0B6B63, dark: 0x5FD3C6)
+        static let possible = Palette.ink
         /// "Wahrscheinlich nicht passend" / "Kriterium nicht erfüllt".
-        static let unlikely = Color(light: 0xA14A00, dark: 0xFFB36B)
+        static let unlikely = Palette.ink
         /// "Anderer Krankheitsbereich".
-        static let otherArea = Color(light: 0x56606B, dark: 0xA9B3BE)
+        static let otherArea = Palette.ink
         /// "Kriterium offen".
-        static let open = Color(light: 0x7A5C00, dark: 0xF2C14E)
+        static let open = Palette.inkSecondary
         /// Warnings (no passcode, expired data).
-        static let warning = Color(light: 0x9A4D00, dark: 0xFFB36B)
+        static let warning = Palette.warning
         /// Information banners.
-        static let info = Color(light: 0x1A5F8A, dark: 0x7CC4F0)
+        static let info = Palette.accent
 
-        /// Subdued text (notes, footers, mandatory disclaimers) with at least 4.5:1 contrast on the grouped and card
-        /// backgrounds in both modes (7.5:1 on white). The system grey `.secondary` reaches only about 3.4:1 in light
-        /// mode and fails AA for small text – use this instead.
-        static let secondaryText = Color(light: 0x545458, dark: 0xB8B8BD)
+        /// Subdued text (notes, footers, mandatory disclaimers) with at least 4.5:1 contrast on page, card, tile and
+        /// sand in both modes.
+        static let secondaryText = Palette.inkSecondary
 
-        static let groupedBackground = Color(uiColor: .systemGroupedBackground)
-        static let cardBackground = Color(uiColor: .secondarySystemGroupedBackground)
-        /// Label colour on the accent colour (white on the dark light-mode accent, near-black on the bright
-        /// dark-mode accent).
-        static let onAccent = Color(light: 0xFFFFFF, dark: 0x0B1F26)
+        static let groupedBackground = Palette.page
+        static let cardBackground = Palette.card
+        /// Label colour on the accent colour.
+        static let onAccent = Palette.onAccent
         /// Neutral surface of the privacy shield and lock screen.
-        static let shieldBackground = Color(uiColor: .systemBackground)
+        static let shieldBackground = Palette.page
     }
 }
 
@@ -82,11 +120,15 @@ extension View {
             .frame(maxWidth: .infinity)
     }
 
-    /// Rounded card on the grouped background.
+    /// Rounded card on the page: surface card, 1 pt border, radius `Theme.Radius.card` (Bauplan 2.3).
     func cardStyle() -> some View {
         padding(Theme.Spacing.l)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.Colors.cardBackground, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
+            .overlay {
+                RoundedRectangle(cornerRadius: Theme.Radius.card)
+                    .strokeBorder(Palette.border, lineWidth: Theme.Stroke.hairline)
+            }
     }
 
     /// Ensures the minimum tap target height of 44 pt.
@@ -96,40 +138,21 @@ extension View {
     }
 }
 
-/// Large, full-width primary action. Own style instead of `.borderedProminent`, so the label colour can be
-/// dark on the bright dark-mode accent (contrast ≥ 4.5:1 in both modes). Respects Dynamic Type, no fixed heights.
+/// Bisheriger Primärknopf; leitet auf `PrimaryButtonStyle` (`.primary`) weiter (Bauplan 2.4).
 struct PrimaryActionButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline)
-            .multilineTextAlignment(.center)
-            .foregroundStyle(isEnabled ? Theme.Colors.onAccent : Color.secondary)
-            .tint(Theme.Colors.onAccent)
-            .padding(.horizontal, Theme.Spacing.l)
-            .padding(.vertical, Theme.Spacing.m)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .background(
-                RoundedRectangle(cornerRadius: Theme.cornerRadius)
-                    .fill(isEnabled ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(uiColor: .tertiarySystemFill)))
-            )
-            .opacity(configuration.isPressed ? 0.75 : 1)
-            .contentShape(RoundedRectangle(cornerRadius: Theme.cornerRadius))
+        PrimaryButtonStyle().makeBody(configuration: configuration)
     }
 }
 
-/// Secondary full-width action (accent text on a tinted surface).
+/// Bisheriger Sekundärknopf; leitet auf `SecondaryButtonStyle` (`.secondaryFullWidth`) weiter und reicht die Rolle
+/// durch (Bauplan 2.4).
 struct SecondaryActionButtonStyle: PrimitiveButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button(role: configuration.role, action: configuration.trigger) {
             configuration.label
-                .font(.headline)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: Theme.minTapTarget)
         }
-        .buttonStyle(.bordered)
-        .controlSize(.large)
+        .buttonStyle(.secondaryFullWidth)
     }
 }
 

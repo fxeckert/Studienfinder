@@ -28,9 +28,6 @@ enum ProfileWording {
 
     static let exampleTitle = "Fiktives Beispielprofil"
     static let exampleBody = "Dieses Profil ist erfunden und dient nur zum Ausprobieren. Es kann nicht bearbeitet werden."
-    static var startOwnProfile: String { Wording.Onboarding.ownProfile }
-    static let startOwnProfileTitle = "Eigenes Profil anlegen?"
-    static let startOwnProfileMessage = "Das Beispielprofil wird geschlossen. Sie beginnen mit einem leeren Profil, das verschlüsselt nur auf diesem iPhone gespeichert wird."
 
     // MARK: Bearbeiten
 

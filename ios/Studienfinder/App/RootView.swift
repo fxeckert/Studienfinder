@@ -127,54 +127,6 @@ private extension View {
     }
 }
 
-/// Slim, always visible marker while an example profile is active.
-struct ExampleProfileStrip: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        Label {
-            // Scales fully with Dynamic Type; at the accessibility sizes the shorter text keeps the pinned strip
-            // from taking a large part of the screen. VoiceOver always reads the full text.
-            Text(dynamicTypeSize.isAccessibilitySize ? Wording.exampleBannerShort : Wording.exampleBanner)
-                .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: "theatermasks")
-                .accessibilityHidden(true)
-        }
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(.primary)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Theme.Spacing.l)
-        .padding(.vertical, Theme.Spacing.s)
-        // Opaque and limited to the strip: the list scrolls underneath and must not shine through the text,
-        // and the large navigation title above must stay visible.
-        .background {
-            Theme.Colors.info.opacity(0.16)
-                .background(Theme.Colors.groupedBackground)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Wording.exampleBanner)
-        .accessibilityIdentifier("banner.exampleProfile")
-    }
-}
-
-extension View {
-    /// Pins the FICTIONAL marker below the navigation bar while `isActive` – for every screen pushed from the
-    /// results (detail, sites, contact template), because a bar on the stack's root view does not carry over.
-    @ViewBuilder
-    func exampleProfileMarker(_ isActive: Bool) -> some View {
-        if #available(iOS 26.0, *) {
-            safeAreaBar(edge: .top, spacing: 0) {
-                if isActive { ExampleProfileStrip() }
-            }
-        } else {
-            safeAreaInset(edge: .top, spacing: 0) {
-                if isActive { ExampleProfileStrip() }
-            }
-        }
-    }
-}
-
 private extension View {
     /// Trial detail destination and the settings button, shared by all tabs.
     func appNavigation(model: AppModel) -> some View {
