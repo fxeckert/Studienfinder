@@ -19,6 +19,17 @@
   "conditions": [
    "Peritoneal Carcinomatosis"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:41:15+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Beobachtet über längere Zeit, wie sich Operation und erwärmte Chemotherapie im Bauchraum (HIPEC) auswirken.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Operation und Chemotherapie bei Bauchfellkrebs"
+  },
   "eligibility": {
    "criteria_hash": "b806fbd97a554952",
    "criteria_text": "Inclusion Criteria:\n\n* suspicious peritoneal carcinomatosis\n\nExclusion Criteria:\n\n* \\<18 years",
@@ -179,6 +190,17 @@
    "Non Small Cell Lung Cancer",
    "c-MET"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht Telisotuzumab Vedotin mit Docetaxel bei vorbehandeltem Lungenkrebs mit c-Met-Überexpression.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Telisotuzumab Vedotin bei Lungenkrebs (c-Met)"
+  },
   "eligibility": {
    "criteria_hash": "9c8c430644a1c62d",
    "criteria_text": "Inclusion Criteria:\n\n* Projected life expectancy of at least 12 weeks.\n* Participants must have c-Met overexpressing non-small cell lung cancer (NSCLC) as assessed by an AbbVie designated immunohistochemistry (IHC) laboratory using the VENTANA MET (SP44) RxDx assay.\n* Archival or fresh tumor material must be submitted for assessment of c-Met protein expression levels during the Pre-Screening period. Tumor material from the primary tumor site and/or metastatic sites are allowed.\n\n  * If a participant was prescreened for Study M14-239 but did not enroll, tumor material previously submitted for Study M14-239 may be used for Study M18-868 Pre-Screening upon confirmation from AbbVie that sufficient evaluable tumor material is available (Except China).\n* A histologically or cytologically documented non-squamous cell NSCLC that is locally advanced or metastatic.\n* A known epidermal growth factor receptor (EGFR) activating mutation status.\n\n  \\-- Participants with EGFR activating mutations are not eligible\n* Actionable alterations in genes other than EGFR are eligible.\n* Measurable disease per Response Evaluation Criteria in Solid Tumors (RECIST) version 1.1.\n* An Eastern Cooperative Oncology Group (ECOG) Performance Status of 0 to 1.\n* Have received no more than 1 line of prior systemic cytotoxic chemotherapy in the locally advanced or metastatic setting.\n* Have progressed on at least 1 line of prior therapy for locally advanced/metastatic NSCLC\n\n  * Participants WITHOUT an actionable gene alteration: must have progressed on (or be considered ineligible for) platinum-based chemotherapy and immune checkpoint inhibitor (as monotherapy or in combination with chemotherapy).\n  * Participants WITH an actionable gene alteration for which immune checkpoint inhibitor therapy is not standard of care (e.g., anaplastic lymphoma kinase \\[ALK\\] translocation): must have progressed on (or be considered ineligible for) anti-cancer therapy targeting driver gene alterations and platinum-based chemotherapy.\n\n    * Participants with gene alterations for which immune checkpoint inhibitor is standard of care must have also progressed on (or be considered ineligible for) immune checkpoint inhibitor (as monotherapy or in combination with chemotherapy).\n* Must be considered appropriate for docetaxel therapy based on the assessment of the treating physician.\n* Participants with metastases to the central nervous system (CNS) are eligible only after adequate treatment (such as surgery, radiotherapy, or drug therapy) is provided and:\n\n  * They are asymptomatic and off or on a stable or reducing dose of systemic steroids (on no more than 10 mg per day \\[QD\\] prednisone or equivalent) and/or anticonvulsants for at least 2 weeks prior to randomization.\n\nExclusion Criteria:\n\n* Evidence of new, untreated CNS metastases or progressing CNS metastases after treatment.\n* Evidence of leptomeningeal disease.\n* Participants with adenosquamous or neuroendocrine histology, nor sarcomatoid features.\n* Epidermal growth factor receptor (EGFR) activating mutations.\n* Participants who have received prior c-Met-targeted antibodies, prior telisotuzumab vedotin, or prior antibody-drug conjugates either targeting c-Met or consisting of monomethylauristatin E..\n* Participants who have received prior docetaxel therapy.\n* A history of other malignancies except:\n\n  * Malignancy treated with curative intent and with no known active disease present for \\>=2 years before the first dose of study drug and felt to be at low risk for recurrence by investigator. Additionally, participants must not be receiving any ongoing anti-cancer therapy, including maintenance therapy, prior to randomization..\n  * Adequately treated non-melanoma skin cancer or lentigo maligna without evidence of disease.\n  * Adequately treated carcinoma in situ without current evidence of disease.\n* A history of idiopathic pulmonary fibrosis, organizing pneumonia (e.g., bronchiolitis obliterans), drug-induced pneumonitis, or idiopathic pneumonitis, evidence of active pneumonitis on screening chest computed tomography (CT) scan or prior pneumonectomy. A history of prior radiation pneumonitis in the radiation field (fibrosis) is not permitted.\n* Unresolved nor adverse event (AE) \\>= Grade 2 from prior anticancer therapy, except for alopecia or anemia. Participants with hormone deficiencies caused by prior anticancer therapy who are asymptomatic and on a stable dose of replacement hormone are eligible for study.\n* Major surgery within 21 days prior to randomization.\n* Clinically significant condition(s) as listed in the protocol.",
@@ -1173,6 +1195,17 @@
    "Pancreatic Ductal Adenocarcinoma",
    "Pancreatic Cancer Stage IV"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht SBP-101 mit Placebo, jeweils mit Nab-Paclitaxel und Gemcitabine, bei Bauchspeicheldrüsenkrebs.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "SBP-101 bei Bauchspeicheldrüsenkrebs"
+  },
   "eligibility": {
    "criteria_hash": "b851f610fa8dc33f",
    "criteria_text": "Inclusion Criteria:\n\n* Histologically or cytologically confirmed metastatic pancreatic ductal adenocarcinoma.\n* Is previously untreated for metastatic pancreatic ductal adenocarcinoma; metastatic disease must have been diagnosed within the past 3 months; and subject is expected to receive standard treatment with gemcitabine and nab-paclitaxel. Subjects who have had planned or prior surgery, such as a Whipple procedure, with or without neo-adjuvant/or adjuvant chemotherapy may be included.\n* Life expectancy ≥ 3 months.\n* Measurable disease on computed tomography (CT) or magnetic resonance imaging (MRI) scan by RECIST v1.1 criteria.\n* Eastern Cooperative Oncology Group (ECOG) Performance Status 0-1.\n* Adult, age ≥ 18 years, male or female.\n* Females of child-bearing potential must have a negative serum pregnancy test within 14 days prior to start of study treatment and must use an adequate method of contraception from 2 weeks before the first administration of SBP-101 until 6 months after the last administration of study drug (i.e., last dose of any of the three drugs in the regimen). Female subjects are considered to be of childbearing potential unless they are postmenopausal (at least 12 months of consecutive amenorrhea, without other known or suspected cause) and over 55 years old or have been sterilized surgically (i.e., bilateral tubal ligation, hysterectomy, or bilateral oophorectomy, all with surgery at least one month before dosing).\n* Adequate bone marrow, hepatic and renal function as outlined in protocol.\n* QTc interval ≤ 470 ms (for women) and ≤ 450 ms (for men) on the ECG at baseline calculated by either the Fridericia or Framingham formula.\n* Willing and able to provide written informed consent: voluntary agreement to participate in the study following disclosure of risks and procedures required.\n\nExclusion Criteria:\n\n* When results of germline or somatic testing done prior to screening are known, subjects known to have mutations of the BRCA 1/2 (Breast Cancer gene) are excluded.\n* Concomitant metformin administration. Diabetic subjects on treatment with metformin, or any other derivative thereof, must discontinue it at least 5 days prior to C1D1 and not take metformin while on study (other diabetic medications are allowed).\n* Any history of retinopathy or at risk for retinal detachment (personal or family history of retinal detachment, extreme myopia \\[-6.0 diopters or approximately 20/500\\], eye surgery \\<6 months prior to C1D1, or history of a severe eye injury. Subjects with findings of retinopathy on baseline ophthalmology exams will be excluded.\n* Evidence of severe or uncontrolled systemic disease or any concurrent condition that, in the opinion of the Investigator or Medical Monitor, makes it undesirable for the subject to participate in the study or that would jeopardize compliance with the protocol. Subjects with pre-existing well-controlled diabetes are not excluded.\n* Medical or psychiatric conditions that compromise the subject's ability to give informed consent or to complete the protocol or a history of non-compliance.\n* Presence of islet-cell or pancreatic neuroendocrine tumor or mixed adenocarcinoma-neuroendocrine carcinoma.\n* Symptomatic central nervous system (CNS) malignancy or metastasis. Screening of asymptomatic subjects without history of CNS metastases is not required.\n* Serum albumin \\< 30 g/L (3.0 g/dL).\n* Deep vein thrombosis (DVT) or portal vein occlusion, pulmonary embolism (PE), or other thromboembolic event that occurs during screening.\n* Presence of known active bacterial, fungal, or viral infection requiring systemic therapy.\n* Known active infection with human immunodeficiency virus (HIV), hepatitis B or C.\n* Presence of interstitial lung disease, pulmonary fibrosis, or pulmonary hypersensitivity reaction.\n* Myocardial infarction within the last 12 months, severe/unstable angina, symptomatic congestive heart failure New York Heart Association (NYHA) class III or IV.\n* Pregnant or lactating.\n* Major surgery within 4 weeks prior to the start of study drug treatment, without complete recovery.\n* Known hypersensitivity to any component of study treatments.\n* Participation in any other clinical investigation within 4 weeks of receiving the first dose of study drug.\n* Any history of hydroxychloroquine use (Plaquenil® and other brand names).",
@@ -2341,6 +2374,17 @@
    "Locally Advanced Solid Tumor",
    "Metastatic Solid Tumor"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:41:15+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Untersucht Neladalkib bei fortgeschrittenen ALK-positiven soliden Tumoren, darunter Lungenkrebs.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Neladalkib bei ALK-positiven Tumoren"
+  },
   "eligibility": {
    "criteria_hash": "882fdb8ec8b45211",
    "criteria_text": "Inclusion Criteria:\n\n1. Age ≥18 years, Phase 2 Cohort 2f only: Age ≥12 years and weighing \\>40 kg. DDI sub-study Cohorts G and H only: age 18-60 years, inclusive\n2. Phase 1: Histologically or cytologically confirmed locally advanced or metastatic solid tumor with a documented ALK rearrangement or activating ALK mutation.\n3. Phase 2\n\n   1. Phase 2 Cohorts except 2f: Histologically or cytologically confirmed locally advanced or metastatic NSCLC with a documented ALK rearrangement\n   2. Phase 2 Cohort 2f: Histologically or cytologically confirmed locally advanced or metastatic solid tumor with a documented ALK rearrangement or activating ALK mutation detected by certified assay.\n4. DDI sub-study cohorts: Histologically or cytologically confirmed locally advanced or metastatic NSCLC with a documented ALK rearrangement\n5. DDI sub-study cohorts: Must have previously received ≥1 ALK TKI; no prior investigational agents targeting ALK; any number of prior chemotherapy and/or immunotherapy\n6. Phase 1: Must have evaluable disease (target or nontarget) according to RECIST 1.1 Phase 2: Must have measurable disease according to RECIST 1.1\n7. Adequate organ function and bone marrow reserve\n\nExclusion criteria:\n\n1. Patient's cancer has a known oncogenic driver alteration other than ALK.\n2. Known allergy/hypersensitivity to excipients of NVL-655.\n3. Major surgery within 4 weeks of the study entry\n4. Ongoing or anticancer therapy\n5. Actively receiving systemic treatment or direct medical intervention on another therapeutic clinical study.",
@@ -3181,6 +3225,17 @@
   "conditions": [
    "Triple Negative Breast Cancer"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:41:15+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht Sacituzumab Govitecan und Pembrolizumab mit Therapie nach Arztwahl bei Resttumor nach Vortherapie.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Sacituzumab Govitecan nach Brustkrebs-OP (TNBC)"
+  },
   "eligibility": {
    "criteria_hash": "3d01bfda0a2094e2",
    "criteria_text": "Key Inclusion Criteria:\n\n* Age \\> 18 years, with residual invasive triple negative breast cancer (TNBC) in the breast or lymph nodes after neoadjuvant therapy and surgery:\n\n  * TNBC criteria for the study is defined as estrogen receptor (ER) and progesterone receptor (PR) ≤ 10%, human epidermal growth factor receptor 2 (HER2)-negative per American Society of Clinical Oncology and College of American Pathologists (ASCO/CAP) guidelines (immunohistochemistry (IHC) and/or in situ hybridization (ISH)).\n* Adequate excision and surgical removal of all clinically evident of disease in the breast and/or lymph nodes and have adequately recovered from surgery.\n* Submission of both pre-neoadjuvant treatment diagnostic biopsy and resected residual invasive disease tissue.\n* Eastern Cooperative Oncology Group (ECOG) performance status 0-1.\n* Individuals must have received appropriate radiotherapy aligned with local/institutional practice and have recovered prior to starting study treatment.\n* Adequate organ function.\n\nKey Exclusion Criteria:\n\n* Stage IV (metastatic) breast cancer as well as history of any prior (ipsi- or contralateral) invasive breast cancer.\n* Prior treatment with another stimulatory or coinhibitory T-cell receptor agent (eg, cytotoxic T-lymphocyte-associated antigen 4 (CTLA-4), OX-40, cluster of differentiation 137 (CD137), prior treatment with any HER2-directed agent, prior endocrine therapy for \\> 4 weeks or planned concurrent endocrine therapy while receiving on-study treatment.\n* Evidence of recurrent disease following preoperative therapy and surgery.\n* Prior treatment with topoisomerase 1 inhibitors or antibody-drug conjugates (ADCs) containing a topoisomerase inhibitor.\n* Individuals with germline breast cancer gene (BRCA) mutations.\n* Myocardial infarction or unstable angina pectoris within 6 months of enrollment or history of serious ventricular arrhythmia (ie, ventricular tachycardia or ventricular fibrillation), high-grade atrioventricular block, or other cardiac arrhythmias or Left ventricular ejection fraction (LVEF) of \\< 50%\n* Active serious infections requiring anti-microbial therapy.\n\nNote: Other protocol defined Inclusion/Exclusion criteria may apply.",
@@ -4342,6 +4397,17 @@
   "conditions": [
    "Primary Open Angle Glaucoma"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:41:15+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht zwei Geräte für eine alleinige Kanaloplastik bei leichtem bis mittelschwerem Offenwinkelglaukom.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Kanaloplastik bei Grünem Star"
+  },
   "eligibility": {
    "criteria_hash": "455a29ff1b933243",
    "criteria_text": "Inclusion Criteria:\n\n* Male or female subjects, 22 years or older at the time of surgery\n* Diagnosed with mild to moderate primary open angle glaucoma\n* Candidate for canaloplasty surgery: i.e., catheterization of Schlemm's canal and subsequent viscodilation of Schlemm's canal, without trabeculotomy\n* Intolerance to medical therapy OR need/willingness to reduce medications\n* At the Screening Visit, IOP of ≤ 30 mmHg while on 1-4 ocular hypotensive medications\n* At the Baseline Visit, unmedicated IOP ≥ 21mmHg and ≤ 36 mmHg, and ≥ 3mmHg higher than medicated IOP\n* Shaffer grade of ≥ 3 in all four quadrants\n* Central corneal thickness ≥ 480µm and ≤ 620 µm\n* Able and willing to comply with the study procedures and attend all follow-up visits\n* Understands and signs the informed consent\n\nExclusion Criteria:\n\n* Any of the following prior treatments for glaucoma (study eye):\n\n  1. Laser trabeculoplasty\n\n     i. Selective Laser Trabeculoplasty (SLT) conducted within 6-months of the Screening Visit ii. Prior Argon Laser Trabeculoplasty\n  2. iStent or iStent Inject within 180 days of the Screening Visit\n  3. Endocyclophotocoagulation (ECP) or Micropulse laser\n  4. Trabeculectomy or other bleb forming procedure including Xen, Express, and glaucoma draining device/valve\n  5. Prior canaloplasty (ab interno and ab externo)\n  6. Prior goniotomy, or trabeculotomy (ab externo and ab interno)\n  7. Hydrus microstent\n  8. Suprachoroidal stent (e.g., Cypass, iStent Supra, MINIject)\n  9. Concurrent IOP-lowering procedure other than use of the iTrack Advance canaloplasty device OR the OMNI Surgical System at the time of surgery (e.g., ECP, CPC, etc.)\n* Acute angle closure, traumatic, congenital, malignant, uveitic or neovascular glaucoma, pigmentary glaucoma or pseudoexfoliative glaucoma\n* Cataract surgery within 6 months of the Screening Visit in the study eye\n* History of fellow eye with cataract surgery within 30 days of Screening\n* Subjects at significant risk by a washout of ocular hypotensive medication, and/or subjects where the unmedicated IOP is expected to exceed the upper limit of 36 mmHg\n* Use of systemic medications (either current, within 30 calendar days of Screening exam, or anticipated) that may cause an increase in IOP, (e.g., systemic steroids including inhaled and oral steroids used on a regular basis)\n* Ocular and/or systemic diseases that could affect the corneal endothelium (such as corneal endothelial dystrophy, intraocular inflammation and infection, or congenital abnormalities)\n* History of penetrating keratoplasty or another corneal transplant\n* BCVA of 20/200 or worse in the fellow eye not due to cataract\n* Previous treatment with OMNI or iTrack (Note: permitted if fellow eye only was treated)\n* BCVA of 20/50 or worse in the study eye not due to posterior capsular opacification",
@@ -5312,6 +5378,17 @@
    "Carcinoma, Non-Small-Cell Lung",
    "Neoplasm Metastasis"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:41:15+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht Olomorasib mit Placebo, je mit Pembrolizumab und teils Chemotherapie, bei KRAS-G12C-Lungenkrebs.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Olomorasib bei Lungenkrebs (KRAS G12C)"
+  },
   "eligibility": {
    "criteria_hash": "de82925720d61106",
    "criteria_text": "Inclusion Criteria:\n\n* Histologically or cytologically confirmed NSCLC with Stage IIIB-IIIC or Stage IV disease, not suitable for curative intent radical surgery or radiation therapy.\n* Part B and Safety Lead-In Part B: the histology of the tumor must be predominantly non-squamous (in line with pemetrexed label).\n* Must have disease with evidence of KRAS G12C mutation.\n* Must have known programmed death-ligand 1 (PD-L1) expression\n\n  * Part A: Greater than or equal to (≥)50 percent (%).\n  * Part B: 0% to 100%.\n  * Part C: \\<50%.\n* Must have measurable disease per RECIST v1.1.\n* Must have an ECOG performance status of 0 or 1.\n* Estimated life expectancy ≥12 weeks.\n* Ability to swallow capsules.\n* Must have adequate laboratory parameters.\n* Contraceptive use should be consistent with local regulations for those participating in clinical studies.\n* Women of childbearing potential must\n\n  * Have a negative pregnancy test.\n  * Not be breastfeeding during treatment\n\nExclusion Criteria:\n\n* Have a documented additional validated targetable oncogenic driver mutation or alteration in genes such as epidermal growth factor receptor (EGFR), anaplastic lymphoma kinase (ALK), BRAF (V600E), human epidermal growth factor receptor 2 (HER2), MET (exon 14), ROS1, rearranged during transfection (RET), or neurotrophic tyrosine receptor kinase (NTRK)1/2/3.\n* Have had any of the following prior to randomization:\n\n  \\-- Prior systemic therapy (chemotherapy, immunotherapy, targeted therapy, or biological therapy) for advanced or metastatic NSCLC.\n\n  \\--- 1 cycle of standard-of-care treatment prior to study enrollment will be allowed for cases where immediate treatment is clinically indicated:\n* Have known active central nervous system metastases and/or carcinomatous meningitis.\n\nExclusion Criteria for Participants receiving Pemetrexed and Platinum (Part B and Safety Lead-In Part B)\n\n* Have predominantly squamous cell histology for NSCLC\n* Only for participants with mild to moderate renal insufficiency: Unable to avoid aspirin, ibuprofen, or other nonsteroidal anti-inflammatory drugs (NSAIDs) two days before (5 days for long acting NSAIDs), day of, and two days after administration of pemetrexed\n* Is unable or unwilling to take folic acid or vitamin B12 supplementation.",
@@ -6403,6 +6480,17 @@
   "conditions": [
    "Transthyretin Amyloidosis (ATTR) With Cardiomyopathy"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht eine Einzeldosis NTLA-2001 mit Placebo bei ATTR-Amyloidose mit Herzmuskelerkrankung.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "NTLA-2001 bei ATTR-Amyloidose am Herzen"
+  },
   "eligibility": {
    "criteria_hash": "c3e34210adf702b6",
    "criteria_text": "Inclusion Criteria:\n\n* Documented diagnosis of ATTR amyloidosis with cardiomyopathy\n* Medical history of heart failure (HF)\n* Symptoms of HF are optimally managed and clinically stable within 28 days prior to administration of study intervention\n* Screening NT-proBNP, a blood marker of HF severity, greater than or equal to 600 pg/mL and less than 10,000 pg/mL\n\nExclusion Criteria:\n\n* New York Heart Association (NYHA) Class IV HF\n* Polyneuropathy Disability score of IV (confined to wheelchair or bed)\n* Has hepatitis B, hepatitis C or human immunodeficiency virus (HIV) infection\n* History of active malignancy within 3 years prior to screening\n* RNA silencer therapy (patisiran, inotersen and/or eplontersen) within 12 months prior to dosing. Any prior vutrisiran use is not allowed\n* Initiation of tafamidis or acoramidis within 56 days prior to study dosing\n* Estimated glomerular filtration rate (eGFR) \\<30 mL/min/1.73m\\^2\n* History of liver disease\n* Uncontrolled blood pressure\n* Unable or unwilling to take vitamin A supplementation for the duration of the study",
@@ -7034,6 +7122,17 @@
   "conditions": [
    "Cervical Cancer"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Untersucht eine täglich KI-angepasste Bestrahlung mit wöchentlicher MRT bei Gebärmutterhalskrebs.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "MR-geführte Bestrahlung bei Gebärmutterhalskrebs"
+  },
   "eligibility": {
    "criteria_hash": "ccd9d29d2cd4ee52",
    "criteria_text": "Inclusion Criteria:\n\n* biopsy-proven cervical cancer including squamous-cell carcinoma, adenocarcinoma or adeno-squamous cell carcinoma\n* FIGO stage IB, IIA, IIB, IIIA, IIIB, IIIC1\n* indication and eligibility for definitive chemoradiotherapy including brachytherapy discussed in an interdisciplinary tumor board\n* Karnofsky performance score ≥ 70%\n* 18-80 years of age\n* Capacity of the patient to consent to participation in the study\n\nExclusion Criteria:\n\n* FIGO stage IIIC2 and IV\n* Paraaortic lymphatic node metastases\n* small cell neuroendocrine cancer, melanoma and other rare cancers of the cervix\n* previous radiotherapy of the pelvic region\n* previous total or partial hysterectomy\n* neoadjuvant chemotherapy\n* contraindications against performing contrast-enhanced MRI scans (pacemakers, other implants making MRI impossible, allergy to gadolinium (GD)-based contrast agent)\n* claustrophobia\n* pregnant or lactating women\n* other primary malignancies within 5 years before except carcinoma in situ of the cervix and basal cell carcinoma of the skin\n* patient is enrolled in another study, that could influence the outcome of the presented study",
@@ -7631,6 +7730,17 @@
    "BRCA1 Mutation",
    "BRCA2 Mutation"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht Olaparib mit oder ohne Elacestrant bei HR-positivem, HER2-negativem Brustkrebs mit BRCA-Mutation.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Elacestrant und Olaparib bei Brustkrebs (BRCA)"
+  },
   "eligibility": {
    "criteria_hash": "0a640a19b2cb8281",
    "criteria_text": "Inclusion Criteria:\n\nPatients will be eligible for study participation only if they comply with the following criteria:\n\n1. Written informed consent prior to beginning specific protocol procedures, including expected cooperation of the patients for scheduled visit, the treatment and follow-up, must be obtained and documented according to the local regulatory requirements.\n2. Female or male patients.\n3. Age at study entry of at least 18 years.\n4. Locally advanced or metastatic breast cancer that is HR-positive (ER and/or PgR ≥ 10% of stained cells at IHC) and HER2-negative (IHC 0 or 1+, or 2+ and ISH negative according to ASCO/CAP guidelines).\n5. Patients with deleterious or suspected deleterious gBRCA1/2 mutation detected upon local testing.\n6. Willingness and ability to provide archived formalin fixed paraffin embedded tissue (FFPE) block or a partial block from archived tumor or metastasis.\n7. Indication for standard-of-care PARP inhibitor therapy and planned treatment with olaparib.\n8. Eastern Cooperative Oncology Group (ECOG) performance status (PS) 0-2.\n9. Resolution of all acute toxic effects of prior anti-cancer therapy including endocrine therapy or surgical procedures to NCI CTCAE version 5.0 grade ≤ 1 (except alopecia or other toxicities not considered a safety risk for the patient at investigator's discretion).\n10. Life-expectancy \\> 6 months.\n11. For female patients: patients of childbearing potential (defined as not post-menopausal and not permanently sterile \\[latter defined as having undergone hysterectomy, bilateral salpingectomy, or bilateral oophorectomy\\]) require a negative serum or urinary pregnancy test within 72 hours before starting treatment in this study (in this case, patients need to use highly effective non-hormonal contraceptive methods as specified in the protocol).\n\nFor male patients: during the intervention period and for at least 120 days after the last dose of elacestrant, patients should refrain from heterosexual intercourse or use a condom (and should also be advised of the benefit for a female partner to use a highly effective method of contraception as a condom may break or leak), and they should refrain from donating sperm.\n\nExclusion Criteria:\n\nPatients will be ineligible for study participation if they fulfill any of the following criteria:\n\n1. Known hypersensitivity reaction to one of the compounds, excipients, or substances used in this protocol.\n2. Active or newly diagnosed CNS metastases, including leptomeningeal carcinomatosis, carcinomatous meningitis, or radiographic signs of CNS hemorrhage. Note: Patients with stable brain metastases are allowed. Radiotherapeutic treatment must be completed 1 week before planned day 1 of study therapy.\n3. Presence of symptomatic metastatic visceral disease that are at risk of life-threatening complications in the short term, including but not confined to massive uncontrolled effusions (peritoneal, pleural, pericardial), pulmonary lymphangitis, or fulminant liver involvement.\n4. Inadequate organ function prior to enrolment including:\n\n   * Hemoglobin \\< 9 g/dL (\\< 5.6 mmol/L)\n   * Absolute neutrophil count (ANC) \\< 1500/mm³ (\\< 1.5 x 109/L)\n   * Platelets \\< 100,000/mm³ (\\< 100 x 109/L)\n   * Alanine aminotransferase (ALT/SGPT) and/or aspartate aminotransferase (AST/SGOT) \\> 3 x upper normal limits (ULN). If the patient has liver metastases, ALT and AST should not be ≥ 5 x ULN.\n   * Alkaline phosphatase (ALP) \\> 2.5 x ULN\n   * Total serum bilirubin \\> 1.5 x ULN (exception: patients with Gilbert's syndrome permitted up to ≤ 3 x ULN)\n   * Serum creatinine \\> 1.5 x ULN or estimated creatinine clearance \\< 50 mL/min as calculated using the standard method for the institution.\n5. Existing contraindication against the use of the elacestrant or olaparib.\n6. Prior treatment with PARP inhibitors.\n7. Female patients: pregnancy or lactation at the time of randomization or intention to become pregnant during the study and for a predefined period after the end of treatment (as described in protocol).\n\n   Male patients: intention to get a child during the study and for a predefined period after the end of treatment (as described in protocol).\n\n   According to the treatment received during the study, required contraception timelines for female and male patients are described in the study protocol.\n8. Any of the following within 6 months prior to enrolment: myocardial infarction, severe/unstable angina, ongoing grade ≥ 2 cardiac dysrhythmias, prolonged QT corrected by Fridericia's formula (QTcF) grade ≥ 2, uncontrolled atrial fibrillation of any grade, coronary/peripheral artery bypass graft, heart failure of New York Heart Association (NYHA) Class II or greater, or cerebrovascular accident including transient ischemic attack.\n9. Uncontrolled hypertension at the time of screening (systolic BP \\> 140 mmHg or diastolic BP \\> 90 mmHg that has not been adequately treated or controlled).\n10. Active and current anticoagulation for treatment purposes of thrombotic events occurring \\< 6 months before enrolment is not allowed (prophylactic anticoagulation, however, is acceptable). Treatment with an anticoagulant for a thrombotic event occurring \\> 6 months before enrolment, or for an otherwise stable and allowed medical condition (e.g., well controlled atrial fibrillation) is acceptable, provided dose and coagulation parameters (as defined by local standard of care) are stable for at least 28 days prior to the first dose of study drug.\n11. Known difficulty in tolerating oral medications or conditions which would impair absorption of oral medications such as: uncontrolled nausea or vomiting (i.e., CTCAE ≥ grade 3 despite antiemetic therapy), ongoing gastrointestinal obstruction/motility disorder, malabsorption syndrome, or prior gastric bypass.\n12. History of endometrial intraepithelial neoplasia in patients who have not undergone a hysterectomy.\n13. Malignant disease other than breast cancer, active or being disease-free for less than 5 years (except carcinoma in situ of the cervix, DCIS, and non-melanomatous skin cancer adequately treated).\n14. Uncontrolled significant active infections including HBV, HCV, and/or HIV. Patients with a positive hepatitis B surface antigen result or a positive hepatitis C antibody test result at screening or within 3 months before first dose of study treatment are excluded, except for the following:\n\n    * Participants with positive anti-HBs antibody titer and confirmatory negative hepatitis B DNA polymerase chain reaction.\n    * Participants with positive hepatitis C antibody due to prior resolved disease can be enrolled only if they have both completed curative therapy and have a hepatitis C viral load \\< quantifiable limit.\n15. Any severe, acute, uncontrolled, or chronic medical or psychiatric condition or laboratory abnormality that may increase the risk associated with study participation or investigational or non-investigational products administration, or may interfere with the interpretation of study results, and, in the judgment of the investigator, would make the patient inappropriate for entry into this study. Moreover, patients who, by virtue of an order issued by judicial or administrative authorities, are committed to an institution or those who cannot take part in clinical trials are excluded from this study.\n16. History of significant neurological or psychiatric disorders including psychotic disorders, dementia, or seizures that would prohibit the understanding and giving of informed consent.\n17. Unable or unwilling to avoid medications, supplements (e.g., St. John's wort), or foods (e.g., grapefruit, pomegranate, pomelos, star fruit, Seville oranges and their juices) that are moderate/strong inhibitors or inducers of CYP3A4 activity. Participation will be allowed if the medication, supplements, or foods are discontinued for at least 14 days prior to study entry and for the duration of the study.\n18. Concurrent treatment with other experimental drugs. Participation in another clinical trial with any investigational not marketed drug within 30 days prior to study entry.\n19. Receipt of live attenuated vaccination within 30 days prior to study entry. COVID-19 vaccines that do not contain live viruses are allowed (at least one week prior to study entry).",
@@ -9524,6 +9634,17 @@
   "conditions": [
    "Coronary Artery Disease"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Erfasst Ablagerungen in Bildern der Herzkranzgefäße und deren Zusammenhang mit Herzereignissen.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Bildgebungsregister bei koronarer Herzkrankheit"
+  },
   "eligibility": {
    "criteria_hash": "75ffb40125b95984",
    "criteria_text": "Inclusion Criteria:\n\npatients undergoing pre-intervention optical coherence tomography imaging\n\nExclusion Criteria:\n\n\\-",
@@ -9659,6 +9780,17 @@
    "Esophageal Adenocarcinoma",
    "Colorectal Cancer"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Untersucht Zongertinib allein und kombiniert bei HER2-positivem Brust-, Magen-, Speiseröhren- oder Darmkrebs.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Zongertinib bei HER2-positiven Krebserkrankungen"
+  },
   "eligibility": {
    "criteria_hash": "12f378cafdc1e628",
    "criteria_text": "Inclusion criteria:\n\n* Patients ≥18 years of age or over the legal age of consent in countries where that is greater than 18 years at the time of signature of the informed consent form (ICF)\n* Cohorts A to K and Cohort O and P: Documented Human epidermal growth factor receptor 2 overexpressing and/or amplified (HER2+), metastatic breast cancer (mBC) or metastatic gastric adenocarcinoma, gastroesophageal junction adenocarcinoma, or esophageal adenocarcinoma (mGEAC).\n* Cohorts L (L-ext), M, and N (metastatic colorectal cancer (mCRC)): Documented Human epidermal growth factor receptor 2 (HER2) overexpression/amplification\n* For (Phase II): Patient must provide tumor tissue\n* History of prior treatment lines in palliative setting: For cohorts A, B, C, D, E, F, G, H, I, I-ext, J, J-ext, K, O and P documented investigator assessed progression\n* Presence of at least one measurable lesion according to RECIST 1.1\n* Eastern Cooperative Oncology Group (ECOG) score of 0 or 1\n* Adequate organ function based on laboratory values Further inclusion criteria apply.\n\nExclusion criteria:\n\n* Mean resting corrected QT interval (QT interval corrected for heart rate by Fridericia´s formula (QTcF)) \\>470 msec.\n* Any factors that increase the risk of QT interval corrected for heart rate (QTc) prolongation or risk of arrhythmic events such as heart failure, hypokalemia, congenital long QT syndrome, personal or family history of long QT syndrome or unexplained sudden death under 40 years-of-age.\n* Ejection fraction \\<50% or the lower limit of normal of the institutional standard within 28 days prior to randomization\n* History of (non-infectious) interstitial lung disease (ILD)/pneumonitis that required steroids, current ILD/pneumonitis, or where suspected ILD/pneumonitis cannot be ruled out by imaging at screening Further exclusion criteria apply.",
@@ -10313,6 +10445,17 @@
    "Amyotrophic Lateral Sclerosis (ALS)",
    "Mutation in the Superoxide Dismutase-1 (SOD1) Gene"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Prüft erstmals am Menschen die Sicherheit von ALN-SOD gegenüber Placebo bei ALS mit SOD1-Mutation.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "ALN-SOD bei ALS (SOD1)"
+  },
   "eligibility": {
    "criteria_hash": "ca834851237cb6a0",
    "criteria_text": "Key Inclusion Criteria:\n\n1. Weakness attributable to ALS and a SOD1 variant that has been previously described as associated with ALS or is considered likely to cause ALS, as defined in the protocol\n2. Slow Vital Capacity (SVC) ≥50% predicted value based on age, gender and height, measured in upright position\n3. Body Mass Index (BMI) ≤35 kg/m2 at time of screening\n4. If participants are taking riluzole or edaravone, they must be on a stable dose for at least 4 weeks prior to initial dosing visit and are expected to remain at that dose until the end of the study\n5. Platelet count \\>50,000/microliter\n6. Has normal blood pressure readings, as defined in the protocol\n\nKey Exclusion Criteria:\n\n1. Concurrent participation in another interventional clinical trial\n2. Has had a tracheostomy\n3. Has dementia, as assessed by the investigator\n4. Has uncontrolled psychiatric disease, including psychosis, active or recent suicidal ideation, untreated major depression, in the past 30 days\n5. Has a medical history of brain or spinal disease/injury that would interfere with the Lumbar Puncture (LP) process, CSF circulation or safety assessment, as defined in the protocol\n6. Presence of an implanted shunt for the drainage of CSF or an implanted Central Nervous System (CNS) catheter\n7. Presents any concern to the study investigator that might confound the results of the study or poses an additional risk to the participant by their participation in the study\n8. Was hospitalized (ie, \\>24 hours) for any reason other than ALS within 30 days of screening\n9. Has received treatment with tofersen within 6 months prior to screening\n\nNOTE: Other protocol defined inclusion / exclusion criteria apply",
@@ -10853,6 +10996,17 @@
   "conditions": [
    "Cystic Fibrosis"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:41:15+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht inhaliertes SPL84 mit Placebo bei Mukoviszidose mit der Mutation 3849+10kb C->T.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "SPL84 bei Mukoviszidose (3849+10kb C->T)"
+  },
   "eligibility": {
    "criteria_hash": "31c8589d35751298",
    "criteria_text": "Cohort 1-3:\n\nInclusion Criteria:\n\n* Diagnosis of CF and two CF causing mutations; 3849+10 Kb C-\\>T mutation on one allele in the CF transmembrane conductance regulator (CFTR) gene (homozygote or compound heterozygote). Source documentation from a certified genetic laboratory is required.\n* Body mass index (BMI) of ≥ 17 kg/m2.\n* FEV1 40-90% predicted at screening.\n* Non-smokers or vapers for at least 180 days (6 months) prior to screening, per participant report.\n\nExclusion Criteria:\n\n* Use of Kalydeco, Orkambi, Symdeko/Symkevi or Trikafta/Kaftrio within 30 days of first dose with study intervention.\n* Use of any investigational drug (other than SPL84) or device within 30 days of first dose with study intervention.\n* Use of systemic steroids over 3 consecutive months in the last 6 months prior to screening, or use of systemic steroids in the last month prior to screening. Use of inhaled steroids above 1 mg.\n* Use of CF medications, e.g. inhaled antibiotics, dornase alfa (Pulmozyme), hypertonic saline and physiotherapy should be on stable regimen for the period 28 days prior to screening; those participants taking inhaled antibiotics for prophylaxis must be on a stable regimen of these drugs for at least 90 days prior to first dose with study intervention.\n* Any acute infection including acute upper respiratory or lower respiratory infections, pulmonary exacerbation, changes in therapy for pulmonary disease, or any non CF-related illness which results in the initiation of any new therapy within 14 days prior to first dose with study intervention.\n* Hemoptysis of greater than 30 mL within 90 days prior to Day 1, or hospitalization for hemoptysis within 6 months of first dose with study intervention.\n* Liver disease characterized by clinically significant cirrhosis and/or documented portal hypertension.\n* History of any organ transplantation.\n* Documented coronavirus disease (COVID-19) infection within 4 weeks prior to dosing.\n\nCohort 4:\n\nInclusion Criteria:\n\n* Diagnosis of CF and two CF causing mutations; 3849+10 Kb C-\\>T mutation on one allele in the CF transmembrane conductance regulator (CFTR) gene (homozygote or compound heterozygote). Source documentation from a certified genetic laboratory is required.\n* Body mass index (BMI) of ≥ 17 kg/m2.\n* FEV1 40-80% predicted at screening.\n* Non-smokers or vapers for at least 180 days (6 months) prior to screening, per participant report.\n* Stable adherence to standard use of Trikafta/Kaftio or Alyftrek for at least 3 months, or Alyftrek for 1 month after switching from Trikafta/Kaftio, according to prescribing information.\n\nExclusion Criteria:\n\n* Previous participation in active arm of SPL84-002 study (Cohort 1-3)\n* Use of any investigational drug (other than SPL84) or device within 30 days of first dose with study intervention.\n* Use of systemic steroids over 3 consecutive months in the last 6 months prior to screening, or use of systemic steroids in the last month prior to screening. Use of inhaled steroids above 1 mg.\n* Use of CF medications, e.g. inhaled antibiotics, dornase alfa (Pulmozyme), hypertonic saline and physiotherapy should be on stable regimen for the period 28 days prior to screening; those participants taking inhaled antibiotics for prophylaxis must be on a stable regimen of these drugs for at least 90 days prior to first dose with study intervention.\n* Any acute infection including acute upper respiratory or lower respiratory infections, pulmonary exacerbation, changes in therapy for pulmonary disease, or any non CF-related illness which results in the initiation of any new therapy within 14 days prior to first dose with study intervention.\n* Hemoptysis of greater than 30 mL within 90 days prior to Day 1, or hospitalization for hemoptysis within 6 months of first dose with study intervention.\n* Liver disease characterized by clinically significant cirrhosis and/or documented portal hypertension.\n* History of any organ transplantation.\n* Documented coronavirus disease (COVID-19) infection within 4 weeks prior to dosing.",
@@ -12085,6 +12239,17 @@
    "Ataxia",
    "Parkinson Disease"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht zwei Trainingshäufigkeiten für Gang und Gleichgewicht mit einer Gruppe ohne Zusatztraining.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Gangtraining zu Hause bei Parkinson und Ataxie"
+  },
   "eligibility": {
    "criteria_hash": "d8420c3c935ee141",
    "criteria_text": "Inclusion Criteria:\n\n* clinical diagnosis of cerebellar ataxia or idiopathic Parkinson's syndrome\n* opportunity to walk a distance of four meters unhindered at home\n\nExclusion Criteria:\n\n* other diseases with an impact on motor skills\n* severe primary psychiatric illnesses\n* current drug or alcohol addiction\n* consumptive diseases\n* poor general condition\n* increased risk of falling (anamnestic fall frequency of ≥ 1x per week or as assessed by the attending physician)\n* incapacitated patients in official or court custody or patients unable to give consent\n* for PD patients taking medication: not being able to carry out the measurement in the on-phase of the medication",
@@ -12432,6 +12597,17 @@
   "conditions": [
    "Carcinoma, Non-Small-Cell Lung"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Untersucht Amivantamab mit Lazertinib oder mit Chemotherapie bei Lungenkrebs mit EGFR-Mutation.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Amivantamab-Kombinationen bei Lungenkrebs (EGFR)"
+  },
   "eligibility": {
    "criteria_hash": "34049e8ad8a91052",
    "criteria_text": "Inclusion Criteria:\n\n* Have histologically or cytologically confirmed advanced or metastatic non-small cell lung cancer (NSCLC) that is not amenable to curative intent therapy\n* Epidermal growth factor resistance-mutation (EGFRm) must be an Ex19del or Ex21 L858R substitution, as detected by food and drug administration (FDA)-approved or other validated test in a clinical laboratory improvement amendments (CLIA)-certified laboratory (sites in the US), or an accredited local laboratory (sites outside of the US) in accordance with site standard of care. In the European union (EU), the local test must be Conformité Européenne (CE)-marked or an in-house laboratory-developed test from health institutions in the EU in accordance with Article 5(5) of the in vitro diagnostic regulations (IVDR ) 2071/746, as amended\n* Have at least 1 measurable lesion, according to RECIST version (v)1.1, that has not been previously irradiated\n* Any toxicities from prior systemic anticancer therapy must have resolved to national cancer institute common terminology criteria for adverse events (NCI-CTCAE) version 5.0 grade 1 or baseline level (except for alopecia \\[any grade\\], grade \\<=2 peripheral neuropathy, or grade \\<=2 hypothyroidism stable on hormone replacement)\n* Have an eastern cooperative oncology group (ECOG) performance status of 0 to 1\n\nExclusion Criteria:\n\n* Medical history of active interstitial lung disease (ILD), including drug-induced ILD or radiation pneumonitis. Participants with medical history of radiation pneumonitis, including radiation pneumonitis which required steroid treatment, should consult with the medical monitor and eligibility be assessed on a case-by-case basis\n* Had major surgery excluding placement of vascular access or tumor biopsy or had significant traumatic injury within 4 weeks before the first dose of anticancer treatments or will not have fully recovered from surgery, or has surgery planned during the time the participant is expected to participate in the study\n* Participant has uncontrolled tumor-related pain (symptomatic lesions amenable to palliative radiotherapy should be treated prior to first dosing)\n* Received an investigational treatment that has not been cleared (based on at least 5 half lives of any pharmaceutical treatment) before the planned first dose of study treatment or is currently enrolled in an investigational study\n* Has a prior or concurrent second malignancy (other than the disease under study) which natural history or treatment could likely interfere with any study endpoints of safety or the efficacy of the study treatment(s)",
@@ -12908,6 +13084,17 @@
   "conditions": [
    "AML - Acute Myeloid Leukemia"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:41:15+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Prüft Gilteritinib mit Venetoclax und Azacitidine bei AML mit FLT3-Mutation, wenn intensive Chemo ausscheidet.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Gilteritinib bei akuter myeloischer Leukämie"
+  },
   "eligibility": {
    "criteria_hash": "24b32a5b5db15e0e",
    "criteria_text": "Main Inclusion Criteria:\n\n* Newly diagnosed AML (according to WHO 2022 or ICC 2022 criteria) with a minimum BM blast count of \\>=20%, excluding APL\n* FLT3 mutation at initial diagnosis\n* Ineligibility of standard induction chemotherapy\n* Pre-treatment with approved combination of Venetoclax + Azacitidine (one cycle only)\n\nMain Exclusion Criteria:\n\n* R/R AML\n* Previous treatment for AML (except HU and/or one cycle VEN+AZA according to SOC)\n* Previous treatment with Gilteritinib\n* Known active CNS involvement\n* QTcF \\>450 ms or long QT Syndrome at screening\n* Treatment with concomitant strong CYP3A inducers or St. John's wort",
@@ -13396,6 +13583,17 @@
   "conditions": [
    "Non-Small Cell Lung Cancer"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht Ivonescimab mit Pembrolizumab als Erstbehandlung bei metastasiertem Lungenkrebs mit hohem PD-L1.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Ivonescimab bei Lungenkrebs (hohes PD-L1)"
+  },
   "eligibility": {
    "criteria_hash": "9857a040d17a20d0",
    "criteria_text": "Inclusion Criteria:\n\n* Age ≥ 18 years old at the time of enrollment\n* Eastern Cooperative Oncology Group (ECOG) performance status score of 0 - 1\n* Expected life expectancy ≥ 3 months\n* Metastatic (Stage IV) NSCLC\n* Histologically or cytologically confirmed squamous or non-squamous NSCLC\n* Tumor demonstrates high PD-L1 expression ( TPS\\>50%) based on a 22C3 immunohistochemistry ( IHC) clinical assay approved / cleared by local health authorities.\n* At least one measurable noncerebral lesion according to RECIST 1.1\n* No prior systemic treatment for metastatic NSCLC.\n\nExclusion Criteria:\n\n* Histologic or cytopathologic evidence of the presence of small cell lung carcinoma for which first-line approved therapies are indicated. For patients with non-squamous histology, actionable driver mutation testing results are required before randomization.\n* Has received any prior therapy for NSCLC in the metastatic setting.\n* Concurrent enrollment in another clinical study, unless patient is enrolled in a non-interventional clinical study or is completing survival follow -up.\n* Known actionable genomic alterations for which first-line approved therapies are indicated\n* Symptomatic CNS metastases, CNS metastasis ≥ 1.5 cm, CNS radiation within 7 days prior to randomization, potential need for CNS radiation within the first cycle, or leptomeningeal disease\n* Other prior malignancy (including previously treated NSCLC) unless the patient has undergone curative therapy with no evidence of recurrence of the disease for 3 years prior to randomization\n* Active autoimmune or lung disease requiring systemic therapy\n* Has pre-existing peripheral neuropathy that is ≥ Grade 2 by CTCAE version 5\n* Severe infection within 4 weeks prior to randomization\n* Major surgical procedures or serious trauma within 4 weeks prior to randomization\n* History of noninfectious pneumonia requiring systemic corticosteroids, or current interstitial lung disease",
@@ -14265,6 +14463,17 @@
   "conditions": [
    "Amyotrophic Lateral Sclerosis (ALS)"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht kalorienreiche mit bedarfsgerechter Ernährung über eine PEG-Sonde bei ALS.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Kalorienreiche Sondenernährung bei ALS"
+  },
   "eligibility": {
    "criteria_hash": "af8336bd725e63b5",
    "criteria_text": "Inclusion Criteria:\n\n* Possible, probable (clinically or laboratory) or definite ALS according to the revised version of the El Escorial World Federation of Neurology criteria 1\n* Loss of ALS functional rating scale revised (ALSFRS-R) of ≥ 0.33 points per month since onset (first paresis) based on the formula: (48 - Score at Screening Visit) / (Months between Onset and Screening Visit)\n* Nutrition via PEG\n* Age ≥18 years\n* Intake of a stable dose of riluzole for at least 4 weeks, or no riluzole\n* Capable of thoroughly understanding all information given and giving full informed consent according to GCP\n\nExclusion Criteria:\n\n* Previous participation in another interventional study within the preceding 4 weeks\n* Absence of adequate social support and cooperation, or personal motivation (in the judgment of the investigator) to complete the study satisfactorily\n* Pregnancy or breast-feeding females\n* Evidence of a major psychiatric disorder or clinically evident dementia",
@@ -14678,6 +14887,17 @@
   "conditions": [
    "Rheumatoid Arthritis"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht Afimkibart mit Placebo bei rheumatoider Arthritis nach Vorbehandlung mit TNF- oder JAK-Hemmern.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Afimkibart bei rheumatoider Arthritis"
+  },
   "eligibility": {
    "criteria_hash": "c153529ab71c71f5",
    "criteria_text": "Inclusion Criteria:\n\n* Has moderate to severe active RA defined by the presence of \\>=6 swollen joints and \\>=6 tender joints at screening and baseline (based on 66/68-joint count)\n* Diagnosis of RA for \\>=3 months and also fulfills the 2010 American College of Rheumatology (ACR)/European Alliance of Associations for Rheumatology (EULAR) classification criteria for RA\n* Demonstrated an inadequate response or loss of response to or intolerance to \\>=1 conventional synthetic disease-modifying antirheumatic drug (csDMARD)\n\nExclusion Criteria:\n\n* Have failed more than two TNF inhibitors or JAK inhibitors\n* Class IV RA according to ACR revised response criteria (Hochberg et al. 1992)\n* Past or current use of other biologic disease-modifying antirheumatic drugs (bDMARDs) (excluding TNF inhibitors) or rituximab\n* Treatment with investigational therapy within 4 weeks or within 5 half-lives of the investigational therapy, whichever is longer, prior to initiation of study treatment.\n* History of any arthritis with onset prior to age 17 years or current diagnosis of inflammatory joint disease other than RA\n* Has been treated with intra-articular, intramuscular, intravenous, trigger point or tender point, intra-bursa, or intra-tendon sheath corticosteroids in the preceding 8 weeks prior to the first dose of study drug\n* History of a severe allergic reaction or anaphylactic reaction or known hypersensitivity to any component of the study drug (or its excipients) and/or other products in the same class\n* Any major surgery within 6 weeks prior to screening or a major surgery planned during the study\n* Any serious, chronic and/or unstable pre-existing medical, psychiatric, or other- condition\n* History of malignancy, with the exception non-metastatic basal cell or cutaneous squamous cell cancer adequately treated with electrodesiccation and curettage or resection or in situ cervical cancer adequately treated and cured\n* Participants with severe chronic or recurrent viral, bacterial, parasitic, or fungal infections\n* History of active hepatitis B virus (HBV), hepatitis C virus (HCV), or human immunodeficiency virus (HIV) infection\n* History of organ transplant\n* Any identified confirmed congenital or acquired immunodeficiency\n* Abnormal laboratory values and liver function test",
@@ -15444,6 +15664,17 @@
   "conditions": [
    "Haemophilia A"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Untersucht steigende Dosen von Inno8 (NNC0442-0344) zum Einnehmen bei Hämophilie A.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Inno8 bei Hämophilie A"
+  },
   "eligibility": {
    "criteria_hash": "9c0a752d862bbaa8",
    "criteria_text": "Inclusion Criteria:\n\n* Male\n* Age 18-64 years (both inclusive) at the time of signing the informed consent.\n* Body weight greater than or equal to (≥) 45 kilograms (kgs).\n* Diagnosis of congenital haemophilia A with factor VIII (FVIII) activity less than or equal to (≤) 15 percentage (%) with or without FVIII inhibitors, based on medical records.\n\nExclusion Criteria:\n\n* Current or prior exposure to any prophylactic treatment for haemophilia A within 5 half-lives of the medicinal product by the time of screening.\n* Body mass index ≥30.0 kilogram per square meter (kg/m\\^2).\n* Increased risk of thrombosis, e.g. known history of personal or first-degree relative(s) with unprovoked deep vein thrombosis.\n* Any clinical signs or established diagnosis of venous or arterial thromboembolic disease.\n* Any known coagulation disorders other than haemophilia A.\n* Ongoing or planned immune tolerance induction therapy.\n* Presence of clinically significant gastrointestinal disorders potentially affecting absorption of drugs and/or nutrients, as judged by the investigator.",
@@ -15933,6 +16164,17 @@
   "conditions": [
    "Amyotrophic Lateral Sclerosis"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht Pridopidine mit Placebo bei Erwachsenen mit ALS.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Pridopidine bei ALS"
+  },
   "eligibility": {
    "criteria_hash": "3e34bcfd138ebf4f",
    "criteria_text": "Key Inclusion Criteria:\n\n* Definite ALS or Probable ALS using the El Escorial criteria.\n* Symptom onset of ≤18 months at screening.\n* Slow vital capacity (SVC) greater or equal to 60% predicted.\n* Treatment Research Initiative to Cure ALS (TRICALS) Risk Profile Calculator score, based on the European Network for the Cure of ALS (ENCALS) survival prediction model, in the range of -6 to -2, inclusive, at screening.\n* Able to swallow a capsule.\n\nKey Exclusion Criteria:\n\n* Presence of tracheostomy or permanent assisted ventilation.\n* Clinically significant heart disease, clinically significant history of arrhythmia, symptomatic or uncontrolled atrial fibrillation despite treatment, or asymptomatic sustained ventricular tachycardia, or presence of left bundle branch block.\n* Presence of unstable psychiatric disease, cognitive impairment, dementia or substance abuse that would impair ability of the participant to provide informed consent and participate in the study.\n* Clinically significant and/or unstable medical condition (other than ALS) that may either pose a clinically meaningful risk to the participant and/or to study completion.\n* Use of medications that prolong QT interval.\n* Previous treatment with pridopidine, gene therapy, or antisense oligonucleotides.\n* Confirmed mutation in the SOD1, FUS or C9orf72 gene.\n* Pregnancy.",
@@ -16543,6 +16785,17 @@
   "conditions": [
    "Depressive Disorder, Major"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:30:29+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht Brenipatide mit Placebo, jeweils zusätzlich zur Standardbehandlung, bei Depression.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Brenipatide bei Depression"
+  },
   "eligibility": {
    "criteria_hash": "fd2a3281b84d4f1e",
    "criteria_text": "Inclusion Criteria:\n\n* Meet the diagnostic criteria for major depressive disorder\n* Are on a stable standard of care medication for major depressive disorder\n* Are reliable and willing to make themselves available for the duration of the study and attend required study visits, and are willing and able to follow study procedures as required, such as\n\n  * self-inject study intervention\n  * store and use the provided blinded study intervention, as directed\n  * maintain electronic and paper study diaries, as applicable, and\n  * complete the required questionnaires\n\nExclusion Criteria:\n\n* Have a lifetime history or current diagnosis of the following:\n\n  * schizophrenia or other psychotic disorder\n  * bipolar disorder\n  * borderline personality disorder, or\n  * any eating disorder.\n* Have type 1 diabetes mellitus, or a history of\n\n  * ketoacidosis, or\n  * hyperosmolar state or coma.\n* Evidence of moderate or severe substance or alcohol use disorder within 180 days of screening\n* Are actively suicidal or deemed a significant risk for suicide\n* Have participated in a clinical study and received active treatment, or unknown if they received active treatment, within 90 days or 5 half-lives (whichever is longer) before screening",
@@ -17124,6 +17377,17 @@
   "conditions": [
    "HER2-positive Breast Cancer"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:41:15+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Prüft RO7771950 gegen Tucatinib, je mit Trastuzumab und Capecitabine, bei fortgeschrittenem HER2-Brustkrebs.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "RO7771950 bei Brustkrebs (HER2-positiv)"
+  },
   "eligibility": {
    "criteria_hash": "140259d3074e717d",
    "criteria_text": "Inclusion Criteria:\n\n* Pathologically documented locally advanced inoperable (LAI) or metastatic breast cancer (MBC) with confirmed HER2-positive status by central laboratory.\n* Measurable disease as per by RECIST v1.1 in stage 1. Non-measurable disease allowed in stage 2.\n* Previously treated (stable or progressive) or previously untreated CNS metastases, or leptomeningeal metastases.\n* At least one prior line of anti-HER2-based therapy for LAI or metastatic disease.\n* Prior anti-HER2 antibody-drug conjugate (ADC), such as trastuzumab-deruxtecan (T-DXd) or trastuzumab emtansine (T-DM1), in any treatment setting. Participants without prior ADC therapy may only be enrolled if approved standard-of-care (SOC) anti-HER2 ADC is not locally accessible at screening, or if there is a prospectively documented clinical contraindication.\n* Prior tyrosine kinase inhibitor (TKI) in the (neo)adjuvant setting provided completion is \\> 12 months ahead of LAI occurrence. Prior treatment with TKIs for LAI/MBC is not permitted.\n* Has protocol-defined adequate organ and bone marrow function.\n* Eastern Cooperative Oncology Group (ECOG) performance status 0 or 1.\n* Baseline left ventricular ejection fraction (LVEF) ≥ 50%.\n\nExclusion Criteria:\n\n* Concurrent anti-cancer treatment, or treatment with investigational therapy within 28 days prior to initiation of study treatment.\n* Known active/untreated hepatitis B or C or chronic liver disease.\n* Clinically significant cardiovascular disease or risk, including heart failure (New York Heart Association (NYHA) ≥ II), ischemic heart disease or recent coronary events/interventions, clinically significant arrhythmias or electrocardiogram (ECG) abnormalities, QT prolongation or risk of ventricular dysrhythmias, poorly controlled hypertension, peripheral arterial disease, dilated cardiomyopathy, or unstable angina.\n* Clinically significant electrolyte abnormalities (e.g., hypokalemia, hypomagnesemia, hypocalcemia), or family history of sudden unexplained death or long QT syndrome.\n* Concomitant use of any drug or herbal medicine known to strongly inhibit or induce CYP3A4 or CYP2C8 activity, oral coumarin-derivative anticoagulants.",
@@ -17992,6 +18256,17 @@
    "Myelodysplastic Syndrome",
    "Anemia"
   ],
+  "display_texts": {
+   "generator": {
+    "generated_at": "2026-12-05T15:41:15+00:00",
+    "model": "claude-opus-5-5",
+    "prompt_version": "texts-v1"
+   },
+   "one_liner_de": "Vergleicht Elritercept mit Epoetin Alfa bei transfusionsbedürftiger Blutarmut durch Niedrigrisiko-MDS.",
+   "origin": "ai_generated",
+   "review_status": "unreviewed",
+   "short_title_de": "Elritercept bei Blutarmut durch MDS"
+  },
   "eligibility": {
    "criteria_hash": "efc66c4296d795a9",
    "criteria_text": "Inclusion Criteria\n\n1. Male or female participants aged ≥ 18 years or older at time of signing the informed consent form (ICF).\n2. Able to understand the purpose and risks of the trial and voluntarily sign an ICF prior to any trial-related procedures being conducted and authorization to use protected health information and personal data in accordance to national and local privacy regulations.\n3. Documented diagnosis of myelodysplastic syndrome(s) (MDS) according to WHO 2016 classification that meets International Prognostic Scoring System - Revised (IPSS-R) classification of very low-, low-, or intermediate-risk disease, confirmed by central laboratory independent reviewer prior to randomization. Hemoglobin (HgB), platelet, and absolute neutrophil count (ANC) values should be collected greater than (\\>) 14 days after red blood cell (RBC) transfusion or \\> 7 days after platelet transfusion, unless otherwise considered to be pretransfusion values.\n4. Bone marrow less than (\\<) 5% blasts in an evaluable bone marrow collected at screening and confirmed by central pathology independent reviewer.\n5. Endogenous serum erythropoietin (EPO) level of \\<500 units per liter (U/L). Should be results from blood samples collected \\>14 days following an RBC transfusion to evaluate for eligibility unless considered pretransfusion values.\n6. Participant requires RBC transfusion, as documented by the following criteria. A transfusion requirement of 2 to 6 pRBCs units/8 weeks confirmed for a minimum of 8 weeks immediately preceding randomization.\n\n   * Hgb levels at the time of or within 3 days prior to administration of a RBC transfusion must have been less than or equal to (≤) 9.0 grams per deciliter (g/dL) (5.6 millimoles per liter (mmol/L)) with symptoms of anemia (or ≤7 g/dL \\[4.3 mmol/L\\] in the absence of symptoms) in order for the transfusion to be counted towards meeting eligibility criteria.\n   * RBC transfusions administered when hemoglobin (Hgb) levels were \\>9.0 g/dL (or \\>7 g/dL in the absence of symptoms) and/or RBC transfusions administered for elective surgery, infections or bleeding events will not qualify as a required transfusion for the purpose of meeting eligibility criteria or stratification.\n7. Hgb \\<11.0 g/dL (6.8 mmol/L) before randomization. Local laboratory is acceptable to facilitate randomization.\n8. Eastern Cooperative Oncology Group score of 0, 1, or 2.\n\nExclusion Criteria\n\n1. Prior therapy with any of the following:\n\n   1. Epoetin alfa\n\n      • At the investigator's discretion in consultation with the medical monitor, may be allowed if received no more than 2 doses of only epoetin alfa ≥8 weeks prior to randomization.\n   2. Darbepoetin\n\n      • At the investigator's discretion in consultation with the medical monitor, may be allowed if received no more than 1 dose of only darbepoetin ≥8 weeks prior to randomization.\n   3. Granulocyte colony-stimulating factor or granulocyte-macrophage colony-stimulating factor administered ≤8 weeks (56 days) prior to randomization unless given for treatment of febrile neutropenia.\n   4. Immunomodulatory drug (IMiDs) including lenalidomide\n\n      • At the investigator's discretion in consultation with the medical monitor may be allowed if received ≤1 week of an IMiD ≥8 weeks prior to randomization.\n   5. Hypomethylating agent\n\n      • At the investigator's discretion, in consultation with the medical monitor may be allowed if received no more than 2 doses ≥8 weeks prior to randomization.\n   6. Luspatercept, sotatercept, imetelstat, or elritercept\n   7. Immunosuppressive therapy for the disease under study.\n   8. Hematopoeitic cell transplant\n   9. Iron chelation if initiated ≤8 weeks prior to randomization. Participants on stable or decreasing doses of iron chelation therapy for ≥8 weeks are allowed.\n   10. Vitamin B12 or folate therapy initiated within 4 weeks prior to randomization. Participants on stable or decreasing replacement doses for ≥4 weeks and without ongoing concurrent vitamin B12 or folate deficiency are allowed.\n   11. Androgen use within 8 weeks before randomization. Participants on stable androgen dosing for hypogonadism for ≥8 weeks are allowed\n   12. High-dose systemic corticosteroid use within 4 weeks before randomization. Participants on stable chronic steroid doses of prednisone ≤10 millligrams per day (mg/day) or corticosteroid equivalent for ≥4 weeks are allowed. Other disease modifying treatments for autoimmune diseases may be allowed upon medical monitor review.\n   13. Investigational agent or any other agent intended for MDS treatment\n2. Diagnosed to have MDS with presence of del(5q) cytogenetic abnormality or MDS unclassifiable according to WHO 2016 classification or secondary MDS.\n3. Known history of diagnosis of acute myeloid leukemia (AML).\n4. Anemia due to any other known cause including but not limited to thalassemia; hypothyroidism, autoimmune or hereditary hemolytic anemia, any type of known clinically significant bleeding or sequestration or drug induced anemia, hemolytic anemia, bleeding events, or other deficiencies (that is, iron, folate, or vitamin B12).\n5. Clinically significant cardiovascular disease defined as:\n\n   1. New York Heart Association heart disease class III or IV\n   2. Fridericia corrected QT (QTcF) interval \\>500 milliseconds during screening\n   3. Uncontrolled arrhythmia, myocardial infarction, or unstable angina within 6 months before screening\n6. Known ejection fraction \\<35%, confirmed by a local echocardiogram performed during screening, or a previously performed echocardiogram if collected within 6 months before screening.\n7. Medical history of thromboembolic events within 6 months before screening, including history of cerebrovascular accident (including ischemic, embolic, and hemorrhagic cerebrovascular accident), transient ischemic attack, deep venous thrombosis (DVT; including proximal and distal), pulmonary or arterial embolism, arterial thrombosis or other venous thrombosis. Participants with prior superficial thrombophlebitis are allowed.\n8. Uncontrolled hypertension, defined as repeated elevations of systolic blood pressure of ≥160 millimeters of mercury (mmHg) and/or diastolic blood pressure ≥100 mmHg despite adequate treatment.\n9. Prior history of malignancies, other than MDS. Participants who are free of other malignant disease for ≥3 years and have completed treatment, including maintenance are allowed. Participants with a history or concurrent diagnosis of the following conditions are allowed if not requiring systemic therapy:\n\n   1. Basal or squamous cell carcinoma of the skin;\n   2. Carcinoma in situ of the cervix;\n   3. Carcinoma in situ of the breast;\n   4. Incidental histologic finding of prostate cancer (T1a or T1b using the tumor, node, metastasis \\[TNM\\] or early papillary thyroid cancer (Stage I \\[T1-T2, N0, M0\\]) clinical staging system).\n10. History of solid organ or bone marrow transplantation.\n11. Active infection requiring intravenous antibiotics within 28 days or oral antibiotics within 14 days before randomization.\n12. Known positive for human immunodeficiency virus (HIV), active infectious hepatitis B virus (HBV), or active infectious hepatitis C virus (HCV). Participants without known positive history of HIV, HBV, and/or HCV do not require further testing, unless testing is mandated per local guidelines.\n13. Body mass index ≥ 40 kilograms per square meter (kg/m\\^2).\n14. Major surgery within 28 days before randomization.\n15. New-onset seizures or poorly controlled seizures within 12 weeks prior to randomization are excluded from trial participation.\n16. History of allergy/anaphylaxis to investigational product (including epoetin alfa) excipients (refer to the current elritercept investigator's brochure for a list of excipients) or recombination proteins.\n17. History of pure red cell aplasia and/or antibody against erythropoietin (EPO).\n18. Any of the following laboratory abnormalities:\n\n    1. ANC \\<500/microliter (μL) (0.5×10\\^9/liter \\[L\\]).\n    2. Platelet count \\<50,000/μL (50×10\\^9/L) or ≥800,000/μL (800×10\\^9/L).\n    3. Serum aspartate aminotransferase (AST) or alanine aminotransferase (ALT) ≥3× upper limit of the normal (ULN).\n    4. Total bilirubin ≥2×ULN. Participants with known history of Gilbert syndrome with unconjugated bilirubin \\<3×ULN are allowed. Higher levels if attributed to active RBC precursor destruction within the bone marrow (ineffective erythropoiesis) may be allowed upon medical monitor review.\n    5. Estimated glomerular filtration rate \\<30 milliliters per minute per 1.73 square meters (mL/min/1.73 m\\^2) as determined by the Chronic Kidney Disease Epidemiology (CKD-EPI) collaboration equation.\n    6. Ferritin ≤50 micrograms per liter (μg/L).\n    7. Folate ≤2.0 nanograms per milliliter (ng/mL).\n    8. Vitamin B12 ≤200 picograms per milliliter (pg/mL).\n19. Ongoing participation in another interventional clinical trial or use of any other investigational medicinal product within 5 times the half-life.\n20. Participant is unwilling or in the opinion of the investigator the participant is unable to comply with the requirements of the protocol.\n21. Is a participant of childbearing potential (POCBP) but does not agree to use at least 1 form of highly effective contraception from the time of signing the ICF until at least 60 days after the last dose of trial intervention.\n22. Participants of male birth who are fertile and who have partners of childbearing potential, who do not agree to use acceptable barrier contraception, that is, a male condom during the entire trial intervention period until at least 60 days after the last dose of trial intervention.\n23. If applicable, participant with a positive serum pregnancy test during the screening period or known to be pregnant or a lactating participant who does not agree to forego breastfeeding during the entire trial intervention period until at least 60 days after the last dose of trial intervention.\n24. For Participants in France: Persons under court protection, persons not affiliated with a social security system, and protected adults.",
