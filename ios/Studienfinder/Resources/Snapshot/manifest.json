@@ -1,0 +1,137 @@
+{
+  "format": "studienfinder-manifest",
+  "manifest_version": 1,
+  "sequence": 1,
+  "generated_at": "2026-12-04T23:58:47+00:00",
+  "expires_at": "2026-12-18T23:58:47+00:00",
+  "data_as_of": "2026-12-04",
+  "rule_schema_version": "0.2.0",
+  "pack_format_version": 1,
+  "min_app_version": "1.0.0",
+  "app_status": {
+    "mode": "normal",
+    "message_de": ""
+  },
+  "notices": [],
+  "suppressed_trials": [],
+  "trial_count": 25,
+  "packs": [
+    {
+      "id": "shard-00",
+      "path": "packs/792968ae1f923e70fe66e0b53fa2ecb5146b9a507af76c4adfe132b1718206b6.json.gz",
+      "sha256": "792968ae1f923e70fe66e0b53fa2ecb5146b9a507af76c4adfe132b1718206b6",
+      "bytes": 18770,
+      "trial_count": 3
+    },
+    {
+      "id": "shard-01",
+      "path": "packs/47725481e5f3b44faf707969ce503d54b53cd24c4d244555768af0f15a3a4c70.json.gz",
+      "sha256": "47725481e5f3b44faf707969ce503d54b53cd24c4d244555768af0f15a3a4c70",
+      "bytes": 6339,
+      "trial_count": 1
+    },
+    {
+      "id": "shard-02",
+      "path": "packs/26a0efea71e4b3d90d5517024fae30cbf93166ba550d3978773bdaf7eb8504a8.json.gz",
+      "sha256": "26a0efea71e4b3d90d5517024fae30cbf93166ba550d3978773bdaf7eb8504a8",
+      "bytes": 16415,
+      "trial_count": 2
+    },
+    {
+      "id": "shard-03",
+      "path": "packs/bb71746abcac9bb56a88c2199ef3bedc0645677f5ed46c9902b7afb4e338abee.json.gz",
+      "sha256": "bb71746abcac9bb56a88c2199ef3bedc0645677f5ed46c9902b7afb4e338abee",
+      "bytes": 5942,
+      "trial_count": 2
+    },
+    {
+      "id": "shard-04",
+      "path": "packs/3ed57a9d431392cc94512b27402e48337d531cfbdc7399909d9c756ee561c741.json.gz",
+      "sha256": "3ed57a9d431392cc94512b27402e48337d531cfbdc7399909d9c756ee561c741",
+      "bytes": 4030,
+      "trial_count": 2
+    },
+    {
+      "id": "shard-06",
+      "path": "packs/79dba090bc6fd9674c3d193fd22e8f02c0e9f6c47e251bed86c5ca55a96d7598.json.gz",
+      "sha256": "79dba090bc6fd9674c3d193fd22e8f02c0e9f6c47e251bed86c5ca55a96d7598",
+      "bytes": 6749,
+      "trial_count": 1
+    },
+    {
+      "id": "shard-07",
+      "path": "packs/d237fc850e16e8fd82c9863766235b20d6f26c7bc32c3c49a8b61a9a3b4ed89f.json.gz",
+      "sha256": "d237fc850e16e8fd82c9863766235b20d6f26c7bc32c3c49a8b61a9a3b4ed89f",
+      "bytes": 10826,
+      "trial_count": 2
+    },
+    {
+      "id": "shard-08",
+      "path": "packs/0eb53e985aa4dd84f97d8f875c2d1b43d687f3399fcb021ca5fb9747e51e299e.json.gz",
+      "sha256": "0eb53e985aa4dd84f97d8f875c2d1b43d687f3399fcb021ca5fb9747e51e299e",
+      "bytes": 4058,
+      "trial_count": 1
+    },
+    {
+      "id": "shard-09",
+      "path": "packs/2eece16a6259a63ada0c20dd4f969dcb30dafdc2e201526b07adee3e429ef3d6.json.gz",
+      "sha256": "2eece16a6259a63ada0c20dd4f969dcb30dafdc2e201526b07adee3e429ef3d6",
+      "bytes": 5004,
+      "trial_count": 1
+    },
+    {
+      "id": "shard-10",
+      "path": "packs/a17df6ca0a74c826b7807830b815fd43c56b3dc771a569e55f17b8509f7151d6.json.gz",
+      "sha256": "a17df6ca0a74c826b7807830b815fd43c56b3dc771a569e55f17b8509f7151d6",
+      "bytes": 4574,
+      "trial_count": 1
+    },
+    {
+      "id": "shard-11",
+      "path": "packs/44f05af97a00cd16a8d18d992066b0a547651d3c3d6e5f6e968cfb2b2f2e0a14.json.gz",
+      "sha256": "44f05af97a00cd16a8d18d992066b0a547651d3c3d6e5f6e968cfb2b2f2e0a14",
+      "bytes": 3996,
+      "trial_count": 1
+    },
+    {
+      "id": "shard-12",
+      "path": "packs/5e86ba1efdba8ef61e3f7fe72d2db1f9807dfd71097c8ef2bf2a44fa9243c2de.json.gz",
+      "sha256": "5e86ba1efdba8ef61e3f7fe72d2db1f9807dfd71097c8ef2bf2a44fa9243c2de",
+      "bytes": 14615,
+      "trial_count": 4
+    },
+    {
+      "id": "shard-13",
+      "path": "packs/237fcf428e03b66e38328df04dd6b6ac2e8d27b0ce019381de946e9cd48f207e.json.gz",
+      "sha256": "237fcf428e03b66e38328df04dd6b6ac2e8d27b0ce019381de946e9cd48f207e",
+      "bytes": 4611,
+      "trial_count": 2
+    },
+    {
+      "id": "shard-14",
+      "path": "packs/064460530f987af56ddff4be6d901affe53f67b4f62b996ff171832114363e8a.json.gz",
+      "sha256": "064460530f987af56ddff4be6d901affe53f67b4f62b996ff171832114363e8a",
+      "bytes": 9995,
+      "trial_count": 2
+    }
+  ],
+  "places": {
+    "path": "places/44db4aa627697442d5757dec26a0b6e995305740d624fc795a98295201f4f50c.json.gz",
+    "sha256": "44db4aa627697442d5757dec26a0b6e995305740d624fc795a98295201f4f50c",
+    "bytes": 1842,
+    "count": 82
+  },
+  "notice_file": {
+    "path": "NOTICE.txt",
+    "sha256": "4398352a3566497d07e91d8adeb1bfe9b9314f6510c41488987d7e8f4bb2f474"
+  },
+  "sources": [
+    {
+      "name": "ClinicalTrials.gov",
+      "url": "https://clinicaltrials.gov",
+      "retrieved_at": "2026-12-04",
+      "terms_url": "https://clinicaltrials.gov/about-site/terms-conditions"
+    }
+  ],
+  "key_id": "cffc6e50eb114e7a"
+}
