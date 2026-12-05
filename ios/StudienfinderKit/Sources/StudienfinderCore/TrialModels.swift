@@ -18,6 +18,7 @@ import Foundation
 //   solche Studie (wie jede Studie ohne auswertbare Kriterien) nie als „passend“, sondern als „möglicherweise passend“
 //   mit dem Hinweis `MatchingEngine.noCriteriaNote`. Die Katalogschicht kann betroffene Studien über
 //   `decodingIssues` melden.
+// - `display_texts` (deutsche Kurztexte) ist optional: fehlt, `null` oder kein Objekt ⇒ `nil`, die Studie bleibt.
 
 public struct TrialEntry: Codable, Sendable, Hashable, Identifiable {
     public var nctId: String
@@ -43,6 +44,9 @@ public struct TrialEntry: Codable, Sendable, Hashable, Identifiable {
     public var centralContacts: [Contact]
     public var sitesDe: [Site]
     public var rules: RuleSet
+    /// Deutsche Kurztexte (Kurztitel, Einzeiler) mit Herkunftsangabe. Optional und rein passiv: Die Engine liest das
+    /// Feld nicht. Fehlt es, ist es `null` oder unlesbar, bleibt es `nil` und die Studie wird trotzdem dekodiert.
+    public var displayTexts: DisplayTexts?
     var jsonKeys = JSONKeyState()
 
     public var id: String { nctId }
@@ -52,7 +56,7 @@ public struct TrialEntry: Codable, Sendable, Hashable, Identifiable {
                 studyType: String? = nil, phases: [String] = [], conditions: [String] = [], meshTerms: [String] = [],
                 meshAncestors: [String] = [], interventions: [JSONValue] = [], sponsor: String? = nil, sponsorClass: String? = nil,
                 briefSummary: String? = nil, eligibility: Eligibility = Eligibility(), centralContacts: [Contact] = [],
-                sitesDe: [Site] = [], rules: RuleSet = RuleSet()) {
+                sitesDe: [Site] = [], rules: RuleSet = RuleSet(), displayTexts: DisplayTexts? = nil) {
         self.nctId = nctId
         self.registryIds = registryIds
         self.title = title
@@ -74,6 +78,7 @@ public struct TrialEntry: Codable, Sendable, Hashable, Identifiable {
         self.centralContacts = centralContacts
         self.sitesDe = sitesDe
         self.rules = rules
+        self.displayTexts = displayTexts
     }
 
     public init(from decoder: any Decoder) throws {
@@ -100,6 +105,8 @@ public struct TrialEntry: Codable, Sendable, Hashable, Identifiable {
         centralContacts = (try? c.def("central_contacts", &st, LossyList<Contact>(items: [])))?.items ?? []
         sitesDe = (try? c.def("sites_de", &st, LossyList<Site>(items: [])))?.items ?? []
         rules = RuleSet.decodeTolerant(c, "rules", &st)
+        // optional und tolerant: kein Objekt (String, Zahl, Liste) ⇒ nil, die Studie bleibt
+        displayTexts = try? c.opt("display_texts", &st)
         jsonKeys = st
     }
 
@@ -126,6 +133,7 @@ public struct TrialEntry: Codable, Sendable, Hashable, Identifiable {
         try c.put(eligibility, "eligibility")
         try c.putDefault(centralContacts, "central_contacts", st)
         try c.putDefault(sitesDe, "sites_de", st)
+        try c.put(displayTexts, "display_texts", st)
         // fehlte `rules` bzw. war es `null`, bleibt es so (sonst verschwände der Dekodierbefund beim Rundlauf)
         let unchangedEmpty = rules.criteria.isEmpty && !rules.decodingIssues.isEmpty
         if unchangedEmpty && st.nulls.contains("rules") {
@@ -133,6 +141,55 @@ public struct TrialEntry: Codable, Sendable, Hashable, Identifiable {
         } else if !(unchangedEmpty && st.absent.contains("rules")) {
             try c.put(rules, "rules")
         }
+    }
+}
+
+/// Deutsche Kurztexte einer Studie (`display_texts` im Studieneintrag eines Release-Pakets).
+///
+/// Additives, optionales Feld ohne Versionssprung: Alte Apps ignorieren es, die Engine liest es nicht. Jedes Feld wird
+/// einzeln und tolerant gelesen (falscher Typ ⇒ `nil`); unbekannte Schlüssel werden ignoriert. Ob und wie ein Text
+/// angezeigt wird, entscheidet die Anzeige-Logik der App (`TrialDisplay` im Modul Catalog).
+public struct DisplayTexts: Codable, Sendable, Hashable {
+    /// Kurztitel, z. B. „Amivantamab-Kombinationen bei EGFR-Lungenkrebs“.
+    public var shortTitleDe: String?
+    /// Ein Satz zum Ansatz der Studie.
+    public var oneLinerDe: String?
+    /// Herkunft, z. B. "ai_generated".
+    public var origin: String?
+    /// Prüfstand, z. B. "unreviewed".
+    public var reviewStatus: String?
+    /// Erzeuger (Modell, Prompt-Version, Zeitpunkt).
+    public var generator: Generator?
+    var jsonKeys = JSONKeyState()
+
+    public init(shortTitleDe: String? = nil, oneLinerDe: String? = nil, origin: String? = nil,
+                reviewStatus: String? = nil, generator: Generator? = nil) {
+        self.shortTitleDe = shortTitleDe
+        self.oneLinerDe = oneLinerDe
+        self.origin = origin
+        self.reviewStatus = reviewStatus
+        self.generator = generator
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: AnyKey.self)
+        var st = JSONKeyState()
+        shortTitleDe = try? c.opt("short_title_de", &st)
+        oneLinerDe = try? c.opt("one_liner_de", &st)
+        origin = try? c.opt("origin", &st)
+        reviewStatus = try? c.opt("review_status", &st)
+        generator = try? c.opt("generator", &st)
+        jsonKeys = st
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var c = encoder.container(keyedBy: AnyKey.self)
+        let st = jsonKeys
+        try c.put(shortTitleDe, "short_title_de", st)
+        try c.put(oneLinerDe, "one_liner_de", st)
+        try c.put(origin, "origin", st)
+        try c.put(reviewStatus, "review_status", st)
+        try c.put(generator, "generator", st)
     }
 }
 

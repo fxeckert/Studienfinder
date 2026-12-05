@@ -132,7 +132,8 @@ public enum ContactComposer {
 
     /// Offene Kriterien (Ergebnis „offen“) als Fragen an das Studienteam, Einschluss vor Ausschluss.
     /// Reine Formalien (Einwilligung, Mitwirkung) entfallen; gleiche Zusammenfassungen erscheinen einmal.
-    static func openCriterionQuestions(_ match: TrialMatch) -> [String] {
+    /// Öffentlich, damit die App dieselben Fragen auch fürs Arztgespräch zeigen kann (Formulierung unverändert).
+    public static func openCriterionQuestions(_ match: TrialMatch) -> [String] {
         let open = match.results.filter { $0.met == .unknown && $0.criterion.category != "consent_compliance" }
         let inclusion = open.filter { $0.criterion.type == "inclusion" }
         let exclusion = open.filter { $0.criterion.type != "inclusion" }
