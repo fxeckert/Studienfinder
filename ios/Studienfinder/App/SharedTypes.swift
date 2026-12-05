@@ -13,13 +13,6 @@ enum AppTab: Hashable, Sendable {
     case discover
     case saved
     case info
-
-    // Übergang, bis RootView die vier Tabs zeigt (P0e): Die bisherigen Namen zeigen auf die neuen Tabs.
-    // Danach entfernen (kein Aufrufer außerhalb der RootView).
-    /// Bisheriger Tab „Ergebnisse“ → `.discover`.
-    static let results = AppTab.discover
-    /// Bisheriger Tab „Profil“ → `.path`.
-    static let profile = AppTab.path
 }
 
 /// Navigationsziel für eine Studienseite (`TrialDetailView(model:nctId:)`), in allen vier Stacks registriert.

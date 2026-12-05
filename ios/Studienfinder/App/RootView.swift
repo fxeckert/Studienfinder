@@ -1,8 +1,16 @@
 //  RootView.swift
 //  Studienfinder
 //
-//  Switches between loading, onboarding (full-screen flow), the main tabs and the disabled/failed states.
-//  Owns the Settings sheet and the general alert. See the contract at the top of AppModel.swift.
+//  Wurzel der App (Bauplan 4.1, 4.9): wechselt zwischen Laden, Onboarding, den vier Tabs und den Zuständen
+//  disabled/failed. Besitzt das Einstellungen-Sheet (an der Wurzel, damit es auch bei disabled/failed erreichbar ist),
+//  den allgemeinen Hinweis und die Reaktion auf scenePhase. Die Tabs zeigen das Frage-Sheet von „Mein Weg“ für
+//  `model.pathRequest`. Vertrag für die Feature-Screens: Kopf von AppModel.swift.
+//
+//  Launch-Argumente (DEBUG, Bauplan 4.8): `-uiTestingGallery` zeigt die Illustrationsgalerie statt der App,
+//  `-uiTestingAppearance` setzt das Farbschema. Profil, Tab, Studie, Merkliste, Frage, Einstellungen und Katalogzustand
+//  setzt `AppModel.start()`; diese Ansicht zeigt sie über `selectedTab`, `pendingTrialRoute`, `pathRequest`,
+//  `isSettingsPresented` und `phase`. Die Startseite des Onboardings liest das Onboarding selbst
+//  (`LaunchArgument.onboardingPage`), den simulierten Sperrbildschirm das Privacy-Shield (`LaunchArgument.showsLockScreen`).
 
 import SwiftUI
 
@@ -11,7 +19,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        content
+        root
             .sheet(isPresented: $model.isSettingsPresented) {
                 SettingsView(model: model)
             }
@@ -29,21 +37,40 @@ struct RootView: View {
                     Task { await model.sceneDidBecomeActive() }
                 }
             }
+            // Außen, damit auch die Sheets (Einstellungen, Frage-Sheet) Schrift, Akzent und Farbschema übernehmen.
+            .fontDesign(.rounded)
+            .tint(Palette.accent)
+            .preferredColorScheme(LaunchArgument.appearance)
     }
 
-    @ViewBuilder private var content: some View {
-        switch model.phase {
-        case .loading:
-            LoadingView()
-        case .onboarding:
-            OnboardingView(model: model)
-        case .ready:
-            MainTabView(model: model)
-        case .disabled(let message):
-            AppStatusView(kind: .disabled(message), model: model)
-        case .failed(let message):
-            AppStatusView(kind: .failed(message), model: model)
+    @ViewBuilder private var root: some View {
+        #if DEBUG
+        if LaunchArgument.showsGallery {
+            IllustrationGallery()
+        } else {
+            content
         }
+        #else
+        content
+        #endif
+    }
+
+    private var content: some View {
+        Group {
+            switch model.phase {
+            case .loading:
+                LoadingView()
+            case .onboarding:
+                OnboardingView(model: model)
+            case .ready:
+                MainTabView(model: model)
+            case .disabled(let message):
+                AppStatusView(kind: .disabled(message), model: model)
+            case .failed(let message):
+                AppStatusView(kind: .failed(message), model: model)
+            }
+        }
+        .background(Palette.page)
     }
 
     private var alertBinding: Binding<Bool> {
@@ -58,84 +85,69 @@ struct RootView: View {
 
 // MARK: - Main tabs
 
+/// Vier Tabs in der Reihenfolge Mein Weg, Entdecken, Merkliste, Info (Bauplan 4.3). Jeder Tab hat einen eigenen
+/// `NavigationStack`; die Einstiegs-Views legen keinen an. Das Frage-Sheet hängt hier und nicht an der Wurzel, weil
+/// es nur mit Profil (Phase `.ready`) sinnvoll ist. Die Tab-IDs erreichen unter iOS 26 den Knopf der Leiste nicht;
+/// UI-Tests wählen Tabs über `tab(_:in:)` aus UITestSupport.swift (ID, sonst Titel).
 private struct MainTabView: View {
     @Bindable var model: AppModel
 
     var body: some View {
         TabView(selection: $model.selectedTab) {
-            Tab(Wording.Tabs.results, systemImage: "list.bullet.rectangle.portrait", value: AppTab.results) {
+            Tab(Wording.Tabs.path, image: model.selectedTab == .path ? "tab-path-fill" : "tab-path", value: AppTab.path) {
                 NavigationStack {
-                    ResultsView(model: model)
-                        .resultsTopBanners(model: model)
-                        .appNavigation(model: model)
+                    MeinWegView(model: model)
+                        .appNavigation(showsSettings: true)
+                }
+            }
+            .accessibilityIdentifier("tab.path")
+
+            Tab(Wording.Tabs.discover, systemImage: "safari", value: AppTab.discover) {
+                NavigationStack {
+                    DiscoverView(model: model)
+                        .appNavigation(showsSettings: false)
                         .navigationDestination(item: $model.pendingTrialRoute) { route in
                             TrialDetailView(model: model, nctId: route.nctId)
                         }
                 }
             }
-            .accessibilityIdentifier("tab.results")
+            .accessibilityIdentifier("tab.discover")
 
-            Tab(Wording.Tabs.profile, systemImage: "person.text.rectangle", value: AppTab.profile) {
+            Tab(Wording.Tabs.saved, systemImage: "bookmark", value: AppTab.saved) {
                 NavigationStack {
-                    ProfileOverviewView(model: model)
-                        .appNavigation(model: model)
+                    SavedListView(model: model)
+                        .appNavigation(showsSettings: false)
                 }
             }
-            .accessibilityIdentifier("tab.profile")
+            .accessibilityIdentifier("tab.saved")
 
             Tab(Wording.Tabs.info, systemImage: "info.circle", value: AppTab.info) {
                 NavigationStack {
                     InfoView(model: model)
-                        .appNavigation(model: model)
+                        .appNavigation(showsSettings: false)
                 }
             }
             .accessibilityIdentifier("tab.info")
         }
-    }
-}
-
-/// FICTIONAL marker and catalog banners above the results.
-private struct ResultsTopBanners: View {
-    let model: AppModel
-
-    var body: some View {
-        VStack(spacing: 0) {
-            if model.isExampleProfile {
-                ExampleProfileStrip()
-            }
-            CatalogBanners(model: model)
+        // Kein onDismiss: `sheet(item:)` setzt `pathRequest` beim Schließen selbst auf nil; das Pausieren beim
+        // Wischen regelt das Sheet (Bauplan 5.3).
+        .sheet(item: $model.pathRequest) { request in
+            PathQuestionSheet(model: model, request: request)
         }
     }
 }
 
 private extension View {
-    /// Pins the banners below the navigation bar. On iOS 26+ as a safe-area bar, so the scroll edge effect keeps
-    /// them legible while the list scrolls underneath; earlier systems use a plain inset.
-    /// iOS 26 does not draw a large title above a top bar, hence the inline title there.
-    @ViewBuilder
-    func resultsTopBanners(model: AppModel) -> some View {
-        if #available(iOS 26.0, *) {
-            safeAreaBar(edge: .top, spacing: 0) {
-                ResultsTopBanners(model: model)
-            }
-            .navigationBarTitleDisplayMode(.inline)
-        } else {
-            safeAreaInset(edge: .top, spacing: 0) {
-                ResultsTopBanners(model: model)
-            }
-        }
-    }
-}
-
-private extension View {
-    /// Trial detail destination and the settings button, shared by all tabs.
-    func appNavigation(model: AppModel) -> some View {
-        modifier(AppNavigationModifier(model: model))
+    /// Ziel `TrialRoute` → Studienseite (in jedem Stack) und, nur bei `showsSettings`, das Zahnrad in der
+    /// Navigationsleiste.
+    func appNavigation(showsSettings: Bool) -> some View {
+        modifier(AppNavigationModifier(showsSettings: showsSettings))
     }
 }
 
 private struct AppNavigationModifier: ViewModifier {
-    let model: AppModel
+    let showsSettings: Bool
+    @Environment(AppModel.self) private var model
 
     func body(content: Content) -> some View {
         content
@@ -143,8 +155,10 @@ private struct AppNavigationModifier: ViewModifier {
                 TrialDetailView(model: model, nctId: route.nctId)
             }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    SettingsButton(model: model)
+                if showsSettings {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        SettingsButton(model: model)
+                    }
                 }
             }
     }
@@ -166,19 +180,30 @@ private struct SettingsButton: View {
 // MARK: - Loading
 
 private struct LoadingView: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var companionHeight: CGFloat = 72
+
     var body: some View {
-        ProgressView {
+        VStack(spacing: Theme.Spacing.l) {
+            CompassCompanion(size: .large)
+                .frame(width: companionHeight * 54 / 62, height: companionHeight)
+            ProgressView()
+                .accessibilityHidden(true)
             Text(Wording.App.loading)
+                .font(Typo.body)
+                .foregroundStyle(Palette.inkSecondary)
                 .multilineTextAlignment(.center)
         }
         .padding(Theme.Spacing.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.Colors.groupedBackground)
+        .background(Palette.page)
+        .accessibilityElement(children: .combine)
     }
 }
 
 // MARK: - Disabled / failed
 
+/// Notabschaltung und Ladefehler. Logik und Knöpfe wie bisher; Einstellungen bleiben über das Sheet an der Wurzel
+/// erreichbar (Export, Löschen).
 private struct AppStatusView: View {
     enum Kind {
         case disabled(String)
@@ -195,25 +220,29 @@ private struct AppStatusView: View {
         ScrollView {
             VStack(spacing: Theme.Spacing.xl) {
                 Image(systemName: systemImage)
-                    .font(.system(size: iconSize))
-                    .foregroundStyle(Theme.Colors.warning)
+                    .font(.system(size: iconSize, weight: .medium))
+                    .foregroundStyle(Palette.warning)
                     .accessibilityHidden(true)
 
                 VStack(spacing: Theme.Spacing.m) {
                     Text(title)
-                        .font(.title2.weight(.semibold))
+                        .font(Typo.question)
+                        .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.center)
                         .accessibilityAddTraits(.isHeader)
                     Text(message)
-                        .font(.body)
+                        .font(Typo.body)
+                        .lineSpacing(Typo.bodyLineSpacing)
+                        .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.center)
                     if case .disabled = kind {
                         Text(Wording.App.disabledFooter)
-                            .font(.callout)
-                            .foregroundStyle(Theme.Colors.secondaryText)
+                            .font(Typo.secondary)
+                            .foregroundStyle(Palette.inkSecondary)
                             .multilineTextAlignment(.center)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
 
                 VStack(spacing: Theme.Spacing.m) {
                     if case .failed = kind {
@@ -230,27 +259,27 @@ private struct AppStatusView: View {
                                 Text(Wording.App.retry)
                             }
                         }
-                        .buttonStyle(.primaryAction)
+                        .buttonStyle(.primary)
                         .disabled(isRetrying)
                     }
 
                     Button(Wording.App.openSettings) {
                         model.isSettingsPresented = true
                     }
-                    .buttonStyle(.secondaryAction)
+                    .buttonStyle(.secondaryFullWidth)
 
                     if model.profileUnreadable {
                         Button(Wording.Settings.deleteAll, role: .destructive) {
                             isDeleteConfirmationPresented = true
                         }
-                        .buttonStyle(.secondaryAction)
+                        .buttonStyle(.secondaryFullWidth)
                     }
                 }
             }
             .padding(Theme.Spacing.xl)
             .readableContentWidth()
         }
-        .background(Theme.Colors.groupedBackground)
+        .background(Palette.page)
         .alert(Wording.Settings.deleteAllTitle, isPresented: $isDeleteConfirmationPresented) {
             Button("Abbrechen", role: .cancel) {}
             Button(Wording.Settings.deleteAll, role: .destructive) {
