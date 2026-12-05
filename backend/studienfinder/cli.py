@@ -10,6 +10,7 @@
     uv run studienfinder migrate           # Regelpakete und Testprofile auf das aktuelle Format heben
     uv run studienfinder publish           # signiertes Release (Manifest, Pakete, NOTICE) erzeugen
     uv run studienfinder conformance       # erwartete Ergebnisse für die Swift-Engine erzeugen
+    uv run studienfinder compare --run data/structured-v2   # Probelauf gegen die Stufe-1-Prüfurteile vergleichen
 """
 
 from __future__ import annotations
@@ -84,7 +85,7 @@ def cmd_sample(args: argparse.Namespace) -> None:
 def cmd_structure(args: argparse.Namespace) -> None:
     from .structuring.structurer import structure_sample
 
-    structure_sample(only=args.only, force=args.force, effort=args.effort)
+    structure_sample(only=args.only, force=args.force, effort=args.effort, out_dir=Path(args.out) if args.out else None)
 
 
 def cmd_evaluate(args: argparse.Namespace) -> None:
@@ -146,6 +147,12 @@ def cmd_conformance(args: argparse.Namespace) -> None:
     print(f"Konformitätsfälle → {OUT_DIR}: {json.dumps(stats, ensure_ascii=False)}")
 
 
+def cmd_compare(args: argparse.Namespace) -> None:
+    from .evaluation.compare_runs import compare
+
+    compare(Path(args.run))
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="studienfinder", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -165,6 +172,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--only", nargs="*", help="nur diese NCT-IDs")
     p.add_argument("--force", action="store_true", help="vorhandene Ergebnisse überschreiben")
     p.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh", "max"])
+    p.add_argument("--out", default=None, help="Zielordner für Probeläufe, z. B. data/structured-v2 (Standard: data/structured)")
     p.set_defaults(func=cmd_structure)
 
     p = sub.add_parser("evaluate", help="Qualitätsmetriken der Strukturierung")
@@ -184,6 +192,10 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("conformance", help="Konformitätsfälle für die Swift-Engine erzeugen")
     p.add_argument("--random", type=int, default=40, help="Anzahl zufälliger Profile")
     p.set_defaults(func=cmd_conformance)
+
+    p = sub.add_parser("compare", help="Probelauf (z. B. Prompt v2) mit den Stufe-1-Prüfurteilen vergleichen")
+    p.add_argument("--run", required=True)
+    p.set_defaults(func=cmd_compare)
 
     p = sub.add_parser("migrate", help="Regelpakete/Testprofile auf das aktuelle Format heben")
     p.set_defaults(func=cmd_migrate)
