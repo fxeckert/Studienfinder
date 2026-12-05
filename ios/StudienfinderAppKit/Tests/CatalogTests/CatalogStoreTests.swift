@@ -142,6 +142,58 @@ struct CatalogStoreTests {
         #expect(snapshot.missingTrialCount == 1)
     }
 
+    @Test("Zusätzliche Felder (display_texts, future_field) in allen Paketen: 25 Studien, keine Issues")
+    func additiveFieldsAreAccepted() async throws {
+        let work = try TemporaryDirectory("additive")
+        defer { work.remove() }
+        let signer = TestSigner()
+        let release = try ReleaseBuilder(copyingFixtureTo: work.url.appending(path: "release"))
+        for packID in try release.manifest().packs.map(\.id) {
+            try release.replacePack(id: packID, signer: signer) { pack in
+                guard var trials = pack["trials"] as? [[String: Any]] else { return }
+                for index in trials.indices {
+                    let nct = trials[index]["nct_id"] as? String ?? ""
+                    switch nct {
+                    case "NCT06119581":
+                        trials[index]["display_texts"] = "kein Objekt"  // falscher Typ: Feld fällt weg, Studie bleibt
+                    case "NCT06767514":
+                        trials[index]["display_texts"] = NSNull()
+                    default:
+                        trials[index]["display_texts"] = [
+                            "short_title_de": "Kurztitel \(nct)",
+                            "one_liner_de": "Untersucht etwas bei einer Erkrankung.",
+                            "origin": "ai_generated", "review_status": "unreviewed",
+                            "generator": ["model": "claude-opus-5-5", "prompt_version": "texts-v1",
+                                          "generated_at": "2026-12-05T10:00:00+00:00"],
+                            "future_field": ["x": 1],
+                        ] as [String: Any]
+                    }
+                    trials[index]["future_field"] = ["version": 2, "note": "unbekannt"] as [String: Any]
+                }
+                pack["trials"] = trials
+                pack["future_field"] = true
+            }
+        }
+        let store = CatalogStore(configuration: testConfiguration(signer: signer), snapshotDirectory: release.directory, cacheDirectory: work.file("cache"))
+
+        let snapshot = try await store.loadInitial()
+        #expect(snapshot.trials.count == 25)
+        #expect(snapshot.issues.isEmpty)
+        #expect(snapshot.isComplete)
+        #expect(snapshot.missingTrialCount == 0)
+        for trial in snapshot.trials {
+            switch trial.nctId {
+            case "NCT06119581", "NCT06767514":
+                #expect(trial.displayTexts == nil, "\(trial.nctId)")
+            default:
+                #expect(trial.displayTexts?.shortTitleDe == "Kurztitel \(trial.nctId)", "\(trial.nctId)")
+                #expect(trial.displayTexts?.origin == "ai_generated", "\(trial.nctId)")
+                #expect(trial.displayTexts?.generator?.promptVersion == "texts-v1", "\(trial.nctId)")
+            }
+            #expect(trial.rules.decodingIssues.isEmpty, "\(trial.nctId)")
+        }
+    }
+
     @Test("Kein einziges Paket lesbar → Fehler statt leerem Katalog")
     func allPacksBroken() async throws {
         let work = try TemporaryDirectory("allbroken")

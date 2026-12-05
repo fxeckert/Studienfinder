@@ -13,7 +13,19 @@ private func makeState() throws -> StoredState {
         isExample: true,
         selfAssessment: ["NCT09999999": ["I1": true, "E2": false]],
         placeName: "Köln",
-        updatedAt: Date(timeIntervalSince1970: 1_796_342_400.25))
+        updatedAt: Date(timeIntervalSince1970: 1_796_342_400.25),
+        savedTrialIDs: ["NCT09999998", "NCT09999999"],
+        selfAssessmentUnknown: ["NCT09999999": ["E3", "I4"]],
+        questionFlow: QuestionFlowState(
+            answeredQuestionIDs: ["about.birth", "about.sex", "disease.primary"],
+            gateAnswers: ["findings.biomarkers": "unknown"],
+            resumeQuestionID: "disease.stage"))
+}
+
+/// Klartext im heutigen Format (vor Merkliste, Notizen und Fragenfluss), von Hand geschrieben.
+private func legacyPayload(extraKeys: String = "") -> String {
+    #"{"profile": "# + Fixtures.fictionalProfileJSON + #", "is_example": false, "self_assessment": {"NCT09999999": {"I1": true}}, "#
+        + #""place_name": "Köln", "updated_at": "2026-12-04T00:00:00.250Z""# + extraKeys + "}"
 }
 
 private func isExcludedFromBackup(_ url: URL) throws -> Bool {
@@ -92,10 +104,147 @@ final class ProfileStoreTests: Sendable {
         let key = SymmetricKey(data: try #require(try keys.loadKey()))
         let plaintext = try ProfileContainer.open(try Data(contentsOf: profileFile), key: key)
         let json = try #require(try JSONSerialization.jsonObject(with: plaintext) as? [String: Any])
-        #expect(Set(json.keys) == ["profile", "is_example", "self_assessment", "place_name", "updated_at"])
+        #expect(Set(json.keys) == [
+            "profile", "is_example", "self_assessment", "place_name", "updated_at",
+            "saved_trial_ids", "self_assessment_unknown", "question_flow",
+        ])
         let profile = try #require(json["profile"] as? [String: Any])
         #expect(profile["birth_date"] as? String == "1965-06-14")
         #expect(json["updated_at"] as? String == "2026-12-04T00:00:00.250Z")
+        #expect(json["saved_trial_ids"] as? [String] == ["NCT09999998", "NCT09999999"])
+        #expect(json["self_assessment_unknown"] as? [String: [String]] == ["NCT09999999": ["E3", "I4"]])
+        let flow = try #require(json["question_flow"] as? [String: Any])
+        #expect(Set(flow.keys) == ["answered_question_ids", "gate_answers", "resume_question_id"])
+        #expect(flow["answered_question_ids"] as? [String] == ["about.birth", "about.sex", "disease.primary"])
+        #expect(flow["gate_answers"] as? [String: String] == ["findings.biomarkers": "unknown"])
+        #expect(flow["resume_question_id"] as? String == "disease.stage")
+    }
+
+    @Test func emptyNewFieldsAreStillWritten() throws {
+        let profile = try StudienfinderJSON.decodeProfile(from: Data(Fixtures.fictionalProfileJSON.utf8))
+        let plaintext = try StoredState(profile: profile).encodedPayload()
+        let json = try #require(try JSONSerialization.jsonObject(with: plaintext) as? [String: Any])
+        #expect((json["saved_trial_ids"] as? [Any])?.isEmpty == true)
+        #expect((json["self_assessment_unknown"] as? [String: Any])?.isEmpty == true)
+        let flow = try #require(json["question_flow"] as? [String: Any])
+        #expect(Set(flow.keys) == ["answered_question_ids", "gate_answers", "resume_question_id"])
+        #expect((flow["answered_question_ids"] as? [Any])?.isEmpty == true)
+        #expect((flow["gate_answers"] as? [String: Any])?.isEmpty == true)
+        #expect(flow["resume_question_id"] is NSNull)
+        // deterministisch: zweimal kodiert, byte-gleich
+        #expect(try StoredState(profile: profile, updatedAt: Date(timeIntervalSince1970: 0)).encodedPayload()
+                == StoredState(profile: profile, updatedAt: Date(timeIntervalSince1970: 0)).encodedPayload())
+    }
+
+    // MARK: Zusatzfelder: tolerant und ohne Versionssprung
+
+    /// Schreibt `json` als Klartext verschlüsselt in die Profildatei (wie ein früherer `save`).
+    private func writeRawPayload(_ json: String, keys: InMemoryKeyStore) throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let key = SymmetricKey(size: .bits256)
+        try keys.saveKey(key.withUnsafeBytes { Data($0) })
+        try ProfileContainer.seal(Data(json.utf8), key: key).write(to: profileFile)
+    }
+
+    @Test func legacyPayloadWithoutNewKeysLoads() async throws {
+        let keys = InMemoryKeyStore()
+        try writeRawPayload(legacyPayload(), keys: keys)
+
+        let loaded = try #require(try await ProfileStore(directory: directory, keyStore: keys).load())
+        #expect(loaded.profile == (try makeState()).profile)
+        #expect(loaded.isExample == false)
+        #expect(loaded.selfAssessment == ["NCT09999999": ["I1": true]])
+        #expect(loaded.placeName == "Köln")
+        #expect(loaded.savedTrialIDs.isEmpty)
+        #expect(loaded.selfAssessmentUnknown.isEmpty)
+        #expect(loaded.questionFlow == QuestionFlowState())
+
+        // Nächstes Speichern schreibt die neuen Schlüssel, das Profil bleibt gleich.
+        let store = ProfileStore(directory: directory, keyStore: keys)
+        try await store.save(loaded)
+        #expect(try await store.load() == loaded)
+    }
+
+    @Test(arguments: [
+        #", "saved_trial_ids": "x", "self_assessment_unknown": [], "question_flow": 5"#,
+        #", "saved_trial_ids": null, "self_assessment_unknown": null, "question_flow": null"#,
+        #", "saved_trial_ids": [1, 2], "self_assessment_unknown": {"NCT09999999": "I1"}, "question_flow": "home.place""#,
+        #", "saved_trial_ids": {"NCT09999999": true}, "self_assessment_unknown": 3, "question_flow": []"#,
+    ])
+    func wrongTypesInNewKeysFallBackToDefaults(extraKeys: String) async throws {
+        let keys = InMemoryKeyStore()
+        try writeRawPayload(legacyPayload(extraKeys: extraKeys), keys: keys)
+
+        let loaded = try #require(try await ProfileStore(directory: directory, keyStore: keys).load())
+        #expect(loaded.profile == (try makeState()).profile)
+        #expect(loaded.placeName == "Köln")
+        #expect(loaded.selfAssessment == ["NCT09999999": ["I1": true]])
+        #expect(loaded.savedTrialIDs.isEmpty)
+        #expect(loaded.selfAssessmentUnknown.isEmpty)
+        #expect(loaded.questionFlow == QuestionFlowState())
+    }
+
+    @Test func wrongTypesInsideQuestionFlowKeepOtherFields() async throws {
+        let keys = InMemoryKeyStore()
+        try writeRawPayload(legacyPayload(extraKeys: #"""
+            , "saved_trial_ids": ["NCT09999999"],
+            "question_flow": {"answered_question_ids": 1, "resume_question_id": "home.place"}
+            """#), keys: keys)
+
+        let loaded = try #require(try await ProfileStore(directory: directory, keyStore: keys).load())
+        #expect(loaded.profile == (try makeState()).profile)
+        #expect(loaded.savedTrialIDs == ["NCT09999999"])
+        #expect(loaded.questionFlow.answeredQuestionIDs.isEmpty)
+        #expect(loaded.questionFlow.gateAnswers.isEmpty)
+        #expect(loaded.questionFlow.resumeQuestionID == "home.place")
+        #expect(loaded.questionFlow == QuestionFlowState(resumeQuestionID: "home.place"))
+    }
+
+    @Test func newFieldsAreNormalizedOnLoad() async throws {
+        let keys = InMemoryKeyStore()
+        try writeRawPayload(legacyPayload(extraKeys: #"""
+            , "saved_trial_ids": ["NCT2", "NCT1", "NCT2", "NCT3", "NCT1"],
+            "self_assessment_unknown": {"NCT1": ["I2", "E1"]},
+            "question_flow": {"answered_question_ids": ["home.place", "about.sex", "home.place"],
+                              "gate_answers": {"findings.biomarkers": 1}, "resume_question_id": 7, "future_key": true}
+            """#), keys: keys)
+
+        let loaded = try #require(try await ProfileStore(directory: directory, keyStore: keys).load())
+        #expect(loaded.savedTrialIDs == ["NCT2", "NCT1", "NCT3"])  // erstes Vorkommen gewinnt (zuletzt gemerkt zuerst)
+        #expect(loaded.selfAssessmentUnknown == ["NCT1": ["I2", "E1"]])
+        #expect(loaded.questionFlow.answeredQuestionIDs == ["about.sex", "home.place"])
+        #expect(loaded.questionFlow.gateAnswers.isEmpty)
+        #expect(loaded.questionFlow.resumeQuestionID == nil)
+    }
+
+    @Test func newFieldsRoundTrip() async throws {
+        let keys = InMemoryKeyStore()
+        let state = try makeState()
+        let store = ProfileStore(directory: directory, keyStore: keys)
+        try await store.save(state)
+
+        let loaded = try #require(try await ProfileStore(directory: directory, keyStore: keys).load())
+        #expect(loaded == state)
+        #expect(loaded.savedTrialIDs == ["NCT09999998", "NCT09999999"])
+        #expect(loaded.selfAssessmentUnknown == ["NCT09999999": ["E3", "I4"]])
+        #expect(loaded.questionFlow.answeredQuestionIDs == ["about.birth", "about.sex", "disease.primary"])
+        #expect(loaded.questionFlow.gateAnswers == ["findings.biomarkers": "unknown"])
+        #expect(loaded.questionFlow.resumeQuestionID == "disease.stage")
+
+        let (file, code) = try await store.exportEncrypted()
+        #expect(try ProfileStore.decryptExport(file, recoveryCode: code) == state)
+        let target = ProfileStore(directory: otherDirectory, keyStore: InMemoryKeyStore())
+        #expect(try await target.importEncrypted(file, recoveryCode: code) == state)
+        #expect(try await target.load() == state)
+
+        // geänderte Zusatzfelder werden beim nächsten Speichern übernommen
+        var changed = state
+        changed.savedTrialIDs.insert("NCT09999997", at: 0)
+        changed.selfAssessmentUnknown = [:]
+        changed.questionFlow.markAnswered("home.place")
+        changed.questionFlow.resumeQuestionID = nil
+        try await store.save(changed)
+        #expect(try await store.load() == changed)
     }
 
     // MARK: Beschädigte Dateien
@@ -330,6 +479,57 @@ final class ProfileStoreTests: Sendable {
 
         #expect(!ProfileStore.cleanUpOrphanedKeyIfFirstLaunch(defaults: defaults, keyStore: keys, directory: directory))
         #expect(try await ProfileStore(directory: directory, keyStore: keys).load() == state)
+    }
+}
+
+@Suite("QuestionFlowState")
+struct QuestionFlowStateTests {
+    @Test func markAnsweredKeepsSortedUnique() {
+        var flow = QuestionFlowState()
+        #expect(!flow.isAnswered("disease.primary"))
+        for id in ["home.place", "about.birth", "disease.primary", "about.birth", "home.place", "about.sex"] {
+            flow.markAnswered(id)
+        }
+        #expect(flow.answeredQuestionIDs == ["about.birth", "about.sex", "disease.primary", "home.place"])
+        #expect(flow.isAnswered("disease.primary"))
+        #expect(!flow.isAnswered("disease.stage"))
+        flow.markAnswered("about.birth")
+        #expect(flow.answeredQuestionIDs.count == 4)
+        #expect(flow.gateAnswers.isEmpty)
+        #expect(flow.resumeQuestionID == nil)
+    }
+
+    @Test func initNormalizesAnsweredIDs() {
+        let flow = QuestionFlowState(answeredQuestionIDs: ["b", "a", "b", "c", "a"], gateAnswers: ["g": "yes"], resumeQuestionID: "c")
+        #expect(flow.answeredQuestionIDs == ["a", "b", "c"])
+        #expect(flow.gateAnswers == ["g": "yes"])
+        #expect(flow.resumeQuestionID == "c")
+        #expect(QuestionFlowState() == QuestionFlowState(answeredQuestionIDs: [], gateAnswers: [:], resumeQuestionID: nil))
+    }
+
+    @Test func decodesEachFieldOnItsOwn() throws {
+        func decode(_ json: String) throws -> QuestionFlowState {
+            try StudienfinderJSON.decoder().decode(QuestionFlowState.self, from: Data(json.utf8))
+        }
+        #expect(try decode("{}") == QuestionFlowState())
+        #expect(try decode(#"{"answered_question_ids": 1, "resume_question_id": "home.place"}"#)
+                == QuestionFlowState(resumeQuestionID: "home.place"))
+        #expect(try decode(#"{"answered_question_ids": ["x"], "gate_answers": [], "resume_question_id": null}"#)
+                == QuestionFlowState(answeredQuestionIDs: ["x"]))
+        #expect(try decode(#"{"gate_answers": {"g": "no"}, "resume_question_id": ["x"]}"#)
+                == QuestionFlowState(gateAnswers: ["g": "no"]))
+        #expect(throws: (any Error).self) { try decode("5") }
+    }
+
+    @Test func encodesAllKeysSortedAndRoundTrips() throws {
+        let empty = String(decoding: try StudienfinderJSON.encoder().encode(QuestionFlowState()), as: UTF8.self)
+        #expect(empty == #"{"answered_question_ids":[],"gate_answers":{},"resume_question_id":null}"#)
+        let flow = QuestionFlowState(answeredQuestionIDs: ["disease.primary", "about.sex"], gateAnswers: ["findings.biomarkers": "yes"],
+                                     resumeQuestionID: "disease.stage")
+        let data = try StudienfinderJSON.encoder().encode(flow)
+        #expect(String(decoding: data, as: UTF8.self)
+                == #"{"answered_question_ids":["about.sex","disease.primary"],"gate_answers":{"findings.biomarkers":"yes"},"resume_question_id":"disease.stage"}"#)
+        #expect(try StudienfinderJSON.decoder().decode(QuestionFlowState.self, from: data) == flow)
     }
 }
 

@@ -233,6 +233,40 @@ struct RobustnessTests {
         #expect(l858r.met == .unknown && l858r.unknownCause == .unreviewed)
     }
 
+    // MARK: - Deutsche Kurztexte
+
+    @Test("display_texts ändert kein Ergebnis: Status, Kriterien und Reihenfolge mit und ohne Feld identisch",
+          arguments: ["P1-nsclc-egfr", "P2-mamma-hr-pos", "P3-als"])
+    func displayTextsDoNotChangeMatching(profileID: String) throws {
+        let profile = try conformanceProfile(profileID)
+        let plain = try conformanceTrials.map { trial -> TrialEntry in
+            var t = trial
+            t.displayTexts = nil
+            return t
+        }
+        #expect(plain.count == 25)
+        let withTexts = plain.map { trial -> TrialEntry in
+            var t = trial
+            t.displayTexts = DisplayTexts(shortTitleDe: "Kurztitel \(trial.nctId)", oneLinerDe: "Untersucht etwas bei einer Erkrankung.",
+                                          origin: "ai_generated", reviewStatus: "unreviewed",
+                                          generator: Generator(model: "claude-opus-5-5", promptVersion: "texts-v1"))
+            return t
+        }
+        for (a, b) in zip(plain, withTexts) {
+            let x = MatchingEngine.match(profile: profile, trial: a, refDate: ref, downgradeUnreviewed: true)
+            let y = MatchingEngine.match(profile: profile, trial: b, refDate: ref, downgradeUnreviewed: true)
+            #expect(x == y, "\(a.nctId)")
+            #expect(x.status == y.status, "\(a.nctId)")
+        }
+        #expect(MatchingEngine.matchAll(profile: profile, trials: plain, refDate: ref)
+                == MatchingEngine.matchAll(profile: profile, trials: withTexts, refDate: ref))
+        // auch über JSON gelesen (Feld im Paket statt im Modell gesetzt)
+        let decoded = try StudienfinderJSON.decodeTrials(from: StudienfinderJSON.encoder().encode(withTexts))
+        #expect(decoded.allSatisfy { $0.displayTexts?.origin == "ai_generated" })
+        #expect(MatchingEngine.matchAll(profile: profile, trials: decoded, refDate: ref)
+                == MatchingEngine.matchAll(profile: profile, trials: plain, refDate: ref))
+    }
+
     // MARK: - completeness-Rundlauf
 
     @Test("completeness: fehlende und null-Schlüssel bleiben beim Rundlauf erhalten",

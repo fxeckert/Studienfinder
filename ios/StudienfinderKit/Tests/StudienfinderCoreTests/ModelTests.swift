@@ -67,6 +67,97 @@ struct ModelTests {
         let pack = TrialPack(formatVersion: 1, ruleSchemaVersion: "0.2.0", shard: 0, trials: trials)
         let packData = try StudienfinderJSON.encoder().encode(pack)
         #expect(try StudienfinderJSON.decodeTrials(from: packData) == trials)
+
+        // mit `display_texts` (vollständig, teilweise, explizit null): JSON-Rundlauf verlustfrei, Modell gleich
+        guard var objects = try JSONSerialization.jsonObject(with: data) as? [[String: Any]], objects.count >= 3 else {
+            Issue.record("trials.json ist keine Liste mit mindestens drei Studien")
+            return
+        }
+        objects[0]["display_texts"] = [
+            "short_title_de": "Amivantamab-Kombinationen bei EGFR-Lungenkrebs",
+            "one_liner_de": "Untersucht Amivantamab mit Lazertinib oder mit Chemotherapie bei EGFR-Lungenkrebs.",
+            "origin": "ai_generated", "review_status": "unreviewed",
+            "generator": ["model": "claude-opus-5-5", "prompt_version": "texts-v1", "generated_at": "2026-12-05T10:00:00+00:00"],
+        ] as [String: Any]
+        objects[1]["display_texts"] = ["short_title_de": "Kurztitel ohne Einzeiler", "one_liner_de": NSNull()] as [String: Any]
+        objects[2]["display_texts"] = NSNull()
+        let withTexts = try JSONSerialization.data(withJSONObject: objects)
+        let decoded = try StudienfinderJSON.decodeTrials(from: withTexts)
+        #expect(decoded.count == 25)
+        #expect(decoded[0].displayTexts?.shortTitleDe == "Amivantamab-Kombinationen bei EGFR-Lungenkrebs")
+        #expect(decoded[0].displayTexts?.generator?.promptVersion == "texts-v1")
+        #expect(decoded[1].displayTexts?.oneLinerDe == nil)
+        #expect(decoded[2].displayTexts == nil)
+        let reencoded = try StudienfinderJSON.encoder().encode(decoded)
+        #expect(try sameJSON(withTexts, reencoded))
+        #expect(try StudienfinderJSON.decodeTrials(from: reencoded) == decoded)
+        // im Modell gesetzt, dann kodiert und wieder gelesen
+        var modified = trials
+        modified[3].displayTexts = DisplayTexts(shortTitleDe: "Titel", oneLinerDe: "Untersucht etwas.", origin: "ai_generated",
+                                                reviewStatus: "unreviewed", generator: Generator(model: "m", promptVersion: "texts-v1"))
+        let again = try StudienfinderJSON.decodeTrials(from: StudienfinderJSON.encoder().encode(modified))
+        #expect(again == modified)
+        #expect(again[3].displayTexts?.generator?.model == "m")
+    }
+
+    // MARK: - Deutsche Kurztexte (display_texts)
+
+    private func decodeSingleTrial(displayTexts: String?) throws -> TrialEntry {
+        let field = displayTexts.map { #", "display_texts": "# + $0 } ?? ""
+        let json = #"[{"nct_id": "NCT00000003", "title": "Registry title", "rules": {"criteria": []}"# + field + "}]"
+        let trials = try StudienfinderJSON.decodeTrials(from: Data(json.utf8))
+        return try #require(trials.first, "Studie muss trotz display_texts \(displayTexts ?? "–") erhalten bleiben")
+    }
+
+    @Test("display_texts fehlt, null oder ist kein Objekt → nil, die Studie bleibt",
+          arguments: [nil, "null", #""Kurztitel als Text""#, "42", "true", #"["a", "b"]"#] as [String?])
+    func displayTextsMissingOrWrongType(json: String?) throws {
+        let trial = try decodeSingleTrial(displayTexts: json)
+        #expect(trial.nctId == "NCT00000003")
+        #expect(trial.title == "Registry title")
+        #expect(trial.displayTexts == nil)
+        #expect(trial.rules.decodingIssues.isEmpty)
+    }
+
+    @Test("display_texts: Teilobjekt, falsche Feldtypen und unbekannte Schlüssel werden toleriert")
+    func displayTextsPartialAndUnknownKeys() throws {
+        let partial = try #require(try decodeSingleTrial(displayTexts: #"{"short_title_de": "Kurztitel"}"#).displayTexts)
+        #expect(partial == DisplayTexts(shortTitleDe: "Kurztitel"))
+
+        let mixed = try #require(try decodeSingleTrial(displayTexts: #"""
+            {"short_title_de": 7, "one_liner_de": "Untersucht etwas.", "origin": ["ai_generated"], "review_status": null,
+             "generator": "claude", "future_field": {"x": 1}, "source_hash": "abc"}
+            """#).displayTexts)
+        #expect(mixed.shortTitleDe == nil)
+        #expect(mixed.oneLinerDe == "Untersucht etwas.")
+        #expect(mixed.origin == nil)
+        #expect(mixed.reviewStatus == nil)
+        #expect(mixed.generator == nil)
+
+        let full = try #require(try decodeSingleTrial(displayTexts: #"""
+            {"short_title_de": "K", "one_liner_de": "E.", "origin": "ai_generated", "review_status": "unreviewed",
+             "generator": {"model": "claude-opus-5-5", "prompt_version": "texts-v1", "generated_at": "2026-12-05T10:00:00+00:00", "x": 1}}
+            """#).displayTexts)
+        #expect(full == DisplayTexts(shortTitleDe: "K", oneLinerDe: "E.", origin: "ai_generated", reviewStatus: "unreviewed",
+                                     generator: Generator(model: "claude-opus-5-5", promptVersion: "texts-v1",
+                                                          generatedAt: "2026-12-05T10:00:00+00:00")))
+
+        let empty = try #require(try decodeSingleTrial(displayTexts: "{}").displayTexts)
+        #expect(empty == DisplayTexts())
+    }
+
+    @Test("display_texts wird nur kodiert, wenn vorhanden (bzw. explizit null war)")
+    func displayTextsEncoding() throws {
+        func encoded(_ trial: TrialEntry) throws -> [String: Any] {
+            let data = try StudienfinderJSON.encoder().encode(trial)
+            return try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        }
+        #expect(try encoded(TrialEntry(nctId: "NCT1"))["display_texts"] == nil)
+        let withTexts = try encoded(TrialEntry(nctId: "NCT1", displayTexts: DisplayTexts(shortTitleDe: "K", origin: "ai_generated")))
+        let texts = try #require(withTexts["display_texts"] as? [String: Any])
+        #expect(Set(texts.keys) == ["short_title_de", "origin"])
+        #expect(try encoded(try decodeSingleTrial(displayTexts: "null"))["display_texts"] is NSNull)
+        #expect(try encoded(try decodeSingleTrial(displayTexts: #""x""#))["display_texts"] == nil)
     }
 
     // MARK: - Tolerantes Dekodieren
