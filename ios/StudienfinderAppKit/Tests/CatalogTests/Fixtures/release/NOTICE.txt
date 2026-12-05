@@ -13,6 +13,8 @@ Release: 1 (erstellt 2026-12-04T23:58:47+00:00)
    - Die Ein- und Ausschlusskriterien wurden maschinell mit einem KI-Sprachmodell (Anthropic Claude)
      in prüfbare Regeln übersetzt und deutsche Kurzfassungen erzeugt. Diese Aufbereitung kann Fehler
      enthalten. Maßgeblich ist immer der Originaltext im Register und die Prüfung durch das Studienzentrum.
+   - Deutsche Kurztitel und Einzeiler je Studie: von KI erstellt aus den Registertexten, nicht fachlich
+     geprüft.
    ClinicalTrials.gov ist nicht verantwortlich für diese Aufbereitung. Die NLM befürwortet weder diese App
    noch ihre Inhalte.
 
