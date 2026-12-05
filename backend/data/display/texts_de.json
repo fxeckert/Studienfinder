@@ -2,14 +2,14 @@
   "format_version": 1,
   "trials": {
     "NCT04108936": {
-      "short_title_de": "Operation und HIPEC bei Bauchfellkrebs",
-      "one_liner_de": "Beobachtet über längere Zeit, wie sich Operation und HIPEC bei Bauchfellkrebs auswirken.",
+      "short_title_de": "Operation und Chemotherapie bei Bauchfellkrebs",
+      "one_liner_de": "Beobachtet über längere Zeit, wie sich Operation und erwärmte Chemotherapie im Bauchraum (HIPEC) auswirken.",
       "origin": "ai_generated",
       "review_status": "unreviewed",
       "generator": {
         "model": "claude-opus-5-5",
         "prompt_version": "texts-v1",
-        "generated_at": "2026-12-05T15:30:29+00:00"
+        "generated_at": "2026-12-05T15:41:15+00:00"
       },
       "source_hash": "71efaff47a472af2"
     },
@@ -39,49 +39,49 @@
     },
     "NCT05384626": {
       "short_title_de": "Neladalkib bei ALK-positiven Tumoren",
-      "one_liner_de": "Untersucht Neladalkib bei fortgeschrittenem ALK-positivem Lungenkrebs und anderen soliden Tumoren.",
+      "one_liner_de": "Untersucht Neladalkib bei fortgeschrittenen ALK-positiven soliden Tumoren, darunter Lungenkrebs.",
       "origin": "ai_generated",
       "review_status": "unreviewed",
       "generator": {
         "model": "claude-opus-5-5",
         "prompt_version": "texts-v1",
-        "generated_at": "2026-12-05T15:30:29+00:00"
+        "generated_at": "2026-12-05T15:41:15+00:00"
       },
       "source_hash": "586c63ed7da38619"
     },
     "NCT05633654": {
-      "short_title_de": "Sacituzumab Govitecan nach Brustkrebs-Operation",
-      "one_liner_de": "Vergleicht Sacituzumab Govitecan und Pembrolizumab mit Therapie nach Arztwahl bei triple-negativem Brustkrebs.",
+      "short_title_de": "Sacituzumab Govitecan nach Brustkrebs-OP (TNBC)",
+      "one_liner_de": "Vergleicht Sacituzumab Govitecan und Pembrolizumab mit Therapie nach Arztwahl bei Resttumor nach Vortherapie.",
       "origin": "ai_generated",
       "review_status": "unreviewed",
       "generator": {
         "model": "claude-opus-5-5",
         "prompt_version": "texts-v1",
-        "generated_at": "2026-12-05T15:30:29+00:00"
+        "generated_at": "2026-12-05T15:41:15+00:00"
       },
       "source_hash": "367318f6b5ebbc9e"
     },
     "NCT05786196": {
       "short_title_de": "Kanaloplastik bei Grünem Star",
-      "one_liner_de": "Vergleicht zwei Geräte für eine alleinige Kanaloplastik bei leichtem bis mittlerem Offenwinkelglaukom.",
+      "one_liner_de": "Vergleicht zwei Geräte für eine alleinige Kanaloplastik bei leichtem bis mittelschwerem Offenwinkelglaukom.",
       "origin": "ai_generated",
       "review_status": "unreviewed",
       "generator": {
         "model": "claude-opus-5-5",
         "prompt_version": "texts-v1",
-        "generated_at": "2026-12-05T15:30:29+00:00"
+        "generated_at": "2026-12-05T15:41:15+00:00"
       },
       "source_hash": "e5d88da77e948fdf"
     },
     "NCT06119581": {
       "short_title_de": "Olomorasib bei Lungenkrebs (KRAS G12C)",
-      "one_liner_de": "Vergleicht Olomorasib mit Placebo, jeweils mit Pembrolizumab, bei Lungenkrebs mit KRAS-G12C-Mutation.",
+      "one_liner_de": "Vergleicht Olomorasib mit Placebo, je mit Pembrolizumab und teils Chemotherapie, bei KRAS-G12C-Lungenkrebs.",
       "origin": "ai_generated",
       "review_status": "unreviewed",
       "generator": {
         "model": "claude-opus-5-5",
         "prompt_version": "texts-v1",
-        "generated_at": "2026-12-05T15:30:29+00:00"
+        "generated_at": "2026-12-05T15:41:15+00:00"
       },
       "source_hash": "8d080dce929d3187"
     },
@@ -158,14 +158,14 @@
       "source_hash": "1a2e34b00f1b90e2"
     },
     "NCT06429176": {
-      "short_title_de": "SPL84 bei Mukoviszidose",
+      "short_title_de": "SPL84 bei Mukoviszidose (3849+10kb C->T)",
       "one_liner_de": "Vergleicht inhaliertes SPL84 mit Placebo bei Mukoviszidose mit der Mutation 3849+10kb C->T.",
       "origin": "ai_generated",
       "review_status": "unreviewed",
       "generator": {
         "model": "claude-opus-5-5",
         "prompt_version": "texts-v1",
-        "generated_at": "2026-12-05T15:30:29+00:00"
+        "generated_at": "2026-12-05T15:41:15+00:00"
       },
       "source_hash": "e1fb3816b7e71b3e"
     },
@@ -195,13 +195,13 @@
     },
     "NCT06696183": {
       "short_title_de": "Gilteritinib bei akuter myeloischer Leukämie",
-      "one_liner_de": "Untersucht Gilteritinib mit Venetoclax und Azacitidine bei AML mit FLT3-Mutation ohne intensive Therapie.",
+      "one_liner_de": "Prüft Gilteritinib mit Venetoclax und Azacitidine bei AML mit FLT3-Mutation, wenn intensive Chemo ausscheidet.",
       "origin": "ai_generated",
       "review_status": "unreviewed",
       "generator": {
         "model": "claude-opus-5-5",
         "prompt_version": "texts-v1",
-        "generated_at": "2026-12-05T15:30:29+00:00"
+        "generated_at": "2026-12-05T15:41:15+00:00"
       },
       "source_hash": "5a6635e2c2298083"
     },
@@ -279,25 +279,25 @@
     },
     "NCT07413939": {
       "short_title_de": "RO7771950 bei Brustkrebs (HER2-positiv)",
-      "one_liner_de": "Vergleicht RO7771950 mit Tucatinib, jeweils mit Trastuzumab und Capecitabine, bei HER2-positivem Brustkrebs.",
+      "one_liner_de": "Prüft RO7771950 gegen Tucatinib, je mit Trastuzumab und Capecitabine, bei fortgeschrittenem HER2-Brustkrebs.",
       "origin": "ai_generated",
       "review_status": "unreviewed",
       "generator": {
         "model": "claude-opus-5-5",
         "prompt_version": "texts-v1",
-        "generated_at": "2026-12-05T15:30:29+00:00"
+        "generated_at": "2026-12-05T15:41:15+00:00"
       },
       "source_hash": "a369825f2a489d9d"
     },
     "NCT07422480": {
       "short_title_de": "Elritercept bei Blutarmut durch MDS",
-      "one_liner_de": "Vergleicht Elritercept mit Epoetin Alfa bei Blutarmut durch MDS mit niedrigerem Risiko.",
+      "one_liner_de": "Vergleicht Elritercept mit Epoetin Alfa bei transfusionsbedürftiger Blutarmut durch Niedrigrisiko-MDS.",
       "origin": "ai_generated",
       "review_status": "unreviewed",
       "generator": {
         "model": "claude-opus-5-5",
         "prompt_version": "texts-v1",
-        "generated_at": "2026-12-05T15:30:29+00:00"
+        "generated_at": "2026-12-05T15:41:15+00:00"
       },
       "source_hash": "019f3ad8fb0e01d4"
     }

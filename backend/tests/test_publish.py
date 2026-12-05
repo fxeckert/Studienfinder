@@ -148,28 +148,38 @@ def test_without_texts_exactly_the_previous_keys(release, tmp_path):
 
 
 def test_release_matches_ios_fixture_bytes(tmp_path):
-    """Belegt „byte-identisch“: ``build_release`` aus dem Repo-Stand ergibt dieselben Pakete und dieselbe Ortsliste wie
-    der Start-Snapshot der App (Test-Fixture). Enthält die Fixture schon Kurztexte (nach P6), wird mit der
-    versionierten Textdatei gebaut – dann fällt auch auf, wenn Texte ohne neuen Snapshot geändert wurden. Nur der
-    Signierschlüssel ist ein anderer (der Entwicklungsschlüssel wird hier nicht gelesen)."""
+    """Belegt „byte-identisch“: ``build_release`` aus dem Repo-Stand mit der versionierten Textdatei und den
+    Parametern des Start-Snapshots (8.5 Schritt 5) ergibt dieselben Pakete, dieselbe Ortsliste, dasselbe Manifest und
+    dieselbe NOTICE wie die Test-Fixture. Damit fällt auf, wenn Texte oder Studiendaten ohne neuen Snapshot geändert
+    wurden. Nur der Signierschlüssel ist ein anderer (der Entwicklungsschlüssel wird hier nicht gelesen).
+    Zusätzlich: Ohne Texte unterscheiden sich die Studieneinträge nur durch das fehlende ``display_texts``."""
     if not (FIXTURE_DIR / "manifest.json").exists() or not (SAMPLE_DIR / "index.json").exists() or not STRUCTURED_DIR.exists():
         pytest.skip("Fixture-Manifest oder Studiendaten (data/sample, data/structured) fehlen")
     fixture = json.loads((FIXTURE_DIR / "manifest.json").read_text())
-    fixture_has_texts = any("display_texts" in t for t in pack_trials(FIXTURE_DIR, fixture))
-    texts_path = TEXTS_DE_PATH if fixture_has_texts else tmp_path / "fehlt.json"
+    fixture_trials = pack_trials(FIXTURE_DIR, fixture)
+    assert sum("display_texts" in t for t in fixture_trials) == len(fixture_trials) == 25
     out = tmp_path / "release"
-    res = build_release(out, Ed25519PrivateKey.generate(), now=FIXTURE_NOW, sequence=fixture["sequence"],
-                        texts_path=texts_path, data_as_of=FIXTURE_DATA_AS_OF)
+    res = build_release(out, Ed25519PrivateKey.generate(), now=FIXTURE_NOW, sequence=1,
+                        texts_path=TEXTS_DE_PATH, data_as_of=FIXTURE_DATA_AS_OF)
+    assert res["display_text_count"] == 25
     m = res["manifest"]
     assert [(p["id"], p["sha256"], p["bytes"]) for p in m["packs"]] == \
         [(p["id"], p["sha256"], p["bytes"]) for p in fixture["packs"]]
     assert m["places"] == fixture["places"]
     for p in fixture["packs"]:
         assert (out / p["path"]).read_bytes() == (FIXTURE_DIR / p["path"]).read_bytes()
-    # Die NOTICE erhält den Kurztext-Satz nur mit Texten; ohne Texte ist sie wie bisher. Damit stimmt das ganze
-    # Manifest bis auf den Schlüssel überein.
+    assert (out / m["places"]["path"]).read_bytes() == (FIXTURE_DIR / fixture["places"]["path"]).read_bytes()
     assert {k: v for k, v in m.items() if k != "key_id"} == {k: v for k, v in fixture.items() if k != "key_id"}
     assert (out / "NOTICE.txt").read_bytes() == (FIXTURE_DIR / "NOTICE.txt").read_bytes()
+
+    plain = tmp_path / "ohne-texte"
+    res_plain = build_release(plain, Ed25519PrivateKey.generate(), now=FIXTURE_NOW, sequence=1,
+                              texts_path=tmp_path / "fehlt.json", data_as_of=FIXTURE_DATA_AS_OF)
+    assert res_plain["display_text_count"] == 0
+    stripped = sorted(({k: v for k, v in t.items() if k != "display_texts"} for t in fixture_trials),
+                      key=lambda t: t["nct_id"])
+    assert sorted(pack_trials(plain, res_plain["manifest"]), key=lambda t: t["nct_id"]) == stripped
+    assert res_plain["manifest"]["places"] == fixture["places"]
 
 
 def test_app_snapshot_equals_test_fixture():
