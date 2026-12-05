@@ -1,13 +1,24 @@
+import Catalog
 import ContactComposer
 import StudienfinderCore
 import SwiftUI
 import UIKit
 
-/// Kontakt-Vorlage (Spezifikation 5.6): Feldauswahl (Standard minimal), editierbare Vorschau, Versand nur über die
-/// Mail-App des Nutzers. Die App verschickt nie selbst etwas.
+/// Kontakt-Vorlage (Spezifikation 5.6, Bauplan 6.6): Feldauswahl (Standard minimal), editierbare Vorschau, Versand nur
+/// über die Mail-App des Nutzers. Die App verschickt nie selbst etwas.
 ///
-/// Mit einem fiktiven Beispielprofil gibt es keine Vorlage: Sie würde erfundene Gesundheitsangaben als eigene an ein
-/// echtes Studienzentrum schicken.
+/// Schutzmechanismen (unverändert, nur die Optik ist neu):
+/// 1. Beispielsperre: Mit einem fiktiven Beispielprofil gibt es keine Vorlage, nur einen Hinweis – sie würde erfundene
+///    Gesundheitsangaben als eigene an ein echtes Studienzentrum schicken.
+/// 2. Minimale Vorauswahl `ContactComposer.defaultFields`; weitere Felder nur per Schalter.
+/// 3. Keine Eignungsaussage: offene Kriterien als Fragen, fester Schlusssatz (ContactComposer).
+/// 4. Bearbeitbare Vorschau ohne Teilen/Nachschlagen (`ProtectedTextEditor`), Rückfrage vor dem Neuerstellen.
+/// 5. Kein Versand durch die App: Mail-Dialog oder `mailto:`.
+/// 6. Hinweis bei Adressen möglicherweise außerhalb der EU.
+/// 7. Eine unplausible Adresse sperrt das Senden.
+/// 8. Kopieren nur lokal, mit Ablauf nach 10 Minuten (`PrivatePasteboard`).
+/// Kein KI-Text geht an das Zentrum: Die Vorlage nutzt nur Registertitel, NCT-Nummer und Akronym, nie den deutschen
+/// Kurztitel oder Einzeiler. ID `contact.view`.
 struct ContactView: View {
     let model: AppModel
     let nctId: String
@@ -17,47 +28,67 @@ struct ContactView: View {
     var body: some View {
         Group {
             if model.isExampleProfile {
-                ExampleContactNotice(model: model)
+                ContactPageScroll(model: model) {
+                    ExampleContactNotice(model: model)
+                }
             } else if let trial = model.trial(for: nctId), let match = model.match(for: nctId), let profile = model.profile {
                 ContactEditor(model: model, trial: trial, match: match, profile: profile, site: site)
             } else {
-                ContentUnavailableView {
-                    Label(ResultsWording.trialGoneTitle, systemImage: "doc.questionmark")
-                } description: {
-                    Text(ResultsWording.trialGoneText)
+                ContactPageScroll(model: model) {
+                    TrialGoneView()
                 }
             }
         }
+        .background(Palette.page)
         .navigationTitle(ResultsWording.contactTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .exampleProfileMarker(model.isExampleProfile)
+        .exampleProfileMarker(model.showsFictionalMarker)
+    }
+}
+
+/// Rahmen ohne Vorlage (Beispielsperre, Studie fehlt): Pflicht-Banner und Inhalt, ID `contact.view`.
+private struct ContactPageScroll<Content: View>: View {
+    let model: AppModel
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s14) {
+                MandatoryNoticeBanner(dataAsOf: model.dataAsOf)
+                content
+            }
+            .padding(.horizontal, Theme.Spacing.l)
+            .padding(.vertical, Theme.Spacing.m)
+            .readableContentWidth()
+        }
+        .accessibilityIdentifier("contact.view")
     }
 }
 
 /// Statt der Vorlage im Beispielmodus: Erklärung und der Weg zum eigenen Profil.
-private struct ExampleContactNotice: View {
+struct ExampleContactNotice: View {
     let model: AppModel
 
     var body: some View {
-        ScrollView {
-            ResultsCard {
-                Label {
-                    Text(ResultsWording.contactExampleTitle)
-                        .font(.headline)
-                } icon: {
-                    Image(systemName: "theatermasks")
-                        .foregroundStyle(Theme.Colors.info)
-                        .accessibilityHidden(true)
-                }
-                .accessibilityAddTraits(.isHeader)
-                Text(ResultsWording.contactExampleText)
-                    .font(.subheadline)
-                StartOwnProfileButton(model: model)
+        ResultsCard {
+            Label {
+                Text(ResultsWording.contactExampleTitle)
+                    .font(Typo.cardTitle)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "theatermasks")
+                    .foregroundStyle(Palette.accent)
+                    .accessibilityHidden(true)
             }
-            .padding(Theme.Spacing.l)
-            .readableContentWidth()
+            .accessibilityAddTraits(.isHeader)
+            Text(ResultsWording.contactExampleText)
+                .font(Typo.body)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            StartOwnProfileButton(model: model)
         }
-        .background(Theme.Colors.groupedBackground)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("contact.exampleNotice")
     }
 }
@@ -84,18 +115,32 @@ private struct ContactEditor: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+        ActionBarScrollView {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s14) {
+                MandatoryNoticeBanner(dataAsOf: model.dataAsOf)
                 introCard
                 fieldsCard
                 recipientCard
                 messageCard
-                sendCard
+                copySection
             }
-            .padding(Theme.Spacing.l)
+            .padding(.horizontal, Theme.Spacing.l)
+            .padding(.vertical, Theme.Spacing.m)
             .readableContentWidth()
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("contact.view")
+        } bar: {
+            Button {
+                send()
+            } label: {
+                Label(ResultsWording.openMail, systemImage: "envelope")
+            }
+            .buttonStyle(.primaryBar)
+            .disabled(messageBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isRecipientImplausible)
+            .accessibilityHint(ResultsWording.openMailHint)
+            .accessibilityIdentifier("contact.openMail")
         }
-        .background(Theme.Colors.groupedBackground)
+        .background(Palette.page)
         .onAppear {
             if generated == nil { regenerate(updatingRecipient: true) }
         }
@@ -107,12 +152,12 @@ private struct ContactEditor: View {
             }
         }
         .confirmationDialog(
-            "Text neu erstellen?", isPresented: $isConfirmingRegenerate, titleVisibility: .visible
+            ResultsWording.contactRegenerateTitle, isPresented: $isConfirmingRegenerate, titleVisibility: .visible
         ) {
-            Button("Neu erstellen", role: .destructive) { regenerate(updatingRecipient: false) }
-            Button("Abbrechen", role: .cancel) {}
+            Button(ResultsWording.contactRegenerateConfirm, role: .destructive) { regenerate(updatingRecipient: false) }
+            Button(ResultsWording.contactRegenerateCancel, role: .cancel) {}
         } message: {
-            Text("Ihre Änderungen an Betreff und Text werden durch die Vorlage ersetzt.")
+            Text(ResultsWording.contactRegenerateMessage)
         }
         .alert(ResultsWording.noMailAppTitle, isPresented: $isNoMailAppAlertPresented) {
             Button(ResultsWording.copyText) { copyMessage() }
@@ -135,58 +180,87 @@ private struct ContactEditor: View {
     private var introCard: some View {
         ResultsCard {
             Text(registryEnglish: trial.title)
-                .font(.headline)
-            Text(trial.nctId)
-                .font(.footnote.monospaced())
-                .foregroundStyle(Theme.Colors.secondaryText)
+                .font(Typo.cardTitle)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(TrialDisplay.identifierLine(trial))
+                .font(Typo.footnote)
+                .foregroundStyle(Palette.inkSecondary)
             if let facility = ResultsFormat.nonEmpty(site?.facility) {
-                Label("An: \(facility)", systemImage: "building.2")
-                    .font(.subheadline)
+                HStack(alignment: .center, spacing: Theme.Spacing.s) {
+                    CenterBadge()
+                    Text(ResultsWording.contactRecipientPrefix + facility)
+                        .font(Typo.meta)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
             }
             Text(ResultsWording.contactIntro)
-                .font(.subheadline)
-            Label(ResultsWording.contactPrivacyNotice, systemImage: "lock")
-                .font(.footnote)
+                .font(Typo.body)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Label {
+                Text(ResultsWording.contactPrivacyNotice)
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "lock")
+                    .accessibilityHidden(true)
+            }
+            .font(Typo.secondary)
+            .foregroundStyle(Palette.ink)
+            .padding(Theme.Spacing.m)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: Theme.Radius.bar).fill(Palette.sand))
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("contact.privacyNotice")
         }
     }
 
     private var fieldsCard: some View {
         ResultsCard {
-            Text("Angaben in der Nachricht")
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
+            cardHeading(ResultsWording.contactFieldsTitle)
             ForEach(ContactField.allCases, id: \.self) { field in
-                Toggle(field.labelDE, isOn: binding(for: field))
-                    .frame(minHeight: Theme.minTapTarget)
+                Toggle(isOn: binding(for: field)) {
+                    Text(field.labelDE)
+                        .font(Typo.body)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .tint(Palette.accent)
+                .frame(minHeight: Theme.MinHeight.tap)
             }
         }
     }
 
     private var recipientCard: some View {
         ResultsCard {
-            Text("Empfänger")
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
+            cardHeading(ResultsWording.contactRecipientTitle)
             // Einzeilig: Ein mehrzeiliges Feld würde beim Umbruch Trennstriche einblenden, die in einer Adresse
             // irreführen.
-            TextField("E-Mail-Adresse", text: $recipient)
+            TextField(ResultsWording.contactRecipientPlaceholder, text: $recipient)
                 .keyboardType(.emailAddress)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .textFieldStyle(.roundedBorder)
-                .frame(minHeight: Theme.minTapTarget)
-                .accessibilityLabel("E-Mail-Adresse des Empfängers")
+                .frame(minHeight: Theme.MinHeight.tap)
+                .accessibilityLabel(ResultsWording.contactRecipientAccessibility)
+                .accessibilityIdentifier("contact.recipient")
             if dynamicTypeSize.isAccessibilitySize, let address = ResultsFormat.nonEmpty(recipient) {
                 // Bei sehr großer Schrift ist das Feld abgeschnitten; die Adresse steht hier vollständig zum Prüfen.
                 // VoiceOver liest den Feldwert ohnehin ganz vor.
                 Text(verbatim: ResultsFormat.wrappableAddress(address))
-                    .foregroundStyle(Theme.Colors.secondaryText)
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityHidden(true)
             }
             if isRecipientImplausible {
                 Text(ResultsWording.implausibleAddress)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.Colors.warning)
+                    .font(Typo.secondary)
+                    .foregroundStyle(Palette.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("contact.implausibleAddress")
             }
             if !knownAddresses.isEmpty {
                 Menu {
@@ -194,91 +268,90 @@ private struct ContactEditor: View {
                         Button(address.title) { recipient = address.email }
                     }
                 } label: {
-                    Label("Adresse aus dem Register wählen", systemImage: "person.crop.circle")
+                    Label(ResultsWording.contactChooseAddress, systemImage: "person.crop.circle")
+                        .font(Typo.link)
+                        .foregroundStyle(Palette.accent)
                         .minimumTapTarget()
                 }
             } else {
-                Text(ResultsWording.noKnownAddress)
-                    .font(.footnote)
+                ResultsNote(text: ResultsWording.noKnownAddress)
             }
             if let email = ResultsFormat.nonEmpty(recipient), ContactComposer.isLikelyOutsideEU(email: email) {
                 Label {
                     Text(ResultsWording.outsideEUNotice)
+                        .fixedSize(horizontal: false, vertical: true)
                 } icon: {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(Theme.Colors.warning)
+                        .foregroundStyle(Palette.warning)
                 }
-                .font(.footnote)
+                .font(Typo.secondary)
+                .foregroundStyle(Palette.ink)
                 .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("contact.outsideEU")
             }
         }
     }
 
     private var messageCard: some View {
         ResultsCard {
-            Text("Vorschau – Sie können alles ändern")
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
+            cardHeading(ResultsWording.contactPreviewTitle)
             // UIKit-Editoren statt TextField/TextEditor: Kopieren und Ausschneiden laufen wie „Text kopieren“ nur
             // lokal und mit Ablaufzeit, Teilen/Nachschlagen fehlen im Menü, die Tastatur lernt keine Wörter.
-            Text("Betreff")
-                .font(.subheadline)
-                .foregroundStyle(Theme.Colors.secondaryText)
-                .accessibilityHidden(true)
-            ProtectedTextEditor(accessibilityLabel: "Betreff", text: $subject, allowsLineBreaks: false)
+            fieldLabel(ResultsWording.contactSubject)
+            ProtectedTextEditor(accessibilityLabel: ResultsWording.contactSubject, text: $subject, allowsLineBreaks: false)
                 .overlay(fieldBorder)
-            Text("Nachricht")
-                .font(.subheadline)
-                .foregroundStyle(Theme.Colors.secondaryText)
-                .accessibilityHidden(true)
-            ProtectedTextEditor(accessibilityLabel: "Nachrichtentext", text: $messageBody, minHeight: 280)
+            fieldLabel(ResultsWording.contactBody)
+            ProtectedTextEditor(accessibilityLabel: ResultsWording.contactBodyAccessibility, text: $messageBody, minHeight: 280)
                 .overlay(fieldBorder)
             if isSelectionOutdated {
-                Text(ResultsWording.selectionOutdated)
-                    .font(.footnote)
+                ResultsNote(text: ResultsWording.selectionOutdated)
                 Button {
                     isConfirmingRegenerate = true
                 } label: {
-                    Label("Text aus Auswahl neu erstellen", systemImage: "arrow.clockwise")
-                        .minimumTapTarget()
+                    Label(ResultsWording.contactRegenerate, systemImage: "arrow.clockwise")
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.roundedRectangle)
+                .buttonStyle(.secondaryFullWidth)
             }
         }
     }
 
-    private var sendCard: some View {
-        ResultsCard {
-            Button {
-                send()
-            } label: {
-                Label(ResultsWording.openMail, systemImage: "envelope")
-            }
-            .buttonStyle(.primaryAction)
-            .disabled(messageBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isRecipientImplausible)
-            .accessibilityHint("Öffnet die Nachricht in Ihrer Mail-App. Gesendet wird erst, wenn Sie dort auf Senden tippen.")
-
+    private var copySection: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
             Button {
                 copyMessage()
             } label: {
                 Label(ResultsWording.copyText, systemImage: "doc.on.doc")
             }
-            .buttonStyle(.secondaryAction)
+            .buttonStyle(.secondaryFullWidth)
+            .accessibilityIdentifier("contact.copy")
 
             if let copyConfirmation {
-                Text(copyConfirmation)
-                    .font(.footnote)
+                ResultsNote(text: copyConfirmation)
             }
         }
     }
 
-    private var fieldBorder: some View {
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
-            .strokeBorder(Theme.Colors.secondaryText, lineWidth: 1)
+    private func cardHeading(_ text: String) -> some View {
+        Text(text)
+            .font(Typo.cardTitle)
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    // MARK: Logik
+    private func fieldLabel(_ text: String) -> some View {
+        Text(text)
+            .font(Typo.secondary)
+            .foregroundStyle(Palette.inkSecondary)
+            .accessibilityHidden(true)
+    }
+
+    private var fieldBorder: some View {
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .strokeBorder(Palette.ring, lineWidth: Theme.Stroke.hairline)
+    }
+
+    // MARK: Logik (unverändert)
 
     /// Hat der Nutzer Betreff oder Text gegenüber der letzten Vorlage verändert?
     private var isEdited: Bool {
