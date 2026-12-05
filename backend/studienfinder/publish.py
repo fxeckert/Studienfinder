@@ -13,6 +13,11 @@ höhere Werte und zeigt nach ``expires_at`` einen Hinweis „Datenstand veraltet
 ``notices`` (Banner) und ``suppressed_trials`` (Sperrliste für gemeldete Fehlregeln) sind sichtbare Funktionen
 und werden in den Review Notes beschrieben (Guideline 2.5.2/2.5.19: reine Daten, feste Engine in der App).
 
+Formatänderungen sind nur additiv: Ein neues Feld im Studieneintrag ist optional, ältere Apps ignorieren es.
+Dafür steigt keine Versionsnummer (``pack_format_version``, ``rule_schema_version``, ``manifest_version``), sonst
+würden ältere Apps ausgesperrt; die Manifest-Signatur deckt neue Inhalte über die sha256 der Pakete ab. Beispiel:
+``display_texts`` (deutscher Kurztitel und Einzeiler, ``display_texts.py``) steht nur bei Studien mit gültigem Text.
+
 Der private Signierschlüssel liegt nie im Repository. Entwicklung: ``backend/secrets/dev-signing.key``
 (git-ignoriert, wird bei Bedarf erzeugt). Produktion: Schlüssel offline erzeugen, nur der öffentliche Schlüssel
 kommt in die App (``key_id`` = erste 16 Hex-Zeichen von SHA-256 über den öffentlichen Schlüssel).
@@ -31,8 +36,8 @@ from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
-from . import store
-from .config import BACKEND_DIR, STRUCTURED_DIR
+from . import display_texts, store
+from .config import BACKEND_DIR, STRUCTURED_DIR, TEXTS_DE_PATH
 from .matching.engine import MESH_AREAS
 from .places import normalize_site, places_from_sites, repair_site_coordinates, repair_site_zips
 from .rules_schema import SCHEMA_VERSION, validate_rule_set
@@ -62,7 +67,7 @@ Release: {sequence} (erstellt {generated_at})
    - Die Ein- und Ausschlusskriterien wurden maschinell mit einem KI-Sprachmodell (Anthropic Claude)
      in prüfbare Regeln übersetzt und deutsche Kurzfassungen erzeugt. Diese Aufbereitung kann Fehler
      enthalten. Maßgeblich ist immer der Originaltext im Register und die Prüfung durch das Studienzentrum.
-   ClinicalTrials.gov ist nicht verantwortlich für diese Aufbereitung. Die NLM befürwortet weder diese App
+{display_texts_notice}   ClinicalTrials.gov ist nicht verantwortlich für diese Aufbereitung. Die NLM befürwortet weder diese App
    noch ihre Inhalte.
 
 2. Ortskoordinaten
@@ -79,6 +84,12 @@ Release: {sequence} (erstellt {generated_at})
 
 Diese App ersetzt keine ärztliche Beratung. Sie trifft keine Aussage über Eignung, Nutzen oder Risiken
 einer Studienteilnahme.
+"""
+
+# Nur wenn das Release Kurztexte enthält; ohne Texte bleibt die NOTICE wie vor dem Kurztext-Format.
+DISPLAY_TEXTS_NOTICE = """\
+   - Deutsche Kurztitel und Einzeiler je Studie: von KI erstellt aus den Registertexten, nicht fachlich
+     geprüft.
 """
 
 
@@ -127,11 +138,12 @@ def _gz_json(obj: object) -> bytes:
     return gzip.compress(raw, compresslevel=9, mtime=0)  # mtime=0: deterministisch, gleicher Inhalt = gleicher Hash
 
 
-def trial_entry(trial: dict, rule_set: dict) -> dict:
-    """Studie für die App: Registerdaten (nur was die App anzeigt/braucht) + Regelpaket v0.2."""
+def trial_entry(trial: dict, rule_set: dict, texts: dict | None = None) -> dict:
+    """Studie für die App: Registerdaten (nur was die App anzeigt/braucht) + Regelpaket v0.2. ``texts`` ist ein
+    geprüfter Eintrag aus ``texts_de.json``; nur dann kommt das optionale Feld ``display_texts`` dazu."""
     elig = trial["eligibility"]
     gen = rule_set.get("generator", {})
-    return {
+    entry = {
         "nct_id": trial["nct_id"],
         "registry_ids": trial.get("registry_ids", {}),
         "title": trial["title"],
@@ -169,6 +181,9 @@ def trial_entry(trial: dict, rule_set: dict) -> dict:
             "trial_notes": rule_set.get("trial_notes", ""),
         },
     }
+    if texts is not None:
+        entry["display_texts"] = display_texts.public_texts(texts)
+    return entry
 
 
 def places_from_trials(trials: list[dict], notes: list[str] | None = None) -> list[dict]:
@@ -189,11 +204,20 @@ def latest_ingest_date() -> str:
     return dt.date.today().isoformat()
 
 
-def collect(only_ok: bool = True, notes: list[str] | None = None) -> tuple[list[dict], list[str]]:
+def collect(only_ok: bool = True, notes: list[str] | None = None,
+            texts_path: Path | None = TEXTS_DE_PATH) -> tuple[list[dict], list[str]]:
     """Strukturierte Studien + Registerdaten zusammenführen. Gibt (Einträge, Befunde) zurück; Pakete mit
     Schemafehlern werden nicht veröffentlicht (Gate). Hinweise zu korrigierten Zentrumskoordinaten und nicht
-    bestätigten PLZ landen in ``notes``."""
+    bestätigten PLZ landen in ``notes``.
+
+    Deutsche Kurztexte kommen aus ``texts_path`` (``None`` oder ein fehlender Pfad: ohne Texte). Ein Text mit
+    veraltetem ``source_hash``, unvollständiger Herkunftsangabe oder Lint-Befund wird weggelassen und in ``notes``
+    vermerkt; das stoppt das Release nicht, die App zeigt dann den Registertitel."""
     trials = {t["nct_id"]: t for t in load_sample()}
+    texts = display_texts.load_texts(texts_path)
+    text_notes: list[str] = []
+    if texts_path is not None and not Path(texts_path).exists():
+        text_notes.append(f"Kurztexte: Datei fehlt ({texts_path}) – ohne Kurztexte")
     entries, problems = [], []
     for f in sorted(STRUCTURED_DIR.glob("NCT*.json")):
         data = json.loads(f.read_text())
@@ -214,22 +238,37 @@ def collect(only_ok: bool = True, notes: list[str] | None = None) -> tuple[list[
         if trial["eligibility"].get("criteria_hash") != rs["criteria_hash"]:
             problems.append(f"{data['nct_id']}: Kriterientext hat sich geändert – Regeln veraltet, nicht veröffentlicht")
             continue
-        entries.append(trial_entry(trial, rs))
+        text = texts.get(data["nct_id"])
+        if text is not None:
+            found = display_texts.findings(text, trial)
+            if found:
+                text_notes.append(f"{data['nct_id']}: Kurztext nicht veröffentlicht – {'; '.join(found)}")
+                text = None
+        entries.append(trial_entry(trial, rs, text))
     # PLZ und Koordinaten über alle Studien hinweg prüfen: Bestätigung bzw. Ersatzwert stammen aus anderen Zentren
     # desselben Orts.
     sites = [s for e in entries for s in e["sites_de"]]
     site_notes = repair_site_zips(sites) + repair_site_coordinates(sites)
+    if texts_path is not None:
+        with_text = sum(1 for e in entries if "display_texts" in e)
+        text_notes.append(f"Kurztexte: {with_text} von {len(entries)} Studien mit deutschem Kurztext")
     if notes is not None:
-        notes.extend(site_notes)
+        notes.extend(site_notes + text_notes)
     return entries, problems
 
 
 def build_release(out_dir: Path, key: Ed25519PrivateKey, *, shards: int = DEFAULT_SHARDS, now: dt.datetime | None = None,
                   app_status: dict | None = None, notices: list[dict] | None = None,
-                  suppressed: list[dict] | None = None, sequence: int | None = None) -> dict:
+                  suppressed: list[dict] | None = None, sequence: int | None = None,
+                  texts_path: Path | None = TEXTS_DE_PATH, data_as_of: str | None = None) -> dict:
+    """Release schreiben. ``texts_path`` wie bei ``collect``; ``data_as_of`` (YYYY-MM-DD) legt den Datenstand fest,
+    sonst gilt der letzte Ingest-Lauf der Datenbank (bzw. heute). So bleibt ein Start-Snapshot reproduzierbar,
+    auch wenn inzwischen neu geladen wurde."""
     now = now or dt.datetime.now(dt.UTC).replace(microsecond=0)
+    if data_as_of is not None:
+        data_as_of = dt.date.fromisoformat(data_as_of).isoformat()
     notes: list[str] = []
-    entries, problems = collect(notes=notes)
+    entries, problems = collect(notes=notes, texts_path=texts_path)
     prev = out_dir / "manifest.json"
     prev_seq = json.loads(prev.read_text())["sequence"] if prev.exists() else 0
     seq = sequence if sequence is not None else prev_seq + 1
@@ -242,7 +281,8 @@ def build_release(out_dir: Path, key: Ed25519PrivateKey, *, shards: int = DEFAUL
     (out_dir / "packs").mkdir(parents=True, exist_ok=True)
     (out_dir / "places").mkdir(parents=True, exist_ok=True)
 
-    data_as_of = latest_ingest_date()
+    data_as_of = data_as_of or latest_ingest_date()
+    text_count = sum(1 for e in entries if "display_texts" in e)
     by_shard: dict[int, list[dict]] = {}
     for e in entries:
         by_shard.setdefault(shard_of(e["nct_id"], shards), []).append(e)
@@ -261,7 +301,8 @@ def build_release(out_dir: Path, key: Ed25519PrivateKey, *, shards: int = DEFAUL
     pdigest = hashlib.sha256(pblob).hexdigest()
     (out_dir / "places" / f"{pdigest}.json.gz").write_bytes(pblob)
 
-    notice = NOTICE_TEXT.format(data_as_of=data_as_of, sequence=seq, generated_at=now.isoformat())
+    notice = NOTICE_TEXT.format(data_as_of=data_as_of, sequence=seq, generated_at=now.isoformat(),
+                                display_texts_notice=DISPLAY_TEXTS_NOTICE if text_count else "")
     (out_dir / "NOTICE.txt").write_text(notice)
 
     manifest = {
@@ -289,4 +330,4 @@ def build_release(out_dir: Path, key: Ed25519PrivateKey, *, shards: int = DEFAUL
     (out_dir / "manifest.json").write_bytes(mbytes)
     (out_dir / "manifest.sig").write_text(base64.b64encode(key.sign(mbytes)).decode() + "\n")
     assert verify(mbytes, (out_dir / "manifest.sig").read_text().strip(), public_key_raw(key))
-    return {"manifest": manifest, "problems": problems, "notes": notes}
+    return {"manifest": manifest, "problems": problems, "notes": notes, "display_text_count": text_count}

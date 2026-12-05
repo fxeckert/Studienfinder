@@ -1,0 +1,305 @@
+{
+  "format_version": 1,
+  "trials": {
+    "NCT04108936": {
+      "short_title_de": "Operation und HIPEC bei Bauchfellkrebs",
+      "one_liner_de": "Beobachtet über längere Zeit, wie sich Operation und HIPEC bei Bauchfellkrebs auswirken.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "71efaff47a472af2"
+    },
+    "NCT04928846": {
+      "short_title_de": "Telisotuzumab Vedotin bei Lungenkrebs (c-Met)",
+      "one_liner_de": "Vergleicht Telisotuzumab Vedotin mit Docetaxel bei vorbehandeltem Lungenkrebs mit c-Met-Überexpression.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "4c0d476552c049ff"
+    },
+    "NCT05254171": {
+      "short_title_de": "SBP-101 bei Bauchspeicheldrüsenkrebs",
+      "one_liner_de": "Vergleicht SBP-101 mit Placebo, jeweils mit Nab-Paclitaxel und Gemcitabine, bei Bauchspeicheldrüsenkrebs.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "ba181431874cec91"
+    },
+    "NCT05384626": {
+      "short_title_de": "Neladalkib bei ALK-positiven Tumoren",
+      "one_liner_de": "Untersucht Neladalkib bei fortgeschrittenem ALK-positivem Lungenkrebs und anderen soliden Tumoren.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "586c63ed7da38619"
+    },
+    "NCT05633654": {
+      "short_title_de": "Sacituzumab Govitecan nach Brustkrebs-Operation",
+      "one_liner_de": "Vergleicht Sacituzumab Govitecan und Pembrolizumab mit Therapie nach Arztwahl bei triple-negativem Brustkrebs.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "367318f6b5ebbc9e"
+    },
+    "NCT05786196": {
+      "short_title_de": "Kanaloplastik bei Grünem Star",
+      "one_liner_de": "Vergleicht zwei Geräte für eine alleinige Kanaloplastik bei leichtem bis mittlerem Offenwinkelglaukom.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "e5d88da77e948fdf"
+    },
+    "NCT06119581": {
+      "short_title_de": "Olomorasib bei Lungenkrebs (KRAS G12C)",
+      "one_liner_de": "Vergleicht Olomorasib mit Placebo, jeweils mit Pembrolizumab, bei Lungenkrebs mit KRAS-G12C-Mutation.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "8d080dce929d3187"
+    },
+    "NCT06128629": {
+      "short_title_de": "NTLA-2001 bei ATTR-Amyloidose am Herzen",
+      "one_liner_de": "Vergleicht eine Einzeldosis NTLA-2001 mit Placebo bei ATTR-Amyloidose mit Herzmuskelerkrankung.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "29260eee2012ee81"
+    },
+    "NCT06142760": {
+      "short_title_de": "MR-geführte Bestrahlung bei Gebärmutterhalskrebs",
+      "one_liner_de": "Untersucht eine täglich KI-angepasste Bestrahlung mit wöchentlicher MRT bei Gebärmutterhalskrebs.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "1f96eb011fd2ae33"
+    },
+    "NCT06201234": {
+      "short_title_de": "Elacestrant und Olaparib bei Brustkrebs (BRCA)",
+      "one_liner_de": "Vergleicht Olaparib mit oder ohne Elacestrant bei HR-positivem, HER2-negativem Brustkrebs mit BRCA-Mutation.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "c239d8b925730e20"
+    },
+    "NCT06302777": {
+      "short_title_de": "Bildgebungsregister bei koronarer Herzkrankheit",
+      "one_liner_de": "Erfasst Ablagerungen in Bildern der Herzkranzgefäße und deren Zusammenhang mit Herzereignissen.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "3a7004b87224fb33"
+    },
+    "NCT06324357": {
+      "short_title_de": "Zongertinib bei HER2-positiven Krebserkrankungen",
+      "one_liner_de": "Untersucht Zongertinib allein und kombiniert bei HER2-positivem Brust-, Magen-, Speiseröhren- oder Darmkrebs.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "c08e99cf92d961aa"
+    },
+    "NCT06351592": {
+      "short_title_de": "ALN-SOD bei ALS (SOD1)",
+      "one_liner_de": "Prüft erstmals am Menschen die Sicherheit von ALN-SOD gegenüber Placebo bei ALS mit SOD1-Mutation.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "1a2e34b00f1b90e2"
+    },
+    "NCT06429176": {
+      "short_title_de": "SPL84 bei Mukoviszidose",
+      "one_liner_de": "Vergleicht inhaliertes SPL84 mit Placebo bei Mukoviszidose mit der Mutation 3849+10kb C->T.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "e1fb3816b7e71b3e"
+    },
+    "NCT06617884": {
+      "short_title_de": "Gangtraining zu Hause bei Parkinson und Ataxie",
+      "one_liner_de": "Vergleicht zwei Trainingshäufigkeiten für Gang und Gleichgewicht mit einer Gruppe ohne Zusatztraining.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "c922fa461b01232b"
+    },
+    "NCT06667076": {
+      "short_title_de": "Amivantamab-Kombinationen bei Lungenkrebs (EGFR)",
+      "one_liner_de": "Untersucht Amivantamab mit Lazertinib oder mit Chemotherapie bei Lungenkrebs mit EGFR-Mutation.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "9c17aab9330cac27"
+    },
+    "NCT06696183": {
+      "short_title_de": "Gilteritinib bei akuter myeloischer Leukämie",
+      "one_liner_de": "Untersucht Gilteritinib mit Venetoclax und Azacitidine bei AML mit FLT3-Mutation ohne intensive Therapie.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "5a6635e2c2298083"
+    },
+    "NCT06767514": {
+      "short_title_de": "Ivonescimab bei Lungenkrebs (hohes PD-L1)",
+      "one_liner_de": "Vergleicht Ivonescimab mit Pembrolizumab als Erstbehandlung bei metastasiertem Lungenkrebs mit hohem PD-L1.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "1af420323ff34904"
+    },
+    "NCT06877143": {
+      "short_title_de": "Kalorienreiche Sondenernährung bei ALS",
+      "one_liner_de": "Vergleicht kalorienreiche mit bedarfsgerechter Ernährung über eine PEG-Sonde bei ALS.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "96a2b5b4cb21417a"
+    },
+    "NCT07137598": {
+      "short_title_de": "Afimkibart bei rheumatoider Arthritis",
+      "one_liner_de": "Vergleicht Afimkibart mit Placebo bei rheumatoider Arthritis nach Vorbehandlung mit TNF- oder JAK-Hemmern.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "88b0549a573604b5"
+    },
+    "NCT07220564": {
+      "short_title_de": "Inno8 bei Hämophilie A",
+      "one_liner_de": "Untersucht steigende Dosen von Inno8 (NNC0442-0344) zum Einnehmen bei Hämophilie A.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "b8bfd936cbbc9f37"
+    },
+    "NCT07322003": {
+      "short_title_de": "Pridopidine bei ALS",
+      "one_liner_de": "Vergleicht Pridopidine mit Placebo bei Erwachsenen mit ALS.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "38ee0091e0d1c020"
+    },
+    "NCT07412756": {
+      "short_title_de": "Brenipatide bei Depression",
+      "one_liner_de": "Vergleicht Brenipatide mit Placebo, jeweils zusätzlich zur Standardbehandlung, bei Depression.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "9a8438f2f57cb03a"
+    },
+    "NCT07413939": {
+      "short_title_de": "RO7771950 bei Brustkrebs (HER2-positiv)",
+      "one_liner_de": "Vergleicht RO7771950 mit Tucatinib, jeweils mit Trastuzumab und Capecitabine, bei HER2-positivem Brustkrebs.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "a369825f2a489d9d"
+    },
+    "NCT07422480": {
+      "short_title_de": "Elritercept bei Blutarmut durch MDS",
+      "one_liner_de": "Vergleicht Elritercept mit Epoetin Alfa bei Blutarmut durch MDS mit niedrigerem Risiko.",
+      "origin": "ai_generated",
+      "review_status": "unreviewed",
+      "generator": {
+        "model": "claude-opus-5-5",
+        "prompt_version": "texts-v1",
+        "generated_at": "2026-12-05T15:30:29+00:00"
+      },
+      "source_hash": "019f3ad8fb0e01d4"
+    }
+  }
+}
