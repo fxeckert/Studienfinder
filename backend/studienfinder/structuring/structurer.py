@@ -16,6 +16,7 @@ import datetime as dt
 import json
 import sys
 import time
+from pathlib import Path
 
 import anthropic
 from dotenv import load_dotenv
@@ -162,15 +163,18 @@ def structure_trial(client: anthropic.Anthropic, trial: dict, effort: str) -> di
     return {"nct_id": trial["nct_id"], "ok": True, "rule_set": rule_set, "validation_issues": issues, "meta": meta}
 
 
-def structure_sample(only: list[str] | None = None, force: bool = False, effort: str = "high", workers: int = 5) -> None:
+def structure_sample(only: list[str] | None = None, force: bool = False, effort: str = "high", workers: int = 5,
+                     out_dir: Path | None = None) -> None:
+    """out_dir: Ziel für Probeläufe (z. B. data/structured-v2), damit der freigegebene Stand unberührt bleibt."""
+    target = out_dir or STRUCTURED_DIR
     write_schema_file()
     client = _client()
-    STRUCTURED_DIR.mkdir(parents=True, exist_ok=True)
+    target.mkdir(parents=True, exist_ok=True)
     trials = load_sample()
     if only:
         trials = [t for t in trials if t["nct_id"] in set(only)]
-    todo = [t for t in trials if force or not (STRUCTURED_DIR / f"{t['nct_id']}.json").exists()]
-    print(f"{len(todo)} von {len(trials)} Studien zu strukturieren (Modell {MODEL}, effort={effort}).")
+    todo = [t for t in trials if force or not (target / f"{t['nct_id']}.json").exists()]
+    print(f"{len(todo)} von {len(trials)} Studien zu strukturieren (Modell {MODEL}, effort={effort}, Prompt {PROMPT_VERSION}) → {target}")
     if not todo:
         return
 
@@ -189,7 +193,7 @@ def structure_sample(only: list[str] | None = None, force: bool = False, effort:
             if "authentication method" not in str(e):
                 raise
             result = {"nct_id": trial["nct_id"], "ok": False, "error": "Zugangsdaten: keine gefunden", "meta": {}}
-        (STRUCTURED_DIR / f"{trial['nct_id']}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2))
+        (target / f"{trial['nct_id']}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2))
         m = result.get("meta", {})
         status = "ok" if result["ok"] else f"FEHLER ({result['error']})"
         n_crit = len(result.get("rule_set", {}).get("criteria", []))
@@ -204,7 +208,7 @@ def structure_sample(only: list[str] | None = None, force: bool = False, effort:
     results = [run(todo[0])]
     err = results[0].get("error") or ""
     if err.startswith(("API 401", "API 403", "Zugangsdaten")) or "credit balance" in err:
-        (STRUCTURED_DIR / f"{todo[0]['nct_id']}.json").unlink(missing_ok=True)
+        (target / f"{todo[0]['nct_id']}.json").unlink(missing_ok=True)
         sys.exit(
             f"Abbruch: {err}\n"
             "Zugangsdaten: `ant auth login` oder ANTHROPIC_API_KEY in backend/.env; Guthaben: Claude Console → Billing."
