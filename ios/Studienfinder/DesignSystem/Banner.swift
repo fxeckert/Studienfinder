@@ -27,6 +27,14 @@ struct BannerItem: Identifiable, Hashable, Sendable {
             }
         }
 
+        /// Surface of the banner: information on card, warnings on sand (Bauplan 2.4).
+        var surface: Color {
+            switch self {
+            case .info: Palette.card
+            case .warning: Palette.sand
+            }
+        }
+
         var accessibilityPrefix: String {
             switch self {
             case .info: "Hinweis"
@@ -53,11 +61,12 @@ struct NoticeBanner: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(item.title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(Typo.bannerTitle)
+                    .foregroundStyle(Palette.ink)
                 if !item.message.isEmpty {
                     Text(item.message)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.Colors.secondaryText)
+                        .font(Typo.footnote)
+                        .foregroundStyle(Palette.inkSecondary)
                         .lineLimit(messageLineLimit)
                 }
             }
@@ -68,7 +77,8 @@ struct NoticeBanner: View {
     }
 }
 
-/// Compact banner area above the results (RootView puts it into a `safeAreaInset`).
+/// Compact banner area above the results (RootView puts it into a `safeAreaInset`). Rounded surface (card for
+/// information, sand for warnings, radius 16) on an opaque page strip, so the list does not shine through.
 /// Shows the most important entry; "Details" opens all of them in full; "Ausblenden" hides them for this session.
 struct CatalogBanners: View {
     let model: AppModel
@@ -82,17 +92,24 @@ struct CatalogBanners: View {
                 NoticeBanner(item: first, messageLineLimit: 2)
                 if items.count > 1 {
                     Text(items.count == 2 ? "1 weiterer Hinweis" : "\(items.count - 1) weitere Hinweise")
-                        .font(.footnote)
-                        .foregroundStyle(Theme.Colors.secondaryText)
+                        .font(Typo.footnote)
+                        .foregroundStyle(Palette.inkSecondary)
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: Theme.Spacing.l) { buttons }
                     VStack(alignment: .leading, spacing: 0) { buttons }
                 }
             }
+            .padding(.horizontal, Theme.Spacing.m)
+            .padding(.vertical, Theme.Spacing.s)
+            .background(first.kind.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.bar))
+            .overlay {
+                RoundedRectangle(cornerRadius: Theme.Radius.bar)
+                    .strokeBorder(Palette.border, lineWidth: Theme.Stroke.hairline)
+            }
             .padding(.horizontal, Theme.Spacing.l)
             .padding(.vertical, Theme.Spacing.s)
-            .background(.regularMaterial)
+            .background(Palette.page)
             .sheet(isPresented: $isShowingDetails) {
                 NoticesSheet(items: items)
             }
@@ -147,7 +164,10 @@ private struct NoticesSheet: View {
             List(items) { item in
                 NoticeBanner(item: item)
                     .padding(.vertical, Theme.Spacing.xs)
+                    .listRowBackground(item.kind.surface)
             }
+            .scrollContentBackground(.hidden)
+            .background(Palette.page)
             .navigationTitle(Wording.App.noticesTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

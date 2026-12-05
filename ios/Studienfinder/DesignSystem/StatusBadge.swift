@@ -2,7 +2,8 @@
 //  Studienfinder
 //
 //  Status display: always symbol + text, with a VoiceOver label. Never show `MatchStatus.labelDE` in the UI –
-//  the app uses only the three status names of the wording guide.
+//  the app uses only the three status names of the wording guide. Status is neutral (Bauplan 2.1 rule 2, 2.4):
+//  no green/orange/red, symbols and colour are the same weight for all three sections.
 
 import SwiftUI
 import StudienfinderCore
@@ -42,19 +43,24 @@ enum ResultSection: CaseIterable, Hashable, Sendable {
         }
     }
 
+    /// Neutral SF Symbol (for places that cannot draw `SectionStatusSymbol`).
     var systemImage: String {
         switch self {
-        case .possible: "checkmark.circle"
-        case .unlikely: "xmark.circle"
-        case .otherArea: "arrow.triangle.branch"
+        case .possible: "doc.text.magnifyingglass"
+        case .unlikely: "minus.circle"
+        case .otherArea: "map"
         }
     }
 
-    var color: Color {
+    /// Same neutral colour for all sections.
+    var color: Color { Palette.ink }
+
+    /// Drawn symbol of the section (`SectionStatusSymbol`, Bauplan 3.3 D8).
+    var symbolKind: SectionStatusSymbol.Kind {
         switch self {
-        case .possible: Theme.Colors.possible
-        case .unlikely: Theme.Colors.unlikely
-        case .otherArea: Theme.Colors.otherArea
+        case .possible: .lens
+        case .unlikely: .minus
+        case .otherArea: .map
         }
     }
 }
@@ -73,23 +79,37 @@ struct StatusBadge: View {
         self.section = section
     }
 
+    /// Neutral like `StatusChip` (Bauplan 2.4); the API stays for existing callers.
     var body: some View {
-        BadgeLabel(text: section.title, systemImage: section.systemImage, color: section.color)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Status: \(section.title)")
+        StatusChip(section: section)
     }
 }
 
 // MARK: - Criterion badge
 
 /// Criterion-level result: „Kriterium erfüllt / nicht erfüllt / offen“. Show the reason next to it.
+/// Glyphs from `CriteriaTileSymbol` (tick / minus / question mark on a document), neutral colours (Bauplan 2.4).
 struct CriterionBadge: View {
     let met: TV
 
+    @ScaledMetric(relativeTo: .subheadline) private var symbolSize: CGFloat = 20
+
     var body: some View {
-        BadgeLabel(text: Self.title(for: met), systemImage: Self.systemImage(for: met), color: Self.color(for: met))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Self.title(for: met))
+        HStack(spacing: Theme.Spacing.s6) {
+            CriteriaTileSymbol(Self.tileKind(for: met))
+                .frame(width: symbolSize, height: symbolSize)
+            Text(Self.title(for: met))
+                .font(Typo.meta)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, Theme.Spacing.xs)
+        .padding(.leading, Theme.Spacing.s6)
+        .padding(.trailing, Theme.Spacing.s10)
+        .background(Capsule().fill(Palette.card))
+        .overlay(Capsule().strokeBorder(Palette.border, lineWidth: Theme.Stroke.hairline))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.title(for: met))
     }
 
     static func title(for met: TV) -> String {
@@ -100,78 +120,56 @@ struct CriterionBadge: View {
         }
     }
 
+    /// Tile kind of a criterion result (`CriteriaTiles`, `CriteriaTileSymbol`).
+    static func tileKind(for met: TV) -> CriterionTileKind {
+        switch met {
+        case .true: .met
+        case .false: .notMet
+        case .unknown: .open
+        }
+    }
+
+    /// Neutral SF Symbol for places that cannot draw `CriteriaTileSymbol`.
     static func systemImage(for met: TV) -> String {
         switch met {
-        case .true: "checkmark.circle.fill"
-        case .false: "xmark.circle.fill"
-        case .unknown: "questionmark.circle.fill"
+        case .true: "checkmark.circle"
+        case .false: "minus.circle"
+        case .unknown: "questionmark.circle"
         }
     }
 
+    /// Same neutral colour for all results.
     static func color(for met: TV) -> Color {
-        switch met {
-        case .true: Theme.Colors.possible
-        case .false: Theme.Colors.unlikely
-        case .unknown: Theme.Colors.open
-        }
-    }
-}
-
-/// Shared visual of both badges. Wraps at large Dynamic Type sizes instead of truncating.
-private struct BadgeLabel: View {
-    let text: String
-    let systemImage: String
-    let color: Color
-
-    var body: some View {
-        Label {
-            Text(text)
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: systemImage)
-                .foregroundStyle(color)
-        }
-        .font(.subheadline.weight(.semibold))
-        .padding(.horizontal, Theme.Spacing.s + 2)
-        .padding(.vertical, Theme.Spacing.xs)
-        .background(color.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(color.opacity(0.35), lineWidth: 1)
-        }
+        Palette.ink
     }
 }
 
 // MARK: - Mandatory disclaimer
 
-/// The three mandatory notices of every result and detail page (spec section 1):
-/// data date, "Von KI aufbereitet – maßgeblich ist der Originaltext", "Die Eignung prüft nur das Studienzentrum".
+/// Mandatory notices of a page (spec section 1): the full `MandatoryNoticeBanner` (eligibility only by the centre,
+/// data date, "Von KI aufbereitet – maßgeblich ist der Originaltext"; tap → all notices) and below it the error hint.
+/// Fallback for Info and Methodik (Bauplan 2.4); the API stays.
 struct DisclaimerFooter: View {
     let dataAsOf: CalendarDate?
     var showsErrorHint: Bool = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-            row(Wording.dataAsOf(dataAsOf), systemImage: "calendar")
-            row(Wording.aiProcessed, systemImage: "doc.text.magnifyingglass")
-            row(Wording.eligibilityOnlyByCenter, systemImage: "building.2")
+            MandatoryNoticeBanner(dataAsOf: dataAsOf)
             if showsErrorHint {
-                row(Wording.errorHint, systemImage: "exclamationmark.bubble")
+                Label {
+                    Text(Wording.errorHint)
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "exclamationmark.bubble")
+                        .accessibilityHidden(true)
+                }
+                .font(Typo.footnote)
+                .foregroundStyle(Palette.inkSecondary)
+                .accessibilityElement(children: .combine)
             }
         }
-        .font(.footnote)
-        .foregroundStyle(Theme.Colors.secondaryText)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func row(_ text: String, systemImage: String) -> some View {
-        Label {
-            Text(text).fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: systemImage)
-                .accessibilityHidden(true)
-        }
+        .textCase(nil)
     }
 }
