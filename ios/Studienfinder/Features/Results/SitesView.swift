@@ -3,27 +3,18 @@ import MapKit
 import StudienfinderCore
 import SwiftUI
 
-/// Studienzentren in Deutschland (Spezifikation 5.5): rekrutierende Zentren nach Entfernung zum gewählten Wohnort
-/// (lokal berechnet, Luftlinie), Kontakte als Telefon- und Mail-Links, Karte erst nach ausdrücklichem Tippen.
+/// Zentren einer Studie (Bauplan 6.6, Spezifikation 5.5). Logik unverändert: Bezugspunkt ist `profile.home` (ohne
+/// Standortzugriff), Luftlinie je Zentrum, Sortierung nach Entfernung, zentrale Kontakte, nicht rekrutierende Zentren
+/// eingeklappt, Karte erst nach ausdrücklichem Tippen. „Anfrage an dieses Zentrum“ nur mit eigenem Profil; im Beispiel
+/// ausgeblendet. `tel:`/`mailto:` ohne Inhalt bleiben auch im Beispiel. ID `sites.view`.
 struct SitesView: View {
     let model: AppModel
     let nctId: String
 
     var body: some View {
-        Group {
-            if let trial = model.trial(for: nctId) {
-                SitesContent(model: model, trial: trial)
-            } else {
-                ContentUnavailableView {
-                    Label(ResultsWording.trialGoneTitle, systemImage: "doc.questionmark")
-                } description: {
-                    Text(ResultsWording.trialGoneText)
-                }
-            }
+        TrialPage(model: model, nctId: nctId, title: ResultsWording.sitesTitle, viewID: "sites.view") { trial, _ in
+            SitesContent(model: model, trial: trial)
         }
-        .navigationTitle(ResultsWording.sitesTitle)
-        .navigationBarTitleDisplayMode(.inline)
-        .exampleProfileMarker(model.isExampleProfile)
     }
 }
 
@@ -32,6 +23,14 @@ struct DistanceOrigin {
     let name: String
     let lat: Double
     let lon: Double
+
+    /// Wohnort des Profils; ohne Wohnort `nil`.
+    @MainActor
+    static func from(_ model: AppModel) -> DistanceOrigin? {
+        guard let home = model.profile?.home else { return nil }
+        let name = model.place?.name ?? ResultsFormat.nonEmpty(home.city) ?? ResultsWording.yourHome
+        return DistanceOrigin(name: name, lat: home.lat, lon: home.lon)
+    }
 }
 
 /// Ein Zentrum mit (optional) berechneter Entfernung.
@@ -58,6 +57,13 @@ struct SiteItem: Identifiable {
             return leftKey < rightKey
         }
     }
+
+    /// Alle deutschen Zentren der Studie, sortiert nach `ordered`.
+    static func items(for trial: TrialEntry, origin: DistanceOrigin?) -> [SiteItem] {
+        trial.sitesDe.enumerated()
+            .map { index, site in SiteItem(id: index, site: site, km: distance(from: origin, to: site)) }
+            .sorted(by: ordered)
+    }
 }
 
 private struct SitesContent: View {
@@ -65,83 +71,69 @@ private struct SitesContent: View {
     let trial: TrialEntry
 
     @State private var isMapVisible = false
+    @State private var areOthersExpanded = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let origin = distanceOrigin
-        let items = trial.sitesDe.enumerated()
-            .map { index, site in SiteItem(id: index, site: site, km: SiteItem.distance(from: origin, to: site)) }
-            .sorted(by: SiteItem.ordered)
+        let origin = DistanceOrigin.from(model)
+        let items = SiteItem.items(for: trial, origin: origin)
         let recruiting = items.filter { RuleCodes.isRecruiting($0.site) }
         let others = items.filter { !RuleCodes.isRecruiting($0.site) }
 
-        ScrollView {
-            VStack(alignment: .leading, spacing: Theme.Spacing.l) {
-                ResultsCard {
-                    Text(registryEnglish: trial.title)
-                        .font(.headline)
-                    Text(trial.nctId)
-                        .font(.footnote.monospaced())
-                        .foregroundStyle(Theme.Colors.secondaryText)
-                    if let origin {
-                        Label("Entfernungen ab \(origin.name), Luftlinie", systemImage: "location")
-                            .font(.subheadline)
-                    } else {
-                        Label(ResultsWording.sitesNoPlace, systemImage: "mappin.slash")
-                            .font(.subheadline)
-                    }
-                    Text(ResultsWording.sitesContactUse)
-                        .font(.footnote)
-                }
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            Label {
+                Text(origin.map { ResultsWording.distancesFrom($0.name) } ?? ResultsWording.sitesNoPlace)
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: origin == nil ? "mappin.slash" : "mappin")
+                    .foregroundStyle(Palette.accent)
+                    .accessibilityHidden(true)
+            }
+            .font(Typo.secondary)
+            .foregroundStyle(Palette.inkSecondary)
+            ResultsNote(text: ResultsWording.sitesContactUse)
+        }
 
-                ResultsSectionHeader(title: "Rekrutierende Zentren in Deutschland (\(recruiting.count))")
-                if recruiting.isEmpty {
-                    ResultsCard {
-                        Text(ResultsWording.noRecruitingSite)
-                            .font(.subheadline)
-                    }
-                }
-                ForEach(recruiting) { item in
-                    SiteCard(model: model, trial: trial, item: item, originName: origin?.name)
-                }
+        ResultsSectionHeader(title: ResultsWording.recruitingSitesTitle(recruiting.count))
+        if recruiting.isEmpty {
+            ResultsCard {
+                Text(ResultsWording.noRecruitingSite)
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        ForEach(recruiting) { item in
+            SiteCard(model: model, trial: trial, item: item, originName: origin?.name)
+        }
 
-                if !trial.centralContacts.isEmpty {
-                    ResultsSectionHeader(title: "Zentrale Kontakte der Studie")
-                    ResultsCard {
-                        ForEach(Array(trial.centralContacts.enumerated()), id: \.offset) { index, contact in
-                            if index > 0 { Divider() }
-                            ContactLinksView(contact: contact)
-                        }
-                    }
-                }
-
-                mapSection(recruiting, origin: origin)
-
-                if !others.isEmpty {
-                    ResultsCard {
-                        DisclosureGroup {
-                            VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-                                ForEach(others) { item in
-                                    Divider()
-                                    SiteSummaryView(item: item, originName: origin?.name, showsStatus: true)
-                                }
-                            }
-                        } label: {
-                            ResultsDisclosureLabel(title: "Weitere Zentren, derzeit nicht rekrutierend (\(others.count))")
-                        }
-                    }
+        if !trial.centralContacts.isEmpty {
+            ResultsSectionHeader(title: ResultsWording.centralContactsTitle)
+            ResultsCard {
+                ForEach(Array(trial.centralContacts.enumerated()), id: \.offset) { index, contact in
+                    if index > 0 { Divider() }
+                    ContactLinksView(contact: contact)
                 }
             }
-            .padding(Theme.Spacing.l)
-            .readableContentWidth()
         }
-        .background(Theme.Colors.groupedBackground)
-    }
 
-    private var distanceOrigin: DistanceOrigin? {
-        guard let home = model.profile?.home else { return nil }
-        let name = model.place?.name ?? ResultsFormat.nonEmpty(home.city) ?? "Ihrem Wohnort"
-        return DistanceOrigin(name: name, lat: home.lat, lon: home.lon)
+        mapSection(recruiting, origin: origin)
+
+        if !others.isEmpty {
+            DisclosureGroup(isExpanded: $areOthersExpanded.animation(Motion.standard(reduceMotion))) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.m) {
+                    ForEach(others) { item in
+                        Divider()
+                        SiteSummaryView(item: item, originName: origin?.name, showsStatus: true)
+                    }
+                }
+            } label: {
+                ResultsDisclosureLabel(title: ResultsWording.otherSitesTitle(others.count))
+            }
+            .tint(Palette.inkSecondary)
+            .sfCard()
+            .accessibilityIdentifier("sites.others")
+        }
     }
 
     @ViewBuilder
@@ -150,32 +142,33 @@ private struct SitesContent: View {
             guard let lat = item.site.lat, let lon = item.site.lon else { return nil }
             return SiteMapMarker(
                 id: item.id,
-                name: ResultsFormat.nonEmpty(item.site.facility) ?? ResultsFormat.nonEmpty(item.site.city) ?? "Zentrum",
+                name: ResultsFormat.nonEmpty(item.site.facility) ?? ResultsFormat.nonEmpty(item.site.city)
+                    ?? ResultsWording.siteFallbackName,
                 coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lon))
         }
         if !markers.isEmpty {
-            ResultsSectionHeader(title: "Karte")
+            ResultsSectionHeader(title: ResultsWording.mapTitle)
             ResultsCard {
-                Text(ResultsWording.mapNotice)
-                    .font(.footnote)
+                ResultsNote(text: ResultsWording.mapNotice)
                 if isMapVisible {
                     SitesMapView(markers: markers, home: origin)
                         .frame(height: 320)
-                        .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
                 } else {
                     Button {
-                        withAnimation(reduceMotion ? nil : .default) { isMapVisible = true }
+                        withAnimation(Motion.standard(reduceMotion)) { isMapVisible = true }
                     } label: {
                         Label(ResultsWording.showMap, systemImage: "map")
                     }
-                    .buttonStyle(.secondaryAction)
+                    .buttonStyle(.secondaryFullWidth)
+                    .accessibilityIdentifier("sites.showMap")
                 }
             }
         }
     }
 }
 
-/// Karte eines rekrutierenden Zentrums mit Kontakten und Kontakt-Vorlage.
+/// Karte eines rekrutierenden Zentrums mit Kontakten und – nur mit eigenem Profil – „Anfrage an dieses Zentrum“.
 private struct SiteCard: View {
     let model: AppModel
     let trial: TrialEntry
@@ -184,17 +177,36 @@ private struct SiteCard: View {
 
     var body: some View {
         ResultsCard {
-            SiteSummaryView(item: item, originName: originName, showsStatus: false)
+            HStack(alignment: .top, spacing: Theme.Spacing.m) {
+                CenterBadge()
+                SiteSummaryView(item: item, originName: originName, showsStatus: false)
+            }
             let contacts = item.site.contacts ?? []
             ForEach(Array(contacts.enumerated()), id: \.offset) { _, contact in
                 Divider()
                 ContactLinksView(contact: contact)
             }
-            Divider()
-            NavigationLink {
-                ContactView(model: model, nctId: trial.nctId, site: item.site)
-            } label: {
-                ResultsLinkLabel(title: "Kontakt-Vorlage für dieses Zentrum", systemImage: "envelope")
+            // Kein Kontakt-Einstieg mit dem fiktiven Beispielprofil (Bauplan 4.5, 6.6).
+            if !model.isExampleProfile {
+                Divider()
+                NavigationLink {
+                    ContactView(model: model, nctId: trial.nctId, site: item.site)
+                } label: {
+                    HStack(spacing: Theme.Spacing.s) {
+                        Label(ResultsWording.requestToSite, systemImage: "envelope")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Palette.inkSecondary)
+                            .accessibilityHidden(true)
+                    }
+                    .font(Typo.link)
+                    .foregroundStyle(Palette.accent)
+                    .frame(minHeight: Theme.MinHeight.tap)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("sites.request.\(item.id)")
             }
         }
     }
@@ -208,22 +220,24 @@ private struct SiteSummaryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-            Text(ResultsFormat.nonEmpty(item.site.facility) ?? "Zentrum ohne Namensangabe")
-                .font(.headline)
-            if let location = location {
+            Text(ResultsFormat.nonEmpty(item.site.facility) ?? ResultsWording.siteWithoutName)
+                .font(Typo.cardTitle)
+                .foregroundStyle(Palette.ink)
+            if let location {
                 Text(location)
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.ink)
             }
             if let km = item.km {
-                Label(
-                    originName.map { "\(ResultsFormat.distance(km: km)) ab \($0)" } ?? ResultsFormat.distance(km: km),
-                    systemImage: "location")
-                    .font(.subheadline)
+                PlaceLine(text: ResultsWording.distance(ResultsFormat.distance(km: km), from: originName))
             }
             if showsStatus, let status = ResultsFormat.registryStatus(item.site.status) {
-                Text("Status: \(status)")
-                    .font(.subheadline)
+                Text(ResultsWording.siteStatus(status))
+                    .font(Typo.secondary)
+                    .foregroundStyle(Palette.inkSecondary)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
@@ -236,7 +250,8 @@ private struct SiteSummaryView: View {
     }
 }
 
-/// Kontaktperson mit Telefon- und Mail-Link (nur im Kontext der Studie, keine durchsuchbare Personenliste).
+/// Kontaktperson mit Telefon- und Mail-Link (nur im Kontext der Studie, keine durchsuchbare Personenliste). Die Links
+/// tragen nur Nummer bzw. Adresse, keinen Inhalt.
 struct ContactLinksView: View {
     let contact: Contact
 
@@ -244,26 +259,32 @@ struct ContactLinksView: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             if let name = ResultsFormat.nonEmpty(contact.name) {
                 Text(name)
-                    .font(.subheadline.weight(.semibold))
+                    .font(Typo.meta)
+                    .foregroundStyle(Palette.ink)
             }
             if let role = ResultsFormat.contactRole(contact.role) {
                 Text(role)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.Colors.secondaryText)
+                    .font(Typo.footnote)
+                    .foregroundStyle(Palette.inkSecondary)
             }
             if let phone = ResultsFormat.nonEmpty(contact.phone), let url = ResultsFormat.phoneURL(phone) {
                 Link(destination: url) {
                     Label(phone, systemImage: "phone")
+                        .font(Typo.link)
+                        .foregroundStyle(Palette.accent)
                         .minimumTapTarget()
                 }
-                .accessibilityLabel("Anrufen: \(phone)")
+                .accessibilityLabel(ResultsWording.callAccessibility(phone))
             }
             if let email = ResultsFormat.nonEmpty(contact.email), let url = ResultsFormat.emailURL(email) {
                 Link(destination: url) {
-                    Label(email, systemImage: "envelope")
+                    Label(ResultsFormat.wrappableAddress(email), systemImage: "envelope")
+                        .font(Typo.link)
+                        .foregroundStyle(Palette.accent)
+                        .fixedSize(horizontal: false, vertical: true)
                         .minimumTapTarget()
                 }
-                .accessibilityLabel("E-Mail an \(email)")
+                .accessibilityLabel(ResultsWording.mailAccessibility(email))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -286,17 +307,18 @@ struct SitesMapView: View {
     var body: some View {
         Map(initialPosition: .automatic) {
             ForEach(markers) { marker in
-                Marker(marker.name, systemImage: "cross.case", coordinate: marker.coordinate)
+                Marker(marker.name, systemImage: "building.2.fill", coordinate: marker.coordinate)
+                    .tint(Palette.accent)
             }
             if let home {
                 Marker(
-                    "Wohnort: \(home.name)", systemImage: "house",
+                    ResultsWording.homeMarker(home.name), systemImage: "house",
                     coordinate: CLLocationCoordinate2D(latitude: home.lat, longitude: home.lon)
                 )
-                .tint(.blue)
+                .tint(Palette.teal)
             }
         }
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
-        .accessibilityLabel("Karte der rekrutierenden Studienzentren")
+        .accessibilityLabel(ResultsWording.mapAccessibilityLabel)
     }
 }
