@@ -5,7 +5,7 @@
 //
 //  ┌─ CONTRACT FOR FEATURE SCREENS (Profile, Results, …) ──────────────────────────────────────────────┐
 //  │ Passing the model                                                                                  │
-//  │  • Entry views receive it as a parameter: `ResultsView(model:)`, `ProfileOverviewView(model:)`,     │
+//  │  • Entry views receive it as a parameter: `DiscoverView(model:)`, `ProfileOverviewView(model:)`,    │
 //  │    `TrialDetailView(model:nctId:)`. Declare `let model: AppModel` (or `@Bindable var model:        │
 //  │    AppModel` if you need bindings such as `$model.selectedTab`).                                   │
 //  │  • It is also in the environment: `@Environment(AppModel.self) private var model` works in every   │
