@@ -257,9 +257,10 @@ def test_variant_classes():
     assert variant_satisfies("EGFR", ["sensitizing mutation"], "exon 20 insertion") is TV.UNKNOWN
     assert variant_satisfies("EGFR", ["common mutation"], "L858R") is TV.TRUE
     assert variant_satisfies("EGFR", ["exon 20 insertion"], "exon 19 deletion") is TV.FALSE
-    assert variant_satisfies("BRCA2", ["pathogenic germline mutation"], "") is TV.TRUE
+    assert variant_satisfies("BRCA2", ["pathogenic germline mutation"], "germline, pathogenic") is TV.TRUE
+    assert variant_satisfies("BRCA2", ["pathogenic germline mutation"], "") is TV.UNKNOWN  # Herkunft nicht angegeben
     assert variant_satisfies("KRAS", ["g12c"], "") is TV.UNKNOWN
-    assert variant_satisfies("MET", ["exon 14 skipping"], "amplification") is TV.FALSE
+    assert variant_satisfies("MET", ["exon 14 skipping"], "amplification") is TV.UNKNOWN  # keine Variantenschreibweise
     p1 = profile("P1-nsclc-egfr")
     ex = crit("exclusion", [{"kind": "biomarker", "negated": False, "label": "EGFR", "marker": "EGFR", "result": "mutated",
                              "variant": "activating mutation", "comparator": None, "value": None, "unit": None}])
@@ -330,3 +331,93 @@ def test_single_named_cohort_is_not_forced():
     rs = {"cohorts": [{"id": "C1", "label": "Stage 1", "description_de": ""}], "criteria": [breast, stage1_only]}
     m = match_trial(p, trial, rs, REF)
     assert m.status != "not_eligible" and m.cohort is None
+
+
+def test_variant_notations_decide_only_when_comparable():
+    from studienfinder.matching.engine import variant_satisfies
+    T, F, U = TV.TRUE, TV.FALSE, TV.UNKNOWN
+    alts = ["exon 19 deletion", "l858r"]
+    assert variant_satisfies("EGFR", ["g719x"], "g719a") is T  # X = beliebiger Austausch an Codon 719
+    assert variant_satisfies("EGFR", ["g719a"], "g719x") is U  # Profil nennt nur das Codon
+    assert variant_satisfies("EGFR", ["g719x"], "l858r") is F
+    assert variant_satisfies("EGFR", alts, "e746_a750del") is T  # Exon-19-Deletion auf Proteinebene
+    assert variant_satisfies("EGFR", alts, "l747_p753delinss") is T
+    assert variant_satisfies("EGFR", alts, "g719a") is F  # weder Exon-19-Deletion noch L858R
+    assert variant_satisfies("EGFR", alts, "p.leu858arg") is T  # Dreibuchstabencode
+    assert variant_satisfies("EGFR", alts, "other") is U  # „Andere Mutation“ ohne Angabe
+    assert variant_satisfies("EGFR", ["g719x"], "other") is U
+    assert variant_satisfies("EGFR", ["exon 20 insertion"], "d770_n771inssvd") is T
+    assert variant_satisfies("EGFR", ["exon 20 insertion"], "e746_a750del") is F
+    assert variant_satisfies("EGFR", ["e746_a750del"], "l747_t751del") is F  # andere Deletion
+    assert variant_satisfies("EGFR", ["e746_a750del"], "exon 19 deletion") is U  # Profil nennt nur das Exon
+    assert variant_satisfies("ERBB2", ["exon 20 insertion"], "y772_a775dup") is U  # Exon-Grenzen unbekannt
+    assert variant_satisfies("MET", ["exon 14 skipping"], "d1010h") is U  # Spleißstellen-Austausch kann Skipping auslösen
+    assert variant_satisfies("CFTR", ["3849+10kb c>t"], "f508del") is U  # cDNA-Schreibweise nicht vergleichbar
+    assert variant_satisfies("BRAF", ["v600"], "v600k") is T
+    assert variant_satisfies("BRAF", ["v600e"], "v600k") is F
+    assert variant_satisfies("EGFR", ["activating mutation"], "e746_a750del") is T
+
+
+def test_variant_negation_and_origin():
+    from studienfinder.matching.engine import variant_satisfies
+    T, U = TV.TRUE, TV.UNKNOWN
+    assert variant_satisfies("EGFR", ["without t790m"], "t790m") is U
+    assert variant_satisfies("BRAF", ["non-v600"], "v600e") is U
+    assert variant_satisfies("ESR1", ["any mutation"], "ctdna: keine esr1-mutation") is U
+    assert variant_satisfies("BRCA1", ["germline"], "somatic") is U
+    assert variant_satisfies("BRCA1", ["germline"], "germline") is T
+    assert variant_satisfies("BRCA1", ["germline"], "") is U
+    assert variant_satisfies("BRCA1", ["germline deleterious", "suspected deleterious"], "somatic") is U
+    assert variant_satisfies("BRCA1", ["germline", "somatic"], "") is T  # beide Herkünfte: keine Einschränkung
+    assert variant_satisfies("BRCA1", ["pathogenic"], "somatic") is T
+
+
+def test_lines_between_is_unknown():
+    p = profile("P2-mamma-hr-pos")
+    r = run(p, crit(conditions=[therapy("chemotherapy", lines=("between", 1))]))
+    assert r.met is TV.UNKNOWN and r.unknown_cause == "not_formalizable"
+    assert r.conditions[0].reason == "„chemotherapy“: Zahl der Therapielinien als Bereich – nicht automatisch prüfbar"
+    r = run(p, crit("exclusion", [therapy("chemotherapy", lines=("between", 1))]))
+    assert r.met is TV.UNKNOWN
+
+
+def test_condition_more_than_ago_uses_abatement_when_onset_missing():
+    p = profile("P1-nsclc-egfr")
+    p["conditions"].append({"label": "Schlaganfall", "codes": [{"system": "ICD-10-GM", "code": "I63.9", "display": ""}],
+                            "clinical_status": "resolved", "verification": "confirmed", "abatement_date": "2015-03-01"})
+    old_stroke = cond([{"system": "ICD-10-GM", "code": "I63", "display": ""}], status="any",
+                      tw={"relation": "more_than_ago", "amount": 6, "unit": "months", "reference": "enrollment"})
+    assert run(p, crit(conditions=[old_stroke])).met is TV.TRUE  # Ende 2015 ⇒ Beginn auch vor mehr als 6 Monaten
+    p["conditions"][-1]["abatement_date"] = "2026-11-01"
+    r = run(p, crit(conditions=[old_stroke]))
+    assert r.met is TV.UNKNOWN  # Beginn unbekannt, Ende innerhalb des Fensters
+    p["conditions"][-1]["onset_date"] = "2026-10-01"
+    assert run(p, crit(conditions=[old_stroke])).met is TV.FALSE
+
+
+def test_criterion_without_conditions_is_not_formalizable():
+    p = profile("P1-nsclc-egfr")
+    for type_ in ("inclusion", "exclusion"):
+        for form, remainder in (("full", None), ("partial", "or"), ("partial", "and")):
+            r = run(p, crit(type_, [], form=form, remainder=remainder))
+            assert r.met is TV.UNKNOWN and r.unknown_cause == "not_formalizable"
+
+
+def test_trial_without_evaluable_criteria_is_never_eligible():
+    from studienfinder.matching.engine import NO_CRITERIA_NOTE, match_trial, rank
+    p = profile("P1-nsclc-egfr")
+    trial = {"nct_id": "NCTZ", "title": "x", "mesh_terms": [], "mesh_ancestors": ["Neoplasms"], "sites_de": []}
+    m = match_trial(p, trial, {"criteria": []}, REF)
+    assert m.status == "possibly_eligible" and m.results == [] and m.relevance_note == NO_CRITERIA_NOTE
+    # leere Kohorte ohne gemeinsame Kriterien
+    other = {**crit(conditions=[obs("hemoglobin", "ge", 20, "g/dL")]), "id": "I2", "cohorts": ["C1"]}
+    rs = {"cohorts": [{"id": "C1", "label": "A", "description_de": ""}, {"id": "C2", "label": "B", "description_de": ""}],
+          "criteria": [other]}
+    m = match_trial(p, trial, rs, REF)
+    assert m.cohort == "C2" and m.status == "possibly_eligible" and m.relevance_note == NO_CRITERIA_NOTE
+    # vollständig erfüllte Studie ist „passend“ und steht vorn
+    adult = crit(conditions=[{"kind": "age", "negated": False, "comparator": "ge", "value": 18, "unit": "years",
+                              "value_high": None}])
+    ok = match_trial(p, trial, {"criteria": [adult]}, REF)
+    assert ok.status == "eligible" and ok.relevance_note is None
+    assert [x.nct_id for x in rank([m, ok])] == ["NCTZ", "NCTZ"] and rank([m, ok])[0] is ok

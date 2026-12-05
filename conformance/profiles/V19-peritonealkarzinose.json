@@ -1,0 +1,141 @@
+{
+ "biomarkers": [],
+ "birth_date": "1965-06-14",
+ "completeness": {
+  "conditions": true,
+  "therapies": true
+ },
+ "conditions": [
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C18.7",
+     "display": "Bösartige Neubildung: Colon sigmoideum",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "disease_status": {
+    "metastatic": true
+   },
+   "histology": "adenocarcinoma",
+   "label": "Adenokarzinom des Sigmas",
+   "onset_date": "2026-03-01",
+   "primary": true,
+   "stages": [
+    {
+     "system": "UICC_AJCC",
+     "value": "IVB"
+    }
+   ],
+   "verification": "confirmed"
+  },
+  {
+   "clinical_status": "active",
+   "codes": [
+    {
+     "code": "C78.6",
+     "display": "Sekundäre bösartige Neubildung des Retroperitoneums und des Peritoneums",
+     "system": "ICD-10-GM"
+    }
+   ],
+   "label": "Peritonealkarzinose",
+   "onset_date": "2026-10-01",
+   "verification": "confirmed"
+  }
+ ],
+ "description_de": "FIKTIV. Variante: Darmkrebs mit Peritonealkarzinose (alle Kriterien eines Registers erfüllt)",
+ "fictional": true,
+ "home": {
+  "city": "Köln",
+  "lat": 50.9375,
+  "lon": 6.9603
+ },
+ "id": "V19-peritonealkarzinose",
+ "observations": [
+  {
+   "analyte": "hemoglobin",
+   "date": "2026-11-24",
+   "loinc": "718-7",
+   "ref_high": 16.0,
+   "ref_low": 12.0,
+   "unit": "g/dL",
+   "value": 12.4
+  },
+  {
+   "analyte": "platelets",
+   "date": "2026-11-24",
+   "loinc": "777-3",
+   "unit": "10*9/L",
+   "value": 245
+  },
+  {
+   "analyte": "anc",
+   "date": "2026-11-24",
+   "loinc": "751-8",
+   "unit": "10*9/L",
+   "value": 4.1
+  },
+  {
+   "analyte": "creatinine",
+   "date": "2026-11-24",
+   "loinc": "2160-0",
+   "ref_high": 1.1,
+   "unit": "mg/dL",
+   "value": 0.8
+  },
+  {
+   "analyte": "egfr",
+   "date": "2026-11-24",
+   "loinc": "62238-1",
+   "unit": "mL/min/{1.73_m2}",
+   "value": 82
+  },
+  {
+   "analyte": "bilirubin_total",
+   "date": "2026-11-24",
+   "loinc": "1975-2",
+   "ref_high": 1.2,
+   "unit": "mg/dL",
+   "value": 0.6
+  },
+  {
+   "analyte": "ast",
+   "date": "2026-11-24",
+   "loinc": "1920-8",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 28
+  },
+  {
+   "analyte": "alt",
+   "date": "2026-11-24",
+   "loinc": "1742-6",
+   "ref_high": 35,
+   "unit": "U/L",
+   "value": 24
+  },
+  {
+   "analyte": "albumin",
+   "date": "2026-11-24",
+   "loinc": "1751-7",
+   "unit": "g/dL",
+   "value": 3.9
+  }
+ ],
+ "reproductive": {
+  "breastfeeding": false,
+  "childbearing_potential": false,
+  "postmenopausal": true,
+  "pregnant": false
+ },
+ "scores": [
+  {
+   "date": "2026-11-24",
+   "scale": "ECOG",
+   "value": 1
+  }
+ ],
+ "sex": "female",
+ "therapies": []
+}

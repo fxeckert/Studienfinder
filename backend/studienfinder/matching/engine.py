@@ -17,6 +17,7 @@ hat (``completeness``). Solche Schlüsse werden als *angenommen* markiert.
 from __future__ import annotations
 
 import datetime as dt
+import itertools
 import math
 import re
 from dataclasses import dataclass, field
@@ -138,6 +139,9 @@ def fmt_window(tw: dict) -> str:
 
 
 def compare(op: str, x: float, v: float, vh: float | None = None) -> bool:
+    if op == "between" and vh is None:
+        # Bereich ohne Obergrenze ist fehlerhaft codiert – kein stilles „nicht erfüllt“ (Swift: UNBEKANNT)
+        raise ValueError("between ohne Obergrenze")
     eps = 1e-9
     return {
         "lt": x < v - eps, "le": x <= v + eps, "gt": x > v + eps, "ge": x >= v - eps,
@@ -381,7 +385,10 @@ class Evaluator:
             if pc.get("clinical_status") == "active" and not pc.get("abatement_date"):
                 return TV.TRUE
             return TV.TRUE if days <= window_days(tw) else TV.FALSE
-        return TV.TRUE if (onset and (self.ref - onset).days >= window_days(tw)) else TV.FALSE
+        if onset:
+            return TV.TRUE if (self.ref - onset).days >= window_days(tw) else TV.FALSE
+        # Beginn unbekannt, Erkrankung abgeschlossen: Ende vor dem Fenster belegt, dass auch der Beginn davor lag
+        return TV.TRUE if days >= window_days(tw) else TV.UNKNOWN
 
     def _primary_conditions(self) -> list[dict]:
         prim = [pc for pc in self.p.get("conditions", []) if pc.get("primary")]
@@ -588,6 +595,8 @@ class Evaluator:
             return CondResult(TV.UNKNOWN, maybe_note, None)
 
         if c.get("lines_comparator"):
+            if c["lines_comparator"] == "between":  # Regelformat ohne Obergrenze für die Zahl der Linien
+                return CondResult(TV.UNKNOWN, f"„{label}“: Zahl der Therapielinien als Bereich – nicht automatisch prüfbar", None)
             lines = {t.get("line") or i for i, t in enumerate(matching)}
             n = len(lines)
             if not matching and not self.complete.get("therapies"):
@@ -687,9 +696,157 @@ def _variant_norm(s: str) -> str:
     return s
 
 
-def _variant_match(criterion_alt: str, profile_variant: str) -> bool:
-    a, p = _variant_norm(criterion_alt), _variant_norm(profile_variant)
-    return bool(a) and bool(p) and (a in p or p in a)
+# Erkannte Schreibweisen konkreter Varianten (nach _variant_norm). Nur zwischen erkannten Schreibweisen ist ein
+# „nicht erfüllt“ sicher; sonst (Freitext, „other“, cDNA, Assay-Namen) bleibt der Vergleich „unbekannt“.
+_DIGITS = "0123456789"
+_AA1 = "acdefghiklmnpqrstvwy"
+_AA3 = {"ala": "a", "arg": "r", "asn": "n", "asp": "d", "cys": "c", "gln": "q", "glu": "e", "gly": "g", "his": "h",
+        "ile": "i", "leu": "l", "lys": "k", "met": "m", "phe": "f", "pro": "p", "ser": "s", "thr": "t", "trp": "w",
+        "tyr": "y", "val": "v"}
+_IND_KINDS = (("delins", "del"), ("del", "del"), ("ins", "ins"), ("dup", "ins"))
+_EXON_KINDS = {"": None, "del": "del", "dels": "del", "ins": "ins", "inss": "ins", "skipping": "skipping", "skip": "skipping"}
+# Exon-Grenzen (Codons), um Deletionen/Insertionen auf Proteinebene einem Exon-Ereignis zuzuordnen
+# (E746_A750del = Exon-19-Deletion, D770_N771insSVD = Exon-20-Insertion)
+GENE_EXONS = {"EGFR": ((18, 688, 728), (19, 729, 761), (20, 762, 823), (21, 824, 875))}
+# Verneinungen in einer Variantenangabe („without T790M“, „non-V600“, „keine ESR1-Mutation“) – nie als Treffer werten
+_NEGATION_WORDS = {"without", "non", "not", "no", "excluding", "except", "negative", "absent", "absence", "wildtype",
+                   "kein", "keine", "ohne", "nicht"}
+_NEGATION_PAIRS = {("other", "than"), ("wild", "type")}
+# Herkunft (Keimbahn/somatisch): erfüllt nur, wenn das Profil dieselbe Herkunft nennt
+_ORIGIN_WORDS = {"germline": ("germline", "keimbahn"), "somatic": ("somatic", "somatisch")}
+
+
+def _ascii_words(s: str) -> list[str]:
+    """Wörter aus ASCII-Buchstaben/-Ziffern; jedes andere Zeichen trennt."""
+    words, cur = [], ""
+    for ch in s:
+        if ch.isascii() and ch.isalnum():
+            cur += ch
+        elif cur:
+            words.append(cur)
+            cur = ""
+    if cur:
+        words.append(cur)
+    return words
+
+
+def _negated(s: str) -> bool:
+    w = _ascii_words(s)
+    return any(x in _NEGATION_WORDS for x in w) or any(pair in _NEGATION_PAIRS for pair in itertools.pairwise(w))
+
+
+def _origins(s: str) -> set[str]:
+    return {o for o, words in _ORIGIN_WORDS.items() if any(x in s for x in words)}
+
+
+def _strip_origin(s: str) -> str:
+    for words in _ORIGIN_WORDS.values():
+        for x in words:
+            s = s.replace(x, "")
+    return s
+
+
+def _read_residue(s: str, i: int) -> tuple[str, int, int] | None:
+    """Aminosäure (Ein- oder Dreibuchstabencode) mit Position ab Index i → (Aminosäure, Position, nächster Index)."""
+    if i + 1 < len(s) and s[i] in _AA1 and s[i + 1] in _DIGITS:
+        aa, j = s[i], i + 1
+    elif i + 3 < len(s) and s[i:i + 3] in _AA3 and s[i + 3] in _DIGITS:
+        aa, j = _AA3[s[i:i + 3]], i + 3
+    else:
+        return None
+    k = j
+    while k < len(s) and s[k] in _DIGITS:
+        k += 1
+    return (aa, int(s[j:k]), k) if k - j <= 5 else None
+
+
+def variant_notation(v: str) -> tuple | None:
+    """Erkannte Schreibweise einer normalisierten Variante (siehe _variant_norm):
+    ("sub", Ausgangs-AS, Position, Ziel-AS)  Austausch: l858r, leu858arg, g719x (x = beliebig), v600 (= v600x), r1443*
+    ("ind", von, bis, "del" | "ins")         Deletion/Insertion auf Proteinebene: e746a750del, l747p753delinss, a767v769dup
+    ("exon", Exon, "del" | "ins" | "skipping" | None)  Exon-Ereignis: ex19del, ex20ins, ex14skipping, ex19 (beliebig)
+    None: nicht erkannt."""
+    if v.startswith("ex"):
+        k = 2
+        while k < len(v) and v[k] in _DIGITS:
+            k += 1
+        if 2 < k <= 5 and v[k:] in _EXON_KINDS:
+            return ("exon", int(v[2:k]), _EXON_KINDS[v[k:]])
+        return None
+    first = _read_residue(v, 0)
+    if first is None:
+        return None
+    ref, pos, i = first
+    rest = v[i:]
+    if rest in ("", "x"):
+        return ("sub", ref, pos, "x")
+    if rest in ("*", "ter"):
+        return ("sub", ref, pos, "*")
+    if len(rest) == 1 and rest in _AA1:
+        return ("sub", ref, pos, rest)
+    if rest in _AA3:
+        return ("sub", ref, pos, _AA3[rest])
+    end = pos
+    second = _read_residue(v, i)
+    if second is not None:
+        end, i = second[1], second[2]
+        rest = v[i:]
+    for prefix, kind in _IND_KINDS:
+        if rest.startswith(prefix) and all(ch in _AA1 or ch == "x" for ch in rest[len(prefix):]):
+            return ("ind", pos, end, kind) if pos <= end else None
+    return None
+
+
+def _exon_event(marker: str, n: tuple) -> tuple | None:
+    if n[0] == "exon":
+        return n
+    if n[0] == "ind":
+        for exon, lo, hi in GENE_EXONS.get(marker, ()):
+            if lo <= n[1] and n[2] <= hi:
+                return ("exon", exon, n[3])
+    return None
+
+
+def _compare_notations(marker: str, a: tuple, p: tuple) -> TV:
+    """Geforderte Variante a gegen Profilvariante p, beide in erkannter Schreibweise."""
+    if a[0] == "sub" and p[0] == "sub":
+        if a[2] != p[2]:
+            return TV.FALSE  # andere Position
+        if a[1] != p[1]:
+            return TV.UNKNOWN  # widersprüchliche Ausgangsaminosäure
+        if a[3] == "x" or a[3] == p[3]:
+            return TV.TRUE  # „G719X“: jeder Austausch an Position 719
+        return TV.UNKNOWN if p[3] == "x" else TV.FALSE
+    if a[0] == "sub" or p[0] == "sub":
+        other = p if a[0] == "sub" else a
+        # Ein Austausch ist keine Deletion/Insertion; Exon-Skipping kann aber durch einen Austausch entstehen
+        return TV.FALSE if other[0] == "ind" or other[2] in ("del", "ins") else TV.UNKNOWN
+    if a[0] == "ind" and p[0] == "ind":
+        return TV.UNKNOWN if a[1:] == p[1:] else TV.FALSE  # gleiche Position, nur andere Schreibweise: offen
+    ea, ep = _exon_event(marker, a), _exon_event(marker, p)
+    if ea is None or ep is None:
+        return TV.UNKNOWN
+    if ea[1] != ep[1]:
+        return TV.FALSE  # anderes Exon
+    if a[0] == "ind":  # bestimmte Deletion/Insertion gefordert, Profil nennt nur das Exon-Ereignis
+        return TV.FALSE if ep[2] in ("del", "ins") and ep[2] != ea[2] else TV.UNKNOWN
+    if ea[2] is None or ea[2] == ep[2]:
+        return TV.TRUE
+    if ep[2] is None or "skipping" in (ea[2], ep[2]):
+        return TV.UNKNOWN
+    return TV.FALSE
+
+
+def _concrete_variant(marker: str, a: str, pv: str, p_notation: tuple | None) -> TV:
+    """Konkrete Variante (normalisiert) gegen die normalisierte Profilvariante."""
+    if not a or not pv:
+        return TV.UNKNOWN
+    if a == pv:
+        return TV.TRUE
+    a_notation = variant_notation(a)
+    if a_notation is not None and p_notation is not None:
+        return _compare_notations(marker, a_notation, p_notation)
+    return TV.TRUE if a in pv or pv in a else TV.UNKNOWN
 
 
 # Variantenklassen: Das LLM schreibt oft „activating mutation“ statt konkreter Varianten. Die Tabellen
@@ -706,33 +863,58 @@ VARIANT_CLASSES = {
     "sensitizing": {"EGFR": _EGFR_SENSITIZING}, "sensitising": {"EGFR": _EGFR_SENSITIZING},
     "common": {"EGFR": _EGFR_COMMON}, "classical": {"EGFR": _EGFR_COMMON}, "classic": {"EGFR": _EGFR_COMMON},
 }
-# Begriffe ohne Einschränkung der Variante (Befund „mutiert“ im Profil genügt)
-GENERIC_VARIANT_TERMS = ("any", "pathogenic", "deleterious", "mutation", "mutated", "alteration", "germline",
-                         "somatic", "loss of function", "loss-of-function")
+# Begriffe ohne Einschränkung der Variante (Befund „mutiert“ im Profil genügt). Herkunft (germline/somatic) zählt
+# nicht dazu: Sie muss im Profil stehen.
+GENERIC_VARIANT_TERMS = ("any", "pathogenic", "deleterious", "mutation", "mutated", "alteration", "loss of function",
+                         "loss-of-function")
 
 
 def variant_satisfies(marker: str, alts: list[str], profile_variant: str) -> TV:
-    """Erfüllt die Profilvariante eine der geforderten Alternativen? Konkrete Varianten (mit Ziffern)
-    werden verglichen; Klassen („activating“) über Tabellen; generische Begriffe genügen immer."""
-    undecided = False
-    pv = _variant_norm(profile_variant)
-    for a in alts:
+    """Erfüllt die Profilvariante eine der geforderten Alternativen? (Eingaben kleingeschrieben.)
+
+    Konkrete Varianten (mit Ziffern): gleiche Schreibweise oder Teilstring ⇒ TRUE. FALSE nur, wenn beide Seiten in einer
+    erkannten, vergleichbaren Schreibweise stehen (variant_notation: L858R/G719X, E746_A750del, „exon 19 deletion“);
+    sonst UNKNOWN. Klassen („activating“) über Tabellen; generische Begriffe genügen. Verneinte Angaben („without
+    T790M“, „non-V600“) und eine geforderte Herkunft (germline/somatic), die das Profil nicht nennt, ergeben
+    höchstens UNKNOWN."""
+    if _negated(profile_variant):
+        return TV.UNKNOWN
+    wanted = set().union(*(_origins(a) for a in alts))
+    origin_ok = len(wanted) != 1 or bool(wanted & _origins(profile_variant))  # „germline or somatic“: egal
+    pv = _variant_norm(_strip_origin(profile_variant))
+    p_notation = variant_notation(pv)
+    p_exon = _exon_event(marker, p_notation) if p_notation is not None and p_notation[0] == "ind" else None
+    p_forms = [pv] + ([f"ex{p_exon[1]}{p_exon[2]}"] if p_exon is not None else [])
+    undecided = found = False
+    for alt in alts:
+        if _negated(alt):
+            undecided = True
+            continue
+        a = _strip_origin(alt)
+        if not _ascii_words(a) and _origins(alt):  # nur die Herkunft („germline“): jede Variante dieser Herkunft
+            found = True
+            break
         if re.search(r"\d", a):  # konkrete Variante: Exon 19, L858R, G12C, V600E
-            if _variant_match(a, profile_variant):
-                return TV.TRUE
-            if not pv:
-                undecided = True
+            v = _concrete_variant(marker, _variant_norm(a), pv, p_notation)
+            if v is TV.TRUE:
+                found = True
+                break
+            undecided = undecided or v is TV.UNKNOWN
             continue
         table = next((t for k, t in VARIANT_CLASSES.items() if k in a), None)
         if table is not None:
             known = table.get(marker)
-            if known and pv and any(pv.startswith(k) or k in pv for k in known):
-                return TV.TRUE
+            if known and pv and any(f.startswith(k) or k in f for f in p_forms for k in known):
+                found = True
+                break
             undecided = True
             continue
         if any(g in a for g in GENERIC_VARIANT_TERMS):
-            return TV.TRUE
+            found = True
+            break
         undecided = True
+    if found:
+        return TV.TRUE if origin_ok else TV.UNKNOWN
     return TV.UNKNOWN if undecided else TV.FALSE
 
 
@@ -823,12 +1005,16 @@ def trial_areas(trial: dict) -> set[str]:
 
 # --------------------------------------------------------------------------- Kriterien & Studien
 
+# Hinweis für Studien ohne auswertbare Kriterien (Status „möglicherweise passend“, nie „passend“)
+NO_CRITERIA_NOTE = "Kriterien der Studie nicht automatisch prüfbar"
+
 # Kategorien, in denen ein ungeprüftes LLM-„nein“ nur „offen“ ergibt (Stufe 1: höchste Fehlerraten)
 DOWNGRADE_CATEGORIES = {"primary_diagnosis", "prior_therapy"}
 
 
 def evaluate_criterion(ev: Evaluator, crit: dict) -> CriterionResult:
-    if crit["formalizability"] == "none":
+    if crit["formalizability"] == "none" or not crit["conditions"]:
+        # ohne Bedingungen gäbe t_and([]) ein leeres „erfüllt“ (bei Ausschluss: „ausgeschlossen“)
         return CriterionResult(crit, TV.UNKNOWN, "not_formalizable")
     ev.criterion = crit
     conds = [ev.condition(c) for c in crit["conditions"]]
@@ -896,6 +1082,10 @@ def match_trial(profile: dict, trial: dict, rule_set: dict, ref_date: dt.date, d
         relevance_note = "Grunderkrankung passt nicht"
     elif any(r.met is TV.FALSE for r in selected):
         status = "not_eligible"
+    elif not selected:
+        # leere Regelliste (oder leere Kohorte ohne gemeinsame Kriterien): all([]) wäre „passend“
+        status = "possibly_eligible"
+        relevance_note = NO_CRITERIA_NOTE
     elif all(r.met is TV.TRUE for r in selected):
         status = "eligible"
     else:

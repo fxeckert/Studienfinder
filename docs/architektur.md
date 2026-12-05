@@ -206,6 +206,7 @@ Referenzimplementierung: `backend/studienfinder/matching/engine.py`. Reine Funkt
    - ATC per Präfix. Therapieklassen hierarchisch: Checkpoint-Inhibitor ⊂ Immuntherapie ⊂ systemische Tumortherapie; ATC L01FF wird zur Klasse Checkpoint-Inhibitor.
    - Nennt ein Kriterium Wirkstoffe oder ATC-Codes und keiner trifft, ist ein bloßer Klassentreffer nur *unbekannt*. Sonst wäre Ribociclib („zielgerichtet“) ein „PARP-Hemmer“. Dasselbe gilt für nicht codierte Eingriffe: „Magenbypass“ und „Brust-OP“ sind beide `surgery`. Nur generische Angaben wie „größere Operation“ zählen jede OP. Das Zeitfenster wird vorher angewandt, eine OP von 2019 erfüllt „OP in den letzten 4 Wochen“ also sicher nicht.
    - Variantenklassen: „aktivierende/sensitivierende EGFR-Mutation“ wird über kleine Tabellen aufgelöst (Exon-19-Deletion und L858R sind aktivierend). Was nicht gelistet ist, bleibt *unbekannt*, statt wörtlich verglichen und verneint zu werden.
+   - Konkrete Varianten: Ein *Nein* gibt es nur, wenn beide Seiten in einer erkannten Schreibweise stehen (Austausch wie L858R oder G719X mit X = beliebig, Deletion/Insertion wie E746_A750del, Exon-Ereignis wie „exon 19 deletion“; für EGFR werden Deletionen/Insertionen über die Exon-Grenzen zugeordnet). Freitext, „Andere Mutation“, cDNA-Angaben, Verneinungen („without T790M“) und eine geforderte Herkunft (Keimbahn/somatisch), die das Profil nicht nennt, bleiben *unbekannt*.
    - HER2-low gilt nicht als HER2-positiv, wohl aber als HER2-negativ (ASCO/CAP).
    - ECOG ↔ Karnofsky über Intervall-Abbildung (ECOG 1 ≙ KPS 70–80). „KPS ≥ 80“ bei ECOG 1 ist daher *unbekannt*, nicht *nein*.
 4. **Veraltete Werte:** Labor- und Score-Werte, die älter als 180 Tage sind, zählen als unbekannt („bitte aktualisieren“).
@@ -217,7 +218,7 @@ Referenzimplementierung: `backend/studienfinder/matching/engine.py`. Reine Funkt
    - **Kohorten** zählen nur, wenn sie die Grunderkrankung festlegen, sofern die gemeinsamen Kriterien das nicht tun. Sonst gewinnt eine „Kohorte“, die bloß eine Altersgrenze ändert.
    - **nicht passend**: Ein anderes Kriterium ist nicht erfüllt. Die Studie wird mit Grund angezeigt, z. B. „Thrombozyten zu niedrig“.
    - **möglicherweise passend**: kein Nein, aber offene Punkte.
-   - **passend**: alles erfüllt (selten, weil fast jede Studie nicht formalisierbare Kriterien hat).
+   - **passend**: alles erfüllt (selten, weil fast jede Studie nicht formalisierbare Kriterien hat). Nie bei leerer oder unlesbarer Kriterienliste: Dann ist die Studie „möglicherweise passend“ mit dem Hinweis „Kriterien der Studie nicht automatisch prüfbar“. Ein Kriterium ohne Bedingungen gilt als nicht formalisierbar.
 7. **Ranking:** Status, dann *Diagnose bestätigt* (eine Grunderkrankungs-Regel trifft das Profil positiv), dann Anteil erfüllter Kriterien, dann Entfernung zum nächsten *rekrutierenden* Zentrum (Haversine, auf dem Gerät). Ohne die zweite Stufe stünde ein Register mit „1 von 2 Kriterien“ vor einer passenden Therapiestudie mit „5 von 11“.
 8. **Erklärung:** „Sie erfüllen 11 von 13 Kriterien; offen: ECOG-Status, HbA1c < 8 %.“ Offene Punkte werden getrennt nach
    - *fehlende Angaben*: Der Patient kann sie ergänzen; die App zeigt das konkrete Feld.
