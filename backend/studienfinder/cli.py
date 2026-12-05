@@ -9,6 +9,9 @@
     uv run studienfinder match             # Matching-Demo mit fiktiven Testpatienten
     uv run studienfinder migrate           # Regelpakete und Testprofile auf das aktuelle Format heben
     uv run studienfinder publish           # signiertes Release (Manifest, Pakete, NOTICE) erzeugen
+    uv run studienfinder publish --no-texts --data-as-of 2026-12-04   # ohne Kurztexte, fester Datenstand
+    uv run studienfinder texts check       # deutsche Kurztexte prüfen (Lint, source_hash, Herkunft)
+    uv run studienfinder texts stub        # Gerüste für Studien ohne Kurztext anlegen
     uv run studienfinder conformance       # erwartete Ergebnisse für die Swift-Engine erzeugen
     uv run studienfinder compare --run data/structured-v2   # Probelauf gegen die Stufe-1-Prüfurteile vergleichen
 """
@@ -135,15 +138,89 @@ def cmd_publish(args: argparse.Namespace) -> None:
     now = dt.datetime.fromisoformat(args.generated_at) if args.generated_at else None
     if now is not None and now.tzinfo is None:
         raise SystemExit("--generated-at braucht eine Zeitzone, z. B. 2026-12-04T23:58:47+00:00")
-    res = build_release(Path(args.out), key, shards=args.shards, now=now, sequence=args.sequence)
+    texts_path = None if args.no_texts else Path(args.texts)
+    res = build_release(Path(args.out), key, shards=args.shards, now=now, sequence=args.sequence,
+                        texts_path=texts_path, data_as_of=args.data_as_of)
     m = res["manifest"]
     print(f"Release {m['sequence']} → {args.out}: {m['trial_count']} Studien in {len(m['packs'])} Paketen, "
-          f"{m['places']['count']} Orte, gültig bis {m['expires_at']}")
+          f"{m['places']['count']} Orte, Datenstand {m['data_as_of']}, gültig bis {m['expires_at']}")
+    print(f"Kurztexte: {res['display_text_count']} von {m['trial_count']} Studien"
+          + (" (ohne Textdatei veröffentlicht)" if texts_path is None else f" aus {texts_path}"))
     print(f"Schlüssel {key_id(key)}; öffentlicher Schlüssel (Base64): {base64.b64encode(public_key_raw(key)).decode()}")
     for p in res["problems"]:
         print("  nicht veröffentlicht:", p)
     for n in res.get("notes", []):
         print("  Hinweis:", n)
+
+
+def _data_as_of(value: str) -> str:
+    import datetime as dt
+
+    try:
+        return dt.date.fromisoformat(value).isoformat()
+    except ValueError as e:
+        raise argparse.ArgumentTypeError(f"Datum im Format JJJJ-MM-TT erwartet, nicht {value!r}") from e
+
+
+def _catalog_trials() -> list[dict]:
+    """Die Studien, die ``publish`` veröffentlichen würde (Registerdaten wie im Paket)."""
+    from .publish import collect
+
+    entries, _ = collect(texts_path=None)
+    return entries
+
+
+def cmd_texts_check(args: argparse.Namespace) -> int:
+    from . import display_texts as dtx
+
+    path = Path(args.texts)
+    if not path.exists():
+        print(f"Kurztexte: Datei fehlt ({path})")
+        return 2
+    try:
+        texts = dtx.load_texts(path)
+    except ValueError as e:
+        print(f"Kurztexte: {e}")
+        return 2
+    trials = {t["nct_id"]: t for t in _catalog_trials()}
+    print(f"Kurztexte: {path}")
+    ok = bad = stale = 0
+    for nct in sorted(texts):
+        trial = trials.get(nct)
+        if trial is None:
+            stale += 1
+            print(f"  {nct}  Hinweis: Studie nicht im Katalog, Eintrag wird nicht verwendet")
+            continue
+        found = dtx.findings(texts[nct], trial)
+        if found:
+            bad += 1
+            print(f"  {nct}  Befund: {'; '.join(found)}")
+        else:
+            ok += 1
+            print(f"  {nct}  ok (source_hash {dtx.source_hash(trial)})")
+    missing = sorted(set(trials) - set(texts))
+    print(f"{ok} Texte ohne Befund, {bad} mit Befund; {len(missing)} von {len(trials)} Studien ohne Eintrag"
+          + (f", {stale} Einträge ohne Studie" if stale else ""))
+    if missing:
+        print("  ohne Eintrag (Gerüst mit „studienfinder texts stub“):", ", ".join(missing))
+    return 1 if bad else 0
+
+
+def cmd_texts_stub(args: argparse.Namespace) -> int:
+    from . import display_texts as dtx
+
+    path = Path(args.texts)
+    try:
+        doc = dtx.load_document(path)
+    except ValueError as e:
+        print(f"Kurztexte: {e}")
+        return 2
+    added = dtx.add_stubs(doc, _catalog_trials())
+    if added or not path.exists():
+        dtx.write_document(path, doc)
+    print(f"Kurztexte: {len(added)} Gerüste angelegt in {path}" + (f" ({', '.join(added)})" if added else ""))
+    print(f"  {len(doc['trials'])} Einträge insgesamt; leere Texte gelten als „fehlt“ und werden nicht veröffentlicht")
+    return 0
 
 
 def cmd_conformance(args: argparse.Namespace) -> None:
@@ -159,7 +236,9 @@ def cmd_compare(args: argparse.Namespace) -> None:
     compare(Path(args.run))
 
 
-def main(argv: list[str] | None = None) -> None:
+def main(argv: list[str] | None = None) -> int:
+    from .config import TEXTS_DE_PATH
+
     parser = argparse.ArgumentParser(prog="studienfinder", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -196,7 +275,22 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--sequence", type=int, default=None, help="Release-Nummer (Standard: bisherige + 1; muss steigen)")
     p.add_argument("--generated-at", default=None,
                    help="Erstellungszeitpunkt ISO 8601 mit Zeitzone (Standard: jetzt), z. B. für reproduzierbare Test-Fixtures")
+    texts = p.add_mutually_exclusive_group()
+    texts.add_argument("--texts", default=str(TEXTS_DE_PATH),
+                       help="deutsche Kurztexte (Standard: data/display/texts_de.json); fehlt die Datei, ohne Kurztexte")
+    texts.add_argument("--no-texts", action="store_true", help="ohne deutsche Kurztexte veröffentlichen")
+    p.add_argument("--data-as-of", type=_data_as_of, default=None,
+                   help="Datenstand JJJJ-MM-TT (Standard: letzter Ingest-Lauf der Datenbank)")
     p.set_defaults(func=cmd_publish)
+
+    p = sub.add_parser("texts", help="deutsche Kurztitel und Einzeiler prüfen oder Gerüste anlegen")
+    texts_sub = p.add_subparsers(dest="texts_cmd", required=True)
+    q = texts_sub.add_parser("check", help="Lint, source_hash und Herkunft aller Einträge; Exit-Code ≠ 0 bei Befund")
+    q.add_argument("--texts", default=str(TEXTS_DE_PATH), help="Textdatei (Standard: data/display/texts_de.json)")
+    q.set_defaults(func=cmd_texts_check)
+    q = texts_sub.add_parser("stub", help="Gerüste mit aktuellem source_hash für Studien ohne Eintrag anlegen")
+    q.add_argument("--texts", default=str(TEXTS_DE_PATH), help="Textdatei (Standard: data/display/texts_de.json)")
+    q.set_defaults(func=cmd_texts_stub)
 
     p = sub.add_parser("conformance", help="Konformitätsfälle für die Swift-Engine erzeugen")
     p.add_argument("--random", type=int, default=40, help="Anzahl zufälliger Profile")
@@ -210,7 +304,7 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(func=cmd_migrate)
 
     args = parser.parse_args(argv)
-    args.func(args)
+    return args.func(args) or 0
 
 
 if __name__ == "__main__":
