@@ -248,6 +248,79 @@ struct RefreshTests {
         #expect(!env.cacheHasManifest)
     }
 
+    @Test("Neues Release mit nicht unterstütztem Regelschema → unsupportedFormat, Start-Snapshot bleibt", arguments: [
+        "0.3.0", "1.0.0", "garbage",
+    ])
+    func remoteUnsupportedRuleSchema(version: String) async throws {
+        let env = try Environment()
+        defer { env.work.remove() }
+        // min_app_version bleibt 1.0.0: Nur der Katalog selbst kann das Release ablehnen.
+        try env.server.setRuleSchemaVersion(version, signer: env.signer)
+        try env.server.editManifest(signer: env.signer) { $0["sequence"] = 2 }
+        let store = env.makeStore()
+        #expect(try await store.loadInitial().manifest.sequence == 1)
+
+        await #expect(throws: CatalogError.unsupportedFormat("rule_schema_version \(version)")) { try await store.refresh() }
+        #expect(env.cdn.requests == ["manifest.json", "manifest.sig"])
+        #expect(!env.cacheHasManifest)
+        #expect(try highestAcceptedSequence(in: env.cacheURL) == 1)
+
+        // Im Speicher gilt weiter Stand 1: dasselbe Release erneut angeboten = nichts Neues (kein Rollback).
+        env.cdn.serve(Fixture.releaseDirectory)
+        #expect(try await store.refresh() == nil)
+        #expect(try await env.makeStore().loadInitial().manifest.sequence == 1)
+    }
+
+    @Test("Nicht unterstütztes Regelschema nach akzeptiertem Download: Cache-Stand bleibt; korrigiertes Release (0.2.7) wird angenommen")
+    func remoteUnsupportedRuleSchemaKeepsCachedState() async throws {
+        let env = try Environment()
+        defer { env.work.remove() }
+        try env.publishSequence2()
+        let release2 = env.work.url.appending(path: "release-2", directoryHint: .isDirectory)
+        try FileManager.default.copyItem(at: env.server.directory, to: release2)
+        let store = env.makeStore()
+        _ = try await store.loadInitial()
+        #expect(try await store.refresh()?.manifest.sequence == 2)
+        let cachedBefore = env.cacheContents()
+
+        // Release 3 verlangt keine neuere App, nutzt aber ein neueres Regelschema.
+        try env.server.setRuleSchemaVersion("0.3.0", signer: env.signer)
+        try env.server.editManifest(signer: env.signer) { $0["sequence"] = 3 }
+        env.cdn.resetRequests()
+        await #expect(throws: CatalogError.unsupportedFormat("rule_schema_version 0.3.0")) { try await store.refresh() }
+        #expect(env.cdn.requests == ["manifest.json", "manifest.sig"])
+        #expect(env.cacheContents() == cachedBefore)
+        #expect(try highestAcceptedSequence(in: env.cacheURL) == 2)
+
+        // Im Speicher gilt weiter Stand 2.
+        env.cdn.serve(release2)
+        #expect(try await store.refresh() == nil)
+
+        // Neustart: Stand 2 aus dem Cache.
+        let restarted = try await env.makeStore().loadInitial()
+        #expect(restarted.source == .cached)
+        #expect(restarted.manifest.sequence == 2)
+        #expect(restarted.manifest.ruleSchemaVersion == "0.2.0")
+        #expect(restarted.trials.count == 25)
+        #expect(restarted.trials.first { $0.nctId == "NCT06119581" }?.title == "Geänderter Titel (Test)")
+
+        // Server korrigiert: Release 4 mit unterstützter PATCH-Version wird angenommen.
+        try env.server.setRuleSchemaVersion("0.2.7", signer: env.signer)
+        try env.server.editManifest(signer: env.signer) { $0["sequence"] = 4 }
+        env.cdn.serve(env.server.directory)
+        let fixed = try #require(try await store.refresh())
+        #expect(fixed.manifest.sequence == 4)
+        #expect(fixed.manifest.ruleSchemaVersion == "0.2.7")
+        #expect(fixed.trials.count == 25)
+        #expect(fixed.issues.isEmpty)
+    }
+
+    /// Gemerkte höchste `sequence` (Zustand im Cache-Ordner, wie in `Environment.makeStore()` ohne `stateDirectory`).
+    private func highestAcceptedSequence(in directory: URL) throws -> Int? {
+        let data = try Data(contentsOf: directory.appending(path: "state.json"))
+        return (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["highest_accepted_sequence"] as? Int
+    }
+
     @Test("Defektes Paket vom CDN: Stand wird übernommen, Paket fehlt; nächste Aktualisierung repariert")
     func defectivePackIsIsolatedAndRepaired() async throws {
         let env = try Environment()

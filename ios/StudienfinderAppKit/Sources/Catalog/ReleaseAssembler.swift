@@ -125,7 +125,12 @@ enum ReleaseAssembler {
         }
     }
 
-    /// `min_app_version` (zuerst, weil am ehesten behebbar) und Paketformat.
+    /// `min_app_version` (zuerst, weil am ehesten behebbar), Paketformat und Regelschema.
+    ///
+    /// Ein nicht unterstütztes Regelschema heißt: Diese App ist zu alt für das Release, obwohl der Server keine höhere
+    /// `min_app_version` verlangt. Gemeldet wird es als `.unsupportedFormat` (nicht `.appTooOld`, weil keine
+    /// Mindestversion bekannt ist, die man nennen könnte). Beide Fehler werden gleich behandelt: Der Stand wird nicht
+    /// übernommen, die App bleibt beim zuletzt akzeptierten Stand (Cache oder Bundle) und bittet um ein Update.
     static func checkCompatibility(_ manifest: Manifest, appVersion: String) throws(CatalogError) {
         guard let required = AppVersion(manifest.minAppVersion) else {
             throw .unsupportedFormat("min_app_version \(manifest.minAppVersion)")
@@ -136,6 +141,9 @@ enum ReleaseAssembler {
         }
         guard manifest.packFormatVersion == supportedPackFormatVersion else {
             throw .unsupportedFormat("pack_format_version \(manifest.packFormatVersion)")
+        }
+        guard RuleSchemaVersion.isSupported(manifest.ruleSchemaVersion) else {
+            throw .unsupportedFormat("rule_schema_version \(manifest.ruleSchemaVersion)")
         }
     }
 
@@ -204,8 +212,13 @@ enum ReleaseAssembler {
                 guard trialPack.formatVersion == manifest.packFormatVersion else {
                     throw .unsupportedFormat("\(pack.id): format_version \(trialPack.formatVersion.map(String.init) ?? "fehlt")")
                 }
-                guard trialPack.ruleSchemaVersion == manifest.ruleSchemaVersion else {
+                guard let ruleSchemaVersion = trialPack.ruleSchemaVersion, ruleSchemaVersion == manifest.ruleSchemaVersion else {
                     throw .corrupt("\(pack.id): rule_schema_version \(trialPack.ruleSchemaVersion ?? "fehlt") ≠ \(manifest.ruleSchemaVersion)")
+                }
+                // Auch hier prüfen (nicht nur in `checkCompatibility`), damit kein Paket eines unbekannten Schemas die
+                // Engine erreicht, gleich auf welchem Weg `assemble` aufgerufen wird.
+                guard RuleSchemaVersion.isSupported(ruleSchemaVersion) else {
+                    throw .unsupportedFormat("\(pack.id): rule_schema_version \(ruleSchemaVersion)")
                 }
                 return trialPack.trials
             }

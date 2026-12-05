@@ -1057,7 +1057,7 @@
    {
     "city": "Heidelberg",
     "contacts": [],
-    "facility": "Thoraxklinik Heidelberg gGmbH /ID# 239656",
+    "facility": "Thoraxklinik Heidelberg gGmbH",
     "lat": 49.40768,
     "lon": 8.69079,
     "status": "RECRUITING",
@@ -1066,7 +1066,7 @@
    {
     "city": "Mannheim",
     "contacts": [],
-    "facility": "Universitatsklinikum Mannheim /ID# 238331",
+    "facility": "Universitatsklinikum Mannheim",
     "lat": 49.4891,
     "lon": 8.46694,
     "status": "RECRUITING",
@@ -1075,16 +1075,16 @@
    {
     "city": "Gauting",
     "contacts": [],
-    "facility": "Asklepios Fachkliniken Muenchen-Gauting /ID# 272768",
+    "facility": "Asklepios Fachkliniken Muenchen-Gauting",
     "lat": 48.06919,
     "lon": 11.37703,
     "status": "RECRUITING",
     "zip": "82131"
    },
    {
-    "city": "Giessen",
+    "city": "Gießen",
     "contacts": [],
-    "facility": "Universitaetsklinikum Giessen /ID# 252973",
+    "facility": "Universitaetsklinikum Giessen",
     "lat": 50.58727,
     "lon": 8.67554,
     "status": "RECRUITING",
@@ -1093,7 +1093,7 @@
    {
     "city": "Kassel",
     "contacts": [],
-    "facility": "Klinikum Kassel /ID# 240142",
+    "facility": "Klinikum Kassel",
     "lat": 51.31667,
     "lon": 9.5,
     "status": "RECRUITING",
@@ -1102,7 +1102,7 @@
    {
     "city": "Dresden",
     "contacts": [],
-    "facility": "Universitaetsklinikum Carl Gustav Carus Dresden /ID# 274719",
+    "facility": "Universitaetsklinikum Carl Gustav Carus Dresden",
     "lat": 51.05089,
     "lon": 13.73832,
     "status": "RECRUITING",
@@ -1111,7 +1111,7 @@
    {
     "city": "Bad Berka",
     "contacts": [],
-    "facility": "Zentralklinik Bad Berka /ID# 239661",
+    "facility": "Zentralklinik Bad Berka",
     "lat": 50.89982,
     "lon": 11.28245,
     "status": "RECRUITING",
@@ -1120,7 +1120,7 @@
    {
     "city": "Berlin",
     "contacts": [],
-    "facility": "Charite Universitaetsmedizin Berlin Campus Virchow-Klinikum /ID# 234247",
+    "facility": "Charite Universitaetsmedizin Berlin Campus Virchow-Klinikum",
     "lat": 52.52437,
     "lon": 13.41053,
     "status": "RECRUITING",
@@ -1129,7 +1129,7 @@
    {
     "city": "Hamburg",
     "contacts": [],
-    "facility": "Universitaetsklinikum Hamburg-Eppendorf /ID# 239658",
+    "facility": "Universitaetsklinikum Hamburg-Eppendorf",
     "lat": 53.55073,
     "lon": 9.99302,
     "status": "RECRUITING",
@@ -1138,7 +1138,7 @@
    {
     "city": "Hamburg",
     "contacts": [],
-    "facility": "Haemato-Onkologie Hamburg /ID# 241047",
+    "facility": "Haemato-Onkologie Hamburg",
     "lat": 53.55073,
     "lon": 9.99302,
     "status": "RECRUITING",
@@ -3105,7 +3105,7 @@
   },
   "sites_de": [
    {
-    "city": "Cologne",
+    "city": "Köln",
     "contacts": [
      {
       "name": "Dr med Sebastian Michels",
@@ -3119,7 +3119,7 @@
     "zip": "50937"
    },
    {
-    "city": "Frankfurt",
+    "city": "Frankfurt am Main",
     "contacts": [
      {
       "name": "Martin Sebastian, MD",
@@ -3127,8 +3127,8 @@
      }
     ],
     "facility": "Universitätsklinikum Frankfurt",
-    "lat": 49.68333,
-    "lon": 10.53333,
+    "lat": 50.11552,
+    "lon": 8.68417,
     "status": "RECRUITING",
     "zip": "60590"
    },
@@ -3874,7 +3874,7 @@
    {
     "city": "Berlin",
     "contacts": [],
-    "facility": "Möllendorffstr. 52, 10367 Berlin 2. Behandlungsstandort: Markt 2-3, 13597 Berlin",
+    "facility": "Möllendorffstr. 52, 10367 Berlin 2. Behandlungsstandort: Markt 2-3",
     "lat": 52.52437,
     "lon": 13.41053,
     "status": "RECRUITING",
@@ -3926,7 +3926,7 @@
     "zip": "28209"
    },
    {
-    "city": "Cologne",
+    "city": "Köln",
     "contacts": [],
     "facility": "St. Elisabeth Krankenhaus GmbH",
     "lat": 50.93333,
@@ -3946,7 +3946,7 @@
    {
     "city": "Dresden",
     "contacts": [],
-    "facility": "Fetscherstraße ,74",
+    "facility": "Fetscherstraße, 74",
     "lat": 51.05089,
     "lon": 13.73832,
     "status": "RECRUITING",
@@ -3973,7 +3973,7 @@
    {
     "city": "Essen",
     "contacts": [],
-    "facility": "Henricistraße 92, 45136 Essen, Germany",
+    "facility": "Henricistraße 92",
     "lat": 51.45657,
     "lon": 7.01228,
     "status": "RECRUITING",
@@ -3989,11 +3989,11 @@
     "zip": "73730"
    },
    {
-    "city": "Frankfurt",
+    "city": "Frankfurt am Main",
     "contacts": [],
     "facility": "Wilhelm-Epstein-Str. 4",
-    "lat": 49.68333,
-    "lon": 10.53333,
+    "lat": 50.11552,
+    "lon": 8.68417,
     "status": "RECRUITING",
     "zip": "60431"
    },
@@ -4040,7 +4040,7 @@
     "lat": 50.88029,
     "lon": 12.08187,
     "status": "RECRUITING",
-    "zip": "7548"
+    "zip": "07548"
    },
    {
     "city": "Hamburg",
@@ -4139,7 +4139,7 @@
     "lat": 51.33962,
     "lon": 12.37129,
     "status": "RECRUITING",
-    "zip": "4277"
+    "zip": "04277"
    },
    {
     "city": "Mannheim",
@@ -4151,7 +4151,7 @@
     "zip": "68167"
    },
    {
-    "city": "Munich",
+    "city": "München",
     "contacts": [],
     "facility": "Taxisstrasse 3",
     "lat": 48.13743,
@@ -4171,7 +4171,7 @@
    {
     "city": "Münster",
     "contacts": [],
-    "facility": "Albert-Schweitzer-Campus 1, Building A1,",
+    "facility": "Albert-Schweitzer-Campus 1, Building A1",
     "lat": 51.96236,
     "lon": 7.62571,
     "status": "RECRUITING",
@@ -4180,7 +4180,7 @@
    {
     "city": "Offenbach",
     "contacts": [],
-    "facility": "Starkenburgring 66, 63069 Offenbach",
+    "facility": "Starkenburgring 66",
     "lat": 50.10061,
     "lon": 8.76647,
     "status": "RECRUITING",
@@ -4216,7 +4216,7 @@
    {
     "city": "Ravensburg",
     "contacts": [],
-    "facility": "Elisabethenstr. 19, 88212 Ravensburg",
+    "facility": "Elisabethenstr. 19",
     "lat": 47.78198,
     "lon": 9.61062,
     "status": "RECRUITING",
@@ -4259,7 +4259,7 @@
     "zip": "70199"
    },
    {
-    "city": "Traunstrein",
+    "city": "Traunstein",
     "contacts": [],
     "facility": "Schierghoferstrasse 1",
     "lat": null,
@@ -6169,7 +6169,7 @@
     "zip": "09116"
    },
    {
-    "city": "Cologne",
+    "city": "Köln",
     "contacts": [
      {
       "name": "Jan-Phillip Weber",
@@ -6347,7 +6347,7 @@
     "zip": "48149"
    },
    {
-    "city": "Nuremberg",
+    "city": "Nürnberg",
     "contacts": [
      {
       "phone": "0911398114963",
@@ -6996,7 +6996,7 @@
     "zip": null
    },
    {
-    "city": "Munich",
+    "city": "München",
     "contacts": [],
     "facility": "LMU Klinikum Muenchen",
     "lat": 48.13743,
@@ -9148,7 +9148,7 @@
     "zip": null
    },
    {
-    "city": "Hanover",
+    "city": "Hannover",
     "contacts": [
      {
       "email": "Park-Simon.Tjoung-Won@mh-hannover.de",
@@ -9163,7 +9163,7 @@
     "zip": null
    },
    {
-    "city": "Cologne",
+    "city": "Köln",
     "contacts": [
      {
       "email": "kerstin.rhiem@uk-koeln.de",
@@ -9448,8 +9448,8 @@
      }
     ],
     "facility": "Rotkreuzklinikum München",
-    "lat": 51.60698,
-    "lon": 13.31243,
+    "lat": 48.13743,
+    "lon": 11.57549,
     "status": "RECRUITING",
     "zip": "80634"
    },
@@ -9629,8 +9629,8 @@
      }
     ],
     "facility": "Frankfurt University Hospital",
-    "lat": 49.68333,
-    "lon": 10.53333,
+    "lat": null,
+    "lon": null,
     "status": "RECRUITING",
     "zip": null
    }
@@ -12873,8 +12873,8 @@
     "city": "München",
     "contacts": [],
     "facility": "Klinikum der Universitaet Muenchen",
-    "lat": 51.60698,
-    "lon": 13.31243,
+    "lat": 48.13743,
+    "lon": 11.57549,
     "status": "RECRUITING",
     "zip": "80336"
    },
@@ -14158,11 +14158,11 @@
     "zip": "82131"
    },
    {
-    "city": "Giesen",
+    "city": "Gießen",
     "contacts": [],
     "facility": "Clinical Study Site",
-    "lat": 52.19716,
-    "lon": 9.8989,
+    "lat": 50.58727,
+    "lon": 8.67554,
     "status": "RECRUITING",
     "zip": "35392"
    },
@@ -14188,8 +14188,8 @@
     "city": "Hannover",
     "contacts": [],
     "facility": "Clinical Study Site",
-    "lat": 53.1742,
-    "lon": 8.50694,
+    "lat": 52.37052,
+    "lon": 9.73322,
     "status": "RECRUITING",
     "zip": "30459"
    },
@@ -15904,7 +15904,7 @@
     "zip": "53127"
    },
    {
-    "city": "Hanover",
+    "city": "Hannover",
     "contacts": [],
     "facility": "Medizinische Hochschule Hannover - Hämatologie, Hämostaseologie, Onkologie",
     "lat": 52.37052,
@@ -16477,7 +16477,7 @@
     "zip": "53127"
    },
    {
-    "city": "Hanover",
+    "city": "Hannover",
     "contacts": [],
     "facility": "Medical School Hannover, ALS Centre",
     "lat": 52.37052,
@@ -17899,7 +17899,7 @@
     "zip": "20246"
    },
    {
-    "city": "Hanover",
+    "city": "Hannover",
     "contacts": [],
     "facility": "Medizinische Hochschule Zentrum Frauenheilkunde Abt.Gynäkologische Onkologie",
     "lat": 52.37052,
@@ -17938,8 +17938,8 @@
     "city": "München",
     "contacts": [],
     "facility": "Rotkreuzklinikum München",
-    "lat": 51.60698,
-    "lon": 13.31243,
+    "lat": 48.13743,
+    "lon": 11.57549,
     "status": "RECRUITING",
     "zip": "80637"
    },

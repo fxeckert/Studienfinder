@@ -13,6 +13,14 @@ protocol ProfileDraft: Equatable, Sendable {
     init(profile: Profile)
     /// Schreibt den Entwurf in das Profil (nur der eigene Abschnitt).
     func apply(to profile: inout Profile)
+    /// Weicht der Entwurf schon ohne Bearbeitung vom gespeicherten Profil ab – etwa durch eine beim Öffnen abgeleitete
+    /// Antwort oder einen Widerspruch, den das Speichern bereinigt? Dann ist „Speichern“ auch ohne Änderung möglich.
+    /// Keine ungesicherte Änderung im Sinne von „Abbrechen“: Zurück ohne Speichern lässt das Profil, wie es war.
+    var hasUnsavedAdjustments: Bool { get }
+}
+
+extension ProfileDraft {
+    var hasUnsavedAdjustments: Bool { false }
 }
 
 /// Reihenfolge beim Zurückschreiben von Listen: Einträge, die aus einem Originaleintrag hervorgehen, bleiben an

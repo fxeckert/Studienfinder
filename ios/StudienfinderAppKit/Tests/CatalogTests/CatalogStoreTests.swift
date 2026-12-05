@@ -18,7 +18,7 @@ struct CatalogStoreTests {
         #expect(snapshot.issues.isEmpty)
         #expect(snapshot.isComplete)
         #expect(snapshot.missingTrialCount == 0)
-        #expect(snapshot.places.count == 82)
+        #expect(snapshot.places.count == 78)
         #expect(snapshot.places.contains { $0.name == "Aachen" && $0.zips == ["52074"] })
         #expect(snapshot.noticeText.hasPrefix("Studienfinder – Quellen, Lizenzen und Verarbeitung"))
         #expect(snapshot.suppressed.isEmpty)
@@ -95,7 +95,7 @@ struct CatalogStoreTests {
         #expect(snapshot.issues == [CatalogIssue(part: .pack(id: "shard-12", trialCount: 4), error: .hashMismatch(path))])
         #expect(snapshot.missingTrialCount == 4)
         #expect(!snapshot.isComplete)
-        #expect(snapshot.places.count == 82)
+        #expect(snapshot.places.count == 78)
     }
 
     @Test("Fehlendes Paket, Ortsliste und NOTICE defekt: Rest bleibt nutzbar")

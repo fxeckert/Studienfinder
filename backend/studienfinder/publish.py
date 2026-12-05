@@ -34,6 +34,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 from . import store
 from .config import BACKEND_DIR, STRUCTURED_DIR
 from .matching.engine import MESH_AREAS
+from .places import normalize_site, places_from_sites, repair_site_coordinates, repair_site_zips
 from .rules_schema import SCHEMA_VERSION, validate_rule_set
 from .sample import load_sample
 
@@ -66,6 +67,9 @@ Release: {sequence} (erstellt {generated_at})
 
 2. Ortskoordinaten
    Koordinaten der Studienzentren und der Ortsliste stammen aus den Zentrumsangaben von ClinicalTrials.gov.
+   Ortsnamen wurden vereinheitlicht (deutsche Namen statt englischer oder umschriebener Schreibweisen).
+   Liegt eine Zentrumskoordinate offensichtlich nicht am angegebenen Ort, wurde sie durch die Koordinate
+   desselben Orts aus anderen Zentrumsangaben ersetzt oder, wenn es keine gibt, weggelassen.
 
 3. Medizinische Klassifikationen
    Diagnosen werden mit Codes der ICD-10-GM bezeichnet (Bundesinstitut für Arzneimittel und
@@ -151,9 +155,10 @@ def trial_entry(trial: dict, rule_set: dict) -> dict:
             "criteria_hash": elig.get("criteria_hash"),
         },
         "central_contacts": trial.get("central_contacts", []),
+        # Anzeigedaten: deutscher Ortsname, bereinigter Zentrumsname, PLZ mit führender Null (siehe places.py)
         "sites_de": [
             {k: s.get(k) for k in ("facility", "city", "zip", "status", "lat", "lon", "contacts")}
-            for s in trial.get("sites_de", [])
+            for s in map(normalize_site, trial.get("sites_de", []))
         ],
         "rules": {
             "schema_version": rule_set["schema_version"],
@@ -166,25 +171,11 @@ def trial_entry(trial: dict, rule_set: dict) -> dict:
     }
 
 
-def places_from_trials(trials: list[dict]) -> list[dict]:
-    """Ortsliste aus den Zentrumsangaben: Name, PLZ-Präfixe, mittlere Koordinate. Für „Wohnort wählen“ ohne
+def places_from_trials(trials: list[dict], notes: list[str] | None = None) -> list[dict]:
+    """Ortsliste aus den Zentrumsangaben: ein Eintrag je normalisiertem Ortsnamen (Köln statt Cologne, Gießen statt
+    Giessen/Giesen) mit allen PLZ und der mittleren Koordinate der plausiblen Zentren. Für „Wohnort wählen“ ohne
     Standortberechtigung und ohne externe Geodaten. Eine PLZ-Tabelle (GeoNames, CC BY 4.0) kann später dazukommen."""
-    acc: dict[str, dict] = {}
-    for t in trials:
-        for s in t.get("sites_de", []):
-            if s.get("lat") is None or not s.get("city"):
-                continue
-            name = s["city"].strip()
-            a = acc.setdefault(name.casefold(), {"name": name, "lat": [], "lon": [], "zips": set()})
-            a["lat"].append(s["lat"])
-            a["lon"].append(s["lon"])
-            if s.get("zip"):
-                a["zips"].add(s["zip"][:5])
-    out = []
-    for a in acc.values():
-        out.append({"name": a["name"], "lat": round(sum(a["lat"]) / len(a["lat"]), 4),
-                    "lon": round(sum(a["lon"]) / len(a["lon"]), 4), "zips": sorted(a["zips"])})
-    return sorted(out, key=lambda p: p["name"].casefold())
+    return places_from_sites((s for t in trials for s in t.get("sites_de", [])), notes)
 
 
 def latest_ingest_date() -> str:
@@ -198,9 +189,10 @@ def latest_ingest_date() -> str:
     return dt.date.today().isoformat()
 
 
-def collect(only_ok: bool = True) -> tuple[list[dict], list[str]]:
+def collect(only_ok: bool = True, notes: list[str] | None = None) -> tuple[list[dict], list[str]]:
     """Strukturierte Studien + Registerdaten zusammenführen. Gibt (Einträge, Befunde) zurück; Pakete mit
-    Schemafehlern werden nicht veröffentlicht (Gate)."""
+    Schemafehlern werden nicht veröffentlicht (Gate). Hinweise zu korrigierten Zentrumskoordinaten und nicht
+    bestätigten PLZ landen in ``notes``."""
     trials = {t["nct_id"]: t for t in load_sample()}
     entries, problems = [], []
     for f in sorted(STRUCTURED_DIR.glob("NCT*.json")):
@@ -223,6 +215,12 @@ def collect(only_ok: bool = True) -> tuple[list[dict], list[str]]:
             problems.append(f"{data['nct_id']}: Kriterientext hat sich geändert – Regeln veraltet, nicht veröffentlicht")
             continue
         entries.append(trial_entry(trial, rs))
+    # PLZ und Koordinaten über alle Studien hinweg prüfen: Bestätigung bzw. Ersatzwert stammen aus anderen Zentren
+    # desselben Orts.
+    sites = [s for e in entries for s in e["sites_de"]]
+    site_notes = repair_site_zips(sites) + repair_site_coordinates(sites)
+    if notes is not None:
+        notes.extend(site_notes)
     return entries, problems
 
 
@@ -230,7 +228,8 @@ def build_release(out_dir: Path, key: Ed25519PrivateKey, *, shards: int = DEFAUL
                   app_status: dict | None = None, notices: list[dict] | None = None,
                   suppressed: list[dict] | None = None, sequence: int | None = None) -> dict:
     now = now or dt.datetime.now(dt.UTC).replace(microsecond=0)
-    entries, problems = collect()
+    notes: list[str] = []
+    entries, problems = collect(notes=notes)
     prev = out_dir / "manifest.json"
     prev_seq = json.loads(prev.read_text())["sequence"] if prev.exists() else 0
     seq = sequence if sequence is not None else prev_seq + 1
@@ -257,7 +256,7 @@ def build_release(out_dir: Path, key: Ed25519PrivateKey, *, shards: int = DEFAUL
         packs.append({"id": f"shard-{sh:02d}", "path": f"packs/{digest}.json.gz", "sha256": digest,
                       "bytes": len(blob), "trial_count": len(items)})
 
-    places = places_from_trials([json.loads(json.dumps(e)) for e in entries])
+    places = places_from_trials([json.loads(json.dumps(e)) for e in entries], notes)
     pblob = _gz_json({"format_version": 1, "places": places})
     pdigest = hashlib.sha256(pblob).hexdigest()
     (out_dir / "places" / f"{pdigest}.json.gz").write_bytes(pblob)
@@ -290,4 +289,4 @@ def build_release(out_dir: Path, key: Ed25519PrivateKey, *, shards: int = DEFAUL
     (out_dir / "manifest.json").write_bytes(mbytes)
     (out_dir / "manifest.sig").write_text(base64.b64encode(key.sign(mbytes)).decode() + "\n")
     assert verify(mbytes, (out_dir / "manifest.sig").read_text().strip(), public_key_raw(key))
-    return {"manifest": manifest, "problems": problems}
+    return {"manifest": manifest, "problems": problems, "notes": notes}

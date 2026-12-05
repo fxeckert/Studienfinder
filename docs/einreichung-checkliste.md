@@ -29,18 +29,22 @@ Stand 05.12.2026. ✅ erledigt (Code/Entwurf im Repo) · ⬜ offen · 👤 nur d
 
 ## D. App
 
-- ⬜ Swift-Engine mit Konformitätssuite (läuft).
-- ⬜ App-Screens, Speicherung, Katalog, Barrierefreiheit (läuft).
+- ✅ Swift-Engine (`ios/StudienfinderKit`): 100 % Konformität zur Python-Referenz (14.599 Fälle), adversarial geprüft.
+- ✅ App-Screens, verschlüsselte Speicherung, Katalog, Kontakt-Vorlage, Barrierefreiheit; adversarial geprüft (Datenschutz, Formulierungen, App-Store-Regeln). 110 Modultests, 3 UI-Tests.
+- ✅ Test-Installation auf dem eigenen iPhone über das persönliche Team (Kennung `de.studienfinder.app.dev`, 7 Tage gültig; nur aus einer Kopie gebaut, Projektdatei unverändert).
+- ✅ Ortsnamen deutsch und ohne Dubletten (Köln statt Cologne), Prüfung des Regelformats im Katalog, Archiv-Schutz gegen Entwicklungsschlüssel und Platzhalter (Test-Archive für TestFlight intern: `STUDIENFINDER_STORE_CHECK=WARN`).
+- ⬜ PLZ-Suche für beliebige Orte: braucht eine PLZ-Tabelle (GeoNames, CC BY 4.0) – **deine Freigabe für den Download nötig**. Bis dahin: Orte der Studienzentren.
 - ⬜ 👤 Xcode auf 27.1 aktualisieren (iPhone-Duo-Optimierung; installiert ist 27.0).
-- ⬜ 👤 In Xcode: Team setzen (Signing & Capabilities), Bundle-ID an die Domain anpassen.
+- ⬜ 👤 In Xcode: Team des Organisationskontos setzen (Signing & Capabilities), Bundle-ID an die Domain anpassen.
 - ⬜ App-Icon final (derzeit generierter Entwurf).
 - ⬜ CDN-Adresse (`baseURL`) eintragen, sobald das Hosting steht; bis dahin nur Start-Snapshot.
+- ⬜ Direkt vor jedem Archiv: Start-Snapshot neu erzeugen (läuft 14 Tage nach Erzeugung ab) und die Fehlerquote im Onboarding/„Methodik“ („rund 2 % schwere Fehler“) an den aktuellen Qualitätsbericht anpassen.
 
 ## E. App Store Connect (👤 mit deinem Account)
 
 - ✅ Texte, Altersfreigabe, Datenschutz-Etikett, Export-Compliance, Review Notes: `docs/store/app-store-connect.md`, `docs/store/review-notes.txt`.
 - ⬜ 👤 App anlegen, Texte eintragen, DSA-Händlerangaben, Medizinprodukt-Erklärung „Nein“.
-- ⬜ Screenshots mit fiktiven Profilen (6,9"; Duo ab April 2027).
+- ⬜ Screenshots mit fiktiven Profilen (6,9"; Duo ab April 2027). Entwürfe aus dem Simulator liegen in `docs/screenshots/` (6,3"); für den Store mit finalem Katalog neu aufnehmen.
 - ⬜ 👤 Optional: „Meet with Apple“ – App-Review-Beratung vor der Ersteinreichung.
 - ⬜ 👤 Archiv hochladen (Xcode › Product › Archive › Distribute), TestFlight intern.
 - ⬜ 👤 Externe TestFlight-Beta (Patientenorganisation, 2–3 Studienzentren).

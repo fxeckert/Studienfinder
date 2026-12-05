@@ -112,8 +112,12 @@ struct ProfileFormScreen<Draft: ProfileDraft, Content: View>: View {
     }
 
     private var isReadOnly: Bool { model.isExampleProfile }
+    /// Eigene Bearbeitungen seit dem Öffnen (steuern „Abbrechen“ mit Rückfrage)
     private var hasChanges: Bool { draft != baseline }
-    private var isSaveEnabled: Bool { hasChanges && (draft.map(canSave) ?? false) }
+    /// Speichern nach eigenen Bearbeitungen oder wenn der Entwurf schon beim Öffnen vom gespeicherten Stand abweicht
+    private var isSaveEnabled: Bool {
+        (hasChanges || draft?.hasUnsavedAdjustments == true) && (draft.map(canSave) ?? false)
+    }
 
     var body: some View {
         Group {

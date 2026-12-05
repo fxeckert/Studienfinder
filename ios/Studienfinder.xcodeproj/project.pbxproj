@@ -90,6 +90,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 5F0000000000000000000802 /* Build configuration list for PBXNativeTarget "Studienfinder" */;
 			buildPhases = (
+				5F0000000000000000000501 /* Store-Bereitschaft prüfen */,
 				5F0000000000000000000901 /* Sources */,
 				5F0000000000000000000F01 /* Frameworks */,
 				5F0000000000000000000401 /* Resources */,
@@ -192,6 +193,30 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		5F0000000000000000000501 /* Store-Bereitschaft prüfen */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"$(SRCROOT)/Scripts/check-store-readiness.xcfilelist",
+			);
+			inputPaths = (
+			);
+			name = "Store-Bereitschaft prüfen";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 1;
+			shellPath = /bin/sh;
+			shellScript = "# Nur beim Archivieren (ACTION=install): Entwicklungsschlüssel, Platzhalter, baseURL.\n/bin/sh \"${SRCROOT}/Scripts/check-store-readiness.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		5F0000000000000000000901 /* Sources */ = {

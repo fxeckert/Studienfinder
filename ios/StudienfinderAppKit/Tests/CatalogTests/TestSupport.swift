@@ -132,6 +132,14 @@ struct ReleaseBuilder {
         return newPath
     }
 
+    /// Setzt `rule_schema_version` in den Paketen `packIDs` (`nil` = alle) und im Manifest; signiert mit `signer` neu.
+    func setRuleSchemaVersion(_ version: String, packs packIDs: [String]? = nil, signer: TestSigner) throws {
+        for id in try packIDs ?? manifest().packs.map(\.id) {
+            try replacePack(id: id, signer: signer) { $0["rule_schema_version"] = version }
+        }
+        try editManifest(signer: signer) { $0["rule_schema_version"] = version }
+    }
+
     /// Pfad eines Pakets laut Manifest.
     func packPath(_ id: String) throws -> String {
         guard let pack = try manifest().packs.first(where: { $0.id == id }) else { throw CatalogError.corrupt(id) }

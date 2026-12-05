@@ -88,6 +88,10 @@ enum ProfileWording {
     static let stageFooter = "Steht im Arztbrief, zum Beispiel „UICC-Stadium IVA“. Wenn Sie die genaue Stufe nicht kennen, wählen Sie „Weiß nicht“."
     static let statusFooter = "„Weiß nicht“ lässt die zugehörigen Kriterien offen. Die Angaben finden Sie meist im Arztbrief."
     static let metastasesHeader = "Wo wurden Metastasen festgestellt?"
+    static let metastaticDerivedFromSites = "„Ja“ ist aus den gespeicherten Metastasen-Orten übernommen, aber noch nicht gespeichert. Bis dahin gilt für die Suche „Weiß nicht“. Bitte prüfen und mit „Speichern“ bestätigen."
+    static func metastasisSitesDiscarded(_ names: [String]) -> String {
+        "Beim Speichern werden die gewählten Metastasen-Orte (\(names.joined(separator: ", "))) verworfen, weil die Frage nach Fernmetastasen nicht mit „Ja“ beantwortet ist. Mit „Ja“ bleiben sie erhalten."
+    }
     static let chooseDiagnosis = "Erkrankung auswählen"
     static let chooseDiagnosisHint = "Bitte wählen Sie Ihre Erkrankung aus der Liste."
     static let diagnosisMissingInList = "Fehlt Ihre Erkrankung? Dann kann die App sie noch nicht automatisch berücksichtigen. Besprechen Sie sie mit dem Studienzentrum."
