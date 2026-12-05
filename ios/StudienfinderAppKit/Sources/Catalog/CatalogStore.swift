@@ -76,7 +76,8 @@ public actor CatalogStore {
 
     // MARK: - Öffentliche Schnittstelle
 
-    /// Neuester gültiger Stand aus Cache oder Bundle; prüft Signatur, Format, App-Version, Rollback und Hashes.
+    /// Neuester gültiger Stand aus Cache oder Bundle; prüft Signatur, Format, App-Version, Regelschema, Rollback und
+    /// Hashes. Ein Stand, den diese App nicht versteht (`.appTooOld`, `.unsupportedFormat`), wird übergangen.
     /// - Throws: `CatalogError`, wenn weder Cache noch Bundle einen brauchbaren Stand liefern
     ///   (Fehler des Bundle-Stands hat Vorrang, z. B. `.appTooOld`, `.signatureInvalid`).
     public func loadInitial() async throws -> CatalogSnapshot {
@@ -92,9 +93,9 @@ public actor CatalogStore {
     /// nachträglich einspielen.
     ///
     /// - Returns: neuer Stand, oder `nil` = nichts Neues bzw. kein `baseURL` konfiguriert.
-    /// - Throws: `.network` (dann bleibt der bisherige Stand unverändert), `.rollback`, `.expired`,
-    ///   `.signatureInvalid`, `.appTooOld`, `.unsupportedFormat`, `.corrupt` (Manifest zu groß); inhaltlich defekte
-    ///   oder zu große Einzelpakete werfen nicht, sondern stehen in `issues`.
+    /// - Throws: `.network`, `.rollback`, `.expired`, `.signatureInvalid`, `.appTooOld`, `.unsupportedFormat` (auch
+    ///   nicht unterstützte `rule_schema_version`), `.corrupt` (Manifest zu groß); in allen Fällen bleibt der bisherige
+    ///   Stand unverändert. Inhaltlich defekte oder zu große Einzelpakete werfen nicht, sondern stehen in `issues`.
     public func refresh() async throws -> CatalogSnapshot? {
         guard let baseURL = configuration.baseURL else { return nil }
         if let running = refreshTask {

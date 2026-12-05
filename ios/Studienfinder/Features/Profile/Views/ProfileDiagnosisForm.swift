@@ -252,8 +252,14 @@ struct ProfileDiagnosisForm: View {
             } header: {
                 Text("Krankheitsverlauf")
             } footer: {
-                Text(ProfileWording.statusFooter)
-                    .foregroundStyle(Theme.Colors.secondaryText)
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                    if draft.showsDerivedMetastaticAnswer {
+                        Label(ProfileWording.metastaticDerivedFromSites, systemImage: "exclamationmark.circle")
+                            .accessibilityIdentifier("profile.diagnosis.metastaticDerived")
+                    }
+                    Text(ProfileWording.statusFooter)
+                }
+                .foregroundStyle(Theme.Colors.secondaryText)
             }
         }
     }
@@ -269,8 +275,11 @@ struct ProfileDiagnosisForm: View {
         )
     }
 
+    /// Orte nur bei „Fernmetastasen: Ja“. Eine Auswahl bleibt bis zum Speichern im Entwurf; ein Hinweis nennt die
+    /// Orte, die beim Speichern verworfen werden.
     @ViewBuilder private var metastasisSection: some View {
-        let showsSites = draft.answer(for: ProfileStatusQuestion.metastatic.key) != .no
+        let showsSites = draft.asksMetastasisSites
+        let discardedSites = draft.metastasisSitesDiscardedOnSave
         Section {
             if showsSites {
                 ForEach(ProfileMetastasisSite.all) { site in
@@ -289,8 +298,17 @@ struct ProfileDiagnosisForm: View {
         } header: {
             Text(showsSites ? ProfileWording.metastasesHeader : "Hirnmetastasen")
         } footer: {
-            Text("Hirnmetastasen fragt die App getrennt, weil viele Studien sie ausschließen.")
-                .foregroundStyle(Theme.Colors.secondaryText)
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                if !discardedSites.isEmpty {
+                    Label(
+                        ProfileWording.metastasisSitesDiscarded(discardedSites.map(\.name)),
+                        systemImage: "exclamationmark.circle"
+                    )
+                    .accessibilityIdentifier("profile.diagnosis.sitesDiscarded")
+                }
+                Text("Hirnmetastasen fragt die App getrennt, weil viele Studien sie ausschließen.")
+            }
+            .foregroundStyle(Theme.Colors.secondaryText)
         }
     }
 

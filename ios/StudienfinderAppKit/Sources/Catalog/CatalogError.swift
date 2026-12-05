@@ -11,7 +11,9 @@ public enum CatalogError: Error, Sendable, Equatable {
     /// Angebotener, noch nie akzeptierter Stand ist bereits abgelaufen (`expires_at` vorbei oder unlesbar) –
     /// Schutz gegen das Wiedereinspielen alter, gültig signierter Releases.
     case expired(expiresAt: String)
-    /// Unbekanntes `format`, `manifest_version` oder Paketformat.
+    /// Unbekanntes `format`, `manifest_version`, Paketformat oder nicht unterstützte `rule_schema_version`
+    /// (Release für eine neuere App, obwohl `min_app_version` das nicht verlangt). Wie `appTooOld`: Der Stand wird
+    /// nicht übernommen, der bisherige bleibt.
     case unsupportedFormat(String)
     /// `min_app_version` ist höher als die installierte App-Version.
     case appTooOld(required: String)
@@ -33,7 +35,7 @@ extension CatalogError: LocalizedError {
         case .expired(let expiresAt):
             "Der angebotene Datenstand ist bereits abgelaufen (\(expiresAt)) und wurde nicht übernommen."
         case .unsupportedFormat(let detail):
-            "Das Format der Studiendaten wird von dieser App-Version nicht unterstützt (\(detail))."
+            "Das Format der Studiendaten wird von dieser App-Version nicht unterstützt (\(detail)). Bitte aktualisieren Sie die App."
         case .appTooOld(let required):
             "Für die aktuellen Studiendaten ist App-Version \(required) oder neuer nötig. Bitte aktualisieren Sie die App."
         case .network(let detail):

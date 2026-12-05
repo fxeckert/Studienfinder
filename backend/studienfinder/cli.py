@@ -126,18 +126,24 @@ def cmd_migrate(args: argparse.Namespace) -> None:
 
 
 def cmd_publish(args: argparse.Namespace) -> None:
+    import datetime as dt
     from pathlib import Path
 
     from .publish import DEV_KEY_PATH, build_release, key_id, load_or_create_dev_key, public_key_raw
 
     key = load_or_create_dev_key(Path(args.key) if args.key else DEV_KEY_PATH)
-    res = build_release(Path(args.out), key, shards=args.shards)
+    now = dt.datetime.fromisoformat(args.generated_at) if args.generated_at else None
+    if now is not None and now.tzinfo is None:
+        raise SystemExit("--generated-at braucht eine Zeitzone, z. B. 2026-12-04T23:58:47+00:00")
+    res = build_release(Path(args.out), key, shards=args.shards, now=now, sequence=args.sequence)
     m = res["manifest"]
     print(f"Release {m['sequence']} → {args.out}: {m['trial_count']} Studien in {len(m['packs'])} Paketen, "
           f"{m['places']['count']} Orte, gültig bis {m['expires_at']}")
     print(f"Schlüssel {key_id(key)}; öffentlicher Schlüssel (Base64): {base64.b64encode(public_key_raw(key)).decode()}")
     for p in res["problems"]:
         print("  nicht veröffentlicht:", p)
+    for n in res.get("notes", []):
+        print("  Hinweis:", n)
 
 
 def cmd_conformance(args: argparse.Namespace) -> None:
@@ -187,6 +193,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--out", default=str(Path(__file__).resolve().parent.parent / "dist" / "release"))
     p.add_argument("--key", default=None, help="PEM-Datei des privaten Ed25519-Schlüssels (Standard: Entwicklungsschlüssel)")
     p.add_argument("--shards", type=int, default=16)
+    p.add_argument("--sequence", type=int, default=None, help="Release-Nummer (Standard: bisherige + 1; muss steigen)")
+    p.add_argument("--generated-at", default=None,
+                   help="Erstellungszeitpunkt ISO 8601 mit Zeitzone (Standard: jetzt), z. B. für reproduzierbare Test-Fixtures")
     p.set_defaults(func=cmd_publish)
 
     p = sub.add_parser("conformance", help="Konformitätsfälle für die Swift-Engine erzeugen")

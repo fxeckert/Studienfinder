@@ -7,7 +7,7 @@
 //  • Grunderkrankung: `primary: true`, ICD-10-GM-Code (Lunge C34.9, Brust C50.9, ALS G12.2 + ORPHA 803,
 //    sonst Code aus der Diagnosenliste), `clinical_status: "active"`, `verification: "confirmed"`,
 //    `histology`, `stages: [{system: "UICC_AJCC", value: "IVA"}]`, `disease_status: {metastatic: true, …}`.
-//  • Metastasen-Orte: eigene bestätigte Diagnosen (C79.5 Knochen, C78.7 Leber, …).
+//  • Metastasen-Orte: eigene bestätigte Diagnosen (C79.5 Knochen, C78.7 Leber, …), nur bei „Fernmetastasen: Ja“.
 //  • Hirnmetastasen, PEG, Tracheostoma, Beatmung: `ProfileCodedQuestion` (Nein = `verification: "refuted"`).
 //  • ALSFRS-R: Skalenwert `{scale: "ALSFRS_R", value, date}`.
 //  • Riluzol/Edaravon (ALS): nur Ergänzen einer laufenden Therapie `{label, therapy_classes: ["specific_substance"],
@@ -45,6 +45,9 @@ struct ProfileDiagnosisDraft: ProfileDraft {
     let alsMedicationsPresent: Set<String>
     /// ALS-Medikamente, die beim Speichern als laufende Therapie ergänzt werden
     var alsMedicationsToAdd: Set<String> = []
+    /// „Fernmetastasen: Ja“ wurde beim Öffnen aus gespeicherten Metastasen-Orten abgeleitet und steht noch nicht im
+    /// Profil (ältere Stände ohne Antwort). Erst „Speichern“ übernimmt es; bis dahin gilt für die Suche „Weiß nicht“.
+    private(set) var metastaticDerivedFromSites = false
 
     init(profile: Profile) {
         let primary = ProfileICD.primaryIndex(in: profile).map { profile.conditions[$0] }
@@ -74,6 +77,14 @@ struct ProfileDiagnosisDraft: ProfileDraft {
         tracheostomy = ProfileCodedQuestion.tracheostomy.answer(in: profile)
         ventilation = ProfileCodedQuestion.ventilation.answer(in: profile)
         alsMedicationsPresent = Set(Self.alsMedications.filter { Self.hasTherapy(with: $0, in: profile) })
+        // Ein bestätigter Metastasen-Ort bedeutet Fernmetastasen. Ältere Stände konnten Orte mit „Weiß nicht“
+        // speichern; ohne diese Ableitung wären die Orte ausgeblendet und gingen beim nächsten Speichern verloren.
+        // Die Ableitung wird nicht still gespeichert: Das Formular weist darauf hin, „Speichern“ übernimmt sie
+        // (`hasUnsavedAdjustments`).
+        if usesMetastases, !metastasisSites.isEmpty, self.status[ProfileStatusQuestion.metastatic.key] == nil {
+            self.status[ProfileStatusQuestion.metastatic.key] = .yes
+            metastaticDerivedFromSites = true
+        }
     }
 
     private static func hasTherapy(with inn: String, in profile: Profile) -> Bool {
@@ -95,6 +106,29 @@ struct ProfileDiagnosisDraft: ProfileDraft {
     var usesStage: Bool { tumorKind == .solidTumor }
     var usesMetastases: Bool { tumorKind == .solidTumor }
     var statusQuestions: [ProfileStatusQuestion] { ProfileStatusQuestion.questions(for: tumorKind) }
+
+    /// Metastasen-Orte gibt es nur bei „Fernmetastasen: Ja“; bei „Nein“ und „Weiß nicht“ sind sie ausgeblendet.
+    var asksMetastasisSites: Bool {
+        usesMetastases && answer(for: ProfileStatusQuestion.metastatic.key) == .yes
+    }
+
+    /// Gewählte Orte, die beim Speichern verworfen werden, weil Fernmetastasen nicht mit „Ja“ beantwortet sind.
+    /// Bis zum Speichern bleibt die Auswahl im Entwurf: Zurück auf „Ja“ zeigt sie wieder.
+    var metastasisSitesDiscardedOnSave: [ProfileMetastasisSite] {
+        guard usesMetastases, !asksMetastasisSites else { return [] }
+        return ProfileMetastasisSite.all.filter(isSiteSelected)
+    }
+
+    /// Zeigt das Formular „Ja“ bei Fernmetastasen nur wegen der Ableitung aus gespeicherten Orten?
+    var showsDerivedMetastaticAnswer: Bool {
+        metastaticDerivedFromSites && asksMetastasisSites
+    }
+
+    /// Speichern ändert das Profil auch ohne Bearbeitung: Es übernimmt das abgeleitete „Ja“ oder entfernt Orte, die
+    /// einem gespeicherten „Nein“/„Weiß nicht“ widersprechen (z. B. aus einem Import).
+    var hasUnsavedAdjustments: Bool {
+        showsDerivedMetastaticAnswer || !metastasisSitesDiscardedOnSave.isEmpty
+    }
 
     /// Stadien zur Auswahl (inklusive eines vorhandenen Werts, der nicht in der Liste steht).
     var stageOptions: [String] {
@@ -272,11 +306,12 @@ struct ProfileDiagnosisDraft: ProfileDraft {
         return result.isEmpty ? nil : result
     }
 
+    /// Orte nur bei „Fernmetastasen: Ja“; bei „Nein“ oder „Weiß nicht“ werden vorhandene Orte entfernt, damit das
+    /// Profil nicht „keine Fernmetastasen“ und zugleich z. B. Knochenmetastasen enthält.
     private func applyMetastasisSites(to profile: inout Profile) {
-        let metastatic = answer(for: ProfileStatusQuestion.metastatic.key)
         for site in ProfileMetastasisSite.all {
             let present = profile.conditions.contains { site.matches($0) && !ProfileICD.isRefuted($0) }
-            let wanted = metastatic != .no && isSiteSelected(site)
+            let wanted = asksMetastasisSites && isSiteSelected(site)
             guard present != wanted else { continue }
             if wanted {
                 profile.conditions.append(ProfileCondition(
