@@ -38,9 +38,21 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		5F0000000000000000000E01 /* Studienfinder */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Studienfinder; sourceTree = "<group>"; };
-		5F0000000000000000000E02 /* StudienfinderUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = StudienfinderUITests; sourceTree = "<group>"; };
-		5F0000000000000000000E03 /* StudienfinderTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = StudienfinderTests; sourceTree = "<group>"; };
+		5F0000000000000000000E01 /* Studienfinder */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Studienfinder;
+			sourceTree = "<group>";
+		};
+		5F0000000000000000000E02 /* StudienfinderUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = StudienfinderUITests;
+			sourceTree = "<group>";
+		};
+		5F0000000000000000000E03 /* StudienfinderTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = StudienfinderTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -108,7 +120,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 5F0000000000000000000802 /* Build configuration list for PBXNativeTarget "Studienfinder" */;
 			buildPhases = (
-				5F0000000000000000000501 /* Store-Bereitschaft prüfen */,
+				5F0000000000000000000501 /* Store-Bereitschaft prüfen */,
 				5F0000000000000000000901 /* Sources */,
 				5F0000000000000000000F01 /* Frameworks */,
 				5F0000000000000000000401 /* Resources */,
@@ -246,7 +258,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		5F0000000000000000000501 /* Store-Bereitschaft prüfen */ = {
+		5F0000000000000000000501 /* Store-Bereitschaft prüfen */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
