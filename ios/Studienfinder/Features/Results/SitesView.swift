@@ -6,7 +6,9 @@ import SwiftUI
 /// Zentren einer Studie (Bauplan 6.6, Spezifikation 5.5). Logik unverändert: Bezugspunkt ist `profile.home` (ohne
 /// Standortzugriff), Luftlinie je Zentrum, Sortierung nach Entfernung, zentrale Kontakte, nicht rekrutierende Zentren
 /// eingeklappt, Karte erst nach ausdrücklichem Tippen. „Anfrage an dieses Zentrum“ nur mit eigenem Profil; im Beispiel
-/// ausgeblendet. `tel:`/`mailto:` ohne Inhalt bleiben auch im Beispiel. ID `sites.view`.
+/// ausgeblendet. Hat das Zentrum keine eigene E-Mail-Adresse, sagt eine Unterzeile, dass die Anfrage an den zentralen
+/// Kontakt der Studie geht (`ContactRecipient`). `tel:`/`mailto:` ohne Inhalt bleiben auch im Beispiel.
+/// ID `sites.view`.
 struct SitesView: View {
     let model: AppModel
     let nctId: String
@@ -175,6 +177,15 @@ private struct SiteCard: View {
     let item: SiteItem
     let originName: String?
 
+    /// Unterzeile von „Anfrage an dieses Zentrum“, wenn das Zentrum keine eigene Adresse hat.
+    private var requestRoute: String? {
+        switch ContactRecipient.route(site: item.site, trial: trial) {
+        case .site: nil
+        case .centralContact: ResultsWording.requestViaCentralContact
+        case .noAddress: ResultsWording.requestWithoutAddress
+        }
+    }
+
     var body: some View {
         ResultsCard {
             HStack(alignment: .top, spacing: Theme.Spacing.m) {
@@ -189,19 +200,28 @@ private struct SiteCard: View {
             // Kein Kontakt-Einstieg mit dem fiktiven Beispielprofil (Bauplan 4.5, 6.6).
             if !model.isExampleProfile {
                 Divider()
+                let route = requestRoute
                 NavigationLink {
                     ContactView(model: model, nctId: trial.nctId, site: item.site)
                 } label: {
                     HStack(spacing: Theme.Spacing.s) {
-                        Label(ResultsWording.requestToSite, systemImage: "envelope")
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+                            Label(ResultsWording.requestToSite, systemImage: "envelope")
+                                .font(Typo.link)
+                                .foregroundStyle(Palette.accent)
+                            if let route {
+                                Text(route)
+                                    .font(Typo.secondary)
+                                    .foregroundStyle(Palette.inkSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         Image(systemName: "chevron.right")
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(Palette.inkSecondary)
                             .accessibilityHidden(true)
                     }
-                    .font(Typo.link)
-                    .foregroundStyle(Palette.accent)
                     .frame(minHeight: Theme.MinHeight.tap)
                     .contentShape(Rectangle())
                 }

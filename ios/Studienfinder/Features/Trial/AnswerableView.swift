@@ -3,7 +3,8 @@
 //
 //  „Können Sie beantworten“ (Bauplan 6.6): offene Kriterien, zu denen die Person selbst etwas beitragen kann.
 //  - „Im Profil ergänzen“: fehlende Angaben, je Angabe eine Zeile → Frage auf „Mein Weg“ (`openPath(.missingLabel)`).
-//    Nach dem Speichern rechnet die Engine neu, und die Seite aktualisiert sich. Im Beispiel deaktiviert.
+//    Nach dem Speichern rechnet die Engine neu, und die Seite aktualisiert sich. Im Beispiel gesperrt
+//    (`ListRowLabel(isLocked:)` in einem deaktivierten Knopf).
 //  - „Als Notiz beantworten“: Fragen aus dem Register als Ja / Nein / Weiß nicht. Nur eine Notiz, ändert die
 //    Auswertung nicht. Erneutes Tippen auf die gewählte Antwort entfernt sie. Kein Zähler „k von n notiert“: Das wäre
 //    eine Fortschrittsanzeige auf einer Studienseite.
@@ -75,10 +76,11 @@ private struct AnswerableContent: View {
                     ListRowLabel(
                         title: label,
                         subtitle: model.isExampleProfile ? ResultsWording.availableWithOwnProfile : nil,
-                        systemImage: "plus.circle")
+                        systemImage: "plus.circle",
+                        isLocked: model.isExampleProfile)
                 }
                 .buttonStyle(.plain)
-                // Im Beispiel nur lesbar: deaktiviert, die Unterzeile sagt warum (Kontrast bleibt AA).
+                // Im Beispiel gesperrt: deaktiviert, die Unterzeile sagt warum (Kontrast bleibt AA).
                 .disabled(model.isExampleProfile)
                 .accessibilityIdentifier("answerable.profile.\(index)")
             }
@@ -184,9 +186,18 @@ private struct NoteRow: View {
                 Text(ResultsWording.showCriterion)
             }
             .buttonStyle(.textLinkSmall)
+            // Mehrere Links „Kriterium ansehen“ untereinander: VoiceOver nennt das Kriterium mit, Sprachsteuerung
+            // reagiert weiter auf den sichtbaren Text.
+            .accessibilityLabel(accessibilityLinkLabel)
+            .accessibilityInputLabels([ResultsWording.showCriterion, accessibilityLinkLabel])
             .accessibilityIdentifier("answerable.note.\(criterion.id).criterion")
         }
         .sfCard()
+    }
+
+    /// „Kriterium ansehen: Alter 18 Jahre oder älter“
+    private var accessibilityLinkLabel: String {
+        "\(ResultsWording.showCriterion): \(criterion.summary)"
     }
 }
 

@@ -5,6 +5,12 @@
 //  Ausschlusskriterien, Begründung, Hinweise zu ungeprüften oder unsicheren Regeln, „Angabe ergänzen“, Originaltext
 //  (englisch) und geprüfte Bedingungen. Originaltext und Bedingungen sind sichtbar, nicht eingeklappt: Diese Seite ist
 //  der Ort für Details. ID `criterion.view`.
+//
+//  - „Geprüfte Bedingungen“ nur, wenn sie mehr sagen als die Begründung: ab zwei Bedingungen, bei einem anderen Text
+//    (z. B. offener Grund) oder bei einer Annahme. Eine einzelne Bedingung mit demselben Satz wie die Begründung
+//    stünde sonst zweimal untereinander.
+//  - Kriterien aus den Registerfeldern (Alter, Geschlecht; `RegistryField`) haben keinen Satz im Kriterientext. Statt
+//    „Originaltext“ mit einem Platzhalter („Registry: …“) steht dort „Angabe im Register“ mit dem lesbaren Wert.
 
 import StudienfinderCore
 import SwiftUI
@@ -76,10 +82,11 @@ private struct CriterionDetailContent: View {
                         ListRowLabel(
                             title: ResultsWording.addInformation(label),
                             subtitle: model.isExampleProfile ? ResultsWording.availableWithOwnProfile : nil,
-                            systemImage: "plus.circle")
+                            systemImage: "plus.circle",
+                            isLocked: model.isExampleProfile)
                     }
                     .buttonStyle(.plain)
-                    // Im Beispiel nur lesbar: deaktiviert, die Unterzeile sagt warum (Kontrast bleibt AA).
+                    // Im Beispiel gesperrt: deaktiviert, die Unterzeile sagt warum (Kontrast bleibt AA).
                     .disabled(model.isExampleProfile)
                     .accessibilityIdentifier("criterion.addInformation.\(index)")
                 }
@@ -87,16 +94,30 @@ private struct CriterionDetailContent: View {
         }
 
         ResultsCard {
-            heading(ResultsWording.originalTextHeading)
-            Text(registryEnglish: criterion.originalText)
+            if let field = criterion.registryField {
+                heading(ResultsWording.registryFieldHeading)
+                Group {
+                    if field.isEnglish {
+                        Text(registryEnglish: field.text)
+                    } else {
+                        Text(field.text)
+                    }
+                }
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
+            } else {
+                heading(ResultsWording.originalTextHeading)
+                Text(registryEnglish: criterion.originalText)
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("criterion.originalText")
 
-        if !criterion.conditions.isEmpty {
+        if criterion.showsConditionDetails {
             ResultsCard {
                 heading(ResultsWording.conditionsHeading)
                 ForEach(criterion.conditions) { line in
