@@ -9,6 +9,9 @@
 //  • leere Merkliste, Entdecken ohne Grunderkrankung, Info-Sheet der Reihenfolge
 //  • `path.goal` → `ready.view` (Platzhalter von P0 bzw. Weg von P2)
 //  • `mandatoryNoticeOnSavedScreens`: Pflicht-Banner auf `results.list`, `saved.list`, `doctorQuestions.view`
+//  • Korrekturrunde: Reihenfolge-Zeile dicht über dem ersten Abschnittskopf; Querformat mit einer vollständig
+//    sichtbaren Karte über der Tab-Leiste; Leertext mit „Lesezeichen“; Fragen fürs Arztgespräch nach Ein- und
+//    Ausschluss gruppiert (Kurztexte statt langer Fragen); Teilen-Menü ohne „Kopieren“
 //  Dazu Screenshots der P3-Screens (hell, dunkel, AX5) nur auf Anforderung: Mit der Umgebungsvariable
 //  `SF_P3_SHOTS_DIR` (über `TEST_RUNNER_SF_P3_SHOTS_DIR=<Ordner>`) schreiben die `testCapture…`-Tests PNGs dorthin,
 //  ohne sie werden sie übersprungen. Nur die fiktiven Beispielprofile P1–P3.
@@ -23,6 +26,10 @@ final class DiscoverSavedUITests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
+    }
+
+    override func tearDown() async throws {
+        XCUIDevice.shared.orientation = .portrait
     }
 
     // MARK: Entdecken → Merkliste
@@ -67,6 +74,30 @@ final class DiscoverSavedUITests: XCTestCase {
         XCTAssertFalse(element("savedShare.view", in: app).firstMatch.waitForExistence(timeout: 2), "Teilen öffnet im Beispiel")
     }
 
+    /// Gesperrte Zeile „Liste teilen oder drucken“: Das System blendet sie nicht zusätzlich ab. Kontrast-Audit nur für
+    /// Titel und Unterzeile der Zeile; mit einer gemerkten Studie steht sie mitten im Bild (am unteren Rand verfälscht
+    /// der Übergang zur schwebenden Tab-Leiste jede Messung).
+    func testLockedShareRowPassesContrastAudit() throws {
+        let app = launch(["-uiTestingExample", exampleID, "-uiTestingSaved", copernicus, "-uiTestingTab", "merkliste"])
+        let savedList = element("saved.list", in: app).firstMatch
+        XCTAssertTrue(savedList.waitForExistence(timeout: UITestTimeout.launch), "Merkliste erscheint nicht")
+        let share = element("saved.share", in: app).firstMatch
+        XCTAssertTrue(share.waitForExistence(timeout: UITestTimeout.ui), "„Liste teilen oder drucken“ fehlt")
+        Thread.sleep(forTimeInterval: 1)
+        let window = app.windows.firstMatch.frame
+        XCTAssertLessThan(share.frame.maxY, window.maxY - 150, "Zeile nicht mitten im Bild: \(share.frame)")
+        attachScreenshot(named: "Gesperrte Zeile mitten im Bild")
+
+        let rowTexts: Set<String> = ["Liste teilen oder drucken", "Mit eigenem Profil verfügbar"]
+        var findings: [String] = []
+        try app.performAccessibilityAudit(for: .contrast) { issue in
+            guard let label = issue.element?.label, rowTexts.contains(label) else { return true }
+            findings.append("\(label): \(issue.compactDescription) – \(issue.detailedDescription)")
+            return true
+        }
+        XCTAssertTrue(findings.isEmpty, "Kontrast der gesperrten Zeile: \(findings)")
+    }
+
     /// Fixture als eigenes Profil: Hinweis oben, Schalter aus, Standardtext ohne Einordnung; mit Schalter mit Einordnung.
     func testFixtureShareShowsNoticeAndPersonalToggleOff() throws {
         let app = launch(["-uiTestingOwnFixture", exampleID, "-uiTestingSaved", copernicus, "-uiTestingTab", "merkliste"])
@@ -105,6 +136,54 @@ final class DiscoverSavedUITests: XCTestCase {
         XCTAssertTrue(waitFor(preview, "label CONTAINS 'Einordnung'"), "Einordnung fehlt mit Schalter")
     }
 
+    /// „Teilen“ öffnet das Teilen-Menü des Systems – ohne „Kopieren“ (das ginge an `PrivatePasteboard` vorbei).
+    func testShareSheetOffersNoCopyAction() throws {
+        let app = launch(["-uiTestingOwnFixture", exampleID, "-uiTestingSaved", copernicus, "-uiTestingTab", "merkliste"])
+        let savedList = element("saved.list", in: app).firstMatch
+        XCTAssertTrue(savedList.waitForExistence(timeout: UITestTimeout.launch), "Merkliste erscheint nicht")
+        let share = app.buttons["saved.share"]
+        XCTAssertTrue(scrollUntilHittable(share, in: savedList), "„Liste teilen oder drucken“ fehlt")
+        share.tap()
+        let send = app.buttons["saved.share.send"]
+        XCTAssertTrue(send.waitForExistence(timeout: UITestTimeout.ui), "„Teilen“ fehlt")
+        XCTAssertEqual(send.label, "Teilen")
+        send.tap()
+
+        let sheet = app.otherElements["ActivityListView"]
+        XCTAssertTrue(sheet.waitForExistence(timeout: UITestTimeout.ui), "Teilen-Menü öffnet nicht")
+        attachScreenshot(named: "Teilen-Menü")
+        // Aktionen stehen als Zellen in `activityCollectionView` (z. B. „Save to Files“); „Kopieren“ wäre eine davon.
+        XCTAssertTrue(sheet.cells.firstMatch.waitForExistence(timeout: UITestTimeout.ui), "Teilen-Menü ohne Einträge")
+        let copy = NSPredicate(format: "label ==[c] 'Copy' OR label ==[c] 'Kopieren'")
+        XCTAssertFalse(sheet.descendants(matching: .any).matching(copy).firstMatch.exists,
+                       "Teilen-Menü bietet „Kopieren“ an")
+    }
+
+    // MARK: Fragen fürs Arztgespräch
+
+    /// Offene Kriterien als Kurztexte unter „Einschlusskriterien – bei mir erfüllt?“ und „Ausschlusskriterien – …“,
+    /// nicht als lange Fragen; der volle Fragewortlaut bleibt dem geteilten Text vorbehalten.
+    func testDoctorQuestionsGroupCriteria() throws {
+        let app = launch(["-uiTestingExample", exampleID, "-uiTestingSaved", copernicus, "-uiTestingTab", "merkliste"])
+        let savedList = element("saved.list", in: app).firstMatch
+        XCTAssertTrue(savedList.waitForExistence(timeout: UITestTimeout.launch), "Merkliste erscheint nicht")
+        let questions = app.buttons["saved.questions"]
+        XCTAssertTrue(scrollUntilHittable(questions, in: savedList), "„Fragen fürs Arztgespräch“ fehlt")
+        questions.tap()
+        let doctor = element("doctorQuestions.view", in: app).firstMatch
+        XCTAssertTrue(doctor.waitForExistence(timeout: UITestTimeout.ui), "Fragen fürs Arztgespräch öffnen nicht")
+
+        let inclusion = element("doctorQuestions.inclusion.\(copernicus)", in: app).firstMatch
+        XCTAssertTrue(scrollUntilExists(inclusion, in: app.scrollViews.firstMatch), "Gruppe Einschlusskriterien fehlt")
+        XCTAssertTrue(inclusion.staticTexts["Einschlusskriterien – bei mir erfüllt?"].exists)
+        let exclusion = element("doctorQuestions.exclusion.\(copernicus)", in: app).firstMatch
+        XCTAssertTrue(scrollUntilExists(exclusion, in: app.scrollViews.firstMatch), "Gruppe Ausschlusskriterien fehlt")
+        XCTAssertTrue(exclusion.staticTexts["Ausschlusskriterien – trifft das auf mich zu?"].exists)
+        let longQuestion = NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@",
+                                       "Ist das Einschlusskriterium", "Trifft das Ausschlusskriterium")
+        XCTAssertFalse(app.staticTexts.containing(longQuestion).firstMatch.exists, "Lange Fragen stehen noch da")
+    }
+
     // MARK: Leerzustände
 
     func testEmptySavedListShowsEmptyState() throws {
@@ -115,6 +194,11 @@ final class DiscoverSavedUITests: XCTestCase {
         XCTAssertFalse(element("saved.questions", in: app).exists)
         XCTAssertFalse(element("saved.share", in: app).exists)
         XCTAssertTrue(hasVisibleFictionalMarker(in: app), "FIKTIV-Leiste fehlt auf der Merkliste")
+        // Im Beispiel gibt es „Fürs Arztgespräch merken“ nicht; gemerkt wird über das Lesezeichen.
+        let hint = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Lesezeichen")).firstMatch
+        XCTAssertTrue(hint.exists, "Leertext nennt das Lesezeichen nicht")
+        XCTAssertFalse(app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "Fürs Arztgespräch merken")).firstMatch.exists)
     }
 
     /// Eigenes Profil ohne Grunderkrankung: „Ihr Weg beginnt hier“ mit „Weg starten“.
@@ -138,8 +222,14 @@ final class DiscoverSavedUITests: XCTestCase {
         let list = element("results.list", in: app).firstMatch
         XCTAssertTrue(list.waitForExistence(timeout: UITestTimeout.launch))
         XCTAssertTrue(hasVisibleFictionalMarker(in: app), "FIKTIV-Leiste fehlt auf „Entdecken“")
-        XCTAssertTrue(element("results.section.possible", in: app).firstMatch.waitForExistence(timeout: UITestTimeout.ui))
-        XCTAssertTrue(app.staticTexts["Nach Entfernung sortiert"].exists)
+        let possible = element("results.section.possible", in: app).firstMatch
+        XCTAssertTrue(possible.waitForExistence(timeout: UITestTimeout.ui))
+        let orderingLine = app.staticTexts["Nach Entfernung sortiert"]
+        XCTAssertTrue(orderingLine.exists)
+        // Die Reihenfolge-Zeile steht dicht über dem ersten Abschnittskopf (früher rund 40 pt Leerraum).
+        let gap = possible.frame.minY - orderingLine.frame.maxY
+        XCTAssertLessThanOrEqual(gap, 24, "Abstand Reihenfolge-Zeile → „Möglicherweise passend“: \(gap) pt")
+        XCTAssertGreaterThanOrEqual(gap, 0, "Reihenfolge-Zeile überlappt den Abschnittskopf")
 
         // Nach Entfernung: MAIN-IMAGE (Frankfurt) vor COPERNICUS (Stuttgart).
         let first = element("trialCard.\(mainImage)", in: app).firstMatch
@@ -161,6 +251,28 @@ final class DiscoverSavedUITests: XCTestCase {
         let otherArea = element("results.section.otherArea", in: app).firstMatch
         XCTAssertTrue(scrollUntilExists(otherArea, in: list), "Abschnitt „Anderer Krankheitsbereich“ fehlt")
         XCTAssertTrue(scrollUntilExists(app.buttons["profile.startOwnProfile"], in: list), "„Eigenes Profil anlegen“ fehlt")
+    }
+
+    /// Querformat: Unter FIKTIV-Leiste, Pflicht-Banner und erstem Abschnittskopf steht die erste Karte vollständig
+    /// über der schwebenden Tab-Leiste.
+    func testDiscoverLandscapeShowsFirstCardAboveTabBar() throws {
+        let app = launch(["-uiTestingExample", exampleID, "-uiTestingTab", "entdecken"])
+        XCTAssertTrue(element("results.list", in: app).firstMatch.waitForExistence(timeout: UITestTimeout.launch))
+        let first = element("trialCard.\(mainImage)", in: app).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: UITestTimeout.ui))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 1.5)
+        attachScreenshot(named: "Entdecken quer")
+
+        XCTAssertTrue(visibleMandatoryNotice(in: app), "Pflicht-Banner fehlt im Querformat")
+        XCTAssertTrue(hasVisibleFictionalMarker(in: app), "FIKTIV-Leiste fehlt im Querformat")
+        let window = app.windows.firstMatch.frame
+        let card = first.frame
+        // Ganze Leiste (unter iOS 26 die volle Breite unten, über der schwebenden Fläche gemessen).
+        let tabBar = app.tabBars.firstMatch.frame
+        XCTAssertGreaterThan(window.width, window.height, "Kein Querformat")
+        XCTAssertGreaterThanOrEqual(card.minY, window.minY, "Erste Karte oben angeschnitten")
+        XCTAssertLessThanOrEqual(card.maxY, tabBar.minY, "Erste Karte liegt unter der Tab-Leiste: \(card) / \(tabBar)")
     }
 
     // MARK: Bereit fürs Arztgespräch
@@ -276,6 +388,14 @@ final class DiscoverSavedUITests: XCTestCase {
             let doctor = element("doctorQuestions.view", in: app).firstMatch
             XCTAssertTrue(doctor.waitForExistence(timeout: UITestTimeout.ui))
             try capturePages("fragen", suffix: suffix, in: app.scrollViews.firstMatch, folder: folder, pages: pages)
+        }
+
+        // Gesperrte Zeile „Liste teilen oder drucken“ (Beispiel, eine gemerkte Studie).
+        app = launch(["-uiTestingExample", exampleID, "-uiTestingSaved", copernicus, "-uiTestingTab", "merkliste"] + extra)
+        scroll = element("saved.list", in: app).firstMatch
+        XCTAssertTrue(scroll.waitForExistence(timeout: UITestTimeout.launch))
+        if scrollUntilHittable(element("saved.share", in: app).firstMatch, in: scroll, maxSwipes: 25) {
+            try capture("merkliste-gesperrt-\(suffix)", folder: folder)
         }
 
         // Leere Merkliste.

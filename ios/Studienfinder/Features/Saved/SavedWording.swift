@@ -12,7 +12,9 @@ enum SavedWording {
 
     static let title = "Merkliste"
     static let emptyTitle = "Noch nichts gemerkt"
-    static let emptyText = "Mit „Fürs Arztgespräch merken“ bei einer Studie landet sie hier."
+    /// Nennt das Lesezeichen: Es steht in beiden Modi auf jeder Karte („Entdecken“) und im Beispiel zusätzlich oben
+    /// auf der Studie. „Fürs Arztgespräch merken“ gibt es nur mit eigenem Profil, deshalb nicht dieser Knopfname.
+    static let emptyText = "Tippen Sie bei einer Studie auf das Lesezeichen – dann landet sie hier."
     static let discover = "Studien entdecken"
     static let gone = "Nicht mehr im aktuellen Datenstand"
     static let remove = "Entfernen"
@@ -32,7 +34,10 @@ enum SavedWording {
 
     static let questionsIntro = "Aus den offenen Kriterien Ihrer gemerkten Studien – zum Besprechen mit Ihrer Ärztin oder Ihrem Arzt."
     static let noOpenCriteria = "Laut Ihren Angaben sind keine Kriterien offen."
-    static let questionsHeading = "Fragen"
+    /// Unterüberschriften je Studie; darunter die Kurztexte der offenen Kriterien (`OpenCriteriaSummaries`). Der volle
+    /// Fragewortlaut („Ist das Einschlusskriterium „…“ bei mir erfüllt?“) steht nur im geteilten Text.
+    static let inclusionHeading = "Einschlusskriterien – bei mir erfüllt?"
+    static let exclusionHeading = "Ausschlusskriterien – trifft das auf mich zu?"
     static let notesHeading = "Ihre Notizen"
     /// „Ihre Notiz: Ja – Haben Sie …?“
     static func note(_ answer: String, question: String) -> String {

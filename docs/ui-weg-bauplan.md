@@ -1753,6 +1753,7 @@ Damit steht der volle Pflichttext aus Spec §1 einen Tipp entfernt. Der Kern (Ei
 | `.distance` (E1 Variante A, **Standard**) | „Nach Entfernung sortiert“ | km des nächsten rekrutierenden Zentrums aufsteigend, ohne km zuletzt; ohne Wohnort nach Kurztitel (`localizedStandardCompare`) | „Innerhalb jedes Abschnitts nach Entfernung zum nächsten rekrutierenden Zentrum (Luftlinie). Ohne Wohnort alphabetisch. Die Reihenfolge ist keine Empfehlung.“ |
 | `.engineRank` (E1 Variante B, nur nach ausdrücklicher Entscheidung) | „Reihenfolge“ | wie `model.sections` (Engine-`rank`, unverändert) | „Innerhalb jedes Abschnitts stehen zuerst Studien, deren automatisch ausgewertete Kriterien alle erfüllt sind, dann solche, deren Grunderkrankung laut Ihren Angaben übereinstimmt, dann nach Anteil erfüllter Kriterien und zuletzt nach Entfernung. Die Reihenfolge ist keine Empfehlung und sagt nichts darüber, ob eine Teilnahme möglich ist.“ |
 
+   Die Zeile gehört zum ersten Abschnittskopf und steht ohne Stapelabstand direkt darüber (der Kopf gibt dort seinen oberen Rand ab; Abstand Text → Kopf höchstens 24 pt, UI-Test).
    Den Modus wechselt eine Konstante (`DiscoverOrdering.current = .distance`); beide Zweige sind getestet (12.1). Die Engine bleibt unverändert. Grund für den Standard: Der Engine-Rang sortiert nach Anteil erfüllter Kriterien und wirkt wie eine verdeckte Treffer-Rangfolge (Leitplanken Z. 21–22).
 6. **Wohnort fehlt** (eigenes Profil, `profile.home == nil`): `ListRowLabel(title: „Wohnort angeben, um Entfernungen zu sehen“, systemImage: "mappin")` (ID `discover.addPlace`) → `model.openPath(.question("home.place"), singleQuestion: true)`.
 7. **Drei Abschnitte**, je `SectionHeader(section:count:onInfo:)` (ID `results.section.possible|unlikely|otherArea`):
@@ -1767,6 +1768,7 @@ Damit steht der volle Pflichttext aus Spec §1 einen Tipp entfernt. Der Kern (Ei
    - IDs: `results.row` am Link (bleibt) und zusätzlich `trialCard.<NCT>`. Der Merken-Knopf trägt `trialCard.save.<NCT>`.
    - `save` ruft `model.toggleSaved(nctId)` mit der Haptik „Merken an/aus“ aus 2.5. Im Beispielmodus gilt E3: Vorschlag erlaubt.
 8. Beispiel: `StartOwnProfileButton(model:, style: .ctaCard)` am Ende.
+9. **Querformat** (`verticalSizeClass == .compact`): Die Navigationsleiste mit dem Titel entfällt (`.toolbar(.hidden, for: .navigationBar)`; der Tab „Entdecken“ ist in der Tab-Leiste markiert, der Titel bleibt für den Zurück-Knopf gesetzt). So steht unter FIKTIV-Leiste, vollem Pflicht-Banner und erstem Abschnittskopf die erste Karte vollständig über der schwebenden Tab-Leiste (UI-Test `testDiscoverLandscapeShowsFirstCardAboveTabBar`).
 
 **Leerzustände** (`EmptyStateView`, ID `discover.empty`):
 - **Keine Grunderkrankung** (`!model.hasPrimaryDisease`, 4.7 – dasselbe Prädikat wie Start-Tab und Fortschritt; ersetzt die Bedingung „irgendeine nicht widerlegte Diagnose“ aus ResultsView.swift:45–47):
@@ -1956,14 +1958,14 @@ struct TrialCriteriaSplit {
 1. Titel „Merkliste“.
 2. FIKTIV: `.exampleProfileMarker(model.showsFictionalMarker)` (4.5), keine Inline-Badge.
 3. `MandatoryNoticeBanner(dataAsOf:)` (voll, 6.0), darunter `CatalogBanners`.
-4. **Leer:** `EmptyStateView` (`EmptyScene`), Titel „Noch nichts gemerkt“, Text „Mit „Fürs Arztgespräch merken“ bei einer Studie landet sie hier.“, Knopf „Studien entdecken“ → `selectedTab = .discover` (ID `saved.empty`).
+4. **Leer:** `EmptyStateView` (`EmptyScene`), Titel „Noch nichts gemerkt“, Text „Tippen Sie bei einer Studie auf das Lesezeichen – dann landet sie hier.“, Knopf „Studien entdecken“ → `selectedTab = .discover` (ID `saved.empty`). Der Text nennt das Lesezeichen, weil es in beiden Modi auf jeder Karte steht; „Fürs Arztgespräch merken“ gibt es nur mit eigenem Profil (6.4, A11).
 5. **Karten:** `TrialCard(model:, showsStatusChip: true, save:)` in der Reihenfolge von `savedTrialIDs` (zuletzt gemerkt zuerst; nie nach Status oder Zahlen). IDs `saved.card.<NCT>`.
    - Bei unlikely/otherArea zeigt die Karte den Kurzgrund.
    - **Wird ausgewertet** (`trial != nil`, `match == nil`; passiert kurz nach dem Start und nach einem Katalog-Update, weil `applyPhase` vor `recompute` läuft, AppModel.swift:309–310): Fabrik mit `match: nil` → Fuß „Wird ausgewertet …“, **kein** Status, kein Ort (6.0 TrialCardModel).
    - **Nicht mehr im Datenstand** (`trial == nil`): Karte mit `OrganPictogram(.allgemein)`, Titel = NCT, Text „Nicht mehr im aktuellen Datenstand“, Knopf „Entfernen“ (ID `saved.remove.<NCT>`) → `model.removeSaved`.
 6. **Abschnitt „Fürs Arztgespräch“** (nur mit mindestens einer Karte):
    - `ListRowLabel(title: „Fragen fürs Arztgespräch“, count: q, countLabel: „{q} Fragen“)` (ID `saved.questions`) → `DoctorQuestionsView`
-   - `ListRowLabel(title: „Liste teilen oder drucken“)` (ID `saved.share`) → `SavedListShareView`. Im Beispiel deaktiviert, mit der Unterzeile „Mit eigenem Profil verfügbar“.
+   - `ListRowLabel(title: „Liste teilen oder drucken“)` (ID `saved.share`) → `SavedListShareView`. Im Beispiel deaktiviert, mit der Unterzeile „Mit eigenem Profil verfügbar“: `Button {} label: { ListRowLabel(…, isLocked: true) }.buttonStyle(.lockedRow).disabled(true)`. Nicht `.plain`: Der Stil blendet deaktivierte Knöpfe zusätzlich ab, dann fällt der Kontrast von `disabledLabel` auf `disabledFill` von 7,18:1 auf rund 2,1–2,4:1.
 
 **`DoctorQuestionsView(model:)`** (`Features/Saved/DoctorQuestionsView.swift`) – Titel „Fragen fürs Arztgespräch“, ID `doctorQuestions.view`.
 - `MandatoryNoticeBanner(dataAsOf:)` (voll, 6.0) und `.exampleProfileMarker(model.showsFictionalMarker)`.
@@ -1972,7 +1974,7 @@ struct TrialCriteriaSplit {
 - Je gemerkter Studie im Datenstand:
   - Kopf: Kurztitel + Kennung + `AITag`; VoiceOver-Label des Kopfs „{Titel}. {Kennung}.“ + „Kurztext von KI erstellt.“ bei `isAIText` (der `AITag` ist `accessibilityHidden`)
   - `StatusChip(section:)`; bei unlikely/otherArea darunter der Kurzgrund `CardReason.text(…, perspective: .you)` (6.3), damit der Status nie ohne Grund steht (Spec §1 Z. 19). Bei `match == nil`: „Wird ausgewertet …“ ohne Status.
-  - Liste `ContactComposer.openCriterionQuestions(match)` (P0 macht die Funktion `public`, ContactComposer.swift:135; die Formulierung bleibt)
+  - offene Kriterien als Kurztexte unter zwei Unterüberschriften, „Einschlusskriterien – bei mir erfüllt?“ und „Ausschlusskriterien – trifft das auf mich zu?“, alle sichtbar; eine Gruppe ohne Einträge entfällt. Auswahl, Reihenfolge und Zahl wie `ContactComposer.openCriterionQuestions(match)` (`OpenCriteriaSummaries`, Features/Saved/SavedListComposer.swift; gemeldet für PI: als öffentliche Funktion in ContactComposer). Der volle Fragewortlaut steht nur in Teilen, Drucken und Kontakt-Vorlage; die Fragezahl auf Merkliste und „Bereit“ bleibt `openCriterionQuestions(match).count`
   - eigene Notizen als „Ihre Notiz: {Ja|Nein|Weiß nicht} – {patientQuestion}“
   - ohne offene Kriterien: „Laut Ihren Angaben sind keine Kriterien offen.“ (keine Entwarnung wie „keine offenen Fragen“)
 - Kein Freitext, keine Erinnerung.
@@ -1983,7 +1985,7 @@ struct TrialCriteriaSplit {
 - Hinweis sichtbar oben (sand): „Der Text verlässt die App und lässt Rückschlüsse auf Ihre Erkrankung zu. Prüfen Sie ihn vorher.“
 - Schalter „Einordnung mit Grund, Entfernungen und meine Notizen einfügen“, Standard **aus** (ID `saved.share.personal`).
 - Vorschau des Texts: nicht bearbeitbar und **nicht auswählbar** (kein `.textSelection`; eine auswählbare Vorschau umginge das lokale Kopieren).
-- Knöpfe: `ShareLink(item: text)` „Teilen“ (ID `saved.share.send`); „Drucken“ (`UIPrintInteractionController` + `UISimpleTextPrintFormatter`); „Kopieren“ nur über `PrivatePasteboard.copy(_:)` (HealthDataInput.swift:37, lokal, Ablauf 10 Minuten wie ContactView.swift:332–336).
+- Knöpfe: „Teilen“ (`.primaryBar`, ID `saved.share.send`) zeigt das Teilen-Menü des Systems über `ShareSheet.makeController(text:)` (`UIActivityViewController` mit `excludedActivityTypes = [.copyToPasteboard]`), **kein** `ShareLink`: Dessen Menü bietet bei Text immer „Kopieren“ an und schreibt dann in `UIPasteboard.general` ohne `.localOnly` und ohne Ablauf; „Drucken“ (`UIPrintInteractionController` + `UISimpleTextPrintFormatter`); „Kopieren“ nur über `PrivatePasteboard.copy(_:)` (HealthDataInput.swift:37, lokal, Ablauf 10 Minuten wie ContactView.swift:332–336).
 
 **`SavedListComposer`** (`Features/Saved/SavedListComposer.swift`, rein, testbar):
 ```swift
@@ -2774,7 +2776,7 @@ git worktree add ../sf-pi -b ui-weg/pi-integration
 - `SmokeTests` (IDs `results.*`) weiterhin grün.
 - Im Beispielmodus kein Teilen.
 - Standardtext von „Liste teilen“ ohne direkte Profilwerte und ohne Einordnung (Definition und Test 6.7).
-- Review: Teilen-Vorschau nicht auswählbar, Kopieren nur über `PrivatePasteboard.copy`.
+- Review: Teilen-Vorschau nicht auswählbar, Kopieren nur über `PrivatePasteboard.copy` – auch das Teilen-Menü bietet kein „Kopieren“ (`ShareSheet.makeController`, Modultest auf `.copyToPasteboard`).
 
 #### P4 Studie und Unterseiten
 
