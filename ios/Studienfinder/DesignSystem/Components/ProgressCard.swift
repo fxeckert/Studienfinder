@@ -42,7 +42,7 @@ struct ProgressCard: View {
                 shape.fill(Palette.sky)
                 if showsScene {
                     PathProgressScene()
-                        .frame(width: 358, height: 118)
+                        .frame(width: PathProgressScene.size.width, height: PathProgressScene.size.height)
                 }
             }
         }

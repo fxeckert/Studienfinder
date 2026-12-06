@@ -40,7 +40,9 @@ enum Palette {
     static let border         = Color(light: 0xD5E6EB, dark: 0x2C4654, increasedContrastLight: 0x102A3A, increasedContrastDark: 0xEAF2F5)
     static let ring           = Color(light: 0x5E8794, dark: 0x86A9B5)
     static let track          = Color(light: 0xB9D3DB, dark: 0x35505E)
-    static let pathOpen       = Color(light: 0x9DB8C2, dark: 0x5F7F8C)
+    /// Offene Wegstücke (gestrichelt). Hell bewusst zart (1,96:1, Zustand steht zusätzlich als Text); dunkel heller als
+    /// im Plan (#5F7F8C), weil die kurzen Striche auf page/card sonst kaum zu sehen waren (K-ds-13): 6,97:1 / 6,04:1.
+    static let pathOpen       = Color(light: 0x9DB8C2, dark: 0x86A9B5)
     static let disabledFill   = Color(light: 0xC9DCE3, dark: 0x22394A)
     static let disabledLabel  = Color(light: 0x2E4452, dark: 0xA8BEC8)
     static let warning        = Color(light: 0x9A4D00, dark: 0xFFB36B) // nur Systemwarnungen, nie Studienstatus

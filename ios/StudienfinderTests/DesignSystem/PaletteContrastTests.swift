@@ -92,6 +92,14 @@ struct PaletteContrastTests {
         Pair("inkSecondary-Symbol auf tile", Palette.inkSecondary, on: Palette.tile),
         Pair("warning-Symbol auf sand", Palette.warning, on: Palette.sand),
         Pair("accent-Symbol auf pictoTile", Palette.accent, on: Palette.pictoTile),
+        // Korrekturrunde Design-System (K-ds-13, K-ds-14)
+        Pair("pathOpen auf page (dunkel)", Palette.pathOpen, on: Palette.page, modes: [.dark]),
+        Pair("pathOpen auf card (dunkel)", Palette.pathOpen, on: Palette.card, modes: [.dark]),
+        Pair("Pin-Umriss strokeInk auf card (D4 open)", Palette.Illustration.strokeInk, on: Palette.card),
+        Pair("Zeichen ink auf card (D9)", Palette.ink, on: Palette.card),
+        Pair("warning-Symbol auf tile (Katalog-Banner)", Palette.warning, on: Palette.tile),
+        Pair("accent-Symbol auf tile (Katalog-Banner)", Palette.accent, on: Palette.tile),
+        Pair("onTeal-Markierung auf teal (D6 brust)", Palette.onTeal, on: Palette.teal),
     ]
 
     @Test("Text-Paare ≥ 4,5:1", arguments: textPairs)
