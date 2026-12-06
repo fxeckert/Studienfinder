@@ -4,10 +4,14 @@
 //  „Liste teilen oder drucken“ (Bauplan 6.7), ID `savedShare.view`, mit FIKTIV-Leiste (4.5).
 //  • Beispielprofil: nur Hinweis und „Eigenes Profil anlegen“ – das fiktive Beispiel verlässt die App nicht (E3).
 //  • Leere Merkliste: „Noch nichts gemerkt“ ohne Knöpfe zum Teilen.
-//  • Sonst: Hinweis oben (sand), Schalter „Einordnung mit Grund, Entfernungen und meine Notizen einfügen“ (Standard
-//    aus, ID `saved.share.personal`), Vorschau des Texts – nicht bearbeitbar und **nicht auswählbar** (eine auswählbare
-//    Vorschau umginge das lokale Kopieren) – und unten „Teilen“ (`ShareLink`, ID `saved.share.send`), „Drucken“
+//  • Sonst: Hinweis oben (`NoticeBox`, sand), Schalter „Einordnung mit Grund, Entfernungen und meine Notizen einfügen“
+//    (Standard aus, ID `saved.share.personal`), Vorschau des Texts – nicht bearbeitbar und **nicht auswählbar** (eine
+//    auswählbare Vorschau umginge das lokale Kopieren) – und unten „Teilen“ (ID `saved.share.send`), „Drucken“
 //    (`UIPrintInteractionController`) und „Kopieren“ (nur über `PrivatePasteboard.copy`, lokal, Ablauf 10 Minuten).
+//    „Teilen“ zeigt das Teilen-Menü des Systems **ohne** die Aktion „Kopieren“ (`ShareSheet.makeController`,
+//    `excludedActivityTypes = [.copyToPasteboard]`). Ein `ShareLink` böte sie immer an; sie schriebe in die allgemeine
+//    Zwischenablage ohne `.localOnly` und ohne Ablauf, der Text ginge also über die universelle Zwischenablage auf
+//    andere Geräte und bliebe unbegrenzt dort (Spec Z. 170, Bauplan 6.7). Kopieren geht nur über „Kopieren“ unten.
 //    Ab AX-Größen stehen „Drucken“ und „Kopieren“ unter der Vorschau; nur „Teilen“ bleibt in der Leiste.
 //  Der Text kommt aus `SavedListComposer` (Ich-Form, Standard ohne direkte Profilwerte).
 
@@ -20,6 +24,8 @@ struct SavedListShareView: View {
 
     @State private var includePersonal = false
     @State private var confirmation: String?
+    /// Text, den das Teilen-Menü gerade zeigen soll (`nil`: kein Menü offen).
+    @State private var shareRequest: String?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -37,7 +43,7 @@ struct SavedListShareView: View {
         if model.isExampleProfile {
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.Spacing.l) {
-                    notice(SavedWording.shareExampleText)
+                    NoticeBox(SavedWording.shareExampleText, systemImage: "exclamationmark.bubble")
                     StartOwnProfileButton(model: model, style: .primary)
                 }
                 .padding(Theme.Spacing.l)
@@ -62,7 +68,7 @@ struct SavedListShareView: View {
             let text = shareText
             ActionBarScrollView {
                 VStack(alignment: .leading, spacing: Theme.Spacing.l) {
-                    notice(SavedWording.shareWarning)
+                    NoticeBox(SavedWording.shareWarning, systemImage: "exclamationmark.bubble")
                         .accessibilityIdentifier("saved.share.warning")
                     Toggle(isOn: $includePersonal) {
                         Text(SavedWording.sharePersonalToggle)
@@ -89,14 +95,18 @@ struct SavedListShareView: View {
                 .padding(Theme.Spacing.l)
                 .readableContentWidth()
             } bar: {
-                ShareLink(item: text) {
-                    Text(SavedWording.shareSend)
+                Button(SavedWording.shareSend) {
+                    shareRequest = text
                 }
                 .buttonStyle(.primaryBar)
                 .accessibilityIdentifier("saved.share.send")
                 if !dynamicTypeSize.isAccessibilitySize {
                     secondaryButtons(text)
                 }
+            }
+            .background {
+                ShareSheetPresenter(request: $shareRequest)
+                    .accessibilityHidden(true)
             }
         }
     }
@@ -117,24 +127,6 @@ struct SavedListShareView: View {
         return SavedListComposer.text(
             items: items, dataAsOf: model.dataAsOf, includePersonal: includePersonal
         ) { notes[$0] ?? [] }
-    }
-
-    /// Hinweis auf sand, wie das Pflicht-Banner (Hinweiskasten, Bauplan 6.4 Nr. 7).
-    private func notice(_ text: String) -> some View {
-        HStack(alignment: .top, spacing: Theme.Spacing.s10) {
-            Image(systemName: "exclamationmark.bubble")
-                .font(Typo.cardTitle)
-                .foregroundStyle(Palette.ink)
-                .accessibilityHidden(true)
-            Text(text)
-                .font(Typo.secondary)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(Theme.Spacing.m)
-        .background(RoundedRectangle(cornerRadius: Theme.Radius.bar).fill(Palette.sand))
-        .accessibilityElement(children: .combine)
     }
 
     /// Vorschau: nur lesen, nicht auswählbar (kein `.textSelection`).
@@ -173,5 +165,67 @@ struct SavedListShareView: View {
         formatter.perPageContentInsets = UIEdgeInsets(top: 54, left: 54, bottom: 54, right: 54)
         controller.printFormatter = formatter
         controller.present(animated: true, completionHandler: nil)
+    }
+}
+
+// MARK: - Teilen-Menü ohne „Kopieren“
+
+/// Teilen-Menü des Systems für den Text der Merkliste. „Kopieren“ (`.copyToPasteboard`) ist ausgeschlossen: Die Aktion
+/// schriebe in `UIPasteboard.general` ohne `.localOnly` und ohne `.expirationDate`. Kopieren geht nur über
+/// `PrivatePasteboard.copy` (lokal, Ablauf 10 Minuten). Statische Fabrik, damit ein Modultest den Ausschluss prüfen kann.
+@MainActor
+enum ShareSheet {
+    static func makeController(text: String) -> UIActivityViewController {
+        let controller = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        controller.excludedActivityTypes = [.copyToPasteboard]
+        return controller
+    }
+}
+
+/// Unsichtbarer Anker im Hintergrund der Teilen-Seite: Sobald `request` einen Text trägt, zeigt er das Teilen-Menü
+/// (`ShareSheet.makeController`) von seinem eigenen View-Controller aus; schließt die Person es, wird `request` wieder
+/// `nil`. Auf dem iPad hängt das Popover am Anker (die App läuft nur auf dem iPhone, der Wert schadet dort nicht).
+private struct ShareSheetPresenter: UIViewControllerRepresentable {
+    @Binding var request: String?
+
+    @MainActor final class Coordinator {
+        /// Ein Menü ist offen oder wird gerade geöffnet; verhindert ein zweites bei erneuter Aktualisierung.
+        var isPresenting = false
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        let controller = UIViewController()
+        controller.view.backgroundColor = .clear
+        controller.view.isUserInteractionEnabled = false
+        return controller
+    }
+
+    func updateUIViewController(_ controller: UIViewController, context: Context) {
+        let coordinator = context.coordinator
+        guard let text = request, !coordinator.isPresenting else { return }
+        coordinator.isPresenting = true
+        let request = $request
+        let sheet = ShareSheet.makeController(text: text)
+        sheet.completionWithItemsHandler = { _, _, _, _ in
+            coordinator.isPresenting = false
+            request.wrappedValue = nil
+        }
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = controller.view
+            popover.sourceRect = CGRect(x: controller.view.bounds.midX, y: controller.view.bounds.maxY, width: 0, height: 0)
+        }
+        // Nicht mitten in der Aktualisierung der Ansicht präsentieren.
+        Task { @MainActor in
+            guard controller.view.window != nil else {
+                coordinator.isPresenting = false
+                request.wrappedValue = nil
+                return
+            }
+            controller.present(sheet, animated: true)
+        }
     }
 }
