@@ -18,8 +18,9 @@
 //  │  • Questions of "Mein Weg": `model.openPath(.missingLabel(missingText), singleQuestion: true)` (a   │
 //  │    `CriterionResult.missing` string), `.question(id)`, `.station(s)` or `.resume`. RootView shows   │
 //  │    `PathQuestionSheet` for `model.pathRequest`; ignored for example profiles.                      │
-//  │  • `model.profileFocus` (read by ProfileOverviewView, "Alle Angaben") stays for the detail editors; │
-//  │    call `model.consumeProfileFocus()` once it has navigated.                                       │
+//  │  • Detail editors ("Alle Angaben", station summary): push `ProfileSectionEditor` in the stack.     │
+//  │    A missing value from the results opens as question: `openPath(.missingLabel(…))`; without       │
+//  │    own question the PathNavigator falls back to `.editor(ProfileSection.forMissingLabel)`.         │
 //  │  • Settings are a sheet owned by RootView. Open it from anywhere with                              │
 //  │    `model.isSettingsPresented = true`.                                                             │
 //  │  • Every profile replacement resets the navigation (question sheet, pushed trial, settings sheet). │
@@ -28,9 +29,10 @@
 //  │    (DesignSystem/Banner.swift), shown by the result screens themselves (Entdecken, Merkliste).     │
 //  │  • FICTIONAL marker: `.exampleProfileMarker(model.showsFictionalMarker)` on every screen with      │
 //  │    profile or trial content (pushed screens and sheets included).                                  │
-//  │  • Mandatory page footer for result/detail pages: `DisclaimerFooter(dataAsOf: model.dataAsOf)`     │
-//  │    (DesignSystem/StatusBadge.swift). Fixed texts live in `Wording` (DesignSystem/Wording.swift).   │
-//  │  • Status display: never show `MatchStatus.labelDE`. Use `StatusBadge(status:)`,                   │
+//  │  • Mandatory notice on every result and detail page: `MandatoryNoticeBanner(dataAsOf:              │
+//  │    model.dataAsOf)` (DesignSystem/Components). `DisclaimerFooter` only on Info and Methodik.       │
+//  │    Fixed texts live in `Wording` (DesignSystem/Wording.swift).                                     │
+//  │  • Status display: never show `MatchStatus.labelDE`. Use `StatusChip(section:)`,                   │
 //  │    `CriterionBadge(met:)` and `ResultSection(status)` – always symbol + text.                      │
 //  │ Mutations                                                                                          │
 //  │  • Only through the async methods below. They save the encrypted profile and re-run the engine     │
@@ -44,9 +46,11 @@
 //
 //  Privacy: nothing in here writes health data or trial IDs to UserDefaults, logs, activities or
 //  scene storage. The profile is persisted only through `ProfileStore` (AES-GCM, key in Keychain).
+//  The only log entries are technical catalog errors (diagnostic log, no profile data).
 
 import Foundation
 import Observation
+import os
 import StudienfinderCore
 import Catalog
 import ProfileStore
@@ -137,11 +141,15 @@ final class AppModel {
     /// True if the stored profile exists but could not be decrypted (offer import or "Alle Daten löschen").
     private(set) var profileUnreadable = false
     private(set) var refreshState: CatalogRefreshState = .idle
+    /// True while `phase` is `.failed` because the catalog could not be loaded (start, or the test state `failed`).
+    /// The stored profile is untouched then; AppStatusView says so. Never true for profile errors.
+    private(set) var isCatalogFailure = false
 
     // MARK: UI coordination (read/write)
 
     var selectedTab: AppTab = .discover
-    /// Section the detail editors ("Alle Angaben") should open; ProfileOverviewView consumes it.
+    /// Remainder of the old focus path: nothing sets it any more. Stays only while ProfileOverviewView still reads it
+    /// (Feature file); remove it together with `consumeProfileFocus()` once that view no longer does.
     var profileFocus: String?
     var isSettingsPresented = false
     /// Question sheet of "Mein Weg" (RootView: `.sheet(item:)`, which sets it back to nil when closing).
@@ -164,6 +172,8 @@ final class AppModel {
     @ObservationIgnored private let exportDirectory: URL
     /// Simulated catalog state (`-uiTestingCatalogState`, DEBUG); nil in release builds.
     @ObservationIgnored private let catalogTestState: CatalogTestState?
+    /// Diagnostic log for the technical reason of catalog errors (the UI shows plain texts only).
+    private static let catalogLog = Logger(subsystem: "Studienfinder", category: "Katalog")
     private var trialIndex: [String: TrialEntry] = [:]
     private var matchIndex: [String: Int] = [:]
     /// True after `-uiTestingOwnFixture` loaded a FICTIONAL example as own profile; reset by every profile change.
@@ -382,6 +392,7 @@ final class AppModel {
     func start() async {
         phase = .loading
         profileUnreadable = false
+        isCatalogFailure = false
         refDate = .today()
         if examples.isEmpty {
             examples = Self.loadExamples()
@@ -398,7 +409,9 @@ final class AppModel {
         do {
             snapshot = try await catalogStore.loadInitial()
         } catch {
-            phase = .failed(Self.describe(error))
+            Self.catalogLog.error("Katalog beim Start nicht geladen: \(String(describing: error), privacy: .public)")
+            isCatalogFailure = true
+            phase = .failed(Self.describe(error, context: .start))
             return
         }
         setCatalog(snapshot)
@@ -521,16 +534,6 @@ final class AppModel {
         await commit(newState, rematch: false)
     }
 
-    /// Wrapper for older callers: with `focus` (a `CriterionResult.missing` text) the matching question opens as a
-    /// single question; without it the tab "Mein Weg" is shown.
-    func openProfile(focus: String? = nil) {
-        if let focus {
-            openPath(.missingLabel(focus), singleQuestion: true)
-        } else {
-            selectedTab = .path
-        }
-    }
-
     // MARK: Question flow ("Mein Weg")
 
     /// Opens the question sheet. Ignored for example profiles (and without profile); does not switch tabs.
@@ -604,7 +607,7 @@ final class AppModel {
         await commit(newState, rematch: false)
     }
 
-    /// Clears `profileFocus` after the Profile tab handled it.
+    /// Clears `profileFocus` (see there: kept only for ProfileOverviewView).
     func consumeProfileFocus() {
         profileFocus = nil
     }
@@ -626,7 +629,8 @@ final class AppModel {
                 refreshState = .upToDate
             }
         } catch {
-            refreshState = .failed(Self.describe(error))
+            Self.catalogLog.error("Katalog-Aktualisierung abgelehnt: \(String(describing: error), privacy: .public)")
+            refreshState = .failed(Self.describe(error, context: .refresh))
         }
     }
 
@@ -797,7 +801,7 @@ final class AppModel {
     private var forcedTestPhase: Phase? {
         switch catalogTestState {
         case .disabled: .disabled(Wording.App.disabledDefault)
-        case .failed: .failed(Self.describe(CatalogError.corrupt("Testzustand")))
+        case .failed: .failed(Self.describe(CatalogError.corrupt("Testzustand"), context: .start))
         case .expired, .incomplete, .degraded, nil: nil
         }
     }
@@ -806,6 +810,7 @@ final class AppModel {
         guard let catalog else { return }
         let status = catalog.manifest.appStatus
         if let forced = forcedTestPhase {
+            if case .failed = forced { isCatalogFailure = true }
             phase = forced
         } else if status.isDisabled {
             phase = .disabled(status.messageDe.isEmpty ? Wording.App.disabledDefault : status.messageDe)
@@ -969,27 +974,19 @@ final class AppModel {
     /// Missing trials reported by `-uiTestingCatalogState incomplete`.
     static let testMissingTrialCount = 3
 
-    /// German, user-facing description of package errors.
-    static func describe(_ error: any Error) -> String {
+    /// Where a catalog error happened: loading at start (error page) or the refresh in Settings.
+    enum CatalogErrorContext: Sendable {
+        case start
+        case refresh
+    }
+
+    /// German, user-facing description of package errors, without technical terms (the technical reason goes to the
+    /// diagnostic log). Catalog errors depend on `context`: at start the next step (update the app; the error page
+    /// adds that the profile is untouched), on refresh that the current catalog stays in use. Never suggests
+    /// reinstalling: that deletes the local profile without a backup.
+    static func describe(_ error: any Error, context: CatalogErrorContext = .refresh) -> String {
         if let catalogError = error as? CatalogError {
-            switch catalogError {
-            case .signatureInvalid:
-                return "Der Studienkatalog konnte nicht als echt bestätigt werden (Signatur ungültig)."
-            case .hashMismatch:
-                return "Eine Datei des Studienkatalogs ist beschädigt."
-            case .rollback:
-                return "Ein älterer Stand des Studienkatalogs wurde abgelehnt."
-            case .expired:
-                return "Ein bereits abgelaufener Stand des Studienkatalogs wurde abgelehnt."
-            case .unsupportedFormat:
-                return "Dieser Studienkatalog passt nicht zu dieser App-Version. Bitte aktualisieren Sie die App."
-            case .appTooOld(let required):
-                return "Bitte aktualisieren Sie die App (mindestens Version \(required))."
-            case .network:
-                return "Der Katalog-Server ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut."
-            case .corrupt:
-                return "Der Studienkatalog ist beschädigt."
-            }
+            return describe(catalogError, context: context)
         }
         if let storeError = error as? ProfileStoreError {
             switch storeError {
@@ -1007,5 +1004,34 @@ final class AppModel {
             return text
         }
         return Wording.Errors.generic
+    }
+
+    /// The cases stay separate (support, diagnostic log); the texts are plain.
+    private static func describe(_ error: CatalogError, context: CatalogErrorContext) -> String {
+        typealias Texts = Wording.CatalogErrors
+        switch context {
+        case .start:
+            switch error {
+            case .signatureInvalid: return Texts.notSafeAtStart
+            case .hashMismatch: return Texts.notSafeAtStart
+            case .corrupt: return Texts.notSafeAtStart
+            case .rollback: return Texts.notSafeAtStart
+            case .expired: return Texts.notSafeAtStart
+            case .unsupportedFormat: return Texts.unsupportedAtStart
+            case .appTooOld(let required): return Texts.appTooOldAtStart(required: required)
+            case .network: return Texts.unreachableAtStart
+            }
+        case .refresh:
+            switch error {
+            case .signatureInvalid: return Texts.notTaken
+            case .rollback: return Texts.notTaken
+            case .expired: return Texts.notTaken
+            case .hashMismatch: return Texts.notTaken
+            case .corrupt: return Texts.notTaken
+            case .unsupportedFormat: return Texts.needsNewerApp
+            case .appTooOld(let required): return Texts.appTooOldOnRefresh(required: required)
+            case .network: return Texts.unreachableOnRefresh
+            }
+        }
     }
 }

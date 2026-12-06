@@ -1,7 +1,8 @@
 //  PlaceLine.swift
 //  Studienfinder
 //
-//  Ortszeile einer Studie (Bauplan 2.4): Stecknadel (`mappin`, nicht `location.fill`, das GPS suggeriert) + Text.
+//  Ortszeile einer Studie (Bauplan 2.4): gefüllte Ortsmarke (`PlacePin`, Tropfen aus `housePin`; nicht
+//  `location.fill`, das GPS suggeriert) + Text.
 //  Mit Aktion ein Button mit mindestens 44 pt Höhe. `text(trial:match:)` ist die einzige Ortslogik für Karte und
 //  Studie (P3, P4; eingefroren).
 
@@ -11,8 +12,6 @@ import StudienfinderCore
 struct PlaceLine: View {
     let text: String
     let action: (() -> Void)?
-
-    @ScaledMetric(relativeTo: .subheadline) private var pinSize: CGFloat = 12
 
     init(text: String, action: (() -> Void)? = nil) {
         self.text = text
@@ -34,10 +33,7 @@ struct PlaceLine: View {
 
     private var label: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.xs) {
-            Image(systemName: "mappin")
-                .font(.system(size: pinSize, weight: .semibold))
-                .foregroundStyle(Palette.accent)
-                .accessibilityHidden(true)
+            PlacePin(.place)
             Text(text)
                 .font(Typo.meta)
                 .foregroundStyle(Palette.inkSecondary)

@@ -43,18 +43,6 @@ enum ResultSection: CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// Neutral SF Symbol (for places that cannot draw `SectionStatusSymbol`).
-    var systemImage: String {
-        switch self {
-        case .possible: "doc.text.magnifyingglass"
-        case .unlikely: "minus.circle"
-        case .otherArea: "map"
-        }
-    }
-
-    /// Same neutral colour for all sections.
-    var color: Color { Palette.ink }
-
     /// Drawn symbol of the section (`SectionStatusSymbol`, Bauplan 3.3 D8).
     var symbolKind: SectionStatusSymbol.Kind {
         switch self {
@@ -68,6 +56,8 @@ enum ResultSection: CaseIterable, Hashable, Sendable {
 // MARK: - Trial status badge
 
 /// Trial-level status: symbol + text + VoiceOver label ("Status: Möglicherweise passend").
+/// Only a wrapper around `StatusChip`; new code uses `StatusChip(section:)`. Stays only while MethodologyView (Feature
+/// file) still uses it – remove it once that view shows `StatusChip(section:)` directly.
 struct StatusBadge: View {
     let section: ResultSection
 
@@ -127,20 +117,6 @@ struct CriterionBadge: View {
         case .false: .notMet
         case .unknown: .open
         }
-    }
-
-    /// Neutral SF Symbol for places that cannot draw `CriteriaTileSymbol`.
-    static func systemImage(for met: TV) -> String {
-        switch met {
-        case .true: "checkmark.circle"
-        case .false: "minus.circle"
-        case .unknown: "questionmark.circle"
-        }
-    }
-
-    /// Same neutral colour for all results.
-    static func color(for met: TV) -> Color {
-        Palette.ink
     }
 }
 
