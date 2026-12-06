@@ -13,7 +13,7 @@ struct AboutDataView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
-                InfoCard(title: InfoWording.dataStatusTitle) {
+                SectionCard(title: InfoWording.dataStatusTitle) {
                     InfoValueRow(label: Wording.Settings.dataAsOfLabel, value: Wording.formatted(model.dataAsOf))
                     if let catalog = model.catalog {
                         InfoValueRow(label: Wording.Settings.releaseLabel, value: "\(catalog.manifest.sequence)")
@@ -23,7 +23,7 @@ struct AboutDataView: View {
                     }
                 }
 
-                InfoCard(title: InfoWording.changesTitle, footer: InfoWording.changesFooter) {
+                SectionCard(title: InfoWording.changesTitle, footer: InfoWording.changesFooter) {
                     BulletRow(text: InfoWording.changeSelection)
                     BulletRow(text: InfoWording.changeUnified)
                     BulletRow(text: InfoWording.changeAI)
@@ -31,7 +31,7 @@ struct AboutDataView: View {
                     BulletRow(text: InfoWording.changeComputed)
                 }
 
-                InfoCard(title: InfoWording.suppressedTitle, footer: InfoWording.suppressedFooter) {
+                SectionCard(title: InfoWording.suppressedTitle, footer: InfoWording.suppressedFooter) {
                     if model.suppressedTrials.isEmpty {
                         Text(InfoWording.suppressedNone)
                             .font(Typo.secondary)
@@ -56,7 +56,7 @@ struct AboutDataView: View {
                 }
 
                 if let sources = model.catalog?.manifest.sources, !sources.isEmpty {
-                    InfoCard(title: InfoWording.sourcesTitle) {
+                    SectionCard(title: InfoWording.sourcesTitle) {
                         ForEach(sources.indices, id: \.self) { index in
                             let source = sources[index]
                             if let retrievedAt = source.retrievedAt {

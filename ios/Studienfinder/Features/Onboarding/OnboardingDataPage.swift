@@ -3,10 +3,13 @@
 //
 //  Onboarding-Seite 3 „Ihre Daten“ (Bauplan 4.2): verschlüsselt auf diesem iPhone, kein Konto, keine Werbung, keine
 //  Nutzungsanalyse; kein automatisches Backup mit Verweis auf „Profil exportieren“. Darunter „So beginnen Sie“ mit
-//  Auswahlkarten (`AnswerCard`, Einzelauswahl): eigenes Profil oder je fiktivem Beispiel eine Karte mit „FIKTIV“.
-//  „Ich habe verstanden“ bestätigt; „Sicherung wiederherstellen“ startet den Import wie bisher.
+//  Auswahlkarten (`AnswerCard`, Einzelauswahl): eigenes Profil oder je fiktivem Beispiel eine Karte mit der Marke
+//  „FIKTIV“ (`AnswerCard.Marker.fictional`) und dem Organ-Piktogramm zum Thema des Beispiels (dekorativ, wie auf den
+//  Studienkarten). „Ich habe verstanden“ bestätigt; „Sicherung wiederherstellen“ startet den Import wie bisher.
 
 import SwiftUI
+import Catalog
+import StudienfinderCore
 
 struct OnboardingDataPage: View {
     let examples: [ExampleProfile]
@@ -16,9 +19,6 @@ struct OnboardingDataPage: View {
     let onBack: () -> Void
     let onConfirm: () -> Void
     let onRestore: () -> Void
-
-    /// Platz über einer Beispielkarte für die „FIKTIV“-Marke, die auf ihrer oberen Kante sitzt.
-    @ScaledMetric(relativeTo: .caption) private var badgeClearance: CGFloat = 10
 
     var body: some View {
         OnboardingPageScaffold {
@@ -55,18 +55,19 @@ struct OnboardingDataPage: View {
                     }
                     .accessibilityIdentifier("onboarding.option.own")
 
+                    // Die Marke „FIKTIV“ ist für VoiceOver ausgeblendet; die Unterzeile sagt „Erfundene Person – keine
+                    // echten Patientendaten“.
                     ForEach(examples) { example in
                         AnswerCard(
                             title: Wording.Onboarding.exampleOptionTitle(example.title),
                             subtitle: Wording.Onboarding.exampleOptionDetail,
-                            pictogram: .personNeutral,
-                            isSelected: choice == .example(id: example.id)
+                            pictogram: Self.pictogram(for: example),
+                            isSelected: choice == .example(id: example.id),
+                            marker: .fictional
                         ) {
                             choice = .example(id: example.id)
                         }
                         .accessibilityIdentifier("onboarding.example.\(example.id)")
-                        .overlay(alignment: .topLeading) { fictionalBadge }
-                        .padding(.top, badgeClearance)
                     }
                 }
                 .gentleFeedback(.selection, trigger: choice)
@@ -85,20 +86,31 @@ struct OnboardingDataPage: View {
             .accessibilityHint(Wording.Onboarding.confirmSummary)
             .accessibilityIdentifier("onboarding.confirm")
 
+            // Hochkant ab AX5 steht die Zweitaktion am Ende des Inhalts; die feste Leiste deckt sonst fast die halbe
+            // Seite ab (Bauplan 11.2, `actionBarSecondary()`).
             Button(Wording.Onboarding.restoreBackup, action: onRestore)
                 .buttonStyle(.textLink)
                 .accessibilityIdentifier("onboarding.restore")
+                .actionBarSecondary()
         }
     }
 
-    /// „FIKTIV“ auf der oberen Kante der Beispielkarte. Für VoiceOver ausgeblendet: Das Label der Karte sagt schon
-    /// „Erfundene Person – keine echten Patientendaten“. Fängt keine Tipps ab.
-    private var fictionalBadge: some View {
-        FictionalBadge()
-            .background(RoundedRectangle(cornerRadius: Theme.Radius.fictional).fill(Palette.card))
-            .alignmentGuide(.top) { $0[VerticalAlignment.center] }
-            .padding(.leading, Theme.Spacing.l)
-            .accessibilityHidden(true)
-            .allowsHitTesting(false)
+    /// Piktogramm zum Thema eines Beispiels: Bereich der Grunderkrankung (erster ICD-10-GM-Code, `TrialTopic.forICD`,
+    /// dieselbe Zuordnung wie die Studienkarten) → Organ-Glyphe aus D6 in der Antwortkarten-Größe. P1 Lungenkrebs →
+    /// `lungs` (D6 `lunge`), P2 Brustkrebs → `breast` (D6 `brust`, neu gezeichnet in K-ds-10), P3 ALS → `brain` (Kopf;
+    /// `AnswerCard` zeigt nur `AnswerPictogram`, D6 `kopfNerven` gibt es dort nicht). Ohne passenden Bereich `search`.
+    static func pictogram(for example: ExampleProfile) -> AnswerPictogram.Kind {
+        let topic = example.profile.conditions
+            .first { $0.primary == true && $0.verification != "refuted" }?
+            .codes.lazy
+            .filter { $0.system == "ICD-10-GM" }
+            .compactMap { TrialTopic.forICD($0.code) }
+            .first
+        switch topic {
+        case .lunge: return .lungs
+        case .brust: return .breast
+        case .kopfNerven: return .brain
+        default: return .search
+        }
     }
 }
