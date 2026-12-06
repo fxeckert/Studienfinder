@@ -10,6 +10,9 @@
 //  • open: Umrisszeichnung in teal auf `card`. Der Plan nennt paper; im Dunkelmodus stünde teal auf paper nur bei
 //    rund 2:1, und der offene Kreis wäre heller als die erledigten. `card` ist hell weiß wie im Mockup und dunkel
 //    #152833 (teal 6,1:1) – wie die offenen Knoten in `QuestionProgressBar` und D16.
+//  Dunkelmodus (Korrektur K-ds-13): Im Zustand open liegen die sun-Akzente (Pin, Ziel-Blase, Klammer) auf card; ihr
+//  Umriss ist dort `strokeInk` (hell #102A3A wie bisher, dunkel #EAF2F5), denn inkOnLight verschwände auf der dunklen
+//  card (1,02:1). Auf sun und teal bleibt der Umriss inkOnLight.
 //  In derselben Datei: `StationStatusIcon` (14×14, Haken bzw. gestrichelter Kreis), `PathColumnSegment`
 //  (Pfadstück je Zeile der 88-pt-Pfadspalte) und `PathStation.glyph`.
 //  Signaturen eingefroren. Dekorativ, für VoiceOver ausgeblendet.
@@ -84,7 +87,7 @@ struct StationIcon: View {
             context.stroke(svg: "M15 29L26 20L37 29V40H15Z", style.solid, width: 2.2)
             let pin = "M38 12A6 6 0 0 1 44 18C44 23 38 28 38 28C38 28 32 23 32 18A6 6 0 0 1 38 12Z"
             context.fill(svg: pin, Palette.sun)
-            context.stroke(svg: pin, ink, width: 1.6)
+            context.stroke(svg: pin, style.pinOutline, width: 1.6)
             context.circle(38, 18, 2, ink)
         case .goal:
             // Zwei Sprechblasen aus D1, auf 56 skaliert (Rechtecke aus 3.3, Spitzen mit Faktor ≈ 0,55 aus D1).
@@ -127,6 +130,8 @@ private struct GlyphStyle {
     let lensFill: Color
     /// Umriss für sun-Flächen, wo sie sonst auf hellem Grund verschwinden.
     let accentOutline: Color?
+    /// Umriss des Pins (home): auf sun und teal inkOnLight, auf card `strokeInk`.
+    let pinOutline: Color
 
     init(_ state: StationIcon.State) {
         let ink = Palette.Illustration.inkOnLight
@@ -140,6 +145,7 @@ private struct GlyphStyle {
             inner = Palette.teal
             lensFill = Palette.teal
             accentOutline = nil
+            pinOutline = ink
         case .current:
             base = Palette.sun
             solid = ink
@@ -149,6 +155,7 @@ private struct GlyphStyle {
             inner = ink
             lensFill = Palette.Illustration.paper
             accentOutline = ink
+            pinOutline = ink
         case .open:
             base = Palette.card
             solid = Palette.teal
@@ -157,7 +164,8 @@ private struct GlyphStyle {
             outlineWidth = 2.2
             inner = Palette.teal
             lensFill = Palette.card
-            accentOutline = ink
+            accentOutline = Palette.Illustration.strokeInk
+            pinOutline = Palette.Illustration.strokeInk
         }
     }
 }
@@ -188,6 +196,7 @@ struct StationStatusIcon: View {
 /// Pfadstück einer Zeile der Pfadspalte (88 breit, eine Zeile 84 hoch): erledigt teal 4 pt, offen pathOpen 3 pt
 /// gestrichelt `[2,7]`. Erste Zeile beginnt, letzte endet in der Zeilenmitte (beim Stationssymbol). Wird je Zeile
 /// gezeichnet, weil Zeilen mit großer Schrift verschieden hoch werden; die Form streckt sich auf die Zeilenhöhe.
+/// Dunkel ist pathOpen #86A9B5 (6,97:1 auf page, 6,04:1 auf card), damit die kurzen Striche sichtbar bleiben.
 struct PathColumnSegment: View {
     let position: StationRow.Position
     let isDone: Bool

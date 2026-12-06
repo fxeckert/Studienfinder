@@ -6,11 +6,26 @@
 //  Ausgewählt: Kartenrahmen 2 pt accent und gefüllte Marke; der Zustand steht für VoiceOver in `.isSelected`.
 //  Die Bestätigungs-Haptik setzt der Aufrufer (`gentleFeedback(.selection, …)`, 2.5), damit beim Wechsel zwischen
 //  zwei Karten nur einmal Haptik kommt.
+//
+//  Variante mit Marke (`marker:`): eine kleine Marke sitzt auf der oberen Kante der Karte, links eingerückt
+//  (`.fictional` = „FIKTIV“ gestrichelt wie `FictionalBadge`, `.text` = eigene Marke mit durchgezogenem Rahmen). Die
+//  Karte hält selbst den Platz über sich frei; Aufrufer brauchen kein eigenes Overlay und keinen Abstand. Die Marke
+//  ist für VoiceOver ausgeblendet und fängt keine Tipps ab: Titel oder Unterzeile müssen die Information tragen
+//  (z. B. „Erfundene Person – keine echten Patientendaten“).
+//  Variante mit linkem Symbol und Chevron (Navigation statt Auswahl): `AnswerLinkCard`.
 
 import SwiftUI
 
 struct AnswerCard: View {
     enum Selection { case single, multiple }
+
+    /// Marke auf der oberen Kante der Karte.
+    enum Marker: Equatable {
+        /// „FIKTIV“ mit gestricheltem Rahmen (Beispielprofile).
+        case fictional
+        /// Eigene kurze Marke (ein Wort), durchgezogener Rahmen.
+        case text(String)
+    }
 
     let title: String
     let subtitle: String?
@@ -18,31 +33,57 @@ struct AnswerCard: View {
     let selection: Selection
     let isSelected: Bool
     let isEnabled: Bool
+    let marker: Marker?
     let action: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .title3) private var pictogramSize: CGFloat = 68
+    /// Schätzwert der halben Markenhöhe bis zur ersten Messung (wächst mit der Schrift der Marke).
+    @ScaledMetric(relativeTo: .caption) private var markerClearance: CGFloat = 10
+    /// Gemessene Höhe der Marke.
+    @State private var markerHeight: CGFloat?
 
     init(title: String, subtitle: String? = nil, pictogram: AnswerPictogram.Kind? = nil,
          selection: AnswerCard.Selection = .single, isSelected: Bool, isEnabled: Bool = true,
-         action: @escaping () -> Void) {
+         marker: AnswerCard.Marker? = nil, action: @escaping () -> Void) {
         self.title = title
         self.subtitle = subtitle
         self.pictogram = pictogram
         self.selection = selection
         self.isSelected = isSelected
         self.isEnabled = isEnabled
+        self.marker = marker
         self.action = action
     }
 
+    /// Halbe Höhe der Marke: so weit liegt die Karte unter der Oberkante, und so weit beginnt ihr Inhalt tiefer.
+    private var markerInset: CGFloat {
+        guard marker != nil else { return 0 }
+        return markerHeight.map { $0 / 2 } ?? markerClearance
+    }
+
     var body: some View {
-        Button(action: action) {
-            content
+        ZStack(alignment: .topLeading) {
+            Button(action: action) {
+                content
+                    // Mit Marke beginnt der Inhalt unter ihrer unteren Hälfte, damit sie das Piktogramm nicht verdeckt.
+                    .padding(.top, markerInset)
+            }
+            .buttonStyle(AnswerCardButtonStyle(isSelected: isSelected, isEnabled: isEnabled))
+            .disabled(!isEnabled)
+            .animation(Motion.standard(reduceMotion), value: isSelected)
+            .padding(.top, markerInset)
+            if let marker {
+                // Die Marke sitzt mittig auf der oberen Kante der Karte.
+                AnswerCardMarker(marker: marker)
+                    .onGeometryChange(for: CGFloat.self) { proxy in
+                        proxy.size.height
+                    } action: { height in
+                        markerHeight = height
+                    }
+            }
         }
-        .buttonStyle(AnswerCardButtonStyle(isSelected: isSelected, isEnabled: isEnabled))
-        .disabled(!isEnabled)
-        .animation(Motion.standard(reduceMotion), value: isSelected)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
@@ -120,6 +161,37 @@ struct AnswerCard: View {
             }
             .frame(width: 24, height: 24)
         }
+    }
+}
+
+/// Marke auf der oberen Kante: mittig auf der Rahmenlinie, links um 16 eingerückt, Fläche card darunter, damit die
+/// Rahmenlinie nicht durch die Marke läuft.
+private struct AnswerCardMarker: View {
+    let marker: AnswerCard.Marker
+
+    var body: some View {
+        Group {
+            switch marker {
+            case .fictional:
+                FictionalBadge()
+            case .text(let text):
+                Text(text)
+                    .font(Typo.fictional)
+                    .tracking(Typo.fictionalTracking)
+                    .foregroundStyle(Palette.ink)
+                    .padding(.vertical, Theme.Spacing.xxs)
+                    .padding(.horizontal, Theme.Spacing.s)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: Theme.Radius.fictional)
+                            .strokeBorder(Palette.ink, lineWidth: Theme.Stroke.hairline)
+                    }
+                    .fixedSize()
+            }
+        }
+        .background(RoundedRectangle(cornerRadius: Theme.Radius.fictional).fill(Palette.card))
+        .padding(.leading, Theme.Spacing.l)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 }
 
