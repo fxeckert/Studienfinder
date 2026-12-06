@@ -22,19 +22,19 @@ extension PathQuestionCatalog {
     static let treated = PathQuestion(
         id: "therapies.treated", station: .therapies, shortLabel: "Behandelt",
         isApplicable: { _ in true },
-        hasStoredValue: { !$0.profile.therapies.isEmpty },
+        hasStoredValue: { !treatmentLines($0.profile).isEmpty },
         dependents: ["therapies.list"],
         title: { _ in "Wurde Ihre Erkrankung schon behandelt?" },
         companion: { _ in "Viele Studien fragen nach Vorbehandlungen." },
         hint: { _ in "Auch eine Operation oder Bestrahlung zählt." },
         choices: { _ in treatedChoices },
         preselection: { context in
-            pick(context.gate("therapies.treated") ?? (context.profile.therapies.isEmpty ? nil : PathOption.yes))
+            pick(context.gate("therapies.treated") ?? (treatmentLines(context.profile).isEmpty ? nil : PathOption.yes))
         },
         // Schreibt keine Profildaten; „Nein“ löscht nie eine gespeicherte Behandlung.
         write: { input, _ in input.choice.map { PathWrite(gateAnswer: $0) } },
         storedText: { context in
-            title(of: context.gate("therapies.treated") ?? (context.profile.therapies.isEmpty ? nil : PathOption.yes),
+            title(of: context.gate("therapies.treated") ?? (treatmentLines(context.profile).isEmpty ? nil : PathOption.yes),
                   in: treatedChoices)
         },
         editorSection: .therapies
@@ -44,18 +44,30 @@ extension PathQuestionCatalog {
 
     static let therapyList = PathQuestion(
         id: "therapies.list", station: .therapies, shortLabel: "Behandlungen", form: .list,
+        // Anwendbar auch mit nur regelmäßigen Medikamenten, damit sie hier bearbeitbar bleiben.
         isApplicable: { $0.gate("therapies.treated") == PathOption.yes || !$0.profile.therapies.isEmpty },
-        hasStoredValue: { !$0.profile.therapies.isEmpty },
+        hasStoredValue: { !treatmentLines($0.profile).isEmpty },
         title: { _ in "Welche Behandlungen hatten oder haben Sie?" },
         companion: { _ in "Tragen Sie jede Behandlung einzeln ein – das steht meist im Arztbrief." },
         preselection: { _ in PathInput() },
         // „Weiter“ ist immer aktiv; jede Behandlung wird schon mit „Behandlung speichern“ gesichert.
         write: { _, _ in PathWrite() },
         storedText: { context in
-            context.profile.therapies.isEmpty ? nil : PathWording.Answers.treatments(context.profile.therapies.count)
+            let lines = treatmentLines(context.profile)
+            return lines.isEmpty ? nil : PathWording.Answers.treatments(lines.count)
         },
         editorSection: .therapies
     )
+
+    /// Behandlungen ohne die reinen Einträge aus „Regelmäßige Medikamente“ (Klassen nur aus `comedicationClasses`).
+    /// Eine Zeile ohne Klasse (nur Wirkstoff oder Bezeichnung) zählt als Behandlung, ebenso ALS-Medikamente und
+    /// Behandlungen nicht-onkologischer Erkrankungen.
+    static func treatmentLines(_ profile: Profile) -> [ProfileTherapy] {
+        let comedication = Set(comedicationClasses.map(\.key))
+        return profile.therapies.filter { therapy in
+            therapy.therapyClasses.isEmpty || !Set(therapy.therapyClasses).isSubset(of: comedication)
+        }
+    }
 
     /// Neue Behandlung anhängen (Schreibblock von „Behandlung speichern“).
     static func appendTherapy(_ line: ProfileTherapyLine) -> @Sendable (inout Profile) -> Void {

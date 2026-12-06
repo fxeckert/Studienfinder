@@ -2,7 +2,8 @@
 //  Studienfinder
 //
 //  Bausteine der Profilformulare: Ja/Nein/Weiß-nicht-Auswahl, Datums- und Zahlenfelder, Auswahlzeilen,
-//  Statusanzeige (Symbol + Text) und der Hinweis auf das fiktive Beispielprofil.
+//  Statusanzeige (Symbol + Text) und der Hinweis auf das fiktive Beispielprofil (ein Satz ohne Symbol, darüber steht
+//  schon die FIKTIV-Leiste).
 
 import SwiftUI
 import UIKit
@@ -73,32 +74,21 @@ struct ProfileStatusLabel: View {
 
 // MARK: - Beispielprofil
 
-/// Hinweis „Fiktives Beispielprofil“ mit der Aktion „Eigenes Profil anlegen“ (mit Rückfrage).
+/// Hinweis „Beispielprofil – kann nicht bearbeitet werden.“ mit der Aktion „Eigenes Profil anlegen“ (mit Rückfrage).
+/// Ein ruhiger Satz ohne Symbol und ohne zweites FIKTIV-Abzeichen: Die FIKTIV-Leiste darüber kennzeichnet schon.
 struct ProfileExampleNotice: View {
     let model: AppModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-            Label {
-                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-                    Text(ProfileWording.exampleTitle)
-                        .font(.headline)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(ProfileWording.exampleBody)
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.Colors.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } icon: {
-                Image(systemName: "theatermasks")
-                    .foregroundStyle(Theme.Colors.info)
-                    .accessibilityHidden(true)
-            }
-            .accessibilityElement(children: .combine)
-
+            Text(ProfileWording.exampleNotice)
+                .font(Typo.secondary)
+                .foregroundStyle(Palette.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("profile.exampleNotice")
             StartOwnProfileButton(model: model)
         }
-        .padding(.vertical, Theme.Spacing.xs)
     }
 }
 

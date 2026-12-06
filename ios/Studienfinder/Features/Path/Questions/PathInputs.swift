@@ -5,7 +5,7 @@
 //  • volles Datum: `DatePicker` im Stil `.compact` (Systemfeld mit Kalender)
 //  • Monat/Jahr: zwei `Picker` im Stil `.menu` (Jahr absteigend)
 //  • Zahl: `ProfileNumberField` mit Gültigkeit (ungültige Eingabe sperrt „Weiter“)
-//  Dazu der Hinweiskasten (sand, Radius 16) und die Matrix aus `TriStateRow`s.
+//  Dazu die Matrix aus `TriStateRow`s (Hinweiskästen: `NoticeBox` aus dem Design-System).
 //  Alle Gesundheitsdaten-Felder tragen `.healthDataInput()`.
 
 import SwiftUI
@@ -13,31 +13,59 @@ import StudienfinderCore
 
 // MARK: - Datum
 
-/// Geburtsdatum `YYYY-MM-DD` (01.01.1900 … heute).
+/// Geburtsdatum `YYYY-MM-DD` (01.01.1900 … heute). Der Startwert ist nur Anzeige: `iso` bleibt nil, bis im Kalender
+/// ein Datum gewählt oder „Datum übernehmen“ getippt wird (der Kalender meldet keine Wahl des schon angezeigten Tags).
 struct PathBirthDateInput: View {
     @Binding var iso: String?
+    /// Gespeichertes Geburtsdatum (auch nur Jahr oder Monat/Jahr) als Startwert der Anzeige
+    var stored: String?
 
-    /// Startwert 01.01.1960 (5.4); nur angezeigt, gespeichert erst mit „Weiter“.
-    static var defaultDate: Date { ProfileDates.date(from: defaultISO) ?? Date() }
+    /// Startwert 01.01.1960 (5.4) ohne gespeichertes Datum.
     static let defaultISO = "1960-01-01"
 
-    var body: some View {
-        DatePicker(selection: binding, in: ProfileDates.birthRange, displayedComponents: .date) {
-            Text(PathWording.Question.birthDate)
-                .font(Typo.cardTitle)
-                .foregroundStyle(Palette.ink)
+    /// Angezeigter Startwert: gespeichertes Datum, bei Teildaten der erste Tag des Monats bzw. Jahres.
+    static func displayISO(stored: String?) -> String {
+        guard let stored else { return defaultISO }
+        let parts = stored.split(separator: "-")
+        switch parts.count {
+        case 1 where parts[0].count == 4: return "\(parts[0])-01-01"
+        case 2: return "\(parts[0])-\(parts[1])-01"
+        case 3: return stored
+        default: return defaultISO
         }
-        .datePickerStyle(.compact)
-        .environment(\.locale, Locale(identifier: "de_DE"))
-        .healthDataInput()
-        .frame(minHeight: Theme.MinHeight.tap)
+    }
+
+    private var displayDate: Date {
+        ProfileDates.date(from: Self.displayISO(stored: stored)) ?? ProfileDates.date(from: Self.defaultISO) ?? Date()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            DatePicker(selection: binding, in: ProfileDates.birthRange, displayedComponents: .date) {
+                Text(PathWording.Question.birthDate)
+                    .font(Typo.cardTitle)
+                    .foregroundStyle(Palette.ink)
+            }
+            .datePickerStyle(.compact)
+            .environment(\.locale, Locale(identifier: "de_DE"))
+            .healthDataInput()
+            .frame(minHeight: Theme.MinHeight.tap)
+            .accessibilityIdentifier("question.date")
+            if iso == nil {
+                Button(PathWording.Question.takeDate) {
+                    iso = ProfileDates.isoString(from: displayDate)
+                }
+                .buttonStyle(.textLink)
+                .frame(minHeight: Theme.MinHeight.tap)
+                .accessibilityIdentifier("question.date.take")
+            }
+        }
         .sfCard()
-        .accessibilityIdentifier("question.date")
     }
 
     private var binding: Binding<Date> {
         Binding(
-            get: { iso.flatMap(ProfileDates.date(from:)) ?? Self.defaultDate },
+            get: { iso.flatMap(ProfileDates.date(from:)) ?? displayDate },
             set: { iso = ProfileDates.isoString(from: $0) }
         )
     }
@@ -171,39 +199,6 @@ struct PathNumberInput: View {
             }
         }
         .sfCard()
-    }
-}
-
-// MARK: - Hinweiskasten
-
-/// Hinweiskasten (sand, Radius 16, `Typo.secondary`) für Löschhinweise, Mischstände und Stadium IV.
-struct PathNoticeBox<Accessory: View>: View {
-    let text: String
-    @ViewBuilder var accessory: Accessory
-
-    init(_ text: String, @ViewBuilder accessory: () -> Accessory = { EmptyView() }) {
-        self.text = text
-        self.accessory = accessory()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-            Label {
-                Text(text)
-                    .fixedSize(horizontal: false, vertical: true)
-            } icon: {
-                Image(systemName: "info.circle")
-                    .accessibilityHidden(true)
-            }
-            .font(Typo.secondary)
-            .foregroundStyle(Palette.ink)
-            accessory
-        }
-        .padding(Theme.Spacing.m)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.sand, in: RoundedRectangle(cornerRadius: Theme.Radius.bar))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("question.notice")
     }
 }
 

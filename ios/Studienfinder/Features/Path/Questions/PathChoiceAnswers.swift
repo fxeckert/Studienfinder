@@ -47,7 +47,7 @@ struct PathChoiceAnswers: View {
                 input.code = entry.code
                 input.choice = "other"
             }
-            .pathFictionalMarker()
+            .exampleProfileMarker()
         }
     }
 
@@ -80,7 +80,7 @@ struct PathChoiceAnswers: View {
     private func chipRow(_ chips: [PathChoice]) -> some View {
         FlowLayout(spacing: Theme.Spacing.s) {
             ForEach(chips) { chip in
-                PathChipButton(title: chip.title, isSelected: isSelected(chip)) {
+                ChoiceChip(title: chip.title, isSelected: isSelected(chip)) {
                     input.choice = chip.id
                 }
                 .accessibilityIdentifier("answer.\(question.id).\(chip.id)")
@@ -114,10 +114,8 @@ struct PathChoiceAnswers: View {
                 return
             }
         }
-        if question.id == "about.birth", choice.id == PathOption.date, input.date == nil {
-            // Startwert 01.01.1960 – angezeigt, gespeichert erst mit „Weiter“ (5.4, R10).
-            input.date = PathBirthDateInput.defaultISO
-        }
+        // „Datum wählen“ setzt noch kein Datum: Erst eine Wahl im Kalender oder „Datum übernehmen“ gibt eine gültige
+        // Antwort (sonst würde ungeprüft der Startwert gespeichert).
         input.choice = choice.id
     }
 
@@ -141,7 +139,7 @@ struct PathChoiceAnswers: View {
     @ViewBuilder private func detail(for choice: PathChoice) -> some View {
         switch (question.id, choice.id) {
         case ("about.birth", PathOption.date):
-            PathBirthDateInput(iso: $input.date)
+            PathBirthDateInput(iso: $input.date, stored: context.profile.birthDate)
         case ("disease.onset", PathOption.date):
             PathMonthYearInput(title: PathWording.Question.monthAndYear, iso: $input.date, defaultsToToday: false)
         case ("findings.alsfrs", PathOption.value):
@@ -196,38 +194,5 @@ struct PathChoiceAnswers: View {
         case .none:
             EmptyView()
         }
-    }
-}
-
-// MARK: - Chip (lokale Variante)
-
-/// Auswählbarer Chip für Unterstufen (lokale Variante; das Design-System hat keinen auswählbaren Chip). Mindestens
-/// 44 pt hoch, Auswahl über Rahmen und Haken, für VoiceOver `.isSelected`.
-struct PathChipButton: View {
-    let title: String
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: Theme.Spacing.xs) {
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(Typo.meta.weight(.bold))
-                        .accessibilityHidden(true)
-                }
-                Text(title)
-                    .font(Typo.cardTitle)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .foregroundStyle(isSelected ? Palette.onAccent : Palette.ink)
-            .padding(.horizontal, Theme.Spacing.l)
-            .frame(minWidth: Theme.MinHeight.tap, minHeight: Theme.MinHeight.tap)
-            .background(Capsule().fill(isSelected ? Palette.accent : Palette.card))
-            .overlay(Capsule().strokeBorder(isSelected ? Palette.accent : Palette.border, lineWidth: Theme.Stroke.hairline))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }

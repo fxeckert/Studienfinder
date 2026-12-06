@@ -98,9 +98,13 @@ final class PathAnswerWriteTests {
         #expect(histology.optionIDs(pathContext(p1)).contains(PathOption.unknown))
         let unknown = try write("disease.histology", choice(PathOption.unknown), on: p1)
         #expect(pathContext(unknown).primary?.histology == "non_small_cell_carcinoma_nos")
-        // Gewebeart bleibt anwendbar und gilt als beantwortet
+        // Gewebeart bleibt anwendbar; der Platzhalter zählt nur mit Flow-Eintrag als beantwortet
         #expect(histology.isApplicable(pathContext(unknown)))
-        #expect(histology.preselection(pathContext(unknown)).choice == PathOption.unknown)
+        #expect(!histology.isAnswered(in: pathContext(unknown)))
+        #expect(histology.preselection(pathContext(unknown)).choice == nil)
+        let answered = pathContext(unknown, flow: QuestionFlowState(answeredQuestionIDs: ["disease.histology"]))
+        #expect(histology.isAnswered(in: answered))
+        #expect(histology.preselection(answered).choice == PathOption.unknown)
     }
 
     // MARK: R5 „Weiß nicht“
