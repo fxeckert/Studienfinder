@@ -9,11 +9,17 @@ import SwiftUI
 /// Seitengerüst: Inhalt in einer ScrollView, die Knöpfe unten.
 /// Normal stehen die Knöpfe auf der Seitenfläche (fester Aufbau wie im Mockup S1). Ab AX-Größen liegen sie in der
 /// unteren Leiste (`ActionBarScrollView`, 11.2); im Querformat mit AX-Größe wandert die Leiste ans Ende des Inhalts.
+/// Liegt noch Inhalt unter den Knöpfen (z. B. die dritte Auswahlkarte auf Seite 3), zeigt das Gerüst das an: Der Inhalt
+/// blendet über den Knöpfen aus, eine Linie trennt die Knopffläche, und die Scroll-Anzeige blinkt beim Erscheinen auf.
 struct OnboardingPageScaffold<Content: View, Buttons: View>: View {
     private let content: Content
     private let buttons: Buttons
 
+    /// Unter den Knöpfen liegt noch nennenswert Inhalt (`hasContentBelow(_:threshold:)`).
+    @State private var hasContentBelow = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .body) private var fadeHeight: CGFloat = 32
 
     init(@ViewBuilder content: () -> Content, @ViewBuilder buttons: () -> Buttons) {
         self.content = content()
@@ -32,6 +38,14 @@ struct OnboardingPageScaffold<Content: View, Buttons: View>: View {
                 paddedContent
             }
             .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicatorsFlash(onAppear: true)
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                // Erst ab mehr als dem unteren Innenabstand plus einer Tippfläche: Ein Textlink, dessen 44-pt-Fläche
+                // knapp unter die Knöpfe ragt, ist sichtbar und soll nicht ausgeblendet wirken.
+                Self.hasContentBelow(geometry, threshold: Theme.Spacing.xl + Theme.MinHeight.tap)
+            } action: { _, isBelow in
+                hasContentBelow = isBelow
+            }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: Theme.Spacing.xs) {
                     buttons
@@ -41,9 +55,35 @@ struct OnboardingPageScaffold<Content: View, Buttons: View>: View {
                 .padding(.bottom, Theme.Spacing.s)
                 .readableContentWidth()
                 // Deckend: Der Inhalt scrollt unter den Knöpfen durch.
+                .frame(maxWidth: .infinity)
                 .background(Palette.page)
+                .overlay(alignment: .top) { moreContentHint }
             }
         }
+    }
+
+    /// Hinweis auf weiteren Inhalt: Verlauf über den Knöpfen (Inhalt blendet aus) und eine Haarlinie an der Kante.
+    /// Rein dekorativ, fängt keine Tipps ab; die Scroll-Anzeige und VoiceOver führen ohnehin zum Rest.
+    private var moreContentHint: some View {
+        ZStack(alignment: .top) {
+            LinearGradient(colors: [Palette.page.opacity(0), Palette.page], startPoint: .top, endPoint: .bottom)
+                .frame(height: fadeHeight)
+                .offset(y: -fadeHeight)
+            Rectangle()
+                .fill(Palette.border)
+                .frame(height: Theme.Stroke.hairline)
+        }
+        .opacity(hasContentBelow ? 1 : 0)
+        .animation(Motion.standard(reduceMotion), value: hasContentBelow)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Mehr als `threshold` Inhalt liegt unterhalb des sichtbaren Bereichs. `visibleRect` umfasst auch die Fläche unter
+    /// den Einschüben (Statusleiste oben, Knöpfe unten); sichtbar ist der Inhalt nur bis zur Oberkante der Knöpfe.
+    static func hasContentBelow(_ geometry: ScrollGeometry, threshold: CGFloat) -> Bool {
+        let visibleBottom = geometry.visibleRect.maxY - geometry.contentInsets.bottom
+        return geometry.contentSize.height - visibleBottom > threshold
     }
 
     private var paddedContent: some View {

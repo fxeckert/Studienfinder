@@ -61,7 +61,7 @@ struct SettingsView: View {
                 }
             }
             .exampleProfileMarker(model.showsFictionalMarker)
-            .modifier(CatalogRefreshable(model: model))
+            .catalogRefreshable(model)
             .task { deviceSecurity = .current() }
             .onChange(of: scenePhase) { _, newPhase in
                 // The user may have set a passcode in the iPhone settings in the meantime.
@@ -120,7 +120,7 @@ struct SettingsView: View {
 
     /// Nur im Beispielmodus: anderes fiktives Beispiel oder eigenes Profil (Bauplan 4.4).
     private var exampleGroup: some View {
-        SettingsGroup(title: SettingsWording.exampleSection, footer: SettingsWording.exampleFooter) {
+        RowGroup(title: SettingsWording.exampleSection, footer: SettingsWording.exampleFooter) {
             Button {
                 isSwitchExamplePresented = true
             } label: {
@@ -155,7 +155,7 @@ struct SettingsView: View {
     }
 
     private var backupGroup: some View {
-        SettingsGroup(title: Wording.Settings.backupSection, footer: Wording.Settings.backupFooter) {
+        RowGroup(title: Wording.Settings.backupSection, footer: Wording.Settings.backupFooter) {
             Button(action: startExport) {
                 ListRowLabel(
                     title: Wording.Settings.export,
@@ -181,46 +181,44 @@ struct SettingsView: View {
         }
     }
 
+    /// App-Sperre als Zeile in der Form von `ListRowLabel` (Symbol im Kreis, Schalter rechts). Der Hinweis darunter
+    /// nennt nur die Methoden, die dieses iPhone hat (Befund gestaltung-einstellungen-appsperre).
     private var protectionGroup: some View {
-        SettingsGroup(title: Wording.Settings.protectionSection, footer: appLockFooter) {
-            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                Toggle(isOn: appLockBinding) {
-                    Label {
-                        Text(Wording.Settings.appLock)
-                            .font(Typo.cardTitle)
-                            .foregroundStyle(Palette.ink)
-                    } icon: {
-                        Image(systemName: "faceid")
-                            .foregroundStyle(Palette.accent)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .tint(Palette.accent)
-                .frame(minHeight: Theme.MinHeight.tap)
+        RowGroup(title: Wording.Settings.protectionSection, footer: appLockFooter) {
+            SettingsToggleRow(title: Wording.Settings.appLock, systemImage: appLockSymbol, isOn: appLockBinding)
                 .disabled(deviceSecurity?.hasPasscode != true || appLock.isAuthenticating)
                 .accessibilityIdentifier("settings.appLock")
 
-                if let message = appLock.errorMessage {
-                    Text(message)
-                        .font(Typo.footnote)
-                        .foregroundStyle(Palette.warning)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            if let message = appLock.errorMessage {
+                Text(message)
+                    .font(Typo.footnote)
+                    .foregroundStyle(Palette.warning)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .sfCard(radius: Theme.Radius.button, padding: Theme.Spacing.m)
         }
     }
 
     private var appLockFooter: String {
         if let deviceSecurity, deviceSecurity.hasPasscode {
-            "\(Wording.Settings.appLockFooter) \(SettingsWording.appLockMethods(deviceSecurity.methodDescription))"
+            SettingsWording.appLockFooter(methods: deviceSecurity.methodDescription)
         } else {
             Wording.Settings.appLockUnavailable
         }
     }
 
+    /// Symbol der Zeile passend zur Methode des Geräts; ohne Biometrie ein Schloss.
+    private var appLockSymbol: String {
+        guard let biometry = deviceSecurity?.biometry else { return "lock" }
+        switch biometry {
+        case .faceID: return "faceid"
+        case .touchID: return "touchid"
+        case .opticID: return "opticid"
+        case .none: return "lock"
+        }
+    }
+
     private var catalogGroup: some View {
-        SettingsGroup(title: Wording.Settings.dataSection, footer: nil) {
+        RowGroup(title: Wording.Settings.dataSection) {
             VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                 if let catalog = model.catalog {
                     InfoValueRow(label: Wording.Settings.dataAsOfLabel, value: Wording.formatted(catalog.dataAsOf))
@@ -247,7 +245,8 @@ struct SettingsView: View {
                     InfoValueRow(label: Wording.Settings.dataAsOfLabel, value: Wording.formatted(nil))
                 }
             }
-            .sfCard(radius: Theme.Radius.button, padding: Theme.Spacing.m)
+            // Karte wie `SectionCard` (Radius card), damit Karten in Info und Einstellungen gleich aussehen.
+            .sfCard()
 
             refreshControl
         }
@@ -295,7 +294,7 @@ struct SettingsView: View {
     }
 
     private var deleteGroup: some View {
-        SettingsGroup(title: nil, footer: Wording.Settings.deleteAllFooter) {
+        RowGroup(title: nil, footer: Wording.Settings.deleteAllFooter) {
             Button(role: .destructive) {
                 isDeleteConfirmationPresented = true
             } label: {
@@ -391,40 +390,6 @@ struct SettingsView: View {
 
 // MARK: - Building blocks
 
-/// Gruppe der Einstellungen: Überschrift (`Typo.cardTitle`, Trait Überschrift), Inhalt, optional ein Hinweis darunter.
-private struct SettingsGroup<Content: View>: View {
-    let title: String?
-    let footer: String?
-    private let content: Content
-
-    init(title: String?, footer: String?, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.footer = footer
-        self.content = content()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-            if let title {
-                Text(title)
-                    .font(Typo.cardTitle)
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-            }
-            content
-            if let footer {
-                Text(footer)
-                    .font(Typo.footnote)
-                    .foregroundStyle(Palette.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
 /// Systemhinweis im Katalog (unvollständig, veraltet) mit Warnsymbol.
 private struct SettingsNotice: View {
     let systemImage: String
@@ -447,15 +412,67 @@ private struct SettingsNotice: View {
     }
 }
 
-/// Pull-to-refresh only when a catalog server is configured.
-private struct CatalogRefreshable: ViewModifier {
-    let model: AppModel
+/// Zeile mit Schalter in der Form von `ListRowLabel` (Bauplan 2.4): Symbol im Kreis 40 (Fläche card, 1 pt border,
+/// Symbol in `Palette.Illustration.stroke`), Titel `Typo.cardTitle`, Schalter rechts; Karte card mit 1 pt border,
+/// Radius 18, minHeight 56. Ab AX-Größen steht das Symbol über dem Titel (11.2). Deaktiviert (z. B. ohne Gerätecode)
+/// werden Symbol und Titel `disabledLabel`. VoiceOver: ein Schalter mit dem Titel als Label.
+/// Bis `ListRowLabel` eine Variante mit Schalter bekommt.
+private struct SettingsToggleRow: View {
+    let title: String
+    let systemImage: String
+    @Binding var isOn: Bool
 
-    func body(content: Content) -> some View {
-        if model.canRefreshCatalog {
-            content.refreshable { await model.refreshCatalog() }
-        } else {
-            content
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .callout) private var iconSize: CGFloat = 40
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.Radius.button)
+        Toggle(isOn: $isOn) {
+            label
         }
+        .tint(Palette.accent)
+        .padding(.leading, dynamicTypeSize.isAccessibilitySize ? Theme.Spacing.s14 : Theme.Spacing.s)
+        .padding(.trailing, Theme.Spacing.s14)
+        .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Theme.Spacing.s10 : Theme.Spacing.s6)
+        .frame(maxWidth: .infinity, minHeight: Theme.MinHeight.listRow, alignment: .leading)
+        .background(shape.fill(Palette.card))
+        .overlay(shape.strokeBorder(Palette.border, lineWidth: Theme.Stroke.hairline))
+    }
+
+    @ViewBuilder private var label: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s6) {
+                icon
+                titleText
+            }
+        } else {
+            HStack(spacing: Theme.Spacing.s10) {
+                icon
+                titleText
+            }
+        }
+    }
+
+    private var titleText: some View {
+        Text(title)
+            .font(Typo.cardTitle)
+            .foregroundStyle(isEnabled ? Palette.ink : Palette.disabledLabel)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Gleicher Kreis wie das Symbol von `ListRowLabel`.
+    private var icon: some View {
+        let size = min(iconSize, 56)
+        return ZStack {
+            Circle().fill(Palette.card)
+            Circle().strokeBorder(Palette.border, lineWidth: Theme.Stroke.hairline)
+            Image(systemName: systemImage)
+                .font(.system(size: size * 0.45, weight: .semibold))
+                .foregroundStyle(isEnabled ? Palette.Illustration.stroke : Palette.disabledLabel)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }

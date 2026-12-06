@@ -3,7 +3,7 @@
 //
 //  "Quellen und Lizenzen": the NOTICE text shipped with the signed catalog, plus the app's own statement.
 //  NOTICE.txt is hard-wrapped plain text; it is reflowed lightly so it stays readable at large text sizes.
-//  Optik der Richtung „Weg“ (Karte auf der Seitenfläche, `Typo`). ID `licenses.view`.
+//  Optik der Richtung „Weg“ (`SectionCard` auf der Seitenfläche, `Typo`, Punktstil `BulletRow`). ID `licenses.view`.
 
 import SwiftUI
 
@@ -15,13 +15,13 @@ struct LicensesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
                 if let notice = model.catalog?.noticeText, !notice.isEmpty {
-                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                        ForEach(NoticeText.lines(from: notice)) { line in
-                            row(line)
+                    SectionCard(title: nil) {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                            ForEach(NoticeText.lines(from: notice)) { line in
+                                row(line)
+                            }
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .sfCard(radius: Theme.Radius.button, padding: Theme.Spacing.l)
                 } else {
                     Text(InfoWording.noticeUnavailable)
                         .font(Typo.secondary)
@@ -29,7 +29,7 @@ struct LicensesView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                InfoCard(title: InfoWording.softwareTitle) {
+                SectionCard(title: InfoWording.softwareTitle) {
                     InfoParagraph(InfoWording.softwareText)
                 }
             }
@@ -63,15 +63,9 @@ struct LicensesView: View {
                 .padding(.top, Theme.Spacing.xs)
                 .accessibilityAddTraits(.isHeader)
         case .bullet:
-            HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.s) {
-                Text("–")
-                    .accessibilityHidden(true)
-                Text(line.text)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .font(Typo.secondary)
-            .foregroundStyle(Palette.ink)
-            .padding(.leading, CGFloat(line.indent) * indentUnit)
+            // Einheitlicher Punktstil wie in „Über die Daten“ (`BulletRow`).
+            BulletRow(text: line.text)
+                .padding(.leading, CGFloat(line.indent) * indentUnit)
         case .text:
             Text(line.text)
                 .font(Typo.secondary)

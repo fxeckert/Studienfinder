@@ -3,15 +3,15 @@
 //
 //  Tab „Info“ (Spec 5.8, Bauplan 4.10) in der Optik der Richtung „Weg“: oben das Pflicht-Banner (`DisclaimerFooter`),
 //  darunter Listenzeilen zu Methodik, Über die Daten, Quellen und Lizenzen, Impressum, Datenschutz (klar markierte
-//  Platzhalter), „Fehler melden“ (Mail-Vorlage ohne Profildaten) und Einstellungen; am Ende Version und Datenstand.
-//  Steht im `NavigationStack` von RootView – hier kein eigener Stack.
+//  Platzhalter), „Fehler melden“ (Mail-Vorlage ohne Profildaten) mit seinem Hinweis direkt darunter und, als eigene
+//  Gruppe, Einstellungen; am Ende Version und Datenstand. Steht im `NavigationStack` von RootView – hier kein eigener
+//  Stack.
 //
 //  UI-Test-IDs: `info.view`, `notice.mandatory`, `info.methodology`, `info.aboutData`, `info.licenses`, `info.imprint`,
 //  `info.privacy`, `info.reportProblem`, `info.settings`; Unterseiten `methodology.view`, `aboutData.view`,
 //  `licenses.view`, `imprint.view`, `privacy.view`.
 
 import SwiftUI
-import UIKit
 
 struct InfoView: View {
     let model: AppModel
@@ -23,9 +23,11 @@ struct InfoView: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
                 DisclaimerFooter(dataAsOf: model.dataAsOf)
 
-                InfoRowGroup(title: InfoWording.aboutSection) {
+                RowGroup(title: InfoWording.aboutSection) {
                     NavigationLink {
+                        // Aus dem Info-Tab darf das Banner der Methodik das Pflicht-Sheet öffnen (Befund vollstaendigkeit-7).
                         MethodologyView(model: model)
+                            .environment(\.methodologyNoticeOpensSheet, true)
                     } label: {
                         ListRowLabel(title: Wording.Info.methodology, subtitle: InfoWording.methodologySubtitle,
                                      systemImage: "checklist")
@@ -52,7 +54,7 @@ struct InfoView: View {
                     .accessibilityIdentifier("info.licenses")
                 }
 
-                InfoRowGroup(title: InfoWording.legalSection) {
+                RowGroup(title: InfoWording.legalSection) {
                     NavigationLink {
                         ImprintView()
                     } label: {
@@ -70,15 +72,19 @@ struct InfoView: View {
                     .accessibilityIdentifier("info.privacy")
                 }
 
-                InfoRowGroup(title: InfoWording.contactSection) {
+                // Der Hinweis zur Mail-Vorlage gehört zu „Fehler melden“ und steht deshalb direkt darunter, nicht unter
+                // „Einstellungen“ (Befund vollstaendigkeit-8).
+                RowGroup(title: InfoWording.contactSection, footer: InfoWording.reportProblemFooter) {
                     Button(action: reportProblem) {
                         ListRowLabel(title: Wording.Info.reportProblem, subtitle: InfoWording.reportProblemSubtitle,
                                      systemImage: "envelope")
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("info.reportProblem")
+                }
 
-                    // Einstellungen auch hier (Bauplan 4.4): wichtig im Beispielmodus, der auf „Entdecken“ startet.
+                // Einstellungen auch hier (Bauplan 4.4): wichtig im Beispielmodus, der auf „Entdecken“ startet.
+                RowGroup(title: nil) {
                     Button {
                         model.isSettingsPresented = true
                     } label: {
@@ -87,11 +93,6 @@ struct InfoView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("info.settings")
-
-                    Text(InfoWording.reportProblemFooter)
-                        .font(Typo.footnote)
-                        .foregroundStyle(Palette.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 appIdentity
@@ -132,42 +133,9 @@ struct InfoView: View {
     }
 
     private func reportProblem() {
-        let release = model.catalog.map { "\($0.manifest.sequence)" }
-        guard let url = ProblemReport.mailtoURL(
-            appVersion: AppVersion.display,
-            systemVersion: UIDevice.current.systemVersion,
-            dataAsOf: Wording.formatted(model.dataAsOf),
-            release: release
-        ) else {
+        ProblemReport.open(model: model, dataAsOf: model.dataAsOf, openURL: openURL) {
             mailUnavailable = true
-            return
         }
-        openURL(url) { accepted in
-            if !accepted { mailUnavailable = true }
-        }
-    }
-}
-
-/// Gruppe von Listenzeilen mit Überschrift (`Typo.cardTitle`, Trait Überschrift), Abstand 8 zwischen den Zeilen.
-struct InfoRowGroup<Content: View>: View {
-    let title: String
-    private let content: Content
-
-    init(title: String, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.content = content()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-            Text(title)
-                .font(Typo.cardTitle)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            content
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
