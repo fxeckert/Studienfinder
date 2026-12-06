@@ -3,8 +3,11 @@
 import pytest
 
 from studienfinder.places import (
+    _FACILITY_WORD_MAP,
     CITY_NAMES,
     CITY_NAMES_BY_ZIP,
+    FACILITY_WORDS,
+    _restore_word,
     clean_facility,
     is_plausible,
     normalize_city,
@@ -13,6 +16,7 @@ from studienfinder.places import (
     places_from_sites,
     repair_site_coordinates,
     repair_site_zips,
+    restore_facility_umlauts,
 )
 from studienfinder.publish import places_from_trials
 
@@ -129,7 +133,7 @@ def test_four_digit_zip_padded_when_another_site_of_the_city_has_it():
 
 
 @pytest.mark.parametrize("raw, expected", [
-    ("Universitaetsklinikum Giessen /ID# 252973", "Universitaetsklinikum Giessen"),
+    ("Universitaetsklinikum Giessen /ID# 252973", "Universitätsklinikum Gießen"),
     ("Dermakulm /Id# 277864", "Dermakulm"),
     ("Klinikum Kassel ID# 240142", "Klinikum Kassel"),
     ("HELIOS Kliniken Schwerin ( Site 0694)", "HELIOS Kliniken Schwerin"),
@@ -141,8 +145,7 @@ def test_four_digit_zip_padded_when_another_site_of_the_city_has_it():
     ("Uniklinik Bonn -", "Uniklinik Bonn"),
     ("Albert-Schweitzer-Campus 1, Building A1,", "Albert-Schweitzer-Campus 1, Building A1"),
     ("Charité (CCM), Psychiatrie, , Charitéplatz 1", "Charité (CCM), Psychiatrie, Charitéplatz 1"),
-    # Registertext bleibt sonst unverändert: keine Übersetzung, keine Umlaut-Ersetzung
-    ("Asklepios Fachkliniken Muenchen-Gauting", "Asklepios Fachkliniken Muenchen-Gauting"),
+    # Registertext bleibt sonst unverändert: keine Übersetzung
     ("Frankfurt University Hospital", "Frankfurt University Hospital"),
     # nur Registerrest, nichts anderes: lieber den Text behalten als leer anzeigen
     ("Investigational Site Number : 2760001", "Investigational Site Number : 2760001"),
@@ -164,7 +167,7 @@ def test_clean_facility_strips_redundant_trailing_location():
 
 def test_clean_facility_keeps_non_redundant_parts():
     lub = "Universitaetsklinikum Schleswig-Holstein, Campus Luebeck"
-    assert clean_facility(lub, city="Lübeck") == lub
+    assert clean_facility(lub, city="Lübeck") == "Universitätsklinikum Schleswig-Holstein, Campus Lübeck"
     assert clean_facility("Medical School Hannover, ALS Centre", city="Hannover") == "Medical School Hannover, ALS Centre"
     # PLZ am Ende passt nicht zur Zentrums-PLZ: Information, nicht redundant
     assert clean_facility("Elisabethenstr. 19, 88212 Ravensburg", city="Ravensburg", zip_code="88214") == \
@@ -173,11 +176,83 @@ def test_clean_facility_keeps_non_redundant_parts():
     assert clean_facility(None) is None
 
 
+@pytest.mark.parametrize("raw, expected", [
+    # Fälle aus dem Start-Snapshot
+    ("Klinikum der Universitaet Muenchen", "Klinikum der Universität München"),
+    ("Asklepios Fachkliniken Muenchen-Gauting", "Asklepios Fachkliniken München-Gauting"),
+    ("Universitaetsmedizin der Johannes Gutenberg-Universitaet Mainz KöR",
+     "Universitätsmedizin der Johannes Gutenberg-Universität Mainz KöR"),
+    ("Gemeinschaftspraxis fuer Haematologie und Onkologie - Praxis Steinfurter Strasse",
+     "Gemeinschaftspraxis für Hämatologie und Onkologie - Praxis Steinfurter Straße"),
+    ("Caritas Traegergesellschaft Saarbruecken mbH (CTS)", "Caritas Trägergesellschaft Saarbrücken mbH (CTS)"),
+    ("Charite Universitaetsmedizin Berlin", "Charité Universitätsmedizin Berlin"),
+    ("Haemato-Onkologie Hamburg", "Hämato-Onkologie Hamburg"),
+    ("LungenClinic Grosshansdorf", "LungenClinic Großhansdorf"),
+    ("Beethovenstrasse 20", "Beethovenstraße 20"),
+    # weggefallene Umlaute, Groß- und Kleinschreibung je Buchstabe wie im Register
+    ("Klinik Fur Onkologie Und Hamatologie", "Klinik Für Onkologie Und Hämatologie"),
+    ("UNIVERSITAETSKLINIKUM ESSEN", "UNIVERSITÄTSKLINIKUM ESSEN"),
+    ("Muehlenkreiskliniken AoeR", "Mühlenkreiskliniken AöR"),
+    ("Universitaetsklinikum Aachen AOeR", "Universitätsklinikum Aachen AÖR"),
+    ("UniversitaetsKlinikum Heidelberg", "UniversitätsKlinikum Heidelberg"),
+    ("Celler STRASSE 38", "Celler STRASSE 38"),  # Versalien: kein „ß“
+    ("Universitats-Hautklinik Tubingen", "Universitäts-Hautklinik Tübingen"),
+    # Städte aus CITY_NAMES gelten auch im Zentrumsnamen
+    ("UKGM Giessen", "UKGM Gießen"),
+    ("Dusseldorf University Hospital", "Düsseldorf University Hospital"),
+    # bleibt: richtig geschriebene Orte und Wörter, Eigennamen, andere Orte, englische Wörter, Wortteile, Tippfehler
+    ("Herz- und Diabeteszentrum NRW, Bad Oeynhausen", "Herz- und Diabeteszentrum NRW, Bad Oeynhausen"),
+    ("Klinikum Itzehoe", "Klinikum Itzehoe"),
+    ("Klinikum Stadt Soest", "Klinikum Stadt Soest"),
+    ("St. Barbara-Klinik Hamm-Heessen", "St. Barbara-Klinik Hamm-Heessen"),
+    ("KEM - Evang. Huyssens-Stiftung Essen-Huttrop", "KEM - Evang. Huyssens-Stiftung Essen-Huttrop"),
+    ("Klinikum der J. W. Goethe Universität", "Klinikum der J. W. Goethe Universität"),
+    ("Praxis Dr. Mueller", "Praxis Dr. Mueller"),
+    ("Boehringer Ingelheim", "Boehringer Ingelheim"),
+    ("Geho Munster", "Geho Munster"),  # Munster in der Heide ist ein eigener Ort
+    ("Klinikum Esslingen", "Klinikum Esslingen"),
+    ("Klinikum Kassel GmbH", "Klinikum Kassel GmbH"),
+    ("Robert Bosch Gesellschaft", "Robert Bosch Gesellschaft"),
+    ("Schlossgarten Klinik", "Schlossgarten Klinik"),
+    ("Paediatrics and Haematology Unit", "Paediatrics and Haematology Unit"),
+    ("Haemato-Oncology Research", "Haemato-Oncology Research"),
+    ("MEDUNITUEBINGEN", "MEDUNITUEBINGEN"),
+    ("Universitaetsklinikumxyz", "Universitaetsklinikumxyz"),
+    ("Universitaet_Site", "Universitaet_Site"),
+    ("Goettigen", "Goettigen"),
+])
+def test_clean_facility_restores_umlauts_only_in_listed_whole_words(raw, expected):
+    assert clean_facility(raw) == expected
+    assert restore_facility_umlauts(expected) == expected  # idempotent
+
+
+def test_facility_words_are_transliterations():
+    """Jeder Eintrag unterscheidet sich vom deutschen Wort nur durch umschriebene oder weggefallene Umlaute, ß oder
+    den Akzent in „Charité“ – sonst wäre es keine Rückführung, sondern eine Änderung des Registertexts."""
+    assert len(FACILITY_WORDS) >= 90
+    for key, target in _FACILITY_WORD_MAP.items():
+        assert key == key.lower() and key.isascii() and target == target.lower(), key
+        assert key != target, key
+        assert _restore_word(key, target) == target, key
+        assert set(target) - set(key) <= {"ä", "ö", "ü", "ß", "é"}, key
+    # Städte kommen aus CITY_NAMES, Exonyme und Tippfehler nicht
+    assert _FACILITY_WORD_MAP["muenchen"] == "münchen" and _FACILITY_WORD_MAP["giessen"] == "gießen"
+    assert not {"cologne", "munich", "goettigen", "munster", "giesen"} & set(_FACILITY_WORD_MAP)
+
+
+def test_restore_word_leaves_non_matching_forms_unchanged():
+    assert _restore_word("Universitaet", "universität") == "Universität"
+    assert _restore_word("Universitat", "universität") == "Universität"
+    assert _restore_word("Universitxt", "universität") == "Universitxt"
+    assert _restore_word("Universitaetx", "universität") == "Universitaetx"
+    assert _restore_word("Gieen", "gießen") == "Gieen"
+
+
 def test_normalize_site_is_idempotent_and_keeps_other_fields():
     raw = {"facility": "Universitaetsklinikum Giessen /ID# 252973", "city": "Giesen", "zip": "35392",
            "status": "RECRUITING", "lat": GIESEN_HILDESHEIM[0], "lon": GIESEN_HILDESHEIM[1], "contacts": [{"name": "x"}]}
     site = normalize_site(raw)
-    assert (site["facility"], site["city"], site["zip"]) == ("Universitaetsklinikum Giessen", "Gießen", "35392")
+    assert (site["facility"], site["city"], site["zip"]) == ("Universitätsklinikum Gießen", "Gießen", "35392")
     assert site["status"] == "RECRUITING" and site["contacts"] == [{"name": "x"}]
     assert (site["lat"], site["lon"]) == GIESEN_HILDESHEIM  # Koordinaten repariert erst repair_site_coordinates
     assert normalize_site(site) == site

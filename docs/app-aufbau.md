@@ -1,6 +1,6 @@
 # Studienfinder iOS-App – Aufbau und Weg zur Einreichung (Entwurf v1)
 
-Stand: 04.12.2026
+Stand: 04.12.2026 · Abschnitte 3.3 und 3.5 aktualisiert am 06.12.2026 (UI-Umbau „Weg“, `docs/ui-weg-bauplan.md`)
 
 Grundlage:
 - Recherche durch vier Agenten mit je einem Gegenprüfer, bevorzugt aus Primärquellen. Die Rohdaten liegen in `docs/recherche/2026-12-04-app-store-recht-lizenzen-architektur.json`.
@@ -75,42 +75,46 @@ Der Signierschlüssel liegt offline. Für den Fall, dass er verloren geht, ist e
 | `ContactComposer` | Kontakt-Vorlage: Feldauswahl (Standard minimal), editierbare Vorschau, Versand über die Mail-App, Hinweis bei Sponsor-Adressen außerhalb der EU |
 | `Features` / `DesignSystem` | Screens, zentraler Formulierungsleitfaden (keine Eignungs- oder Wirksamkeitsaussagen), Barrierefreiheit |
 
-### 3.3 Screens v1
+### 3.3 Screens v1 (Stand nach dem UI-Umbau „Weg“, 06.12.2026)
 
-1. **Onboarding:**
-   - Zweck („Vorauswahl öffentlicher Studien, die Eignung prüft nur das Studienzentrum“)
-   - Grenzen: nur ClinicalTrials.gov, Datenstand, maschinell und mit KI aufbereitet, Fehlerquote
-   - Arzt-Hinweis
-   - Datenschutz und kein Backup
-   - Auswahl: eigenes Profil oder fiktives Beispielprofil. Das Beispiel dient auch Apples Review.
-2. **Profil:**
-   - Basisdaten mit PLZ statt Standortberechtigung
-   - geführte Formulare für NSCLC, Mammakarzinom und ALS
-   - allgemeiner Pfad über die Alpha-ID-SE-Suche
-   - Pflicht-Ausschlussfragen (Hirnmetastasen, HIV/Hepatitis, Schwangerschaft), gespeichert als verneinte Diagnosen
-   - Bestätigung, dass die Angaben vollständig sind
-3. **Ergebnisse:** in Abschnitten.
-   - „möglicherweise passend“
-   - „wahrscheinlich nicht passend“, **sichtbar und mit Grund**
-   - „anderer Krankheitsbereich“, eingeklappt
+Die App ist freundlich, fast spielerisch, mit wenig Text pro Screen und flachen Illustrationen – in den Grenzen der Zweckbestimmung und der Leitplanken (`docs/ui-leitplanken.md`). Einzelheiten: Bauplan `docs/ui-weg-bauplan.md`, Abschnitte 4–6; Schnittstellen: `docs/ios-app-spec.md`.
+
+Vier Tabs: **Mein Weg**, **Entdecken**, **Merkliste**, **Info**. Die Einstellungen öffnen sich über das Zahnrad auf „Mein Weg“ oder über „Info“.
+
+1. **Onboarding** (drei Seiten, nicht überspringbar):
+   - Zweck („Studien finden – Schritt für Schritt“, „Die Eignung prüft nur das Studienzentrum“)
+   - „Gut zu wissen“: Vorauswahl statt Empfehlung, kein Medizinprodukt, nur ClinicalTrials.gov, Datenstand, KI-Aufbereitung mit Fehlerquote (rund 2 % schwere Fehler, ohne Tippen sichtbar), Arzt-Hinweis unter „Mehr erfahren“
+   - „Ihre Daten“: Datenschutz und kein Backup; Auswahl eigenes Profil oder fiktives Beispielprofil. Das Beispiel dient auch Apples Review.
+2. **Mein Weg** (ersetzt die Formularliste als Einstieg):
+   - fünf Stationen: Über Sie, Erkrankung, Befunde, Therapien, Wohnort; Zielknoten „Bereit fürs Arztgespräch“
+   - eine Frage pro Screen mit großen Antwortkarten, „Weiß nicht“ gleichwertig, „Später weiter“ jederzeit; abgeleitete Antworten werden auf dem Screen genannt (z. B. Stadium IV → metastasiert)
+   - Fortschritt nur fürs Ausfüllen („n von 5 Stationen“), nie für Ergebnisse
+   - alle Profilfelder bleiben über Steckbrief und „Alle Angaben“ erreichbar: Basisdaten, Wohnort aus der Ortsliste statt Standortberechtigung, geführte Angaben für NSCLC, Mammakarzinom und ALS, allgemeiner Pfad über eine kuratierte Diagnosenliste, Pflicht-Ausschlussfragen (Hirnmetastasen, HIV/Hepatitis, Schwangerschaft) als verneinte Diagnosen, Bestätigung der Vollständigkeit
+3. **Entdecken:** in Abschnitten mit neutralem Kopf (Symbol, Text, Zahl).
+   - „Möglicherweise passend“
+   - „Wahrscheinlich nicht passend“, **sichtbar und mit Grund**
+   - „Anderer Krankheitsbereich“, eingeklappt
+   - Karten mit Organ-Piktogramm, deutschem Kurztitel (KI-markiert), Kennung, „n Kriterien offen“ bzw. Grund, Ort, Merken; innerhalb der Abschnitte nach Entfernung sortiert (Entscheidung E1), keine Ampel, kein Score
 
    Ganz ausgeblendet wird nur über den MeSH-Bereich aus dem Register, also deterministisch. Die Fehlerrate der LLM-Regeln bei der Grunderkrankung lag in Stufe 1 bei 8 %. Deren „passt nicht“ wird deshalb gezeigt statt versteckt.
-4. **Studiendetail:**
-   - Kriterien-Ampel, angezeigt mit Farbe, Symbol und Text
-   - Originaltext je Kriterium mit dem Hinweis „von KI aufbereitet“
-   - „Angabe ergänzen“ springt direkt ins Profil
-   - Selbstauskunft-Checkliste
-   - Quelle mit NCT-Nummer, „Last Update Posted“ und Abrufdatum
-   - Registerlink, der in Safari öffnet
+4. **Studie:**
+   - Kurztitel und Einzeiler mit Merkmal „Kurztext von KI erstellt“, Originaltext einen Tipp entfernt
+   - drei gleich gewichtete Kacheln offen / erfüllt / nicht erfüllt, jeweils mit Symbol und Text; dahinter jedes Kriterium mit Originaltext und Begründung
+   - „Können Sie beantworten“ (fehlende Angaben springen in die passende Frage, Selbstauskunft-Notizen) und „Klärt das Studienzentrum“
+   - „Mehr erfahren“: Quelle mit NCT-Nummer, „Zuletzt im Register aktualisiert“ und Abrufdatum, Registerlink in Safari
+   - „Fürs Arztgespräch merken“ und „Kontakt aufnehmen“
 5. **Zentren:** nächstes rekrutierendes Zentrum mit Entfernung in km, Liste, Karte (MapKit) nur auf Wunsch.
-6. **Kontakt-Vorlage** (siehe `ContactComposer`).
-7. **Einstellungen:** Export/Import, Alle Daten löschen, App-Sperre (Face ID/Code), Datenstand und Aktualisieren.
-8. **Info:**
+6. **Kontakt-Vorlage** (siehe `ContactComposer`; nur mit eigenem Profil).
+7. **Merkliste und Arztgespräch:** gemerkte Studien, „Fragen fürs Arztgespräch“ aus den offenen Kriterien, „Liste teilen oder drucken“ (persönliche Angaben nur mit Schalter; im Beispiel gesperrt), Checkliste „Bereit fürs Arztgespräch“.
+8. **Einstellungen:** Export/Import, Alle Daten löschen, App-Sperre (Face ID/Code), Datenstand und Aktualisieren, im Beispiel „Anderes Beispiel ansehen“.
+9. **Info:**
    - Methodik und Qualitätszahlen
    - Über die Daten, mit allen Änderungen gegenüber dem Register
    - Quellen und Lizenzen
    - Impressum, Datenschutz
    - Fehler melden
+
+Jede Ergebnis- und Detailseite zeigt ohne Tippen das volle Pflicht-Banner („Die Eignung prüft nur das Studienzentrum“, Datenstand, „Von KI aufbereitet – maßgeblich ist der Originaltext“). Jeder Screen mit Beispielprofil trägt die FIKTIV-Leiste.
 
 ### 3.4 Härtung auf dem Gerät
 
@@ -124,6 +128,8 @@ Der Signierschlüssel liegt offline. Für den Fall, dass er verloren geht, ist e
 - Differentialtests über den ganzen Katalog: Beispielprofile mit beiden Engines.
 - Sicherheitstests: Dateischutz, Backup-Flag, Signatur, Rollback.
 - UI-Tests, Barrierefreiheit: VoiceOver, Dynamic Type, Sprach- und Schaltersteuerung. Für die ALS-Zielgruppe ist Barrierefreiheit Pflicht.
+- Screenshot-Tests nach der Liste im Bauplan 12.3, mit Accessibility-Audit je Screen; Beispielmodus-Tests (FIKTIV-Leiste auf jedem Screen mit Profil- oder Studieninhalt, kein Kontakt, kein Teilen).
+- Von Hand vor jedem Release: VoiceOver-Durchgang und Import einer Sicherung mit Code-Eingabe (Bauplan 11.4 Nr. 2 und 6).
 
 ## 4. Qualitäts-Gate vor dem Start
 

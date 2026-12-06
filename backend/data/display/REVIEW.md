@@ -4,7 +4,9 @@ Gilt für `backend/data/display/texts_de.json` (25 Einträge, `origin` "ai_gener
 Geprüfter Dateistand: sha256 `9fe6a654b5bca823d2cfa80337be323e0e168c03beeffc271b6b40865aed21ed`.
 Regeln: `docs/ui-weg-bauplan.md` Abschnitt 8.5, `docs/ui-leitplanken.md`.
 Start-Snapshot mit diesem Dateistand (Release 1, Datenstand 2026-12-04, Schlüssel `cffc6e50eb114e7a`, 25 Studien mit
-Kurztext): `manifest.json` sha256 `c7df25fc07285c31445280c68d4edf56d315d49c45921d40b7b6a824cb9226c9`.
+Kurztext): `manifest.json` sha256 `accdbbbc8002c6b30935a008c44bf937d219c9547a7bac1fc0addc75c768b786`.
+Am 06.12.2026 neu erzeugt, weil Zentrumsnamen jetzt Umlaute tragen („Universität“ statt „Universitaet“). Die
+Kurztexte und dieser Dateistand sind unverändert. Vorheriges Manifest: sha256 `c7df25fc07285c31445280c68d4edf56d315d49c45921d40b7b6a824cb9226c9`.
 
 ## Agenten-Gegenprüfung (2026-12-05)
 
