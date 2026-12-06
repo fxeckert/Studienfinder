@@ -151,13 +151,14 @@ struct DeviceSecurity: Equatable, Sendable {
     let hasPasscode: Bool
     let biometry: Biometry
 
-    /// "Face ID oder Gerätecode" etc.
+    /// Die Methoden dieses iPhones im Dativ, für „… fragt der Studienfinder nach {methodDescription}.“
+    /// (`SettingsWording.appLockFooter`): „Face ID oder Ihrem Gerätecode“, ohne Biometrie „Ihrem Gerätecode“.
     var methodDescription: String {
         switch biometry {
-        case .faceID: "Face ID oder Gerätecode"
-        case .touchID: "Touch ID oder Gerätecode"
-        case .opticID: "Optic ID oder Gerätecode"
-        case .none: "Gerätecode"
+        case .faceID: "Face ID oder Ihrem Gerätecode"
+        case .touchID: "Touch ID oder Ihrem Gerätecode"
+        case .opticID: "Optic ID oder Ihrem Gerätecode"
+        case .none: "Ihrem Gerätecode"
         }
     }
 

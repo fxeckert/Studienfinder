@@ -26,9 +26,11 @@ enum SettingsWording {
     static let importSubtitle = "Aus einer Sicherungsdatei"
 
     // Schutz
-    /// „Verfügbar: Face ID oder Gerätecode.“
-    static func appLockMethods(_ methods: String) -> String {
-        "Verfügbar: \(methods)."
+    /// Hinweis unter der App-Sperre, ein Satz mit den Methoden dieses iPhones (`DeviceSecurity.methodDescription`):
+    /// „Beim Öffnen und bei jeder Rückkehr in die App fragt der Studienfinder nach Face ID oder Ihrem Gerätecode.“
+    /// Ersetzt `Wording.Settings.appLockFooter` (nannte Face ID und Touch ID zugleich) plus „Verfügbar: …“.
+    static func appLockFooter(methods: String) -> String {
+        "Beim Öffnen und bei jeder Rückkehr in die App fragt der Studienfinder nach \(methods)."
     }
 
     // Studienkatalog

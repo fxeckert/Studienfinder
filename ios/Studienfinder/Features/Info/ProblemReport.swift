@@ -3,8 +3,13 @@
 //
 //  "Fehler melden": a mail template WITHOUT profile data. It contains only app version, iOS version and the
 //  catalog release, plus empty fields the user fills in. Sent via the user's own Mail app (no server).
+//  `open(model:dataAsOf:openURL:onUnavailable:)` ist der gemeinsame Ablauf für alle Stellen mit „Fehler melden“
+//  (Info-Tab, Pflicht-Sheet; Befund vollstaendigkeit-5).
 
 import Foundation
+import StudienfinderCore
+import SwiftUI
+import UIKit
 
 enum ProblemReport {
     /// Placeholder recipient until the domain exists (spec 5.8).
@@ -51,4 +56,26 @@ enum ProblemReport {
     private static let unreserved = CharacterSet(
         charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~@"
     )
+}
+
+extension ProblemReport {
+    /// Öffnet die E-Mail-Vorlage in der Mail-App des Nutzers. `onUnavailable` läuft, wenn sich keine Adresse bilden
+    /// lässt oder keine App sie annimmt (keine Mail-App eingerichtet); der Aufrufer zeigt dann `Wording.Info.mailUnavailable`.
+    @MainActor
+    static func open(model: AppModel, dataAsOf: CalendarDate?, openURL: OpenURLAction,
+                     onUnavailable: @escaping @MainActor () -> Void) {
+        let release = model.catalog.map { "\($0.manifest.sequence)" }
+        guard let url = mailtoURL(
+            appVersion: AppVersion.display,
+            systemVersion: UIDevice.current.systemVersion,
+            dataAsOf: Wording.formatted(dataAsOf),
+            release: release
+        ) else {
+            onUnavailable()
+            return
+        }
+        openURL(url) { accepted in
+            if !accepted { onUnavailable() }
+        }
+    }
 }

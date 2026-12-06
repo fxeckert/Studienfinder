@@ -1,49 +1,11 @@
 //  InfoComponents.swift
 //  Studienfinder
 //
-//  Bausteine der Info-Unterseiten in der Optik der Richtung „Weg“: Karte mit Überschrift und optionalem Hinweis,
-//  Absatz, Aufzählungszeile, Bezeichnung mit Wert. Nur `Palette`, `Typo` und `sfCard` aus dem Design-System.
+//  Bausteine der Info-Unterseiten und der Einstellungen in der Optik der Richtung „Weg“: Absatz, Aufzählungszeile,
+//  Bezeichnung mit Wert. Karte mit Überschrift: `SectionCard`, Zeilengruppe: `RowGroup`. Nur `Palette`, `Typo` und
+//  `Theme` aus dem Design-System.
 
 import SwiftUI
-
-/// Überschrift (`Typo.cardTitle`, Trait Überschrift) über einer Karte; optional ein Hinweis unter der Karte.
-struct InfoCard<Content: View>: View {
-    let title: String?
-    let footer: String?
-    private let content: Content
-
-    init(title: String?, footer: String? = nil, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.footer = footer
-        self.content = content()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-            if let title {
-                Text(title)
-                    .font(Typo.cardTitle)
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-            }
-            VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-                content
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .sfCard(radius: Theme.Radius.button, padding: Theme.Spacing.l)
-            if let footer {
-                Text(footer)
-                    .font(Typo.footnote)
-                    .foregroundStyle(Palette.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
-    }
-}
 
 /// Fließtext in einer Info-Karte (`Typo.secondary`, ink).
 struct InfoParagraph: View {
@@ -62,16 +24,16 @@ struct InfoParagraph: View {
     }
 }
 
-/// Text row with a leading bullet symbol.
+/// Aufzählungszeile im einheitlichen Punktstil (Befund vollstaendigkeit-5): „•“ in teal als Text, damit der Punkt mit
+/// der Schrift wächst und auf der ersten Zeile mittig sitzt; für VoiceOver ausgeblendet. Löst den teal-farbenen
+/// `circle.fill` ab und ist als gemeinsame Zeile für `ResultsBulletText` (heute „•“ in Textfarbe) gedacht.
 struct BulletRow: View {
     let text: String
 
-    @ScaledMetric(relativeTo: .subheadline) private var dotSize: CGFloat = 6
-
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.s) {
-            Image(systemName: "circle.fill")
-                .font(.system(size: dotSize))
+            Text(verbatim: "•")
+                .font(Typo.secondary.bold())
                 .foregroundStyle(Palette.teal)
                 .accessibilityHidden(true)
             InfoParagraph(text)
@@ -80,7 +42,9 @@ struct BulletRow: View {
 }
 
 /// Bezeichnung und Wert; ab AX-Größen untereinander, damit nichts abgeschnitten wird (11.2). Auch in den
-/// Einstellungen genutzt.
+/// Einstellungen genutzt. Bewusst getrennt von `ResultsFactRow` (immer untereinander, Wert in `Typo.body` mit
+/// Sprachkennung Englisch): Zusammenlegen erst mit einer Komponente, die Anordnung (nebeneinander/untereinander) und
+/// `isEnglish` als Parameter mitbringt (Befund vollstaendigkeit-5).
 struct InfoValueRow: View {
     let label: String
     let value: String
