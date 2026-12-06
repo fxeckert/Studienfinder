@@ -1,6 +1,6 @@
 # App Store Connect – Eingaben für Studienfinder (Entwurf)
 
-Stand 05.12.2026. Alle Platzhalter in `[eckigen Klammern]` füllt der Rechtsträger aus. Texte sind an den Formulierungsleitfaden gebunden (`docs/ios-app-spec.md`, Abschnitt 1): keine Aussagen über Eignung, Wirkung oder Nutzen.
+Stand 06.12.2026 (nach dem UI-Umbau „Weg“). Alle Platzhalter in `[eckigen Klammern]` füllt der Rechtsträger aus. Texte sind an den Formulierungsleitfaden (`docs/ios-app-spec.md`, Abschnitt 1) und die Leitplanken (`docs/ui-leitplanken.md`) gebunden: keine Aussagen über Eignung, Wirkung oder Nutzen, keine Scores, Prozente oder Ampelfarben bei Ergebnissen.
 
 ## 1. App-Informationen
 
@@ -31,10 +31,11 @@ Finden Sie öffentlich registrierte klinische Studien mit Zentren in Deutschland
 Studienfinder hilft Ihnen, einen Überblick über rekrutierende klinische Studien mit Studienzentren in Deutschland zu bekommen.
 
 So funktioniert es:
-• Sie geben Ihre Diagnose, Befunde und bisherigen Behandlungen selbst ein – geführt für Lungenkrebs, Brustkrebs und ALS, für andere Erkrankungen über eine Diagnosenliste.
+• Sie beantworten Schritt für Schritt kurze Fragen zu Ihrer Diagnose, Ihren Befunden und bisherigen Behandlungen – geführt für Lungenkrebs, Brustkrebs und ALS, für andere Erkrankungen über eine Diagnosenliste. „Weiß nicht“ ist immer eine gültige Antwort, und Sie können jederzeit später weitermachen.
 • Die App vergleicht Ihre Angaben mit den Ein- und Ausschlusskriterien der Studien und ordnet sie ein: „Möglicherweise passend“, „Wahrscheinlich nicht passend“ (mit Begründung) oder „Anderer Krankheitsbereich“.
 • Zu jeder Studie sehen Sie, welche Kriterien nach Ihren Angaben erfüllt sind, welche nicht und welche offen bleiben – immer mit dem Originaltext aus dem Register.
 • Sie sehen die rekrutierenden Zentren mit Entfernung zu Ihrem Wohnort und können eine Nachricht an das Studienteam vorbereiten. Was darin steht, bestimmen Sie.
+• Studien, über die Sie sprechen möchten, setzen Sie auf Ihre Merkliste. Die App stellt daraus Fragen fürs Arztgespräch zusammen; die Liste können Sie teilen oder drucken.
 
 Ihre Daten bleiben bei Ihnen:
 • Kein Konto, keine Anmeldung, keine Werbung, kein Tracking.
@@ -44,6 +45,7 @@ Ihre Daten bleiben bei Ihnen:
 Wichtig zu wissen:
 • Studienfinder ist ein Informationswerkzeug. Ob Sie an einer Studie teilnehmen können und ob das für Sie sinnvoll ist, entscheiden allein das Studienzentrum und Ihre Ärztin oder Ihr Arzt.
 • Die Studiendaten stammen von ClinicalTrials.gov. Die Kriterien wurden mit Unterstützung künstlicher Intelligenz in prüfbare Regeln übersetzt. Diese Aufbereitung kann Fehler enthalten; die App zeigt deshalb immer den Originaltext und den Datenstand.
+• Die deutschen Kurztitel und Kurzbeschreibungen der Studien sind von KI erstellt und so gekennzeichnet. Maßgeblich ist der Originaltext aus dem Register.
 • Die App ersetzt keine ärztliche Beratung.
 
 Zum Ausprobieren gibt es drei fiktive Beispielprofile.
@@ -89,14 +91,21 @@ Als UG/GmbH: **Händler (Trader)**. Öffentlich angezeigt werden Anschrift, Tele
 
 ## 8. Screenshots
 
-Pflichtgrößen 6,9" (iPhone 17 Pro Max) und – ab April 2027 – iPhone Duo. Inhalt nur mit **fiktiven** Beispielprofilen, Hinweis „Fiktives Beispielprofil“ sichtbar lassen. Reihenfolge:
-1. Ergebnisliste (Beispiel Lungenkrebs) mit Datenstand und Hinweis
-2. Studiendetail mit Kriterien-Ampel und Originaltext
-3. Zentren mit Entfernung
-4. Profil mit geführtem Formular
-5. Datenschutz-Seite aus dem Onboarding („Ihr Profil bleibt auf diesem iPhone“)
+Pflichtgrößen 6,9" (iPhone 17 Pro Max) und – ab April 2027 – iPhone Duo. Inhalt nur mit **fiktiven** Profilen; die FIKTIV-Leiste bleibt sichtbar (Beispielprofil bzw. „Testdaten – keine echten Patientendaten“ bei den Eigenes-Profil-Screens). Vorlage sind die Screenshots aus `docs/ui-weg-bauplan.md` 12.3 (`docs/screenshots/ui-weg/`); für den Store werden sie in den Pflichtgrößen neu erzeugt.
 
-Bildunterschriften (ohne Versprechen): „Studien mit Zentren in Deutschland“, „Jedes Kriterium mit Originaltext“, „Zentren in Ihrer Nähe“, „Angaben geführt eingeben“, „Ihre Daten bleiben auf dem iPhone“.
+Voraussetzungen:
+- Der Engine-Fix MAIN-IMAGE ist umgesetzt (Ticket mit Priorität vor den Store-Screenshots, Bauplan 14.1 R1). Bis dahin zeigt `06-entdecken` die Studie NCT06302777 fälschlich unter „Möglicherweise passend“ und wird im Store nicht verwendet.
+- Die menschliche Durchsicht der KI-Kurztexte ist abgeschlossen (`backend/data/display/REVIEW.md`), weil die Kurztitel in den Screenshots groß zu sehen sind.
+
+Reihenfolge:
+1. Entdecken (Beispiel Lungenkrebs, `06-entdecken`) mit Abschnitten, Datenstand und Pflicht-Hinweis
+2. Studie (`07-studie`) mit neutralen Kacheln „offen / erfüllt / nicht erfüllt“ und KI-Kennzeichnung
+3. Mein Weg (`04-mein-weg`) mit den fünf Stationen
+4. Eine Frage (`05-frage`) mit Antwortkarten und „Weiß nicht“
+5. Merkliste mit „Fragen fürs Arztgespräch“ (`09-merkliste`)
+6. Datenschutz-Seite aus dem Onboarding (`03-onboarding-daten`, „Ihre Daten bleiben bei Ihnen“)
+
+Bildunterschriften (ohne Versprechen): „Studien mit Zentren in Deutschland“, „Jedes Kriterium mit Originaltext“, „Schritt für Schritt eingeben“, „Eine Frage nach der anderen“, „Fürs Arztgespräch merken“, „Ihre Daten bleiben auf dem iPhone“.
 
 ## 9. App-Review-Informationen
 
@@ -109,5 +118,5 @@ Bildunterschriften (ohne Versprechen): „Studien mit Zentren in Deutschland“,
 
 - Interner Test: sofort nach dem ersten Upload.
 - Externer Test (Patientenorganisation, 2–3 Studienzentren): benötigt Beta-App-Review; Beschreibung „Was soll getestet werden?“:
-  „Bitte probieren Sie die Beispielprofile und – wenn Sie möchten – ein eigenes Profil aus. Uns interessiert vor allem: Sind die Begründungen verständlich? Fehlen Angaben im Profil? Wirkt eine Einordnung falsch? Melden Sie Auffälligkeiten über ‚Info › Fehler melden‘ – bitte ohne Gesundheitsdaten.“
+  „Bitte probieren Sie die Beispielprofile und – wenn Sie möchten – ein eigenes Profil aus. Uns interessiert vor allem: Sind die Fragen und Begründungen verständlich? Fehlen Angaben im Profil? Wirkt eine Einordnung oder ein Kurztitel falsch? Melden Sie Auffälligkeiten über ‚Info › Fehler melden‘ – bitte ohne Gesundheitsdaten.“
 - Beta-Feedback-E-Mail: [support@domain].

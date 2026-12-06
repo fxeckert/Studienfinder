@@ -1088,7 +1088,7 @@
    {
     "city": "Mannheim",
     "contacts": [],
-    "facility": "Universitatsklinikum Mannheim",
+    "facility": "Universitätsklinikum Mannheim",
     "lat": 49.4891,
     "lon": 8.46694,
     "status": "RECRUITING",
@@ -1097,7 +1097,7 @@
    {
     "city": "Gauting",
     "contacts": [],
-    "facility": "Asklepios Fachkliniken Muenchen-Gauting",
+    "facility": "Asklepios Fachkliniken München-Gauting",
     "lat": 48.06919,
     "lon": 11.37703,
     "status": "RECRUITING",
@@ -1106,7 +1106,7 @@
    {
     "city": "Gießen",
     "contacts": [],
-    "facility": "Universitaetsklinikum Giessen",
+    "facility": "Universitätsklinikum Gießen",
     "lat": 50.58727,
     "lon": 8.67554,
     "status": "RECRUITING",
@@ -1124,7 +1124,7 @@
    {
     "city": "Dresden",
     "contacts": [],
-    "facility": "Universitaetsklinikum Carl Gustav Carus Dresden",
+    "facility": "Universitätsklinikum Carl Gustav Carus Dresden",
     "lat": 51.05089,
     "lon": 13.73832,
     "status": "RECRUITING",
@@ -1142,7 +1142,7 @@
    {
     "city": "Berlin",
     "contacts": [],
-    "facility": "Charite Universitaetsmedizin Berlin Campus Virchow-Klinikum",
+    "facility": "Charité Universitätsmedizin Berlin Campus Virchow-Klinikum",
     "lat": 52.52437,
     "lon": 13.41053,
     "status": "RECRUITING",
@@ -1151,7 +1151,7 @@
    {
     "city": "Hamburg",
     "contacts": [],
-    "facility": "Universitaetsklinikum Hamburg-Eppendorf",
+    "facility": "Universitätsklinikum Hamburg-Eppendorf",
     "lat": 53.55073,
     "lon": 9.99302,
     "status": "RECRUITING",
@@ -1160,7 +1160,7 @@
    {
     "city": "Hamburg",
     "contacts": [],
-    "facility": "Haemato-Onkologie Hamburg",
+    "facility": "Hämato-Onkologie Hamburg",
     "lat": 53.55073,
     "lon": 9.99302,
     "status": "RECRUITING",
@@ -3156,7 +3156,7 @@
       "role": "PRINCIPAL_INVESTIGATOR"
      }
     ],
-    "facility": "Universitatsklinikum Koln - University Hospital Cologne",
+    "facility": "Universitätsklinikum Köln - University Hospital Cologne",
     "lat": 50.93333,
     "lon": 6.95,
     "status": "RECRUITING",
@@ -3184,7 +3184,7 @@
       "role": "PRINCIPAL_INVESTIGATOR"
      }
     ],
-    "facility": "LungenClinic Grosshansdorf GmbH",
+    "facility": "LungenClinic Großhansdorf GmbH",
     "lat": 53.66528,
     "lon": 10.28552,
     "status": "RECRUITING",
@@ -4073,7 +4073,7 @@
    {
     "city": "Gelsenkirchen",
     "contacts": [],
-    "facility": "Munckelstrasse 27",
+    "facility": "Munckelstraße 27",
     "lat": 51.50508,
     "lon": 7.09654,
     "status": "RECRUITING",
@@ -4190,7 +4190,7 @@
    {
     "city": "Leipzig",
     "contacts": [],
-    "facility": "Biedermannstrasse 84",
+    "facility": "Biedermannstraße 84",
     "lat": 51.33962,
     "lon": 12.37129,
     "status": "RECRUITING",
@@ -4208,7 +4208,7 @@
    {
     "city": "München",
     "contacts": [],
-    "facility": "Taxisstrasse 3",
+    "facility": "Taxisstraße 3",
     "lat": 48.13743,
     "lon": 11.57549,
     "status": "RECRUITING",
@@ -4289,7 +4289,7 @@
    {
     "city": "Schwerin",
     "contacts": [],
-    "facility": "Wismarsche Strasse 393-397",
+    "facility": "Wismarsche Straße 393-397",
     "lat": 53.62937,
     "lon": 11.41316,
     "status": "RECRUITING",
@@ -4316,7 +4316,7 @@
    {
     "city": "Traunstein",
     "contacts": [],
-    "facility": "Schierghoferstrasse 1",
+    "facility": "Schierghoferstraße 1",
     "lat": null,
     "lon": null,
     "status": "RECRUITING",
@@ -4325,7 +4325,7 @@
    {
     "city": "Tübingen",
     "contacts": [],
-    "facility": "Calwerstrasse 7",
+    "facility": "Calwerstraße 7",
     "lat": 48.52266,
     "lon": 9.05222,
     "status": "RECRUITING",
@@ -4343,7 +4343,7 @@
    {
     "city": "Wiesbaden",
     "contacts": [],
-    "facility": "Beethovenstrasse 20",
+    "facility": "Beethovenstraße 20",
     "lat": 50.08601,
     "lon": 8.24435,
     "status": "RECRUITING",
@@ -6289,7 +6289,7 @@
       "role": "PRINCIPAL_INVESTIGATOR"
      }
     ],
-    "facility": "Universitaetsklinikum Freiburg",
+    "facility": "Universitätsklinikum Freiburg",
     "lat": 47.9959,
     "lon": 7.85222,
     "status": "RECRUITING",
@@ -6335,7 +6335,7 @@
       "role": "PRINCIPAL_INVESTIGATOR"
      }
     ],
-    "facility": "LungenClinic Grosshansdorf",
+    "facility": "LungenClinic Großhansdorf",
     "lat": 53.66528,
     "lon": 10.28552,
     "status": "RECRUITING",
@@ -6453,7 +6453,7 @@
       "role": "PRINCIPAL_INVESTIGATOR"
      }
     ],
-    "facility": "Universitaetsklinikum Tuebingen",
+    "facility": "Universitätsklinikum Tübingen",
     "lat": 48.52266,
     "lon": 9.05222,
     "status": "RECRUITING",
@@ -7059,7 +7059,7 @@
    {
     "city": "Berlin",
     "contacts": [],
-    "facility": "Charite Universitaetsmedizin Berlin",
+    "facility": "Charité Universitätsmedizin Berlin",
     "lat": 52.52437,
     "lon": 13.41053,
     "status": "RECRUITING",
@@ -7068,7 +7068,7 @@
    {
     "city": "Essen",
     "contacts": [],
-    "facility": "Universitaetsklinikum Essen",
+    "facility": "Universitätsklinikum Essen",
     "lat": 51.45657,
     "lon": 7.01228,
     "status": "RECRUITING",
@@ -7077,7 +7077,7 @@
    {
     "city": "Heidelberg",
     "contacts": [],
-    "facility": "Universitaetsklinikum Heidelberg",
+    "facility": "Universitätsklinikum Heidelberg",
     "lat": 49.40768,
     "lon": 8.69079,
     "status": "RECRUITING",
@@ -7086,7 +7086,7 @@
    {
     "city": "München",
     "contacts": [],
-    "facility": "LMU Klinikum Muenchen",
+    "facility": "LMU Klinikum München",
     "lat": 48.13743,
     "lon": 11.57549,
     "status": "RECRUITING",
@@ -7095,7 +7095,7 @@
    {
     "city": "Würzburg",
     "contacts": [],
-    "facility": "Universitaetsklinikum Wuerzburg",
+    "facility": "Universitätsklinikum Würzburg",
     "lat": 49.79391,
     "lon": 9.95121,
     "status": "RECRUITING",
@@ -9373,7 +9373,7 @@
       "role": "CONTACT"
      }
     ],
-    "facility": "Universitaetsmedizin der Johannes Gutenberg-Universitaet Mainz KöR",
+    "facility": "Universitätsmedizin der Johannes Gutenberg-Universität Mainz KöR",
     "lat": 49.98185,
     "lon": 8.28008,
     "status": "RECRUITING",
@@ -9404,7 +9404,7 @@
       "role": "CONTACT"
      }
     ],
-    "facility": "Caritas Traegergesellschaft Saarbruecken mbH (CTS)",
+    "facility": "Caritas Trägergesellschaft Saarbrücken mbH (CTS)",
     "lat": 49.23262,
     "lon": 7.00982,
     "status": "RECRUITING",
@@ -9592,7 +9592,7 @@
       "role": "CONTACT"
      }
     ],
-    "facility": "Robert Bosch Gesellschaft fuer medizinische Forschung mbH",
+    "facility": "Robert Bosch Gesellschaft für medizinische Forschung mbH",
     "lat": 48.78232,
     "lon": 9.17702,
     "status": "RECRUITING",
@@ -10976,7 +10976,7 @@
    {
     "city": "Ulm",
     "contacts": [],
-    "facility": "Universitaetsklinikum Ulm AoR",
+    "facility": "Universitätsklinikum Ulm AoR",
     "lat": 48.39841,
     "lon": 9.99155,
     "status": "RECRUITING",
@@ -13048,7 +13048,7 @@
    {
     "city": "München",
     "contacts": [],
-    "facility": "Klinikum der Universitaet Muenchen",
+    "facility": "Klinikum der Universität München",
     "lat": 48.13743,
     "lon": 11.57549,
     "status": "RECRUITING",
@@ -16744,7 +16744,7 @@
    {
     "city": "Lübeck",
     "contacts": [],
-    "facility": "Universitaetsklinikum Schleswig-Holstein, Campus Luebeck",
+    "facility": "Universitätsklinikum Schleswig-Holstein, Campus Lübeck",
     "lat": 53.86893,
     "lon": 10.68729,
     "status": "RECRUITING",
@@ -20023,7 +20023,7 @@
       "role": "PRINCIPAL_INVESTIGATOR"
      }
     ],
-    "facility": "Universitatsklinikum Bayreuth, Med. Klinik IV",
+    "facility": "Universitätsklinikum Bayreuth, Med. Klinik IV",
     "lat": 49.94782,
     "lon": 11.57893,
     "status": "RECRUITING",
@@ -20043,7 +20043,7 @@
       "role": "PRINCIPAL_INVESTIGATOR"
      }
     ],
-    "facility": "Gemeinschaftspraxis fuer Haematologie und Onkologie - Praxis Steinfurter Strasse",
+    "facility": "Gemeinschaftspraxis für Hämatologie und Onkologie - Praxis Steinfurter Straße",
     "lat": 51.96236,
     "lon": 7.62571,
     "status": "RECRUITING",
@@ -20103,7 +20103,7 @@
       "role": "PRINCIPAL_INVESTIGATOR"
      }
     ],
-    "facility": "Charite Campus Benjamin Franklin",
+    "facility": "Charité Campus Benjamin Franklin",
     "lat": 52.52437,
     "lon": 13.41053,
     "status": "RECRUITING",

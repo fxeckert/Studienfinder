@@ -16,9 +16,15 @@ Regeln:
 * Vierstellige PLZ bekommen die verlorene führende Null nur mit Bestätigung: Der Ort liegt sicher in einer
   Leitregion 0x, oder ein anderes Zentrum desselben Orts hat genau diese fünfstellige PLZ. Sonst bleibt die Angabe,
   wie sie ist („3075 Göttingen“ hat eine andere Ziffer verloren, 03075 wäre Cottbus), und fehlt in der Ortsliste.
-* Zentrumsnamen bleiben wie im Register (keine Übersetzung, keine Umlaut-Ersetzung). Entfernt werden nur
-  Registerreste („/ID# 252973“, „( Site 0696)“, „_Site n. 276001“), doppelte Leerzeichen, Satzzeichen am Rand und
-  am Ende wiederholte Orts-, PLZ- und Landesangaben, die in der Zentrumszeile ohnehin stehen.
+* Zentrumsnamen bleiben wie im Register (keine Übersetzung). Entfernt werden nur Registerreste („/ID# 252973“,
+  „( Site 0696)“, „_Site n. 276001“), doppelte Leerzeichen, Satzzeichen am Rand und am Ende wiederholte Orts-,
+  PLZ- und Landesangaben, die in der Zentrumszeile ohnehin stehen. Umschriebene Umlaute werden nur in ganzen
+  Wörtern einer kuratierten Liste zurückgeführt („Klinikum der Universitaet Muenchen“ → „Klinikum der Universität
+  München“, ``FACILITY_WORDS``). Die Liste stammt aus den Zentrumsnamen deutscher Zentren im Registerbestand vom
+  04.12.2026 und enthält nur eindeutige deutsche Wörter. Nicht darin: Eigennamen, die es in beiden Schreibweisen
+  gibt („Mueller“, „Goethe“, „Boehringer“, „Huyssens“), Orte, die mit ae/oe/ue richtig geschrieben sind (Soest,
+  Itzehoe, Bad Oeynhausen, Hamm-Heessen), Formen, die selbst ein anderer Ort sind („Munster“), englische Wörter
+  („Paediatrics“, „Haematology“) und „ss“ außerhalb von Straße und Groß- in Ortsnamen („Schlossberg“, „Esslingen“).
 * Koordinaten werden für einige Städte mit bekannten Fehlzuordnungen gegen einen Referenzpunkt geprüft. Der
   Referenzpunkt wird nie veröffentlicht: Eine unplausible Koordinate wird durch den Mittelwert der plausiblen
   Registerkoordinaten desselben Orts ersetzt oder, wenn es keine gibt, entfernt.
@@ -199,6 +205,170 @@ _FACILITY_NOISE = (
 _COUNTRY = {"germany", "deutschland"}
 _ZIP_CITY_TAIL = re.compile(r"(?:DE?-\s?)?(\d{5})\s+(.+)", re.IGNORECASE)
 
+# Ganze Wörter in Zentrumsnamen: Registerschreibweise (klein) → deutsche Schreibweise (klein). Groß- und
+# Kleinschreibung übernimmt die Ersetzung Buchstabe für Buchstabe aus dem Register („UNIVERSITAETSKLINIKUM“ →
+# „UNIVERSITÄTSKLINIKUM“, „AoeR“ → „AöR“). Jeder Eintrag unterscheidet sich nur durch umschriebene (ae/oe/ue/ss)
+# oder weggefallene Umlaute bzw. ß und den Akzent in „Charité“ (Test ``test_facility_words_are_transliterations``).
+# Ermittelt aus den Zentrumsnamen aller deutschen Zentren im Registerbestand vom 04.12.2026 (7.735 Namen).
+FACILITY_WORDS: dict[str, str] = {
+    # Universität (mit ae und mit weggefallenem Umlaut)
+    "universitaet": "universität",
+    "universitaets": "universitäts",  # „Universitaets - Kinderklinik“
+    "universitaetsklinikum": "universitätsklinikum",
+    "universitaetsklinik": "universitätsklinik",
+    "universitaetskliniken": "universitätskliniken",
+    "universitaetsmedizin": "universitätsmedizin",
+    "universitaetshautklinik": "universitätshautklinik",
+    "universitaetskinderklinik": "universitätskinderklinik",
+    "universitaeres": "universitäres",
+    "universitaeren": "universitären",
+    "universitat": "universität",
+    "universitats": "universitäts",
+    "universitatsklinikum": "universitätsklinikum",
+    "universitatsklinik": "universitätsklinik",
+    "universitatsmedizin": "universitätsmedizin",
+    "universitatskinderklinik": "universitätskinderklinik",
+    "fakultaet": "fakultät",
+    "charite": "charité",
+    # Präposition, Träger und Rechtsform
+    "fuer": "für",
+    "fur": "für",
+    "staedtisches": "städtisches",
+    "stadtisches": "städtisches",
+    "gemeinnuetzige": "gemeinnützige",
+    "oeffentlichen": "öffentlichen",
+    "aoer": "aör",  # Anstalt öffentlichen Rechts
+    "koer": "kör",  # Körperschaft öffentlichen Rechts
+    "traeger": "träger",
+    "traegergesellschaft": "trägergesellschaft",
+    "brueder": "brüder",
+    "bruederkrankenhaus": "brüderkrankenhaus",
+    "bruederkrankenhauses": "brüderkrankenhauses",
+    "borromaeerinnen": "borromäerinnen",
+    "muehlenkreis": "mühlenkreis",
+    "muehlenkreiskliniken": "mühlenkreiskliniken",
+    "ueberoertliche": "überörtliche",
+    "berufsausuebungsgemeinschaft": "berufsausübungsgemeinschaft",
+    "betriebsstaette": "betriebsstätte",
+    "selbststaendige": "selbstständige",
+    "fachaerzte": "fachärzte",
+    "hautaerzte": "hautärzte",
+    "nervenfachaerztliche": "nervenfachärztliche",
+    # Fachgebiete
+    "haematologie": "hämatologie",
+    "hamatologie": "hämatologie",
+    "haematologisch": "hämatologisch",
+    "haematologische": "hämatologische",
+    "haematologiepraxis": "hämatologiepraxis",
+    "haemato-onkologie": "hämato-onkologie",  # nur mit „Onkologie“: „Haemato-Oncology“ ist englisch
+    "haemostaseologie": "hämostaseologie",
+    "haemophilie": "hämophilie",
+    "paediatrie": "pädiatrie",
+    "paediatrische": "pädiatrische",
+    "gynaekologie": "gynäkologie",
+    "gynaekologische": "gynäkologische",
+    "gynaekologisches": "gynäkologisches",
+    "gefaesschirurgie": "gefäßchirurgie",
+    "gefaesszentrum": "gefäßzentrum",
+    "kardiovaskulaeres": "kardiovaskuläres",
+    "interdisziplinaere": "interdisziplinäre",
+    "entzuendliche": "entzündliche",
+    "ernaehrung": "ernährung",
+    "fruehrehabilitation": "frührehabilitation",
+    "praeventive": "präventive",
+    "pruefungen": "prüfungen",
+    "oedeme": "ödeme",
+    # Orte und Ortsteile in Zentrumsnamen (Städte zusätzlich aus CITY_NAMES, siehe unten)
+    "muenchner": "münchner",
+    "luebecker": "lübecker",
+    "neukoelln": "neukölln",
+    "koepenick": "köpenick",
+    "ruettenscheid": "rüttenscheid",
+    "grosshadern": "großhadern",
+    "grosshansdorf": "großhansdorf",
+    "doelau": "dölau",
+    "rehbruecke": "rehbrücke",
+    "moelln": "mölln",
+    "zweibruecken": "zweibrücken",
+    "schwaebisch": "schwäbisch",
+    "gmuend": "gmünd",
+    "allgaeu": "allgäu",
+    "rhoen": "rhön",
+    "markgraeferland": "markgräferland",
+    "kurfuerstendamm": "kurfürstendamm",
+    # Straßen (Zentrumsangaben, die nur aus der Anschrift bestehen)
+    "strasse": "straße",
+    **{f"{stem}strasse": f"{stem}straße" for stem in (
+        "beethoven", "biedermann", "bocholder", "calwer", "feulgen", "liebig", "mai", "munckel", "opern",
+        "ranke", "schierghofer", "taxis",
+    )},
+    "lohmuehlenstrasse": "lohmühlenstraße",
+}
+_UMLAUT_BASE = {"ä": "a", "ö": "o", "ü": "u"}
+
+
+def _restore_word(found: str, target: str) -> str:
+    """``found`` (ein Wort in Registerschreibweise) in die Schreibweise ``target`` (klein) überführen; Groß- und
+    Kleinschreibung je Buchstabe wie im Register. Passt ``found`` nicht Buchstabe für Buchstabe als Umschrift zu
+    ``target``, bleibt es unverändert."""
+    out: list[str] = []
+    i = 0
+    for ch in target:
+        if i >= len(found):
+            return found
+        if ch in _UMLAUT_BASE:
+            base = _UMLAUT_BASE[ch]
+            if found[i].lower() != base:
+                return found
+            step = 2 if found[i + 1:i + 2].lower() == "e" else 1
+            out.append(ch.upper() if found[i].isupper() else ch)
+        elif ch == "ß":
+            if found[i:i + 2].lower() != "ss":
+                return found
+            step = 2
+            out.append(found[i:i + 2] if found[i:i + 2].isupper() else ch)  # Versalien: „STRASSE“ bleibt
+        elif ch == "é":
+            if found[i].lower() != "e":
+                return found
+            step = 1
+            out.append("É" if found[i].isupper() else ch)
+        else:
+            if found[i].lower() != ch:
+                return found
+            step = 1
+            out.append(found[i])
+        i += step
+    return "".join(out) if i == len(found) else found
+
+
+def _city_words() -> dict[str, str]:
+    """Einwortige Städte aus ``CITY_NAMES``, die sich nur durch die Umschrift unterscheiden („muenchen“, „koeln“,
+    „dusseldorf“, „giessen“). Exonyme und Tippfehler („cologne“, „goettigen“) gehören nicht dazu."""
+    out = {}
+    for key, name in CITY_NAMES.items():
+        target = name.lower()  # nicht casefold: das machte aus „ß“ wieder „ss“
+        if re.fullmatch(r"[a-z]+", key) and target != key and _restore_word(key, target) == target:
+            out[key] = target
+    return out
+
+
+_FACILITY_WORD_MAP = {**_city_words(), **FACILITY_WORDS}
+_FACILITY_WORD_RE = re.compile(
+    r"(?<!\w)(" + "|".join(re.escape(k) for k in sorted(_FACILITY_WORD_MAP, key=len, reverse=True)) + r")(?!\w)",
+    re.IGNORECASE,
+)
+
+
+def restore_facility_umlauts(text: str) -> str:
+    """Umschriebene Umlaute in Zentrumsnamen zurückführen, nur für ganze Wörter aus ``FACILITY_WORDS`` und den
+    umschriebenen Städten aus ``CITY_NAMES`` („Klinikum der Universitaet Muenchen“ → „Klinikum der Universität
+    München“). Alles andere bleibt wie im Register („Bad Oeynhausen“, „Mueller“, „Munster“)."""
+    def replace(m: re.Match[str]) -> str:
+        target = _FACILITY_WORD_MAP.get(m.group(0).lower())
+        return _restore_word(m.group(0), target) if target else m.group(0)
+
+    return _FACILITY_WORD_RE.sub(replace, text)
+
 
 def _clean_spaces(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
@@ -279,7 +449,8 @@ def _redundant_tail(tail: str, cities: set[str], zip_code: str | None) -> bool:
 
 def clean_facility(facility: str | None, city: str | None = None, raw_city: str | None = None,
                    zip_code: str | None = None) -> str | None:
-    """Zentrumsname wie im Register, ohne Registerreste und ohne am Ende wiederholte Orts-/PLZ-/Landesangabe."""
+    """Zentrumsname wie im Register, ohne Registerreste und ohne am Ende wiederholte Orts-/PLZ-/Landesangabe;
+    umschriebene Umlaute nur in kuratierten ganzen Wörtern zurückgeführt (``restore_facility_umlauts``)."""
     if facility is None:
         return None
     original = _clean_spaces(facility)
@@ -307,7 +478,8 @@ def clean_facility(facility: str | None, city: str | None = None, raw_city: str 
         if not head or not _redundant_tail(tail.strip(), cities, zip_norm):
             break
         name = head
-    return name or original or None
+    result = name or original
+    return restore_facility_umlauts(result) if result else None
 
 
 def normalize_site(site: dict, known_zips: dict[str, set[str]] | None = None) -> dict:
