@@ -4,7 +4,8 @@
 //  „Originaltext“ (Bauplan 6.6, Leitplanken Z. 39): die englischen Registertexte, aus denen die deutschen Kurztexte
 //  entstanden sind – Titel im Register, offizieller Titel (wenn anders), Kurzbeschreibung, Erkrankungen laut Register,
 //  Registerknopf mit US-Hinweis und bei KI-Text der Hinweis, dass Kurztitel und Einzeiler von einer KI stammen.
-//  Sheet `.medium`/`.large` mit vollem Pflicht-Banner und FIKTIV-Leiste. ID `originalText.view`.
+//  Sheet `.large` mit vollem Pflicht-Banner und FIKTIV-Leiste (bei `.medium` waren zwei FIKTIV-Leisten zu sehen: die
+//  des Sheets und die der Studie darüber). ID `originalText.view`.
 
 import StudienfinderCore
 import SwiftUI
@@ -54,9 +55,9 @@ struct OriginalTextSheet: View {
                         .accessibilityIdentifier("originalText.done")
                 }
             }
-            .exampleProfileMarker(model.showsFictionalMarker)
+            .exampleProfileMarker()
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
     }
 
     private func block(_ heading: String, _ text: String) -> some View {
