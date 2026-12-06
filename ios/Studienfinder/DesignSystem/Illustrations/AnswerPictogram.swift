@@ -41,7 +41,10 @@ struct AnswerPictogram: View {
     private typealias Ill = Palette.Illustration
 
     private static let shieldPath = "M34 14L50 20V34C50 44 42 51 34 54C26 51 18 44 18 34V20Z"
-    private static let shoePath = "M14 44H40C46 44 54 46 54 50V52H14Z"
+    /// Sneaker in Seitenansicht (Spitze rechts): Obermaterial teal mit Ferse, Knöchelausschnitt und Zunge.
+    private static let sneakerUpper = "M12 45V31C12 28.6 13.9 27.1 16.2 27.6L20.6 28.6C22 28.9 23.3 28.3 24 27.1L25.6 24.4C26.5 22.9 28.7 22.8 29.7 24.3L35.2 32.4C36.6 34.4 38.8 35.6 41.2 35.9L49.6 37C54 37.6 57 40.6 57 44.2V45Z"
+    /// Sohle tealLight, etwas länger als das Obermaterial, unten gerundet.
+    private static let sneakerSole = "M10 45H59V47.5C59 49.4 57.4 51 55.5 51H13.5C11.6 51 10 49.4 10 47.5Z"
 
     private static func draw(_ kind: Kind, in context: inout GraphicsContext) {
         let teal = Palette.teal
@@ -164,9 +167,15 @@ struct AnswerPictogram: View {
             context.ring(46, 47, 11, Palette.ring, width: 2, dash: [3, 3])
             context.stroke(svg: "M46 42V52M41 47H51", Ill.strokeOnLight, width: 2.2)
         case .shoeRun:
-            context.stroke(svg: "M6 30H14M4 38H12", tealLight, width: 2.4)
-            shoe(in: &context)
+            // Laufschuh leicht nach vorn gekippt, dahinter drei Tempostriche.
+            context.stroke(svg: "M4 27H11M2 34H9M5 41H10", tealLight, width: 2.4)
+            var tilted = context
+            tilted.translateBy(x: 36, y: 38)
+            tilted.rotate(by: .degrees(-10))
+            tilted.translateBy(x: -34, y: -38)
+            shoe(in: &tilted)
         case .shoeWalk:
+            // Derselbe Schuh flach und ruhig, ohne Tempostriche.
             shoe(in: &context)
         case .house:
             let house = "M16 34L34 18L52 34V52H16Z"
@@ -236,10 +245,14 @@ struct AnswerPictogram: View {
         context.fill(svg: "M16 52C18 38 42 38 44 52Z", color)
     }
 
-    /// Schuh mit Schaft (shoeRun/shoeWalk).
+    /// Sneaker (shoeRun/shoeWalk): Sohle tealLight, Obermaterial teal, Schnürung in onTeal, Fersenlasche.
+    /// Neu gezeichnet (Korrektur K-ds-11): Die Form aus 3.3 las sich als Bügeleisen bzw. Stiefel.
     private static func shoe(in context: inout GraphicsContext) {
-        context.stroke(svg: "M18 44V32H30L34 40", Palette.teal, width: 2.4)
-        context.fill(svg: shoePath, Palette.teal)
+        context.fill(svg: sneakerSole, Palette.tealLight)
+        context.fill(svg: sneakerUpper, Palette.teal)
+        // Schnürung quer über den Rist und eine Naht über der Sohle.
+        context.stroke(svg: "M27.2 28.4L30 26.6M29.6 32.2L32.4 30.4", Palette.onTeal, width: 2)
+        context.stroke(svg: "M15 41.5H53", Palette.onTeal, width: 1.6)
     }
 
     /// Organ-Glyphe aus D6 (viewBox 52) auf 68: Faktor 1,3, zentriert.

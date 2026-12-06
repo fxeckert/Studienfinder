@@ -3,7 +3,9 @@
 //
 //  Eine Station auf „Mein Weg“ (Bauplan 2.4, 11.2, 11.3). Links die Pfadspalte (88 pt, ab AX 56 pt) mit dem
 //  Pfadsegment und dem Stationssymbol, rechts Titel und Statuszeile. Die aktuelle Station steht auf einer Karte mit
-//  2-pt-Rahmen in sun und Schatten (nur hell). Die ganze Zeile ist ein Button.
+//  2-pt-Rahmen in sun und Schatten (nur hell). Die ganze Zeile ist ein Button; jede Zeile zeigt deshalb einen
+//  Chevron (Mockup B-3; aktuelle Zeile ink, sonst inkSecondary). Chip „Sie sind hier“ und „Noch n Fragen“ stehen
+//  nebeneinander, solange beide ungekürzt passen, sonst untereinander – der Chip wird nie abgeschnitten.
 //  VoiceOver: Label „Station {Titel}“, Wert = Statuszeile, Hinweis „Öffnet den Steckbrief“.
 
 import SwiftUI
@@ -50,21 +52,12 @@ struct StationRow: View {
             HStack(spacing: 0) {
                 pathColumn
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                    Text(title)
-                        .font(Typo.button)
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                    titleText
                     statusLine
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, Theme.Spacing.m)
-                if isCurrent {
-                    Image(systemName: "chevron.right")
-                        .font(Typo.meta)
-                        .foregroundStyle(Palette.ink)
-                        .padding(.trailing, Theme.Spacing.l)
-                        .accessibilityHidden(true)
-                }
+                chevron
             }
             .frame(minHeight: Theme.MinHeight.station)
             .background { currentBackground }
@@ -76,6 +69,43 @@ struct StationRow: View {
         .accessibilityValue(accessibilityValue)
         .accessibilityHint(Wording.Components.stationHint)
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// Stationstitel. Ab AX-Größen einzeilig und bei Bedarf etwas kleiner: Die Titel sind einzelne Wörter
+    /// („Erkrankung“), die in der schmalen Spalte sonst mitten im Wort umbrächen.
+    @ViewBuilder private var titleText: some View {
+        let text = Text(title)
+            .font(Typo.button)
+            .foregroundStyle(Palette.ink)
+        if isAX {
+            text
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        } else {
+            text
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Chevron in jeder Zeile (die ganze Zeile ist tippbar); ab AX-Größen in fester, kleiner Größe mit knappem Rand,
+    /// damit Titel und Statuszeile Platz behalten.
+    @ViewBuilder private var chevron: some View {
+        let color = isCurrent ? Palette.ink : Palette.inkSecondary
+        if isAX {
+            Image(systemName: "chevron.right")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(color)
+                .padding(.leading, Theme.Spacing.xs)
+                .padding(.trailing, Theme.Spacing.s)
+                .accessibilityHidden(true)
+        } else {
+            Image(systemName: "chevron.right")
+                .font(Typo.meta)
+                .foregroundStyle(color)
+                .padding(.leading, Theme.Spacing.s)
+                .padding(.trailing, Theme.Spacing.l)
+                .accessibilityHidden(true)
+        }
     }
 
     // MARK: Pfadspalte
@@ -134,23 +164,34 @@ struct StationRow: View {
             .font(Typo.meta)
             .foregroundStyle(Palette.doneText)
         case .current(let remaining):
-            let layout = isAX ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Spacing.xs))
-                              : AnyLayout(HStackLayout(spacing: Theme.Spacing.s))
-            layout {
-                Text(Wording.Components.stationHere)
-                    .font(Typo.hereChip)
-                    .foregroundStyle(Palette.onSun)
-                    .padding(.horizontal, Theme.Spacing.s)
-                    .padding(.vertical, Theme.Spacing.xxs)
-                    .background(Capsule().fill(Palette.sun))
-                Text(Wording.Components.remainingQuestions(remaining))
-                    .font(Typo.meta)
-                    .foregroundStyle(Palette.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            if isAX {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                    hereChip
+                    remainingText(remaining)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                // Nebeneinander nur, wenn beide in voller Länge passen; sonst untereinander.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Theme.Spacing.s) {
+                        hereChip
+                        remainingText(remaining)
+                            .fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                        hereChip
+                        remainingText(remaining)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
         case .open(let detail), .locked(let detail):
+            // Ab AX-Größen ohne das kleine Symbol (der Zustand steht im Text „Offen …“), damit Wörter wie
+            // „Erkrankung“ in die Zeile passen.
             HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.s6) {
-                StationStatusIcon(.open).frame(width: 14, height: 14)
+                if !isAX {
+                    StationStatusIcon(.open).frame(width: 14, height: 14)
+                }
                 Text(Wording.Components.stationOpen(detail))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -168,6 +209,34 @@ struct StationRow: View {
                         .strokeBorder(Palette.ink, style: StrokeStyle(lineWidth: Theme.Stroke.hairline, dash: [4, 3]))
                 }
         }
+    }
+
+    /// Chip „Sie sind hier“ (sun, `Typo.hereChip` onSun). Normal einzeilig in voller Breite (Kapsel); ab AX-Größen
+    /// darf er umbrechen, damit er in die schmale Spalte passt, statt abgeschnitten zu werden.
+    @ViewBuilder private var hereChip: some View {
+        let text = Text(Wording.Components.stationHere)
+            .font(Typo.hereChip)
+            .foregroundStyle(Palette.onSun)
+        if isAX {
+            text
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Theme.Spacing.s)
+                .padding(.vertical, Theme.Spacing.xxs)
+                .background(RoundedRectangle(cornerRadius: Theme.Radius.fictional).fill(Palette.sun))
+        } else {
+            text
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, Theme.Spacing.s)
+                .padding(.vertical, Theme.Spacing.xxs)
+                .background(Capsule().fill(Palette.sun))
+        }
+    }
+
+    private func remainingText(_ remaining: Int) -> some View {
+        Text(Wording.Components.remainingQuestions(remaining))
+            .font(Typo.meta)
+            .foregroundStyle(Palette.inkSecondary)
     }
 
     @ViewBuilder private var currentBackground: some View {

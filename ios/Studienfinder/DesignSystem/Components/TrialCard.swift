@@ -5,6 +5,8 @@
 //  Kopf: Organ-Piktogramm · Titel · Kennungszeile (+ „KI“, wenn der Titel ein KI-Kurztext ist). Fuß: Fußtext links,
 //  Ort rechts (ab AX untereinander); Variante Grund: Grundzeile in ink, höchstens 3 Zeilen, ohne Ort; während der
 //  Auswertung nur „Wird ausgewertet …“. Kein Score, keine Prozente, keine Statusfarbe.
+//  Ab AX-Größen steht das Piktogramm in einer eigenen ersten Zeile (rechts daneben der Platz des Merken-Knopfs);
+//  Titel und Kennungszeile bekommen darunter die volle Breite und brechen nicht mitten im Wort um.
 //
 //  Einbau: `NavigationLink(value: TrialRoute(nctId:)) { TrialCard(model:, save:) }.buttonStyle(.plain)` in einem
 //  `LazyVStack`, nicht in einer `List`. Der Merken-Knopf liegt oben rechts über der Karte und ist ein eigenes
@@ -133,30 +135,53 @@ struct TrialCard: View {
         }
     }
 
-    private var head: some View {
-        HStack(alignment: .top, spacing: Theme.Spacing.s10) {
-            OrganPictogram(model.topic)
-                .frame(width: min(pictogramSize, 72), height: min(pictogramSize, 72))
-            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-                model.titleText
-                    .font(Typo.cardTitle)
-                    .foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.leading)
+    @ViewBuilder private var head: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                // Eigene Zeile: links das Piktogramm, rechts liegt der Merken-Knopf (Overlay) – nie neben dem Titel.
+                HStack(alignment: .top, spacing: 0) {
+                    pictogram
+                    Spacer(minLength: Theme.MinHeight.tap)
+                }
+                .frame(minHeight: Theme.MinHeight.tap, alignment: .top)
+                titleBlock
+            }
+        } else {
+            HStack(alignment: .top, spacing: Theme.Spacing.s10) {
+                pictogram
+                titleBlock
+                // Platz für den Merken-Knopf oben rechts.
+                Color.clear.frame(width: 36, height: 1)
+            }
+        }
+    }
+
+    private var pictogram: some View {
+        OrganPictogram(model.topic)
+            .frame(width: min(pictogramSize, 72), height: min(pictogramSize, 72))
+    }
+
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+            model.titleText
+                .font(Typo.cardTitle)
+                .foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            let identifierLayout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Spacing.xs))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Theme.Spacing.s6))
+            identifierLayout {
+                Text(model.identifierLine)
+                    .font(Typo.footnote)
+                    .foregroundStyle(Palette.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.s6) {
-                    Text(model.identifierLine)
-                        .font(Typo.footnote)
-                        .foregroundStyle(Palette.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if model.isAIText {
-                        AITag()
-                    }
+                if model.isAIText {
+                    AITag()
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // Platz für den Merken-Knopf oben rechts.
-            Color.clear.frame(width: 36, height: 1)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private var footer: some View {

@@ -3,6 +3,10 @@
 //
 //  Information banners: catalog notices (`manifest.notices`), app_status "degraded" and expired data.
 //  These are visible features of the catalog (App Review guideline 2.5.2), never hidden switches.
+//
+//  Optisch klar vom Pflicht-Banner (`MandatoryNoticeBanner`, sand) getrennt: Katalog-Hinweise stehen immer auf card
+//  mit 1 pt border und einem Symbol auf einem tile-Kreis (Warnung: Dreieck in `warning`, Hinweis: „i“ in accent). Der Text wird
+//  nie gekürzt – „Hinweise ausblenden“ blendet den Kasten für diese Sitzung aus, „Details“ zeigt alle Einträge.
 
 import SwiftUI
 import Catalog
@@ -27,12 +31,16 @@ struct BannerItem: Identifiable, Hashable, Sendable {
             }
         }
 
-        /// Surface of the banner: information on card, warnings on sand (Bauplan 2.4).
+        /// Surface of the banner: always card, so a catalog banner never looks like the sand-coloured mandatory
+        /// notice right above it; the kind is carried by symbol and text.
         var surface: Color {
-            switch self {
-            case .info: Palette.card
-            case .warning: Palette.sand
-            }
+            Palette.card
+        }
+
+        /// Disc behind the symbol: tile for both kinds (no yellow, unlike the mandatory notice); warning on tile
+        /// 5,26:1 light / 7,37:1 dark, accent on tile 6,26:1 / 6,81:1.
+        var symbolBackground: Color {
+            Palette.tile
         }
 
         var accessibilityPrefix: String {
@@ -49,27 +57,41 @@ struct BannerItem: Identifiable, Hashable, Sendable {
     let kind: Kind
 }
 
-/// A single banner row: symbol + title + text (never colour alone).
+/// A single banner row: symbol + title + text (never colour alone). The text is never truncated
+/// (`messageLineLimit` is kept for source compatibility and ignored).
 struct NoticeBanner: View {
     let item: BannerItem
     var messageLineLimit: Int? = nil
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .subheadline) private var symbolSize: CGFloat = 28
+
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.m) {
-            Image(systemName: item.kind.systemImage)
-                .foregroundStyle(item.kind.color)
-                .accessibilityHidden(true)
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Spacing.s))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Theme.Spacing.m))
+        layout {
+            ZStack {
+                Circle().fill(item.kind.symbolBackground)
+                Image(systemName: item.kind.systemImage)
+                    .font(.system(size: min(symbolSize, 44) * 0.5, weight: .semibold))
+                    .foregroundStyle(item.kind.color)
+            }
+            .frame(width: min(symbolSize, 44), height: min(symbolSize, 44))
+            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(item.title)
                     .font(Typo.bannerTitle)
                     .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 if !item.message.isEmpty {
                     Text(item.message)
                         .font(Typo.footnote)
                         .foregroundStyle(Palette.inkSecondary)
-                        .lineLimit(messageLineLimit)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
@@ -77,9 +99,9 @@ struct NoticeBanner: View {
     }
 }
 
-/// Compact banner area above the results (RootView puts it into a `safeAreaInset`). Rounded surface (card for
-/// information, sand for warnings, radius 16) on an opaque page strip, so the list does not shine through.
-/// Shows the most important entry; "Details" opens all of them in full; "Ausblenden" hides them for this session.
+/// Banner area above the results. Rounded card surface (radius 16, 1 pt border) on an opaque page strip, so a list
+/// does not shine through. Shows the most important entry in full; "Details" opens all of them; "Ausblenden" hides
+/// them for this session.
 struct CatalogBanners: View {
     let model: AppModel
     @State private var isHidden = false
@@ -89,7 +111,7 @@ struct CatalogBanners: View {
         let items = Self.items(for: model)
         if let first = items.first, !isHidden {
             VStack(alignment: .leading, spacing: Theme.Spacing.s) {
-                NoticeBanner(item: first, messageLineLimit: 2)
+                NoticeBanner(item: first)
                 if items.count > 1 {
                     Text(items.count == 2 ? "1 weiterer Hinweis" : "\(items.count - 1) weitere Hinweise")
                         .font(Typo.footnote)
@@ -101,7 +123,8 @@ struct CatalogBanners: View {
                 }
             }
             .padding(.horizontal, Theme.Spacing.m)
-            .padding(.vertical, Theme.Spacing.s)
+            .padding(.top, Theme.Spacing.m)
+            .padding(.bottom, Theme.Spacing.xs)
             .background(first.kind.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.bar))
             .overlay {
                 RoundedRectangle(cornerRadius: Theme.Radius.bar)
