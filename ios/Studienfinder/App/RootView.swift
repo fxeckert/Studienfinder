@@ -67,7 +67,7 @@ struct RootView: View {
             case .disabled(let message):
                 AppStatusView(kind: .disabled(message), model: model)
             case .failed(let message):
-                AppStatusView(kind: .failed(message), model: model)
+                AppStatusView(kind: model.isCatalogFailure ? .catalogFailed(message) : .failed(message), model: model)
             }
         }
         .background(Palette.page)
@@ -89,20 +89,25 @@ struct RootView: View {
 /// `NavigationStack`; die Einstiegs-Views legen keinen an. Das Frage-Sheet hängt hier und nicht an der Wurzel, weil
 /// es nur mit Profil (Phase `.ready`) sinnvoll ist. Die Tab-IDs erreichen unter iOS 26 den Knopf der Leiste nicht;
 /// UI-Tests wählen Tabs über `tab(_:in:)` aus UITestSupport.swift (ID, sonst Titel).
+/// Symbole wie in den Mockups B-3/B-4: inaktiv als Umriss, aktiv gefüllt – für alle vier Tabs gleich (`tabLabel`).
 private struct MainTabView: View {
     @Bindable var model: AppModel
 
     var body: some View {
         TabView(selection: $model.selectedTab) {
-            Tab(Wording.Tabs.path, image: model.selectedTab == .path ? "tab-path-fill" : "tab-path", value: AppTab.path) {
+            Tab(value: AppTab.path) {
                 NavigationStack {
                     MeinWegView(model: model)
                         .appNavigation(showsSettings: true)
                 }
+            } label: {
+                tabLabel(Wording.Tabs.path, tab: .path) { isSelected in
+                    Image(isSelected ? "tab-path-fill" : "tab-path")
+                }
             }
             .accessibilityIdentifier("tab.path")
 
-            Tab(Wording.Tabs.discover, systemImage: "safari", value: AppTab.discover) {
+            Tab(value: AppTab.discover) {
                 NavigationStack {
                     DiscoverView(model: model)
                         .appNavigation(showsSettings: false)
@@ -110,21 +115,33 @@ private struct MainTabView: View {
                             TrialDetailView(model: model, nctId: route.nctId)
                         }
                 }
+            } label: {
+                tabLabel(Wording.Tabs.discover, tab: .discover) { isSelected in
+                    Image(systemName: isSelected ? "safari.fill" : "safari")
+                }
             }
             .accessibilityIdentifier("tab.discover")
 
-            Tab(Wording.Tabs.saved, systemImage: "bookmark", value: AppTab.saved) {
+            Tab(value: AppTab.saved) {
                 NavigationStack {
                     SavedListView(model: model)
                         .appNavigation(showsSettings: false)
                 }
+            } label: {
+                tabLabel(Wording.Tabs.saved, tab: .saved) { isSelected in
+                    Image(systemName: isSelected ? "bookmark.fill" : "bookmark")
+                }
             }
             .accessibilityIdentifier("tab.saved")
 
-            Tab(Wording.Tabs.info, systemImage: "info.circle", value: AppTab.info) {
+            Tab(value: AppTab.info) {
                 NavigationStack {
                     InfoView(model: model)
                         .appNavigation(showsSettings: false)
+                }
+            } label: {
+                tabLabel(Wording.Tabs.info, tab: .info) { isSelected in
+                    Image(systemName: isSelected ? "info.circle.fill" : "info.circle")
                 }
             }
             .accessibilityIdentifier("tab.info")
@@ -134,6 +151,18 @@ private struct MainTabView: View {
         .sheet(item: $model.pathRequest) { request in
             PathQuestionSheet(model: model, request: request)
         }
+    }
+
+    /// Titel und Symbol eines Tabs. Die Leiste füllt Systemsymbole sonst selbst (inaktiv als schwere Fläche neben dem
+    /// dünnen Weg-Symbol); `symbolVariants` `.none` am Label verhindert das, gefüllt ist nur das Symbol des aktiven
+    /// Tabs (über den Symbolnamen).
+    private func tabLabel(_ title: String, tab: AppTab, icon: (Bool) -> Image) -> some View {
+        Label {
+            Text(title)
+        } icon: {
+            icon(model.selectedTab == tab)
+        }
+        .environment(\.symbolVariants, .none)
     }
 }
 
@@ -203,10 +232,15 @@ private struct LoadingView: View {
 // MARK: - Disabled / failed
 
 /// Notabschaltung und Ladefehler. Logik und Knöpfe wie bisher; Einstellungen bleiben über das Sheet an der Wurzel
-/// erreichbar (Export, Löschen).
+/// erreichbar (Export, Löschen). Aufbau wie der Sperrbildschirm: senkrecht zentriert, oben eine ruhige Szene statt
+/// eines Warnsymbols (ab AX-Größen ausgeblendet, wie in `EmptyStateView`). Unter der Nachricht eine Entwarnung zum
+/// Profil: bei der Abschaltung `disabledFooter`, bei einem Katalogfehler `catalogFailedFooter`, nie bei Profilfehlern.
 private struct AppStatusView: View {
     enum Kind {
         case disabled(String)
+        /// Der Studienkatalog konnte nicht geladen werden (`model.isCatalogFailure`); das Profil ist unberührt.
+        case catalogFailed(String)
+        /// Sonstiger Ladefehler: Das Profil lässt sich nicht öffnen.
         case failed(String)
     }
 
@@ -214,38 +248,38 @@ private struct AppStatusView: View {
     let model: AppModel
     @State private var isDeleteConfirmationPresented = false
     @State private var isRetrying = false
-    @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 52
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var sceneWidth: CGFloat = 200
 
     var body: some View {
         ScrollView {
             VStack(spacing: Theme.Spacing.xl) {
-                Image(systemName: systemImage)
-                    .font(.system(size: iconSize, weight: .medium))
-                    .foregroundStyle(Palette.warning)
-                    .accessibilityHidden(true)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    EmptyScene(.path)
+                        .frame(width: min(sceneWidth, 240))
+                }
 
                 VStack(spacing: Theme.Spacing.m) {
                     Text(title)
                         .font(Typo.question)
                         .foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.center)
                         .accessibilityAddTraits(.isHeader)
                     Text(message)
                         .font(Typo.body)
                         .lineSpacing(Typo.bodyLineSpacing)
                         .foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.center)
-                    if case .disabled = kind {
-                        Text(Wording.App.disabledFooter)
+                    if let footer {
+                        Text(footer)
                             .font(Typo.secondary)
                             .foregroundStyle(Palette.inkSecondary)
-                            .multilineTextAlignment(.center)
+                            .accessibilityIdentifier("status.footer")
                     }
                 }
+                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
                 VStack(spacing: Theme.Spacing.m) {
-                    if case .failed = kind {
+                    if isRetryable {
                         Button {
                             isRetrying = true
                             Task {
@@ -277,8 +311,12 @@ private struct AppStatusView: View {
                 }
             }
             .padding(Theme.Spacing.xl)
-            .readableContentWidth()
+            .frame(maxWidth: 480)
+            .frame(maxWidth: .infinity)
         }
+        .scrollBounceBehavior(.basedOnSize)
+        // Senkrecht zentriert, solange der Inhalt passt; längerer Inhalt (AX-Größen) beginnt oben.
+        .defaultScrollAnchor(.center, for: .alignment)
         .background(Palette.page)
         .alert(Wording.Settings.deleteAllTitle, isPresented: $isDeleteConfirmationPresented) {
             Button("Abbrechen", role: .cancel) {}
@@ -297,20 +335,29 @@ private struct AppStatusView: View {
     private var title: String {
         switch kind {
         case .disabled: Wording.App.disabledTitle
-        case .failed: Wording.App.failedTitle
+        case .catalogFailed, .failed: Wording.App.failedTitle
         }
     }
 
     private var message: String {
         switch kind {
-        case .disabled(let message), .failed(let message): message
+        case .disabled(let message), .catalogFailed(let message), .failed(let message): message
         }
     }
 
-    private var systemImage: String {
+    /// Entwarnung zum Profil unter der Nachricht; nil bei Profilfehlern.
+    private var footer: String? {
         switch kind {
-        case .disabled: "pause.circle"
-        case .failed: "exclamationmark.triangle"
+        case .disabled: Wording.App.disabledFooter
+        case .catalogFailed: Wording.App.catalogFailedFooter
+        case .failed: nil
+        }
+    }
+
+    private var isRetryable: Bool {
+        switch kind {
+        case .disabled: false
+        case .catalogFailed, .failed: true
         }
     }
 }

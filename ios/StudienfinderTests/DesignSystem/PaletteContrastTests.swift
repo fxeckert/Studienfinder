@@ -134,9 +134,9 @@ struct PaletteContrastTests {
         #expect(Self.hex(Palette.accent, mode: .dark) == 0x7CC4F0)
         #expect(Self.hex(Palette.Illustration.inkOnLight, mode: .dark) == 0x102A3A)
         #expect(Self.hex(Palette.Illustration.strokeOnLight, mode: .dark) == 0x0A5C86)
-        #expect(Self.hex(Theme.Colors.possible, mode: .light) == Self.hex(Palette.ink, mode: .light))
-        #expect(Self.hex(Theme.Colors.unlikely, mode: .dark) == Self.hex(Palette.ink, mode: .dark))
-        #expect(Self.hex(Theme.Colors.groupedBackground, mode: .light) == 0xF4F9FA)
+        #expect(Self.hex(Theme.Colors.secondaryText, mode: .light) == Self.hex(Palette.inkSecondary, mode: .light))
+        #expect(Self.hex(Theme.Colors.warning, mode: .dark) == Self.hex(Palette.warning, mode: .dark))
+        #expect(Self.hex(Palette.page, mode: .light) == 0xF4F9FA)
     }
 
     @Test("Kontrast erhöhen: border → strokeInk, inkSecondary → ink", arguments: Mode.allCases)

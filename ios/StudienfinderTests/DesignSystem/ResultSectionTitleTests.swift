@@ -2,7 +2,7 @@
 //  StudienfinderTests
 //
 //  Statusnamen und neutrale Darstellung (Bauplan 2.4, 12.1, Leitplanken): Die Titel sind wörtlich
-//  `Wording.Status.*`, Symbole und Farbe sind für alle drei Abschnitte gleich gewichtet, ohne Ampel.
+//  `Wording.Status.*`, die gezeichneten Symbole sind für alle drei Abschnitte gleich gewichtet, ohne Ampel.
 
 import SwiftUI
 import Testing
@@ -33,29 +33,13 @@ struct ResultSectionTitleTests {
 
     @Test("Neutrale Symbole statt Haken/Kreuz")
     func neutralSymbols() {
-        #expect(ResultSection.possible.systemImage == "doc.text.magnifyingglass")
-        #expect(ResultSection.unlikely.systemImage == "minus.circle")
-        #expect(ResultSection.otherArea.systemImage == "map")
-        for section in ResultSection.allCases {
-            #expect(!section.systemImage.contains("checkmark"))
-            #expect(!section.systemImage.contains("xmark"))
-        }
         #expect(ResultSection.possible.symbolKind == .lens)
         #expect(ResultSection.unlikely.symbolKind == .minus)
         #expect(ResultSection.otherArea.symbolKind == .map)
     }
 
-    @Test("Eine Farbe für alle Abschnitte (ink), auch in Theme.Colors")
-    func neutralColor() {
-        let ink = PaletteContrastTests.hex(Palette.ink, mode: .light)
-        for section in ResultSection.allCases {
-            #expect(PaletteContrastTests.hex(section.color, mode: .light) == ink)
-            #expect(PaletteContrastTests.hex(section.color, mode: .dark) == PaletteContrastTests.hex(Palette.ink, mode: .dark))
-        }
-        for met in [TV.true, .false, .unknown] {
-            #expect(PaletteContrastTests.hex(CriterionBadge.color(for: met), mode: .light) == ink)
-            #expect(!CriterionBadge.systemImage(for: met).contains("xmark"))
-        }
+    @Test("Kriterien: Kachelsymbol je Ergebnis (Haken, Minus, Fragezeichen am Dokument)")
+    func neutralCriterionSymbols() {
         #expect(CriterionBadge.tileKind(for: .true) == .met)
         #expect(CriterionBadge.tileKind(for: .false) == .notMet)
         #expect(CriterionBadge.tileKind(for: .unknown) == .open)

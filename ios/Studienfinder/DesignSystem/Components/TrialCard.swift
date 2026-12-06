@@ -3,15 +3,18 @@
 //
 //  Studienkarte für Entdecken und Merkliste (Bauplan 2.4, 6.0 TrialCardModel, 11.2, 11.3).
 //  Kopf: Organ-Piktogramm · Titel · Kennungszeile (+ „KI“, wenn der Titel ein KI-Kurztext ist). Fuß: Fußtext links,
-//  Ort rechts (ab AX untereinander); Variante Grund: Grundzeile in ink, höchstens 3 Zeilen, ohne Ort; während der
-//  Auswertung nur „Wird ausgewertet …“. Kein Score, keine Prozente, keine Statusfarbe.
+//  Ort rechts (ab AX untereinander); Variante Grund: Grundzeile in ink, ohne Zeilenbegrenzung und ohne Ort – der
+//  Grund begründet „Wahrscheinlich nicht passend“ und wird nie abgeschnitten (Leitplanken, Korrektur
+//  leitplanken-kartengrund-abgeschnitten); während der Auswertung nur „Wird ausgewertet …“. Kein Score, keine
+//  Prozente, keine Statusfarbe.
 //  Ab AX-Größen steht das Piktogramm in einer eigenen ersten Zeile (rechts daneben der Platz des Merken-Knopfs);
 //  Titel und Kennungszeile bekommen darunter die volle Breite und brechen nicht mitten im Wort um.
 //
 //  Einbau: `NavigationLink(value: TrialRoute(nctId:)) { TrialCard(model:, save:) }.buttonStyle(.plain)` in einem
-//  `LazyVStack`, nicht in einer `List`. Der Merken-Knopf liegt oben rechts über der Karte und ist ein eigenes
-//  Element (ID `trialCard.save.<NCT>`). Braucht ein Aufrufer den Knopf außerhalb des Link-Labels, legt er
-//  `TrialCard(model:, save: nil)` in den Link und `TrialCardSaveButton` als Overlay über den Link.
+//  `LazyVStack`, nicht in einer `List`. Der Merken-Knopf (Lesezeichen ohne Kreis, Mockup B-4) liegt oben rechts über
+//  der Karte und ist ein eigenes Element (ID `trialCard.save.<NCT>`). Braucht ein Aufrufer den Knopf außerhalb des
+//  Link-Labels, legt er `TrialCard(model:, save: nil)` in den Link und `TrialCardSaveButton` als Overlay über den
+//  Link, mit `TrialCardSaveButton.edgeInset` (4 pt) Abstand oben und rechts.
 
 import SwiftUI
 import Catalog
@@ -129,8 +132,8 @@ struct TrialCard: View {
         .overlay(alignment: .topTrailing) {
             if let save {
                 TrialCardSaveButton(nctId: model.nctId, identifier: model.identifier, save: save)
-                    .padding(.top, Theme.Spacing.xs)
-                    .padding(.trailing, Theme.Spacing.xs)
+                    .padding(.top, TrialCardSaveButton.edgeInset)
+                    .padding(.trailing, TrialCardSaveButton.edgeInset)
             }
         }
     }
@@ -150,8 +153,8 @@ struct TrialCard: View {
             HStack(alignment: .top, spacing: Theme.Spacing.s10) {
                 pictogram
                 titleBlock
-                // Platz für den Merken-Knopf oben rechts.
-                Color.clear.frame(width: 36, height: 1)
+                // Platz für den Merken-Knopf oben rechts: Der Titel endet dort, wo dessen 44-pt-Tippfläche beginnt.
+                Color.clear.frame(width: TrialCardSaveButton.reservedWidth, height: 1)
             }
         }
     }
@@ -187,11 +190,12 @@ struct TrialCard: View {
     @ViewBuilder private var footer: some View {
         switch model.footer {
         case .reason(let reason):
+            // Ohne Zeilenbegrenzung: Bei langen Kurztexten stünde der begründende Teil sonst hinter „…“.
             Text(reason)
                 .font(Typo.meta)
                 .foregroundStyle(Palette.ink)
-                .lineLimit(3)
                 .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
         case .evaluating:
             Text(model.footer.text)
                 .font(Typo.meta)
@@ -216,12 +220,29 @@ struct TrialCard: View {
     }
 }
 
-/// Merken-Knopf einer Studienkarte (Bauplan 2.4, 11.3): eigenes Element „{Kennung} merken“ bzw.
-/// „{Kennung} von der Merkliste entfernen“, Zustand über `.isSelected`, ID `trialCard.save.<NCT>`.
+/// Merken-Knopf einer Studienkarte (Bauplan 2.4, 11.3; Mockup B-4): schlichtes Lesezeichen in accent ohne Kreis und
+/// Rand, „bookmark“ bzw. gemerkt „bookmark.fill“. Die Tippfläche ist 44×44; das Symbol liegt darin oben rechts, sodass
+/// es mit `edgeInset` Abstand zur Kartenecke genau am Innenabstand der Karte (`Theme.Spacing.m`) und auf Höhe der
+/// ersten Titelzeile sitzt – die Tippfläche ragt in den Innenabstand. Eigenes Element „{Kennung} merken“ bzw.
+/// „{Kennung} von der Merkliste entfernen“, Zustand über `.isSelected`, ID `trialCard.save.<NCT>`, Haptik nach 2.5,
+/// Large Content Viewer wie `RoundIconButton`.
 struct TrialCardSaveButton: View {
+    /// Abstand der Tippfläche zum oberen und rechten Kartenrand (Overlay in `TrialCard` und `TrialCardLink`).
+    static let edgeInset: CGFloat = Theme.Spacing.xs
+    /// Abstand des Symbols zum oberen Rand der Tippfläche: Mit `edgeInset` ergibt das den Karten-Innenabstand, die
+    /// Oberkante des Lesezeichens steht damit auf Höhe der Versalien der ersten Titelzeile (Mockup B-4).
+    static let symbolTopInset: CGFloat = Theme.Spacing.m - edgeInset
+    /// Abstand zum rechten Rand: Der Bildrahmen von „bookmark“ hat bei 20 pt rechts gut 3 pt Luft; mit 6 pt steht die
+    /// sichtbare Kante wie der Text links am Innenabstand (gemessen im Screenshot 06: 13 pt vom Kartenrand).
+    static let symbolTrailingInset: CGFloat = Theme.Spacing.s6
+    /// Platz, den der Kartenkopf rechts frei hält (Tippfläche minus Innenabstand und Abstand im Kopf).
+    static let reservedWidth: CGFloat = Theme.MinHeight.tap + edgeInset - Theme.Spacing.m - Theme.Spacing.s10
+
     let nctId: String
     let identifier: String
     let save: TrialCard.SaveControl
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(nctId: String, identifier: String, save: TrialCard.SaveControl) {
         self.nctId = nctId
@@ -229,15 +250,33 @@ struct TrialCardSaveButton: View {
         self.save = save
     }
 
+    private var symbolName: String {
+        save.isSaved ? "bookmark.fill" : "bookmark"
+    }
+
+    private var label: String {
+        save.isSaved ? Wording.Components.unsave(identifier) : Wording.Components.save(identifier)
+    }
+
     var body: some View {
-        RoundIconButton(
-            systemImage: "bookmark",
-            accessibilityLabel: save.isSaved
-                ? Wording.Components.unsave(identifier)
-                : Wording.Components.save(identifier),
-            isSelected: save.isSaved,
-            action: save.toggle
-        )
+        Button(action: save.toggle) {
+            Image(systemName: symbolName)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(Palette.accent)
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+                .padding(.top, Self.symbolTopInset)
+                .padding(.trailing, Self.symbolTrailingInset)
+                .frame(width: Theme.MinHeight.tap, height: Theme.MinHeight.tap, alignment: .topTrailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(save.isSaved ? .isSelected : [])
+        .accessibilityShowsLargeContentViewer {
+            Image(systemName: symbolName)
+            Text(label)
+        }
+        .gentleFeedback(.impact(weight: .light), trigger: save.isSaved)
         .accessibilityIdentifier("trialCard.save.\(nctId)")
     }
 }
