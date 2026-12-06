@@ -13,7 +13,8 @@
 //     Noch nicht ausgewertet: „Wird ausgewertet …“ ohne Status und Ort. Nicht mehr im Datenstand: Karte mit
 //     „Entfernen“ (ID `saved.remove.<NCT>`).
 //  5. „Fürs Arztgespräch“: „Fragen fürs Arztgespräch“ (ID `saved.questions`) und „Liste teilen oder drucken“
-//     (ID `saved.share`; im Beispiel gesperrt mit „Mit eigenem Profil verfügbar“, Entscheidung E3).
+//     (ID `saved.share`; im Beispiel gesperrt mit „Mit eigenem Profil verfügbar“, Entscheidung E3:
+//     `ListRowLabel(isLocked: true)` im Stil `.lockedRow`, damit das System die Zeile nicht zusätzlich abblendet).
 
 import SwiftUI
 import StudienfinderCore
@@ -139,15 +140,17 @@ struct SavedListView: View {
         .accessibilityIdentifier("saved.questions")
 
         if model.isExampleProfile {
-            // Gesperrt (E3): Die Zeile bleibt sichtbar, ist aber ein deaktivierter Knopf ohne Ziel.
+            // Gesperrt (E3): Die Zeile bleibt sichtbar, ist aber ein deaktivierter Knopf ohne Ziel. `.lockedRow` statt
+            // `.plain`, sonst blendete das System die Zeile zusätzlich ab (Kontrast nur noch rund 2,1–2,4:1).
             Button {} label: {
-                LockedRowLabel(
+                ListRowLabel(
                     title: SavedWording.share,
                     subtitle: SavedWording.shareOwnProfileOnly,
-                    systemImage: "square.and.arrow.up"
+                    systemImage: "square.and.arrow.up",
+                    isLocked: true
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.lockedRow)
             .disabled(true)
             .accessibilityIdentifier("saved.share")
         } else {

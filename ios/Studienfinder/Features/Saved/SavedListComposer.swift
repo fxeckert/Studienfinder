@@ -109,3 +109,38 @@ enum SavedNotes {
         }
     }
 }
+
+/// Offene Kriterien einer Auswertung als Kurztexte, getrennt nach Einschluss und Ausschluss – für „Fragen fürs
+/// Arztgespräch“, damit dort keine Wand aus gleich gebauten Fragen steht. Auswahl, Bereinigung und Reihenfolge wie
+/// `ContactComposer.openCriterionQuestions`: nur Ergebnis „offen“, ohne reine Formalien (Einwilligung, Mitwirkung),
+/// Zusammenfassung ohne Schlusspunkt, gleiche Zusammenfassungen einmal (auch über Ein- und Ausschluss hinweg),
+/// Einschluss zuerst. Damit bleibt die Fragezahl auf Merkliste und „Bereit“ gleich; Teilen, Drucken und die
+/// Kontakt-Vorlage behalten den vollen Fragewortlaut.
+///
+/// Lokal nachgebaut, weil ContactComposer.swift zu P0 gehört (Bauplan 13.1 Nr. 1). Gemeldet für PI: als öffentliche
+/// Funktion in `ContactComposer`, auf der `openCriterionQuestions` aufbaut; dann entfällt dieser Typ.
+/// `OpenCriteriaSummariesTests` prüft für alle Auswertungen der Beispielprofile, dass beide übereinstimmen.
+struct OpenCriteriaSummaries: Equatable, Sendable {
+    let inclusion: [String]
+    let exclusion: [String]
+
+    var isEmpty: Bool { inclusion.isEmpty && exclusion.isEmpty }
+    var count: Int { inclusion.count + exclusion.count }
+
+    init(_ match: TrialMatch) {
+        let open = match.results.filter { $0.met == .unknown && $0.criterion.category != "consent_compliance" }
+        var seen = Set<String>()
+        func summaries(_ results: [CriterionResult]) -> [String] {
+            var texts: [String] = []
+            for result in results {
+                var summary = result.criterion.summaryDe.trimmingCharacters(in: .whitespacesAndNewlines)
+                while summary.hasSuffix(".") { summary.removeLast() }
+                guard !summary.isEmpty, seen.insert(summary).inserted else { continue }
+                texts.append(summary)
+            }
+            return texts
+        }
+        inclusion = summaries(open.filter { $0.criterion.type == "inclusion" })
+        exclusion = summaries(open.filter { $0.criterion.type != "inclusion" })
+    }
+}
