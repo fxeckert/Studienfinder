@@ -3,14 +3,17 @@
 //
 //  „Fragen fürs Arztgespräch“ (Bauplan 6.7), ID `doctorQuestions.view`. Pflicht-Banner in voller Form (6.0) und
 //  FIKTIV-Leiste (4.5). Je gemerkter Studie im Datenstand: Kurztitel, Kennung und KI-Merkmal, der Status mit Grund
-//  (nie ohne Grund, Spec §1 Z. 19; ohne Auswertung „Wird ausgewertet …“ ohne Status), die offenen Kriterien als Fragen
-//  (`ContactComposer.openCriterionQuestions`, Formulierung unverändert) und eigene Notizen. Ohne offene Kriterien
-//  „Laut Ihren Angaben sind keine Kriterien offen.“ – keine Entwarnung. Kein Freitext, keine Erinnerung.
+//  (nie ohne Grund, Spec §1 Z. 19; ohne Auswertung „Wird ausgewertet …“ ohne Status), die offenen Kriterien und
+//  eigene Notizen. Die offenen Kriterien stehen als kurze Liste unter zwei Unterüberschriften, „Einschlusskriterien –
+//  bei mir erfüllt?“ und „Ausschlusskriterien – trifft das auf mich zu?“, alle sichtbar (`OpenCriteriaSummaries`:
+//  dieselbe Auswahl und Zahl wie `ContactComposer.openCriterionQuestions`; Teilen, Drucken und Kontakt-Vorlage
+//  behalten den vollen Fragewortlaut). So steht keine Wand aus gleich gebauten Fragen da (Leitplanken: wenig Text).
+//  Ohne offene Kriterien „Laut Ihren Angaben sind keine Kriterien offen.“ – keine Entwarnung. Kein Freitext, keine
+//  Erinnerung.
 
 import SwiftUI
 import StudienfinderCore
 import Catalog
-import ContactComposer
 
 struct DoctorQuestionsView: View {
     let model: AppModel
@@ -142,23 +145,37 @@ private struct DoctorQuestionsCard: View {
         }
     }
 
+    /// Offene Kriterien als Kurztexte unter „Einschlusskriterien – bei mir erfüllt?“ und „Ausschlusskriterien – trifft
+    /// das auf mich zu?“; eine Gruppe ohne Einträge entfällt.
     @ViewBuilder private func questions(_ match: TrialMatch) -> some View {
-        let questions = ContactComposer.openCriterionQuestions(match)
-        if !questions.isEmpty {
-            VStack(alignment: .leading, spacing: Theme.Spacing.s6) {
-                Text(SavedWording.questionsHeading)
-                    .font(Typo.bannerTitle)
-                    .foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(Array(questions.enumerated()), id: \.offset) { _, question in
-                    bullet(question)
-                }
+        let summaries = OpenCriteriaSummaries(match)
+        if !summaries.isEmpty {
+            VStack(alignment: .leading, spacing: Theme.Spacing.m) {
+                criteriaGroup(SavedWording.inclusionHeading, summaries.inclusion, identifier: "inclusion")
+                criteriaGroup(SavedWording.exclusionHeading, summaries.exclusion, identifier: "exclusion")
             }
         } else if match.count(.unknown) == 0 {
             Text(SavedWording.noOpenCriteria)
                 .font(Typo.secondary)
                 .foregroundStyle(Palette.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder private func criteriaGroup(_ heading: String, _ summaries: [String], identifier: String) -> some View {
+        if !summaries.isEmpty {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s6) {
+                Text(heading)
+                    .font(Typo.bannerTitle)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(Array(summaries.enumerated()), id: \.offset) { _, summary in
+                    bullet(summary)
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("doctorQuestions.\(identifier).\(item.nctId)")
         }
     }
 

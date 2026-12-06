@@ -8,12 +8,16 @@
 //  1. Titel „Studien entdecken“ (groß; mit FIKTIV-Leiste klein, weil iOS 26 darüber keinen großen Titel zeichnet)
 //  2. FIKTIV-Leiste bei Beispiel oder DEBUG-Fixture (`exampleProfileMarker`, genau ein `banner.exampleProfile`)
 //  3. Pflicht-Banner in voller Form (Regel 6.0, ID `notice.mandatory`), darunter die Katalog-Banner (A9)
-//  4. Reihenfolge-Zeile mit (i) (`DiscoverOrdering.current`, ID `discover.orderInfo`)
+//  4. Reihenfolge-Zeile mit (i) (`DiscoverOrdering.current`, ID `discover.orderInfo`); sie gehört zum ersten
+//     Abschnittskopf und steht ohne den sonst üblichen Abstand direkt darüber
 //  5. eigenes Profil ohne Wohnort: „Wohnort angeben, um Entfernungen zu sehen“ (ID `discover.addPlace`)
 //  6. drei Abschnitte mit neutralem Kopf (Symbol + Statusname + Zahl, IDs `results.section.<section>`); Karten mit
 //     Organ-Piktogramm, Kurztitel, Kennung, Fuß bzw. Kurzgrund, Ort und Merken. „Wahrscheinlich nicht passend“ zeigt
 //     alle Karten (A4), „Anderer Krankheitsbereich“ ist eingeklappt.
 //  7. Beispiel: „Eigenes Profil anlegen“ als CTA-Karte am Ende
+//  Querformat (kompakte Höhe): Die Navigationsleiste mit dem Titel entfällt (der Tab „Entdecken“ ist in der Tab-Leiste
+//  markiert), damit unter FIKTIV-Leiste, Pflicht-Banner und erstem Abschnittskopf eine Karte vollständig über der
+//  schwebenden Tab-Leiste steht. Das Pflicht-Banner bleibt in voller Form (6.0).
 //  Leerzustände (ID `discover.empty`): keine Grunderkrankung, Auswertung läuft, keine Studien im Datenbestand.
 //  Pull-to-Refresh lädt den Katalog neu, sobald ein Katalogserver eingerichtet ist (wie in den Einstellungen).
 //  Keine Scores, keine Prozente, keine Ampel, keine Haptik bei Ergebnissen.
@@ -28,7 +32,11 @@ struct DiscoverView: View {
     @State private var isOtherAreaExpanded = false
     @State private var infoTopic: DiscoverInfoTopic?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @ScaledMetric(relativeTo: .largeTitle) private var companionHeight: CGFloat = 72
+
+    /// Querformat auf dem iPhone.
+    private var isCompactHeight: Bool { verticalSizeClass == .compact }
 
     var body: some View {
         ScrollView {
@@ -52,6 +60,9 @@ struct DiscoverView: View {
         .navigationBarTitleDisplayMode(
             model.showsFictionalMarker || dynamicTypeSize.isAccessibilitySize ? .inline : .large
         )
+        // Querformat: Ohne die Leiste mit dem Titel (rund 70 pt) passt unter Pflicht-Banner und Abschnittskopf eine
+        // ganze Karte über die schwebende Tab-Leiste; der Titel bleibt für den Zurück-Knopf der Unterseiten gesetzt.
+        .toolbar(isCompactHeight ? .hidden : .automatic, for: .navigationBar)
         .modifier(DiscoverRefreshable(model: model))
         .sheet(item: $infoTopic) { topic in
             DiscoverInfoSheet(topic: topic)
@@ -115,9 +126,8 @@ struct DiscoverView: View {
         let sections = model.sections
         let hasHome = model.profile?.home != nil
 
-        orderingLine
-
         if !model.isExampleProfile, !hasHome {
+            orderingLine
             Button {
                 model.openPath(.question("home.place"), singleQuestion: true)
             } label: {
@@ -125,10 +135,19 @@ struct DiscoverView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("discover.addPlace")
+            header(.possible, count: sections.possible.count)
+        } else {
+            // Die Reihenfolge-Zeile gehört zum ersten Abschnittskopf: kein Stapelabstand dazwischen, und der Kopf gibt
+            // seinen oberen Rand (16, gedacht als Abstand zu Karten davor) zum größten Teil ab. Die Zeile ist wegen des
+            // 44-pt-(i) höher als ihr Text; ab AX-Größen füllt der Text sie, dann bleibt ein Teil des Rands.
+            VStack(alignment: .leading, spacing: 0) {
+                orderingLine
+                header(.possible, count: sections.possible.count)
+                    .padding(.top, dynamicTypeSize.isAccessibilitySize ? -Theme.Spacing.s : -Theme.Spacing.l)
+            }
         }
 
         // Möglicherweise passend
-        header(.possible, count: sections.possible.count)
         if sections.possible.isEmpty {
             emptyPossible(hasUnlikely: !sections.unlikely.isEmpty)
         } else {
