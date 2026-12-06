@@ -8,6 +8,12 @@ import SwiftUI
 /// eigenes Profil „Fürs Arztgespräch merken“ und „Kontakt aufnehmen“; Beispiel nur „Eigenes Profil anlegen“ (Merken
 /// dann über das Lesezeichen in der Werkzeugleiste, kein Kontakt-Einstieg).
 ///
+/// Kompakter Kopf, damit Kacheln und „Können Sie beantworten“ näher an den ersten Bildschirm rücken: Kopfszene
+/// höchstens 64 hoch, Titel im Token „Studientitel“ (`Typo.trialTitle`), Kennung und KI-Merkmal als zwei kurze
+/// Zeilen mit „Originaltext“ daneben (das KI-Merkmal bricht so nicht mitten im Satz um). Ab AX-Größen steht das
+/// Pflicht-Banner direkt unter der Kopfszene, damit es auf dem ersten Bildschirm beginnt, und der Titel bekommt
+/// weiche Trennstellen (`TitleHyphenation`), damit kein Bindestrich allein in einer Zeile steht.
+///
 /// Signatur unverändert (`TrialDetailView(model:nctId:)`, Ziel von `TrialRoute` in allen Stacks).
 struct TrialDetailView: View {
     let model: AppModel
@@ -48,7 +54,8 @@ struct TrialDetailView: View {
         .exampleProfileMarker(model.showsFictionalMarker)
         // Solange ein Sheet offen ist, gehört die Studie darunter nicht zum Bildschirm: VoiceOver und UI-Tests sehen
         // dann genau eine FIKTIV-Leiste und ein Pflicht-Banner, die des Sheets (Bauplan 4.5). Die Sheets hängen
-        // deshalb außerhalb dieses Modifiers.
+        // deshalb außerhalb dieses Modifiers. Alle Sheets öffnen `.large`: Bei `.medium` blieb die FIKTIV-Leiste der
+        // Studie über dem Sheet sichtbar, also zwei Leisten auf einem Bildschirm.
         .accessibilityHidden(isOriginalTextPresented || isCohortInfoPresented)
         .sheet(isPresented: $isOriginalTextPresented) {
             if let trial = model.trial(for: nctId) {
@@ -104,6 +111,7 @@ private struct TrialDetailContent: View {
 
     @State private var viewportHeight: CGFloat = 0
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @ScaledMetric(relativeTo: .callout) private var infoSize: CGFloat = 18
 
@@ -114,9 +122,14 @@ private struct TrialDetailContent: View {
         ActionBarScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.s14) {
                 headerScene
+                if dynamicTypeSize.isAccessibilitySize {
+                    MandatoryNoticeBanner(dataAsOf: model.dataAsOf)
+                }
                 titleBlock
                 statusRow(summary.section)
-                MandatoryNoticeBanner(dataAsOf: model.dataAsOf)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    MandatoryNoticeBanner(dataAsOf: model.dataAsOf)
+                }
                 if summary.section != .possible {
                     reasonBox(criteria: criteria)
                 }
@@ -156,46 +169,67 @@ private struct TrialDetailContent: View {
         .toolbar {
             if model.isExampleProfile {
                 ToolbarItem(placement: .topBarTrailing) {
-                    let isSaved = model.isSaved(trial.nctId)
-                    RoundIconButton(
-                        systemImage: "bookmark",
-                        accessibilityLabel: isSaved ? ResultsWording.removeFromSaved : ResultsWording.saveForDoctor,
-                        isSelected: isSaved
-                    ) {
-                        Task { await model.toggleSaved(trial.nctId) }
-                    }
-                    .accessibilityIdentifier("trial.save")
+                    toolbarSaveButton
                 }
             }
         }
+    }
+
+    /// Lesezeichen in der Werkzeugleiste (nur Beispiel). Ein schlichter Knopf mit Symbol: Die Werkzeugleiste legt
+    /// selbst eine Fläche darunter; `RoundIconButton` brächte einen zweiten Ring mit (doppelter Kreis).
+    private var toolbarSaveButton: some View {
+        let isSaved = model.isSaved(trial.nctId)
+        let label = isSaved ? ResultsWording.removeFromSaved : ResultsWording.saveForDoctor
+        let symbol = isSaved ? "bookmark.fill" : "bookmark"
+        return Button {
+            Task { await model.toggleSaved(trial.nctId) }
+        } label: {
+            Image(systemName: symbol)
+                .foregroundStyle(Palette.accent)
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+        }
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isSaved ? .isSelected : [])
+        .accessibilityShowsLargeContentViewer {
+            Image(systemName: symbol)
+            Text(label)
+        }
+        .gentleFeedback(.impact(weight: .light), trigger: isSaved)
+        .accessibilityIdentifier("trial.save")
     }
 
     // MARK: Kopf
 
-    /// Kopfszene; ab AX-Größen höchstens 72 hoch (die Szene selbst), im Querformat höchstens 25 % der Höhe.
+    /// Kopfszene höchstens 64 hoch (kompakter Kopf), im Querformat höchstens 25 % der Höhe. Ab AX-Größen begrenzt
+    /// die Szene sich selbst auf 72; hier bleibt es bei 64.
     @ViewBuilder private var headerScene: some View {
         if verticalSizeClass == .compact, viewportHeight > 0 {
             TrialHeaderScene(topic: TrialTopic.forTrial(trial))
-                .frame(maxWidth: .infinity, maxHeight: viewportHeight * 0.25)
+                .frame(maxWidth: .infinity, maxHeight: min(viewportHeight * 0.25, Self.sceneMaxHeight))
         } else {
             TrialHeaderScene(topic: TrialTopic.forTrial(trial))
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: Self.sceneMaxHeight)
         }
     }
+
+    private static let sceneMaxHeight: CGFloat = 64
 
     private var titleBlock: some View {
         let heading = TrialDisplay.title(trial)
         let isAIText = TrialDisplay.isAIText(trial)
+        // Ab AX-Größen weiche Trennstellen, damit lange Wortteile („Amivantamab-“) nicht zeichenweise umbrechen.
+        let titleText = dynamicTypeSize.isAccessibilitySize
+            ? TitleHyphenation.hyphenated(heading.text, isEnglish: heading.isEnglish)
+            : heading.text
         return VStack(alignment: .leading, spacing: Theme.Spacing.s6) {
             Group {
                 if heading.isEnglish {
-                    Text(registryEnglish: heading.text)
+                    Text(registryEnglish: titleText)
                 } else {
-                    Text(heading.text)
+                    Text(titleText)
                 }
             }
-            .font(Typo.display)
-            .tracking(Typo.displayTracking)
+            .font(Typo.trialTitle)
             .foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
@@ -208,27 +242,43 @@ private struct TrialDetailContent: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            let identifier = Text(ResultsWording.identifierLine(
-                TrialDisplay.identifierLine(trial), aiMarker: isAIText ? TrialDisplay.aiMarker : nil))
-                .font(Typo.footnote)
-                .foregroundStyle(Palette.inkSecondary)
-                .fixedSize(horizontal: false, vertical: true)
             let link = Button(ResultsWording.originalTextLink, action: showOriginalText)
                 .buttonStyle(.textLinkSmall)
                 .accessibilityIdentifier("trial.originalText")
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-                    identifier
+                    identifierBlock(isAIText: isAIText)
                     link
                 }
             } else {
                 HStack(alignment: .center, spacing: Theme.Spacing.s) {
-                    identifier
+                    identifierBlock(isAIText: isAIText)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     link
                 }
             }
         }
+    }
+
+    /// „COPERNICUS · NCT06667076“ und darunter „KI Kurztext von KI erstellt“ (nur bei KI-Text) als eigene Zeile.
+    /// VoiceOver liest beides als eine Zeile (`ResultsWording.identifierLine`).
+    private func identifierBlock(isAIText: Bool) -> some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+            Text(TrialDisplay.identifierLine(trial))
+                .fixedSize(horizontal: false, vertical: true)
+            if isAIText {
+                HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.s6) {
+                    AITag()
+                    Text(TrialDisplay.aiMarker)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .font(Typo.footnote)
+        .foregroundStyle(Palette.inkSecondary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(ResultsWording.identifierLine(
+            TrialDisplay.identifierLine(trial), aiMarker: isAIText ? TrialDisplay.aiMarker : nil))
     }
 
     @ViewBuilder
@@ -374,12 +424,22 @@ private struct TrialDetailContent: View {
                     if isSaved {
                         Image(systemName: "bookmark.fill")
                             .accessibilityHidden(true)
+                        Text(ResultsWording.saved)
+                    } else {
+                        // Die längste Fassung, die in eine Zeile passt; VoiceOver liest immer die lange.
+                        ViewThatFits(in: .horizontal) {
+                            Text(ResultsWording.saveForDoctor)
+                            Text(ResultsWording.saveForDoctorShort)
+                            Text(ResultsWording.saveShortest)
+                        }
                     }
-                    Text(isSaved ? ResultsWording.saved : ResultsWording.saveForDoctor)
                 }
             }
             .buttonStyle(.primaryBar)
             .accessibilityLabel(isSaved ? ResultsWording.saved : ResultsWording.saveForDoctor)
+            .accessibilityInputLabels(isSaved
+                ? [ResultsWording.saved]
+                : [ResultsWording.saveForDoctor, ResultsWording.saveForDoctorShort, ResultsWording.saveShortest])
             .accessibilityAddTraits(isSaved ? .isSelected : [])
             .accessibilityHint(isSaved ? ResultsWording.savedHint : "")
             .accessibilityIdentifier("trial.save")
@@ -433,7 +493,7 @@ private struct CohortInfoSheet: View {
             }
             .exampleProfileMarker(model.showsFictionalMarker)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
     }
 }
 
@@ -465,6 +525,6 @@ private struct OriginalTextGoneSheet: View {
             }
             .exampleProfileMarker(model.showsFictionalMarker)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
     }
 }

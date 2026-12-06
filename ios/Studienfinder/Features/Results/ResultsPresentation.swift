@@ -85,6 +85,17 @@ struct ConditionLine: Identifiable, Hashable {
     var displayText: String {
         "\(factText): \(text)" + (assumed ? " (\(ResultsWording.assumedNote))" : "")
     }
+
+    /// Die einzige Stelle, an der aus dem Engine-Text die angezeigte Begründung wird: Verneinungsklammer lesbar,
+    /// Biomarker mit deutschem Befund statt englischem Label, Engine-Notation (≤, ×ONG, Dezimalpunkt, ISO-Datum, ≈)
+    /// in Worten (`EngineTextFormatter`). Wirkt auf `reasonText`, `displayText`, Listen-Unterzeilen und VoiceOver.
+    /// - Parameter condition: die zugehörige Bedingung des Kriteriums (`nil`, wenn sie sich nicht zuordnen lässt).
+    static func displayReason(raw: String, condition: Condition?) -> String {
+        ResultsFormat.readableReason(raw) { inner in
+            let german = condition.map { BiomarkerReasonText.german(inner, condition: $0) } ?? inner
+            return EngineTextFormatter.german(german)
+        }
+    }
 }
 
 /// Alles, was die Detailansicht über ein ausgewertetes Kriterium zeigt.
@@ -102,6 +113,8 @@ struct CriterionPresentation: Identifiable {
     let coreRefuted: Bool
     let isLowConfidence: Bool
     let patientQuestion: String?
+    /// Kriterium aus einem strukturierten Registerfeld (Alter, Geschlecht) statt aus dem Kriterientext.
+    let registryField: RegistryField?
 
     init(_ result: CriterionResult) {
         let criterion = result.criterion
@@ -114,11 +127,18 @@ struct CriterionPresentation: Identifiable {
         coreRefuted = result.core == .false
         isLowConfidence = RuleCodes.isLowConfidence(criterion)
         patientQuestion = ResultsFormat.nonEmpty(criterion.patientQuestionDe)
-        conditions = result.conditions.enumerated().map { index, condition in
+        // Die Engine wertet `criterion.conditions` der Reihe nach aus; nur bei gleicher Anzahl lässt sich jede
+        // Begründung ihrer Bedingung zuordnen.
+        let sources: [Condition?] = criterion.conditions.count == result.conditions.count
+            ? criterion.conditions.map(Optional.some)
+            : Array(repeating: nil, count: result.conditions.count)
+        conditions = zip(result.conditions, sources).enumerated().map { index, pair in
             ConditionLine(
-                id: index, value: condition.value, text: ResultsFormat.readableReason(condition.reason),
-                assumed: condition.assumed)
+                id: index, value: pair.0.value,
+                text: ConditionLine.displayReason(raw: pair.0.reason, condition: pair.1),
+                assumed: pair.0.assumed)
         }
+        registryField = RegistryField(criterion)
         guard result.met == .unknown else {
             openReason = nil
             return
@@ -152,6 +172,14 @@ struct CriterionPresentation: Identifiable {
         case .false: return ResultsWording.exclusionPresent
         case .unknown: return nil
         }
+    }
+
+    /// „Geprüfte Bedingungen“ auf der Kriterium-Seite nur, wenn sie mehr sagen als `reasonText`: ab zwei
+    /// Bedingungen, bei einem anderen Text (z. B. offener Grund) oder bei einer Annahme. Eine einzelne Bedingung mit
+    /// demselben Satz wie die Begründung stünde sonst zweimal untereinander.
+    var showsConditionDetails: Bool {
+        guard let first = conditions.first else { return false }
+        return conditions.count >= 2 || first.text != reasonText || first.assumed
     }
 
     /// Sichtbare Begründung: bei offenen Kriterien der Grund, sonst die Begründungen der Bedingungen.
@@ -218,6 +246,73 @@ struct CohortDisplay: Equatable {
     }
 }
 
+/// Kriterium aus einem strukturierten Registerfeld statt aus dem Kriterientext (Mindest- und Höchstalter, Geschlecht;
+/// Backend `registry_criteria`, IDs „S1“/„S2“). Ältere Snapshots tragen als Originaltext nur einen Platzhalter
+/// („Registry: age limits“, „Registry: sex = female“). Dann zeigt die Kriterium-Seite statt „Originaltext“ die Karte
+/// „Angabe im Register“ mit einem lesbaren Wert aus der Bedingung; ein echter Feldtext aus dem Register bleibt englisch.
+struct RegistryField: Equatable {
+    /// „Mindestalter: 18 Jahre“ bzw. der englische Feldtext aus dem Register.
+    let text: String
+    /// `true`: englischer Feldtext aus dem Register (VoiceOver mit `Text(registryEnglish:)`).
+    let isEnglish: Bool
+
+    /// `nil` für Kriterien aus dem Kriterientext.
+    init?(_ criterion: Criterion) {
+        let isPlaceholder = criterion.originalText.hasPrefix("Registry:")
+        let isRegistryID = ["S1", "S2"].contains(criterion.id) && criterion.category == "demographics"
+        guard isPlaceholder || isRegistryID else { return nil }
+        if !isPlaceholder, let original = ResultsFormat.nonEmpty(criterion.originalText) {
+            text = original
+            isEnglish = true
+        } else if let readable = Self.readable(criterion.conditions) {
+            text = readable
+            isEnglish = false
+        } else {
+            return nil
+        }
+    }
+
+    /// Lesbarer Wert aus den Bedingungen (Alter, Geschlecht); `nil`, wenn eine Bedingung anders aussieht.
+    static func readable(_ conditions: [Condition]) -> String? {
+        let lines = conditions.map(readable)
+        guard !lines.isEmpty, !lines.contains(nil) else { return nil }
+        return lines.compactMap(\.self).joined(separator: "\n")
+    }
+
+    private static func readable(_ condition: Condition) -> String? {
+        switch condition.kind {
+        case "age":
+            guard let value = condition.value else { return nil }
+            let unit = condition.unit == "months" ? "Monate" : "Jahre"
+            switch condition.comparator {
+            case "ge": return "\(ResultsWording.registryMinAge): \(number(value)) \(unit)"
+            case "gt": return "\(ResultsWording.registryMinAge): über \(number(value)) \(unit)"
+            case "le": return "\(ResultsWording.registryMaxAge): \(number(value)) \(unit)"
+            case "lt": return "\(ResultsWording.registryMaxAge): unter \(number(value)) \(unit)"
+            case "between":
+                guard let high = condition.valueHigh else { return nil }
+                return "\(ResultsWording.registryAge): \(number(value)) bis \(number(high)) \(unit)"
+            default: return nil
+            }
+        case "sex":
+            switch condition.values ?? [] {
+            case ["female"]: return "\(ResultsWording.registrySex): \(ResultsWording.registrySexFemale)"
+            case ["male"]: return "\(ResultsWording.registrySex): \(ResultsWording.registrySexMale)"
+            default: return nil
+            }
+        default:
+            return nil
+        }
+    }
+
+    /// „18“, „0,5“.
+    private static func number(_ value: Double) -> String {
+        value == value.rounded() && abs(value) < 1_000_000
+            ? String(Int(value))
+            : String(value).replacingOccurrences(of: ".", with: ",")
+    }
+}
+
 // MARK: - Studie
 
 /// Wie weit die Engine die Kriterien einer Studie automatisch prüfen konnte.
@@ -245,57 +340,18 @@ enum CriteriaCheckCoverage: Equatable {
     }
 }
 
-/// Zusammenfassung einer Studie für Listenzeile und Kopf der Detailansicht.
+/// Zusammenfassung einer Studie für den Fuß der Studienkarte (Abschnitt, offene Kriterien, Prüfbarkeit) und den Kopf
+/// der Studie (Abschnitt, Prüfbarkeit). Den Kurzgrund der Karten liefert `CardReason`, die Gründe im Kopf der Studie
+/// `DecisiveReasons`.
 struct TrialMatchSummary {
     let section: ResultSection
-    let metCount: Int
     let openCount: Int
-    let totalCount: Int
     let coverage: CriteriaCheckCoverage
-    /// Grund für „Wahrscheinlich nicht passend“ bzw. Hinweis bei „Anderer Krankheitsbereich“.
-    let reason: String?
 
     init(_ match: TrialMatch) {
         section = ResultSection(match.status)
-        metCount = match.count(.true)
         openCount = match.count(.unknown)
-        totalCount = match.results.count
         coverage = CriteriaCheckCoverage(match)
-        reason = Self.reason(for: match)
-    }
-
-    /// „x von y Kriterien erfüllt, z offen“; ohne prüfbare Kriterien nie „0 von 0 Kriterien erfüllt“.
-    var countsText: String {
-        let counts = Wording.Criterion.summary(met: metCount, total: totalCount, open: openCount)
-        switch coverage {
-        case .full: return counts
-        case .partial: return "\(counts); \(ResultsWording.criteriaPartlyNotCheckableShort)"
-        case .none: return ResultsWording.criteriaNotCheckableShort
-        }
-    }
-
-    private static func reason(for match: TrialMatch) -> String? {
-        switch match.status {
-        case .diagnosisMismatch:
-            let diagnosis = match.results.lazy
-                .map(CriterionPresentation.init)
-                .first { $0.isPrimaryDiagnosisInclusion && ($0.met == .false || $0.coreRefuted) }
-            guard let diagnosis else {
-                return "Grund: Die Grunderkrankung passt laut Ihren Angaben wahrscheinlich nicht."
-            }
-            return "Grund: Die Studie sucht „\(diagnosis.summary)“ – das passt laut Ihren Angaben wahrscheinlich nicht zu Ihrer Grunderkrankung."
-        case .notEligible:
-            let failed = match.results.filter { $0.met == .false }
-            guard let first = failed.first.map(CriterionPresentation.init) else { return nil }
-            let more = failed.count - 1
-            return "Grund: \(first.decisiveText)" + (more > 0 ? " (und \(more) weitere)" : "")
-        case .areaMismatch:
-            // Nie den Engine-Text (`relevanceNote`): Er nennt die englischen MeSH-Bereiche und sagt kategorisch
-            // „passt nicht“.
-            return Wording.Status.otherAreaExplanation
-        case .eligible, .possiblyEligible:
-            return nil
-        }
     }
 }
 
@@ -307,7 +363,7 @@ enum DecisiveReasons {
         let openLine = open == 1 ? "1 Kriterium ist offen." : "\(open) Kriterien sind offen."
         switch CriteriaCheckCoverage(match) {
         case .none:
-            // Nichts wurde geprüft: keine Zeile, die wie eine Entwarnung klingt („kein Kriterium sicher nicht erfüllt“).
+            // Nichts wurde geprüft: keine Zeile, die wie eine Entwarnung klingt („alle Kriterien erfüllt oder offen“).
             return [ResultsWording.criteriaNotCheckable]
         case .partial:
             return [ResultsWording.criteriaPartlyNotCheckable, openLine]
@@ -318,7 +374,7 @@ enum DecisiveReasons {
         case .eligible:
             return ["Alle automatisch geprüften Kriterien sind laut Ihren Angaben erfüllt."]
         case .possiblyEligible:
-            return ["Laut Ihren Angaben ist kein Kriterium sicher nicht erfüllt.", openLine]
+            return [ResultsWording.possibleReasonLine, openLine]
         case .diagnosisMismatch, .notEligible:
             var lines: [String] = []
             if match.status == .diagnosisMismatch {
@@ -360,9 +416,11 @@ enum ResultsFormat {
         return trimmed
     }
 
-    /// Entfernung in ganzen Kilometern (Luftlinie).
+    /// Entfernung in ganzen Kilometern (Luftlinie): „ca. 288 km“, „unter 1 km“. Zwischen den Wörtern stehen
+    /// geschützte Leerzeichen, damit die Angabe nie nach „ca.“ oder vor „km“ umbricht (z. B. in der Ortszeile der
+    /// Karten); VoiceOver liest sie wie normale Leerzeichen.
     static func distance(km: Double) -> String {
-        km < 1 ? "unter 1 km" : "ca. \(Int(km.rounded())) km"
+        km < 1 ? "unter\u{00A0}1\u{00A0}km" : "ca.\u{00A0}\(Int(km.rounded()))\u{00A0}km"
     }
 
     static func distance(km: Int) -> String { distance(km: Double(km)) }
@@ -378,14 +436,16 @@ enum ResultsFormat {
         return result
     }
 
-    /// Ersetzt die Verneinungsklammer der Engine („NICHT[…]“) durch einen lesbaren Hinweis.
-    static func readableReason(_ raw: String) -> String {
+    /// Ersetzt die Verneinungsklammer der Engine („NICHT[…]“) durch einen lesbaren Hinweis; `transform` formuliert
+    /// den Text innerhalb der Klammer um (Standard: unverändert).
+    static func readableReason(_ raw: String, transform: (String) -> String = { $0 }) -> String {
         var text = raw
         var negations = 0
         while text.hasPrefix("NICHT["), text.hasSuffix("]") {
             text = String(text.dropFirst("NICHT[".count).dropLast())
             negations += 1
         }
+        text = transform(text)
         return negations % 2 == 1 ? "Verneinte Bedingung – \(text)" : text
     }
 

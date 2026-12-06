@@ -46,6 +46,10 @@ enum ResultsWording {
     static let centerClarifiesTitle = "Klärt das Studienzentrum"
     static let moreTitle = "Mehr erfahren"
     static let saveForDoctor = "Fürs Arztgespräch merken"
+    /// Kürzere sichtbare Fassungen von „Fürs Arztgespräch merken“ für die untere Leiste (die längste, die in eine
+    /// Zeile passt; VoiceOver liest immer `saveForDoctor`).
+    static let saveForDoctorShort = "Fürs Gespräch merken"
+    static let saveShortest = "Merken"
     static let saved = "Gemerkt"
     static let savedHint = "Erneut tippen entfernt die Studie von der Merkliste"
     static let removeFromSaved = "Von der Merkliste entfernen"
@@ -57,11 +61,16 @@ enum ResultsWording {
         count == 1 ? "1 Kriterium" : "\(count) Kriterien"
     }
 
-    /// Kennungszeile „COPERNICUS · NCT06667076 · Kurztext von KI erstellt“ (der letzte Teil nur bei KI-Text).
+    /// VoiceOver-Text der Kennungszeile „COPERNICUS · NCT06667076 · Kurztext von KI erstellt“ (der letzte Teil nur
+    /// bei KI-Text). Sichtbar steht das KI-Merkmal in einer eigenen Zeile mit „Originaltext“.
     static func identifierLine(_ identifierLine: String, aiMarker: String?) -> String {
         guard let aiMarker else { return identifierLine }
         return "\(identifierLine) · \(aiMarker)"
     }
+
+    /// Ein Satz im Kopf der Studie und unter „Warum diese Einordnung“ bei „Möglicherweise passend“ (ohne doppelte
+    /// Verneinung): Die Engine meldet für keines der geprüften Kriterien „nicht erfüllt“.
+    static let possibleReasonLine = "Laut Ihren Angaben sind alle Kriterien erfüllt oder noch offen."
 
     // MARK: Kriterien
 
@@ -89,9 +98,6 @@ enum ResultsWording {
     /// Zeile der Studie, wenn die Engine nichts prüfen konnte (`MatchingEngine.noCriteriaNote`, leere Regeln).
     static let criteriaNotCheckable = "Nicht automatisch prüfbar – maßgeblich ist der Originaltext."
     static let criteriaPartlyNotCheckable = "Teilweise nicht automatisch prüfbar – maßgeblich ist der Originaltext."
-    /// Listenzeile statt „0 von 0 Kriterien erfüllt“.
-    static let criteriaNotCheckableShort = "Kriterien nicht automatisch prüfbar"
-    static let criteriaPartlyNotCheckableShort = "nicht alle Kriterien automatisch prüfbar"
     static let missingInfoTitle = "Fehlende Angaben"
     static let missingInfoIntro = "Damit kann die App mehr Kriterien automatisch abgleichen. Bleibt auf diesem iPhone."
     static let cohortTitle = "Ausgewertete Teilgruppe (Kohorte)"
@@ -125,6 +131,14 @@ enum ResultsWording {
     static let criterionTitle = "Kriterium"
     static let reasonHeading = "Begründung"
     static let conditionsHeading = "Geprüfte Bedingungen"
+    /// Karte statt „Originaltext“ bei Kriterien aus einem Registerfeld (`RegistryField`).
+    static let registryFieldHeading = "Angabe im Register"
+    static let registryMinAge = "Mindestalter"
+    static let registryMaxAge = "Höchstalter"
+    static let registryAge = "Alter"
+    static let registrySex = "Geschlecht"
+    static let registrySexFemale = "nur Frauen"
+    static let registrySexMale = "nur Männer"
     static let availableWithOwnProfile = "Mit eigenem Profil verfügbar"
 
     /// „25 Kriterien · KI-aufbereitet“.
@@ -311,11 +325,19 @@ enum ResultsWording {
     static let contactGeneralTitle = "Allgemeine Anfrage an die Studie"
     static let contactGeneralSubtitle = "An die zentralen Kontakte aus dem Register"
 
-    /// Unterzeile eines Zentrums: „Stuttgart · ca. 288 km“, ohne Wohnort nur der Ort.
-    static func siteSubtitle(city: String?, distance: String?) -> String? {
-        let parts = [city, distance].compactMap(\.self)
+    /// Unterzeile eines Zentrums: „Stuttgart · ca. 288 km“, ohne Wohnort nur der Ort; hat das Zentrum keine eigene
+    /// E-Mail-Adresse, folgt der tatsächliche Weg („über den zentralen Kontakt“ bzw. „ohne E-Mail-Adresse“).
+    static func siteSubtitle(city: String?, distance: String?, route: String? = nil) -> String? {
+        let parts = [city, distance, route].compactMap(\.self)
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
+
+    /// Weg einer Anfrage an ein Zentrum ohne eigene E-Mail-Adresse im Register.
+    static let viaCentralContact = "über den zentralen Kontakt"
+    static let withoutSiteAddress = "ohne E-Mail-Adresse im Register"
+    /// Unterzeile von „Anfrage an dieses Zentrum“ ohne eigene Adresse des Zentrums.
+    static let requestViaCentralContact = "Geht an den zentralen Kontakt der Studie"
+    static let requestWithoutAddress = "Keine E-Mail-Adresse im Register – Sie geben sie selbst ein"
 
     // MARK: Kontakt-Vorlage
 
@@ -342,6 +364,25 @@ enum ResultsWording {
         "Mit einem fiktiven Beispielprofil lässt sich keine Anfrage senden: Die Angaben sind erfunden, die Kontaktadressen der Studienzentren aber echt. Legen Sie ein eigenes Profil an, um eine Kontakt-Vorlage zu erstellen."
     static let exampleMissingInfoIntro = "Im Beispielprofil fehlen diese Angaben. Ergänzen geht nur im eigenen Profil."
     static let contactRecipientPrefix = "An: "
+    /// Kopf der Kontakt-Vorlage, wenn das gewählte Zentrum keine eigene Adresse hat: „Zentrum: …“, darunter
+    /// „An: … – zentraler Kontakt der Studie“.
+    static let contactSitePrefix = "Zentrum: "
+    static let contactCentralSuffix = "zentraler Kontakt der Studie"
+    /// Kurzform von `outsideEUNotice` im Kopf der Kontakt-Vorlage (die volle Fassung steht beim Empfänger und in der
+    /// Rückfrage vor dem Öffnen der Mail-App).
+    static let outsideEUShort = "Adresse möglicherweise außerhalb der EU"
+    /// Rückfrage vor dem Öffnen der Mail-App bei einer Adresse möglicherweise außerhalb der EU.
+    static let outsideEUConfirmTitle = "Mail-App trotzdem öffnen?"
+
+    /// „An: studie@klinik.de“, „An: kontakt@sponsor.com – zentraler Kontakt der Studie“.
+    static func contactRecipientLine(_ address: String, isCentral: Bool) -> String {
+        contactRecipientPrefix + address + (isCentral ? " – \(contactCentralSuffix)" : "")
+    }
+
+    /// Text der Rückfrage: voller EU-Hinweis und die Adresse.
+    static func outsideEUConfirmMessage(_ address: String) -> String {
+        "\(outsideEUNotice)\n\n\(contactRecipientPrefix)\(address)"
+    }
     static let contactFieldsTitle = "Angaben in der Nachricht"
     static let contactRecipientTitle = "Empfänger"
     static let contactRecipientPlaceholder = "E-Mail-Adresse"

@@ -7,6 +7,10 @@
 //  (2) Fixture als eigenes Profil: Merken wechselt zu „Gemerkt“; „Kontakt aufnehmen“ → Empfänger → allgemeine
 //      Anfrage → Kontakt-Vorlage mit sichtbarem Datenschutzhinweis.
 //  (3) `mandatoryNoticeOnEverySubpage`: Pflicht-Banner auf der Studie und jeder Unterseite.
+//  (4) Fixture + COPERNICUS (kein Zentrum mit eigener Adresse): Die Vorlage für ein Zentrum nennt das Zentrum und
+//      den zentralen Kontakt als tatsächlichen Empfänger, nie „An: <Zentrum>“; die Adresse liegt außerhalb der EU.
+//  (5) Allgemeine Anfrage an eine Adresse außerhalb der EU: „In Mail-App öffnen“ fragt erst nach; „Abbrechen“
+//      öffnet nichts.
 //  Nur die fiktiven Beispielprofile P1–P3; jeder Start läuft mit `-uiTesting` (temporärer Speicher).
 
 import XCTest
@@ -92,8 +96,8 @@ final class TrialUITests: XCTestCase {
         originalLink.tap()
         XCTAssertTrue(element("originalText.view", in: app).firstMatch.waitForExistence(timeout: UITestTimeout.ui),
                       "Originaltext öffnet nicht")
-        // Sheet in mittlerer Höhe: Die Leiste der Studie darunter bleibt im Element-Baum (abgedunkelt, nicht
-        // antippbar; VoiceOver liest das Sheet modal). Sichtbar oben auf ist genau die Leiste des Sheets.
+        // Sheet in voller Höhe (`.large`): Die Leiste der Studie darunter bleibt im Element-Baum (verdeckt, nicht
+        // antippbar; VoiceOver liest das Sheet modal). Sichtbar ist genau die Leiste des Sheets.
         XCTAssertEqual(fictionalMarkerCount(in: app, hittableOnly: true), 1, "FIKTIV-Leiste fehlt im Originaltext")
         attachScreenshot(named: "Originaltext")
         app.buttons["originalText.done"].tap()
@@ -134,6 +138,67 @@ final class TrialUITests: XCTestCase {
         XCTAssertTrue(app.buttons["contact.openMail"].exists, "„In Mail-App öffnen“ fehlt")
         XCTAssertEqual(fictionalMarkerCount(in: app), 1, "FIKTIV-Leiste fehlt auf der Kontakt-Vorlage (Fixture)")
         attachScreenshot(named: "Kontakt-Vorlage")
+    }
+
+    /// Zentrum ohne eigene Adresse: Der Kopf der Vorlage legt den Rückfall auf den zentralen Kontakt offen.
+    func testSiteWithoutAddressDisclosesCentralContact() throws {
+        continueAfterFailure = false
+        let app = launch(["-uiTestingOwnFixture", exampleID, "-uiTestingTrial", copernicus])
+        _ = openedTrial(in: app)
+        let picker = openContactPicker(in: app)
+
+        let site = element("contactPicker.site.0", in: app).firstMatch
+        XCTAssertTrue(scrollUntilHittable(site, in: picker), "Kein Zentrum in der Empfängerwahl")
+        XCTAssertTrue(site.label.contains("über den zentralen Kontakt"),
+                      "Empfängerwahl nennt den Umweg nicht: \(site.label)")
+        site.tap()
+
+        XCTAssertTrue(element("contact.view", in: app).firstMatch.waitForExistence(timeout: UITestTimeout.ui),
+                      "Kontakt-Vorlage öffnet nicht")
+        let siteLine = element("contact.siteLine", in: app).firstMatch
+        XCTAssertTrue(siteLine.waitForExistence(timeout: UITestTimeout.ui), "„Zentrum: …“ fehlt")
+        XCTAssertTrue(siteLine.label.hasPrefix("Zentrum: "), "Zentrumszeile: \(siteLine.label)")
+        let recipientLine = element("contact.recipientLine", in: app).firstMatch
+        XCTAssertTrue(recipientLine.exists, "Empfängerzeile fehlt")
+        let recipientText = recipientLine.label.replacingOccurrences(of: "\u{200B}", with: "")
+        XCTAssertTrue(recipientText.hasPrefix("An: ") && recipientText.contains("@"),
+                      "Empfängerzeile nennt keine Adresse: \(recipientText)")
+        XCTAssertTrue(recipientText.hasSuffix("zentraler Kontakt der Studie"),
+                      "Empfängerzeile nennt den zentralen Kontakt nicht: \(recipientText)")
+        let facility = String(siteLine.label.dropFirst("Zentrum: ".count))
+        XCTAssertFalse(recipientText.contains(facility), "Kopf tut so, als ginge die Anfrage an das Zentrum")
+        XCTAssertTrue(element("contact.intro.outsideEU", in: app).firstMatch.exists,
+                      "Kurzer EU-Hinweis im Kopf fehlt")
+        attachScreenshot(named: "Kontakt-Vorlage (Zentrum ohne Adresse)")
+    }
+
+    /// Adresse außerhalb der EU: Rückfrage vor dem Öffnen der Mail-App, „Abbrechen“ öffnet nichts.
+    func testOutsideEUAddressAsksBeforeOpeningMail() throws {
+        continueAfterFailure = false
+        let app = launch(["-uiTestingOwnFixture", exampleID, "-uiTestingTrial", copernicus])
+        _ = openedTrial(in: app)
+        let picker = openContactPicker(in: app)
+        let general = element("contactPicker.general", in: app).firstMatch
+        XCTAssertTrue(scrollUntilHittable(general, in: picker), "„Allgemeine Anfrage“ fehlt")
+        general.tap()
+        let view = element("contact.view", in: app).firstMatch
+        XCTAssertTrue(view.waitForExistence(timeout: UITestTimeout.ui), "Kontakt-Vorlage öffnet nicht")
+
+        let openMail = app.buttons["contact.openMail"].firstMatch
+        XCTAssertTrue(openMail.waitForExistence(timeout: UITestTimeout.ui), "„In Mail-App öffnen“ fehlt")
+        XCTAssertTrue(openMail.isEnabled, "„In Mail-App öffnen“ ist gesperrt")
+        openMail.tap()
+
+        let cancel = app.buttons["Abbrechen"].firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: UITestTimeout.ui), "Keine Rückfrage vor dem Öffnen der Mail-App")
+        XCTAssertTrue(app.staticTexts["Mail-App trotzdem öffnen?"].firstMatch.exists, "Titel der Rückfrage fehlt")
+        attachScreenshot(named: "Rückfrage außerhalb der EU")
+        cancel.tap()
+
+        XCTAssertTrue(view.waitForExistence(timeout: UITestTimeout.ui), "Kontakt-Vorlage ist nicht mehr da")
+        XCTAssertTrue(openMail.waitForExistence(timeout: UITestTimeout.ui))
+        XCTAssertFalse(app.alerts["Keine Mail-App verfügbar"].exists, "Nach „Abbrechen“ wurde trotzdem gesendet")
+        XCTAssertFalse(app.buttons["Abbrechen"].exists, "Rückfrage schließt nicht")
     }
 
     // MARK: Pflicht-Banner
@@ -216,6 +281,16 @@ final class TrialUITests: XCTestCase {
     }
 
     // MARK: Helpers
+
+    /// „Kontakt aufnehmen“ → Empfängerwahl.
+    private func openContactPicker(in app: XCUIApplication) -> XCUIElement {
+        let contact = app.buttons["trial.contact"].firstMatch
+        XCTAssertTrue(contact.waitForExistence(timeout: UITestTimeout.ui), "„Kontakt aufnehmen“ fehlt")
+        contact.tap()
+        let picker = element("contactPicker.view", in: app).firstMatch
+        XCTAssertTrue(picker.waitForExistence(timeout: UITestTimeout.ui), "Empfängerwahl öffnet nicht")
+        return picker
+    }
 
     /// Wartet auf die über `-uiTestingTrial` geöffnete Studie und den Pflichthinweis.
     private func openedTrial(in app: XCUIApplication) -> XCUIElement {
