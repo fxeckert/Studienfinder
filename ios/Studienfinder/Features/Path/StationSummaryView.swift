@@ -23,14 +23,17 @@ struct StationSummaryView: View {
         let context = PathFlowController.context(of: model)
         let progress = context.map { PathProgress(context: $0, isExample: model.isExampleProfile) }
         let info = progress?.station(station)
-        PathBarScrollView {
+        ActionBarScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
                 head(info)
                 if let context, let info {
                     if info.isLocked {
-                        PathNoticeBox(PathWording.Summary.lockedHint)
+                        NoticeBox(PathWording.Summary.lockedHint)
+                            .accessibilityIdentifier("summary.lockedHint")
                     }
-                    questionRows(info, context: context)
+                    if !info.applicableIDs.isEmpty {
+                        questionRows(info, context: context)
+                    }
                 }
                 editors
             }
@@ -94,8 +97,11 @@ struct StationSummaryView: View {
     @ViewBuilder
     private func questionRow(_ question: PathQuestion, context: PathContext, isLocked: Bool) -> some View {
         let answer = question.answerText(context)
-        if model.isExampleProfile || isLocked {
-            PathSummaryRow(title: question.shortLabel, answer: answer)
+        if isLocked {
+            ListRowLabel(title: question.shortLabel, subtitle: answer, isLocked: true, showsChevron: false)
+                .accessibilityIdentifier("summary.question.\(question.id)")
+        } else if model.isExampleProfile {
+            SummaryRow(title: question.shortLabel, detail: answer)
                 .accessibilityIdentifier("summary.question.\(question.id)")
         } else {
             Button {
@@ -172,31 +178,5 @@ struct StationSummaryView: View {
             return PathWording.Summary.answerQuestions
         }
         return PathWording.Summary.continueWith(index + 1)
-    }
-}
-
-/// Nicht tippbare Zeile (Beispiel, gesperrte Station): wie `ListRowLabel`, aber ohne Chevron.
-private struct PathSummaryRow: View {
-    let title: String
-    let answer: String
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Theme.Radius.button)
-        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-            Text(title)
-                .font(Typo.cardTitle)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(answer)
-                .font(Typo.secondary)
-                .foregroundStyle(Palette.inkSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, Theme.Spacing.m)
-        .padding(.vertical, Theme.Spacing.s6)
-        .frame(maxWidth: .infinity, minHeight: Theme.MinHeight.listRow, alignment: .leading)
-        .background(shape.fill(Palette.card))
-        .overlay(shape.strokeBorder(Palette.border, lineWidth: Theme.Stroke.hairline))
-        .accessibilityElement(children: .combine)
     }
 }

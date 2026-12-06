@@ -3,9 +3,14 @@
 //
 //  Eine Frage pro Screen (Bauplan 5.3, R1). Von oben nach unten: Kopfzeile („Zurück“, „Später weiter“),
 //  Fortschritt der Station, Begleitsatz, Fragetitel, Hinweis, Antworten, Hinweiskasten; unten „Weiter“ bzw. „Fertig“.
-//  Nach jedem Wechsel geht der VoiceOver-Fokus auf den Begleitsatz. Mit „Bewegung reduzieren“ überblendet der
-//  Wechsel nur. IDs: `question.view`, `question.back`, `question.later`, `question.progress`, `question.title`,
-//  `question.next`, Antworten `answer.<frage-id>.<option-id>`.
+//  Einzelfrage (R14): statt Fortschritt nur „Station …“ in der Kopfzeile, der Kopfknopf heißt „Abbrechen“ und lässt
+//  den Fortsetzpunkt des Wegs unverändert.
+//  Ab AX-Größen: Kopfzeile höchstens in AX1 (mit Großtextanzeige), Fortschritt nur „Frage i von n“, der Begleitsatz
+//  steht unter den Antworten, damit Frage und Antworten auf dem ersten Screen beginnen.
+//  Nach jedem Wechsel geht der VoiceOver-Fokus auf den Begleitsatz (ab AX-Größen auf den Fragetitel). Mit „Bewegung
+//  reduzieren“ überblendet der Wechsel nur. IDs: `question.view`, `question.back`, `question.later` (auch
+//  „Abbrechen“), `question.station`, `question.progress`, `question.title`, `question.notice`, `question.next`,
+//  Antworten `answer.<frage-id>.<option-id>`.
 
 import SwiftUI
 import StudienfinderCore
@@ -15,7 +20,9 @@ struct PathQuestionScreen: View {
     @Bindable var controller: PathFlowController
 
     @AccessibilityFocusState private var companionFocused: Bool
+    @AccessibilityFocusState private var titleFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var isConfirmingDiseaseChange = false
     @State private var isConfirmingTreatedNo = false
     @State private var saveFailures = 0
@@ -26,16 +33,19 @@ struct PathQuestionScreen: View {
         }
     }
 
+    private var isSingle: Bool { controller.mode == .single }
+    private var isAX: Bool { dynamicTypeSize.isAccessibilitySize }
+
     private func screen(_ question: PathQuestion, context: PathContext) -> some View {
         ActionBarScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.l) {
-                header
+                header(question)
                 progress(question, context: context)
                 VStack(alignment: .leading, spacing: Theme.Spacing.l) {
-                    CompanionBubble(question.companion(context))
-                        .accessibilityFocused($companionFocused)
+                    if !isAX { companion(question, context: context) }
                     titleBlock(question, context: context)
                     answers(question, context: context)
+                    if isAX { companion(question, context: context) }
                     notices(question, context: context)
                 }
                 .id(controller.transition)
@@ -69,7 +79,8 @@ struct PathQuestionScreen: View {
             Button(PathWording.Dialogs.changeDisease, role: .destructive) { save() }
             Button(PathWording.Dialogs.cancel, role: .cancel) {}
         } message: {
-            Text(PathWording.Dialogs.changeDiseaseMessage)
+            Text(PathQuestionCatalog.isLeavingALS(context)
+                 ? PathWording.Dialogs.changeDiseaseFromALSMessage : PathWording.Dialogs.changeDiseaseMessage)
         }
         .alert(PathWording.Dialogs.treatedNoMessage, isPresented: $isConfirmingTreatedNo) {
             Button(PathWording.Dialogs.understood) { save() }
@@ -79,7 +90,8 @@ struct PathQuestionScreen: View {
 
     // MARK: Kopf
 
-    private var header: some View {
+    /// Kopfzeile wie eine Navigationsleiste: höchstens AX1, längeres Drücken zeigt den Text groß.
+    private func header(_ question: PathQuestion) -> some View {
         HStack(spacing: Theme.Spacing.s) {
             if controller.canGoBack {
                 RoundIconButton(systemImage: "chevron.left", accessibilityLabel: PathWording.Question.back) {
@@ -88,28 +100,54 @@ struct PathQuestionScreen: View {
                 .accessibilityHint(PathWording.Question.backHint)
                 .accessibilityIdentifier("question.back")
             }
+            if isSingle {
+                Text(PathWording.Question.station(question.station.title))
+                    .font(Typo.meta)
+                    .foregroundStyle(Palette.inkSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityIdentifier("question.station")
+            }
             Spacer(minLength: Theme.Spacing.s)
-            Button(PathWording.Question.later) {
+            Button(isSingle ? PathWording.Question.cancel : PathWording.Question.later) {
                 Task { await controller.later(model: model) }
             }
             .buttonStyle(.textLink)
             .disabled(controller.isSaving)
-            .accessibilityHint(PathWording.Question.laterHint)
+            .accessibilityShowsLargeContentViewer()
+            .accessibilityHint(isSingle ? PathWording.Question.cancelHint : PathWording.Question.laterHint)
             .accessibilityIdentifier("question.later")
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .frame(minHeight: Theme.MinHeight.tap)
     }
 
+    /// Fortschritt der Station, nur im Fluss: Eine Einzelfrage verspräche sonst Fragen, die nicht folgen.
     @ViewBuilder private func progress(_ question: PathQuestion, context: PathContext) -> some View {
-        if let position = controller.stationPosition(context) {
-            QuestionProgressBar(
-                total: position.total,
-                current: position.current,
-                label: Wording.Components.questionProgress(station: question.station.title, current: position.current,
-                                                           total: position.total)
-            )
+        if !isSingle, let position = controller.stationPosition(context) {
+            let station = question.station.title
+            // Ab AX-Größen nur „Frage i von n“ (sonst bricht „· Frage …“ mit führendem Punkt um); VoiceOver liest
+            // immer die volle Angabe.
+            VStack(alignment: .leading, spacing: 0) {
+                QuestionProgressBar(
+                    total: position.total,
+                    current: position.current,
+                    label: isAX
+                        ? PathWording.Question.progressShort(current: position.current, total: position.total)
+                        : Wording.Components.questionProgress(station: station, current: position.current,
+                                                               total: position.total)
+                )
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Wording.Components.questionProgressAccessibility(station: station, current: position.current,
+                                                                                total: position.total))
             .accessibilityIdentifier("question.progress")
         }
+    }
+
+    private func companion(_ question: PathQuestion, context: PathContext) -> some View {
+        CompanionBubble(question.companion(context))
+            .accessibilityFocused($companionFocused)
     }
 
     @ViewBuilder private func titleBlock(_ question: PathQuestion, context: PathContext) -> some View {
@@ -119,6 +157,7 @@ struct PathQuestionScreen: View {
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused($titleFocused)
                 .accessibilityIdentifier("question.title")
             if let hint = question.hint(context) {
                 Text(hint)
@@ -154,7 +193,7 @@ struct PathQuestionScreen: View {
     /// Mischstand (R6) mit Link auf den Detail-Editor und Löschhinweise (R8).
     @ViewBuilder private func notices(_ question: PathQuestion, context: PathContext) -> some View {
         if let mixed = question.mixedState(context) {
-            PathNoticeBox(PathWording.Notices.mixed(mixed)) {
+            NoticeBox(PathWording.Notices.mixed(mixed)) {
                 NavigationLink {
                     ProfileSectionEditor(model: model, section: question.editorSection)
                         .toolbar(.visible, for: .navigationBar)
@@ -164,9 +203,11 @@ struct PathQuestionScreen: View {
                 .buttonStyle(.textLink)
                 .accessibilityIdentifier("question.mixedEditor")
             }
+            .accessibilityIdentifier("question.notice")
         }
         if let notice = question.notice(controller.input, context) {
-            PathNoticeBox(notice)
+            NoticeBox(notice)
+                .accessibilityIdentifier("question.notice")
         }
     }
 
@@ -179,7 +220,7 @@ struct PathQuestionScreen: View {
             return
         }
         if question.id == "therapies.treated", controller.input.choice == PathOption.no,
-           !context.profile.therapies.isEmpty {
+           !PathQuestionCatalog.treatmentLines(context.profile).isEmpty {
             isConfirmingTreatedNo = true
             return
         }
@@ -197,7 +238,7 @@ struct PathQuestionScreen: View {
         Task {
             // Kurz warten, bis der neue Screen steht; sonst landet VoiceOver auf dem alten Element.
             try? await Task.sleep(for: .milliseconds(400))
-            companionFocused = true
+            if isAX { titleFocused = true } else { companionFocused = true }
         }
     }
 }

@@ -44,6 +44,10 @@ struct ProfileDiagnosisForm: View {
             case nil:
                 EmptyView()
             }
+            // Nach einem Wechsel weg von ALS bleiben gespeicherte Hilfsmittel sichtbar und löschbar.
+            if draft.kind != .als && draft.showsALSAids {
+                alsAidsSection
+            }
         }
         .sheet(isPresented: $isPickingDiagnosis) {
             ProfileDiagnosisPickerSheet(title: ProfileWording.chooseDiagnosis, selectedCode: draft.otherCode) { entry in
@@ -146,23 +150,7 @@ struct ProfileDiagnosisForm: View {
                 .foregroundStyle(Theme.Colors.secondaryText)
         }
 
-        Section("Hilfsmittel") {
-            ProfileAnswerPicker(
-                question: ProfileCodedQuestion.gastrostomy.question,
-                help: ProfileCodedQuestion.gastrostomy.help,
-                selection: $draft.gastrostomy
-            )
-            ProfileAnswerPicker(
-                question: ProfileCodedQuestion.tracheostomy.question,
-                help: ProfileCodedQuestion.tracheostomy.help,
-                selection: $draft.tracheostomy
-            )
-            ProfileAnswerPicker(
-                question: ProfileCodedQuestion.ventilation.question,
-                help: ProfileCodedQuestion.ventilation.help,
-                selection: $draft.ventilation
-            )
-        }
+        alsAidsSection
 
         Section {
             ForEach(ProfileDiagnosisDraft.alsMedications, id: \.self) { inn in
@@ -189,6 +177,26 @@ struct ProfileDiagnosisForm: View {
         } footer: {
             Text(ProfileWording.alsTherapyHint)
                 .foregroundStyle(Theme.Colors.secondaryText)
+        }
+    }
+
+    private var alsAidsSection: some View {
+        Section("Hilfsmittel") {
+            ProfileAnswerPicker(
+                question: ProfileCodedQuestion.gastrostomy.question,
+                help: ProfileCodedQuestion.gastrostomy.help,
+                selection: $draft.gastrostomy
+            )
+            ProfileAnswerPicker(
+                question: ProfileCodedQuestion.tracheostomy.question,
+                help: ProfileCodedQuestion.tracheostomy.help,
+                selection: $draft.tracheostomy
+            )
+            ProfileAnswerPicker(
+                question: ProfileCodedQuestion.ventilation.question,
+                help: ProfileCodedQuestion.ventilation.help,
+                selection: $draft.ventilation
+            )
         }
     }
 

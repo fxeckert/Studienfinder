@@ -25,7 +25,7 @@ struct MeinWegView: View {
             PathProgress(profile: $0, flow: model.questionFlow, placeName: model.state?.placeName,
                          isExample: model.isExampleProfile)
         }
-        PathBarScrollView {
+        ActionBarScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
                 progressCard(progress)
                 stations(progress)

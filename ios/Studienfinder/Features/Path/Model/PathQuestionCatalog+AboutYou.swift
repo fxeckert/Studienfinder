@@ -139,13 +139,27 @@ extension PathQuestionCatalog {
                 unknownChoice(),
             ]
         },
-        preselection: { context in pick(pregnancyCard(context), orUnknownIn: context, "about.pregnancy") },
+        preselection: { context in
+            // R6: Ein Mischstand wählt keine Karte vor (auch nicht „Weiß nicht“).
+            if pregnancyMixedState(context) != nil { return PathInput() }
+            return pick(pregnancyCard(context), orUnknownIn: context, "about.pregnancy")
+        },
         write: { input, _ in
             let change: @Sendable (inout ProfileExclusionsDraft) -> Void
+            // Die Karten schließen sich aus: Ein vorher gespeichertes „Ja“ der anderen Angabe wird zu „keine Angabe“
+            // (kein ungefragtes „Nein“).
             switch input.choice {
             case PathOption.no?: change = { $0.pregnant = .no; $0.breastfeeding = .no }
-            case "pregnant"?: change = { $0.pregnant = .yes }
-            case "breastfeeding"?: change = { $0.breastfeeding = .yes }
+            case "pregnant"?:
+                change = { draft in
+                    draft.pregnant = .yes
+                    if draft.breastfeeding == .yes { draft.breastfeeding = .unknown }
+                }
+            case "breastfeeding"?:
+                change = { draft in
+                    draft.breastfeeding = .yes
+                    if draft.pregnant == .yes { draft.pregnant = .unknown }
+                }
             case PathOption.unknown?: change = { $0.pregnant = .unknown; $0.breastfeeding = .unknown }
             default: return nil
             }
@@ -158,11 +172,7 @@ extension PathQuestionCatalog {
         notice: { input, context in
             unknownReplacesNotice(input, context, "about.pregnancy") { pregnancyText($0) }
         },
-        mixedState: { context in
-            guard pregnancyCard(context) == nil, context.profile.reproductive.pregnant != nil
-                    || context.profile.reproductive.breastfeeding != nil else { return nil }
-            return pregnancySummary(context)
-        },
+        mixedState: { pregnancyMixedState($0) },
         storedText: { pregnancyText($0) },
         editorSection: .exclusions
     )
@@ -177,6 +187,13 @@ extension PathQuestionCatalog {
         case (let other, true?) where other != true: return "breastfeeding"
         default: return nil
         }
+    }
+
+    /// Mischstand (R6): gespeicherte Werte, die keine Karte abbildet, z. B. (ja, ja) oder (nein, keine Angabe).
+    static func pregnancyMixedState(_ context: PathContext) -> String? {
+        guard pregnancyCard(context) == nil, context.profile.reproductive.pregnant != nil
+                || context.profile.reproductive.breastfeeding != nil else { return nil }
+        return pregnancySummary(context)
     }
 
     static func pregnancyText(_ context: PathContext) -> String? {
@@ -204,13 +221,26 @@ extension PathQuestionCatalog {
         companion: { _ in "Dann verlangen Studien oft eine sichere Verhütung." },
         choices: { _ in childbearingChoices },
         preselection: { context in pick(childbearingCard(context), orUnknownIn: context, "about.childbearing") },
-        write: { input, _ in
+        write: { input, context in
+            // „Wechseljahre“ stammt nur aus dieser Frage, ebenso das „Nein“ dazu bei „Ja, das ist möglich“. Beim Wechsel
+            // auf „Anderer Grund“ oder „Weiß nicht“ wird es zu „keine Angabe“: Auch nach einer Operation kann eine
+            // Person nach den Wechseljahren sein, ein erfundenes „Nein“ würde Kriterien endgültig verneinen.
+            let card = childbearingCard(context)
+            let resetsPostmenopausal = card == PathOption.yes || card == "postmenopausal"
             let change: @Sendable (inout ProfileReproductiveDraft) -> Void
             switch input.choice {
             case PathOption.yes?: change = { $0.childbearingPotential = .yes; $0.postmenopausal = .no }
             case "postmenopausal"?: change = { $0.childbearingPotential = .no; $0.postmenopausal = .yes }
-            case "otherReason"?: change = { $0.childbearingPotential = .no }
-            case PathOption.unknown?: change = { $0.childbearingPotential = .unknown }
+            case "otherReason"?:
+                change = { draft in
+                    draft.childbearingPotential = .no
+                    if resetsPostmenopausal { draft.postmenopausal = .unknown }
+                }
+            case PathOption.unknown?:
+                change = { draft in
+                    draft.childbearingPotential = .unknown
+                    if resetsPostmenopausal { draft.postmenopausal = .unknown }
+                }
             default: return nil
             }
             return PathWrite(mutate: { profile in

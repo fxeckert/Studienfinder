@@ -43,7 +43,7 @@ struct PathConditionsAnswers: View {
                 entry in
                 add(entry)
             }
-            .pathFictionalMarker()
+            .exampleProfileMarker()
         }
         .alert(
             pendingRemoval.map { PathWording.Dialogs.removeTitle($0.title) } ?? "",
@@ -188,7 +188,7 @@ struct PathLabsAnswers: View {
                 input.labs = updated
                 input.choice = nil
             }
-            .pathFictionalMarker()
+            .exampleProfileMarker()
         }
     }
 
@@ -237,6 +237,7 @@ private struct PathLabEntrySheet: View {
         NavigationStack {
             Form {
                 ProfileLabEntryFields(entry: $entry)
+                    .listRowBackground(Palette.card)
                 Section {
                     Button(PathWording.Dialogs.remove, role: .destructive) {
                         onRemove()
@@ -245,9 +246,12 @@ private struct PathLabEntrySheet: View {
                     .frame(minHeight: Theme.MinHeight.tap)
                     .accessibilityIdentifier("question.lab.remove")
                 }
+                .listRowBackground(Palette.card)
             }
+            .scrollContentBackground(.hidden)
+            .background(Palette.page)
             .environment(validity)
-            .pathFictionalMarker()
+            .exampleProfileMarker()
             .navigationTitle(entry.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -356,7 +360,7 @@ struct PathPlaceSearchList: View {
         .navigationTitle(PathWording.Lists.placeSearch)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
-        .pathFictionalMarker()
+        .exampleProfileMarker()
     }
 
     /// Wie `ProfileHomeEditor`: Treffer nach Name (Anfang zuerst) oder Postleitzahl; ohne Suche alle alphabetisch.

@@ -8,6 +8,11 @@
 //
 //  Zuerst gilt: „Details zu …“ (Status oder Zeitraum eines Profileintrags unklar) → nil, weil keine Frage Status
 //  und Datum eines Eintrags bearbeiten kann.
+//
+//  Behandlungen: „Vortherapien“ → `therapies.treated`, bei schon gespeicherten Behandlungen (ohne reine regelmäßige
+//  Medikamente) `therapies.list`; „Therapiebeginn“ → `therapies.list` (Daten über „Bearbeiten“ ergänzen).
+//  Ein „Nein“ bzw. „Keine weiteren Erkrankungen“ schreibt keine Vollständigkeit; deshalb hängt
+//  `followUpQuestionIDs` die Vollständigkeitsfrage an, solange sie nicht bestätigt ist (R5, 14.1).
 
 import Foundation
 import StudienfinderCore
@@ -20,6 +25,20 @@ enum PathQuestionMap {
         let context = PathContext(profile: profile, flow: QuestionFlowState(), placeName: nil)
         guard let id = candidate(for: text, context: context) else { return nil }
         return PathQuestionCatalog.canAsk(id, context) ? id : nil
+    }
+
+    /// Fragen, die im Einzelfrage-Modus nach der Frage zu einer fehlenden Angabe folgen: die Vollständigkeitsfrage
+    /// der Behandlungen bzw. der Erkrankungen, solange sie nicht mit „Ja, vollständig“ beantwortet ist. Nur so kann
+    /// ein „Nein“ das Kriterium klären (Vollständigkeitsannahme der Engine).
+    static func followUpQuestionIDs(after questionID: String, profile: Profile) -> [String] {
+        switch questionID {
+        case "therapies.treated", "therapies.list":
+            return profile.completeness?.therapies == true ? [] : ["therapies.complete"]
+        case "disease.otherConditions":
+            return profile.completeness?.conditions == true ? [] : ["disease.conditionsComplete"]
+        default:
+            return []
+        }
     }
 
     /// Frage zum Text, noch ohne Prüfung der Anwendbarkeit.
@@ -48,7 +67,8 @@ enum PathQuestionMap {
         case .performance:
             return "findings.ecog"  // ECOG und Karnofsky (5.8); Anwendbarkeit prüft canAsk
         case .therapies:
-            return "therapies.treated"
+            if text == "Therapiebeginn" { return "therapies.list" }
+            return PathQuestionCatalog.treatmentLines(context.profile).isEmpty ? "therapies.treated" : "therapies.list"
         case .otherConditions:
             return "disease.otherConditions"
         case .home, .completeness:

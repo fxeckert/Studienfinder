@@ -41,6 +41,9 @@ struct ProfileDiagnosisDraft: ProfileDraft {
     var gastrostomy: ProfileAnswer
     var tracheostomy: ProfileAnswer
     var ventilation: ProfileAnswer
+    /// PEG, Tracheostoma oder Beatmung standen beim Öffnen im Profil. Sie bleiben bei einem Erkrankungswechsel
+    /// erhalten (auch andere Studien prüfen sie) und erscheinen dann auch außerhalb von ALS.
+    let hadStoredALSAids: Bool
     /// ALS-Medikamente, die schon unter „Therapien“ stehen
     let alsMedicationsPresent: Set<String>
     /// ALS-Medikamente, die beim Speichern als laufende Therapie ergänzt werden
@@ -76,6 +79,7 @@ struct ProfileDiagnosisDraft: ProfileDraft {
         gastrostomy = ProfileCodedQuestion.gastrostomy.answer(in: profile)
         tracheostomy = ProfileCodedQuestion.tracheostomy.answer(in: profile)
         ventilation = ProfileCodedQuestion.ventilation.answer(in: profile)
+        hadStoredALSAids = [gastrostomy, tracheostomy, ventilation].contains { $0 != .unknown }
         alsMedicationsPresent = Set(Self.alsMedications.filter { Self.hasTherapy(with: $0, in: profile) })
         // Ein bestätigter Metastasen-Ort bedeutet Fernmetastasen. Ältere Stände konnten Orte mit „Weiß nicht“
         // speichern; ohne diese Ableitung wären die Orte ausgeblendet und gingen beim nächsten Speichern verloren.
@@ -92,6 +96,9 @@ struct ProfileDiagnosisDraft: ProfileDraft {
     }
 
     // MARK: Abgeleitete Eigenschaften
+
+    /// Hilfsmittel (PEG, Tracheostoma, Beatmung) anzeigen und speichern: bei ALS immer, sonst nur gespeicherte.
+    var showsALSAids: Bool { kind == .als || hadStoredALSAids }
 
     /// Krebs (solide), Blut/Lymphsystem oder keine Krebserkrankung – bestimmt die angezeigten Fragen.
     var tumorKind: ProfileTumorKind {
@@ -244,11 +251,13 @@ struct ProfileDiagnosisDraft: ProfileDraft {
             applyMetastasisSites(to: &profile)
             ProfileCodedQuestion.brainMetastases.apply(brainMetastases, to: &profile)
         }
-        if kind == .als {
-            ProfileScores.replace(Self.alsfrsScale, value: alsfrs.map(Double.init), date: alsfrsDate, in: &profile)
+        if showsALSAids {
             ProfileCodedQuestion.gastrostomy.apply(gastrostomy, to: &profile)
             ProfileCodedQuestion.tracheostomy.apply(tracheostomy, to: &profile)
             ProfileCodedQuestion.ventilation.apply(ventilation, to: &profile)
+        }
+        if kind == .als {
+            ProfileScores.replace(Self.alsfrsScale, value: alsfrs.map(Double.init), date: alsfrsDate, in: &profile)
             for inn in Self.alsMedications where alsMedicationsToAdd.contains(inn) && !Self.hasTherapy(with: inn, in: profile) {
                 guard let substance = ProfileTherapyCatalog.substance(inn: inn) else { continue }
                 var line = ProfileTherapyLine()
