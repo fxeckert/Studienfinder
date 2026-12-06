@@ -62,12 +62,19 @@ enum PathWording {
     enum Question {
         static let back = "Zurück"
         static let later = "Später weiter"
+        /// Einzelfrage (R14): schließt, ohne den Fortsetzpunkt des Wegs zu ändern
+        static let cancel = "Abbrechen"
+        static let cancelHint = "Schließt die Frage. Bereits gespeicherte Antworten bleiben erhalten."
+        static func station(_ title: String) -> String { "Station \(title)" }
+        /// Kurzform des Fortschritts ab AX-Größen
+        static func progressShort(current: Int, total: Int) -> String { "Frage \(current + 1) von \(total)" }
         static let next = "Weiter"
         static let finish = "Fertig"
         static let exampleUnavailable = "Im Beispielprofil nicht verfügbar."
         static let mixedEditorLink = "Unter „Alle Angaben“ bearbeiten"
         static let chooseDate = "Datum"
         static let birthDate = "Geburtsdatum"
+        static let takeDate = "Datum übernehmen"
         static let month = "Monat"
         static let year = "Jahr"
         static let chooseMonth = "Monat wählen"
@@ -136,6 +143,7 @@ enum PathWording {
     enum Dialogs {
         static let changeDiseaseTitle = "Erkrankung wechseln?"
         static let changeDiseaseMessage = "Stadium, Gewebeart, Verlauf, Beginn, Metastasen-Orte und die Angabe zu Hirnmetastasen der bisherigen Erkrankung werden entfernt. Biomarker und Behandlungen bleiben unter „Alle Angaben“ erhalten."
+        static let changeDiseaseFromALSMessage = "Beginn und ALSFRS-R-Wert der bisherigen Erkrankung werden entfernt. Hilfsmittel, Biomarker und Behandlungen bleiben unter „Alle Angaben“ erhalten."
         static let changeDisease = "Wechseln"
         static let cancel = "Abbrechen"
         static func removeTitle(_ name: String) -> String { "\(name) entfernen?" }
@@ -187,6 +195,8 @@ enum PathWording {
         static let end = "Ende"
         static let ongoing = "Läuft noch"
         static let notKnown = "Nicht bekannt"
+        /// Datenmodell ohne „beendet, Ende unbekannt“: ohne Enddatum gilt eine Behandlung als laufend
+        static let noEndCountsAsOngoing = "Ohne Enddatum zählt die App die Behandlung als laufend."
         static let line = "Therapielinie"
         static func lineTitle(_ number: Int) -> String { "\(number). Linie" }
         static let refine = "Genauer, falls bekannt"

@@ -25,8 +25,14 @@ final class PathFlowController {
     let request: PathRequest
     private(set) var screen: Screen
     private(set) var mode: PathNavigator.Mode
+    /// Eintrag im Verlauf: beantwortete Frage und die R7-Frage, die beim Anzeigen zurückgestellt war
+    private struct HistoryEntry: Equatable {
+        let id: String
+        let deferred: String?
+    }
+
     /// Beantwortete Fragen dieses Aufrufs (für „Zurück“, R11)
-    private(set) var history: [String] = []
+    private var history: [HistoryEntry] = []
     /// Auswahl auf dem aktuellen Screen; wird erst mit „Weiter“ gespeichert (R10, R12)
     var input = PathInput()
     private(set) var isSaving = false
@@ -54,6 +60,7 @@ final class PathFlowController {
         }
         let start = PathNavigator.start(for: request, context: context)
         mode = start.mode
+        queue = start.queue
         screen = .example
         enter(start.step, context: context)
     }
@@ -143,41 +150,44 @@ final class PathFlowController {
         }
 
         queue = newQueue
-        history.append(question.id)
+        history.append(HistoryEntry(id: question.id, deferred: deferredQuestionID))
         savedCount += 1
         deferredQuestionID = routed.deferred
         enterResolved(step, context: Self.context(of: model) ?? after)
         return true
     }
 
-    /// „Zurück“ (R11): vorherige noch anwendbare Frage aus dem Verlauf; schreibt nichts.
+    /// „Zurück“ (R11): vorherige noch anwendbare Frage aus dem Verlauf; schreibt nichts. Führt „Zurück“ auf den
+    /// Konsistenzschritt (R7), ist die zurückgestellte Frage wieder vorgemerkt und folgt nach „Weiter“ erneut.
     func back(model: AppModel) {
         guard let context = Self.context(of: model) else { return }
-        deferredQuestionID = nil
         while let previous = history.popLast() {
-            if PathQuestionCatalog.canAsk(previous, context) {
+            if PathQuestionCatalog.canAsk(previous.id, context) {
                 if let current = currentQuestionID, mode == .single, !queue.contains(current) {
                     queue.insert(current, at: 0)
                 }
-                show(previous, context: context)
+                deferredQuestionID = previous.deferred
+                show(previous.id, context: context)
                 return
             }
         }
     }
 
-    /// „Später weiter“ (R12): Fortsetzpunkt speichern, Auswahl verwerfen, schließen.
+    /// „Später weiter“ (R12): Fortsetzpunkt speichern, Auswahl verwerfen, schließen. Im Einzelfrage-Modus heißt der
+    /// Knopf „Abbrechen“ und lässt den Fortsetzpunkt des Wegs unverändert.
     func later(model: AppModel) async {
         let resume = currentQuestionID
-        if resume != nil, !model.isExampleProfile {
+        if resume != nil, mode != .single, !model.isExampleProfile {
             await model.pauseQuestionFlow(resumeAt: resume)
         }
         didFinish = true
     }
 
-    /// Wischen zum Schließen ohne „Später weiter“ (R12).
+    /// Wischen zum Schließen ohne „Später weiter“ (R12); eine Einzelfrage ändert den Fortsetzpunkt nicht.
     func pauseOnDismiss(model: AppModel) {
         guard !didFinish, let resume = currentQuestionID else { return }
         didFinish = true
+        guard mode != .single else { return }
         Task { await model.pauseQuestionFlow(resumeAt: resume) }
     }
 

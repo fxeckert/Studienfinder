@@ -6,7 +6,7 @@
 //      → Fortsetzen landet bei `about.pregnancy`; Wischen schließt das Sheet und setzt an derselben Frage fort.
 //  (2) `-uiTestingQuestion findings.metastatic` mit Fixture P1: „Ja“ ist vorausgewählt.
 //  (3) Jede angezeigte Frage des Wegs hat die Karte `answer.<id>.unknown` (Schleife über alle Stationen).
-//  (4) Steckbrief → Einzelfrage → schließt nach „Fertig“.
+//  (4) Steckbrief → Einzelfrage ohne Fortschrittsleiste → schließt nach „Fertig“; „Abbrechen“ schließt ebenfalls.
 //  (5) Beispiel: unten steht `profile.startOwnProfile`, Fragen öffnen kein Sheet.
 //  Nur die fiktiven Beispielprofile P1–P3; jeder Start läuft mit `-uiTesting` (temporärer Speicher).
 
@@ -114,7 +114,8 @@ final class PathUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(questions.count, 25, "Zu wenige Fragen: \(questions.sorted())")
     }
 
-    /// Steckbrief → Einzelfrage → „Fertig“ schließt das Sheet und bleibt im Steckbrief.
+    /// Steckbrief → Einzelfrage → „Fertig“ schließt das Sheet und bleibt im Steckbrief. Die Einzelfrage zeigt keine
+    /// Fortschrittsleiste, nur „Station …“, und der Kopfknopf heißt „Abbrechen“.
     func testSummarySingleQuestionClosesAfterDone() throws {
         continueAfterFailure = false
         let app = launch(["-uiTestingOwnFixture", fixtureID, "-uiTestingTab", "weg"])
@@ -129,11 +130,24 @@ final class PathUITests: XCTestCase {
         let sheet = element("question.view", in: app).firstMatch
         XCTAssertTrue(sheet.waitForExistence(timeout: UITestTimeout.ui), "Einzelfrage öffnet nicht")
         XCTAssertTrue(app.buttons["answer.about.birth.date"].isSelected, "Gespeichertes Datum ist nicht vorausgewählt")
+        XCTAssertFalse(element("question.progress", in: app).firstMatch.exists, "Einzelfrage zeigt eine Fortschrittsleiste")
+        XCTAssertTrue(element("question.station", in: app).firstMatch.exists, "„Station …“ fehlt in der Einzelfrage")
+        XCTAssertEqual(app.buttons["question.later"].label, "Abbrechen")
+        attachScreenshot(named: "Einzelfrage Geburtsdatum")
         let done = app.buttons["question.next"]
         XCTAssertEqual(done.label, "Fertig")
         done.tap()
         XCTAssertTrue(waitForDisappearance(sheet), "„Fertig“ schließt die Einzelfrage nicht")
         XCTAssertTrue(element("summary.view", in: app).firstMatch.exists, "Nach „Fertig“ ist der Steckbrief weg")
+
+        // „Abbrechen“ schließt ohne Speichern und bleibt im Steckbrief.
+        let sexRow = app.buttons["summary.question.about.sex"]
+        XCTAssertTrue(sexRow.waitForExistence(timeout: UITestTimeout.ui), "Zeile Geschlecht fehlt im Steckbrief")
+        sexRow.tap()
+        XCTAssertTrue(sheet.waitForExistence(timeout: UITestTimeout.ui), "Einzelfrage Geschlecht öffnet nicht")
+        app.buttons["question.later"].tap()
+        XCTAssertTrue(waitForDisappearance(sheet), "„Abbrechen“ schließt die Einzelfrage nicht")
+        XCTAssertTrue(element("summary.view", in: app).firstMatch.exists, "Nach „Abbrechen“ ist der Steckbrief weg")
     }
 
     /// Beispiel: unten steht „Eigenes Profil anlegen“, Fragen öffnen kein Sheet.

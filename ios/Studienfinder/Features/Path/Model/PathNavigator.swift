@@ -42,6 +42,8 @@ enum PathNavigator {
     struct Start: Equatable, Sendable {
         let step: Step
         let mode: Mode
+        /// Einzelfrage-Modus: Fragen, die nach der ersten folgen (z. B. Vollständigkeit nach einer fehlenden Angabe)
+        var queue: [String] = []
     }
 
     // MARK: Start
@@ -66,7 +68,8 @@ enum PathNavigator {
             return request.singleQuestion ? Start(step: fallback.step, mode: .single) : fallback
         case .missingLabel(let label):
             if let id = PathQuestionMap.questionID(forMissingLabel: label, profile: context.profile) {
-                return Start(step: .question(id), mode: .single)
+                let followUps = PathQuestionMap.followUpQuestionIDs(after: id, profile: context.profile)
+                return Start(step: .question(id), mode: .single, queue: followUps)
             }
             let text = label.trimmingCharacters(in: .whitespacesAndNewlines)
             return Start(step: .editor(ProfileSection.forMissingLabel(text, profile: context.profile)), mode: .single)

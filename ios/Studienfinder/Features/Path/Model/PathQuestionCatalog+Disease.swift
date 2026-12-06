@@ -60,12 +60,16 @@ extension PathQuestionCatalog {
             }
             // Wechsel (5.4): eigener Reset, weil `setKind` Beginn, Status und Orte nicht zurücksetzt.
             let hadPrimary = ProfileICD.primaryIndex(in: context.profile) != nil
+            let leavesALS = isLeavingALS(context)
             var result = PathWrite(mutate: { profile in
                 var draft = ProfileDiagnosisDraft(profile: profile)
                 if hadPrimary { draft.resetForDiseaseChange() }
                 if target == .other, let entry { draft.selectEntry(entry) } else { draft.setKind(target) }
                 draft.apply(to: &profile)
                 if hadPrimary { removeMetastasisEntries(from: &profile) }
+                // Der ALSFRS-R-Wert gilt nur für ALS. PEG, Tracheostoma und Beatmung bleiben (sichtbar über
+                // `disease.alsAids` und „Alle Angaben“).
+                if leavesALS { ProfileScores.replace(ProfileDiagnosisDraft.alsfrsScale, value: nil, date: nil, in: &profile) }
             })
             result.invalidating = diseaseDependentIDs
             return result
@@ -109,6 +113,11 @@ extension PathQuestionCatalog {
         }
         guard let target else { return false }
         return isDiseaseChange(to: target, code: entry?.code, context)
+    }
+
+    /// Wechsel weg von einer gespeicherten ALS (Dialogtext, ALSFRS-R entfernen)?
+    static func isLeavingALS(_ context: PathContext) -> Bool {
+        context.diseaseKind == .als && ProfileICD.primaryIndex(in: context.profile) != nil
     }
 
     /// Entfernt alle Metastasen-Einträge C77–C79 einschließlich der Angabe zu Hirnmetastasen (C79.3, auch verneint).
@@ -171,13 +180,18 @@ extension PathQuestionCatalog {
             default: false
             }
         },
-        hasStoredValue: { $0.primary?.histology != nil },
+        // Die Platzhalter aus „Art des Lungenkrebses“ (NSCLC ohne Untertyp, anderer Lungentumor) zählen nur mit
+        // Flow-Eintrag als beantwortet – sonst würde die Gewebeart nie gefragt.
+        hasStoredValue: { context in
+            guard let stored = context.primary?.histology else { return false }
+            return stored != histologyUnknownValue(context)
+        },
         title: { _ in "Welche Gewebeart steht im Befund?" },
         companion: { _ in "Zum Beispiel „Adenokarzinom“ – das steht oft im Arztbrief." },
         choices: { histologyChoices($0) },
         preselection: { context in
             guard let stored = context.primary?.histology else { return pick(nil, orUnknownIn: context, "disease.histology") }
-            if stored == histologyUnknownValue(context) { return pick(PathOption.unknown) }
+            if stored == histologyUnknownValue(context) { return pick(nil, orUnknownIn: context, "disease.histology") }
             let card = histologyChoices(context).first { $0.value == stored && $0.id != PathOption.unknown }
             return pick(card?.id)
         },
@@ -198,7 +212,12 @@ extension PathQuestionCatalog {
                 context.primary?.histology.map(ProfileHistology.name)
             }
         },
-        storedText: { context in context.primary?.histology.map(ProfileHistology.name) },
+        storedText: { context in
+            guard let stored = context.primary?.histology else { return nil }
+            // Platzhalter erst nach der Antwort zeigen; vorher steht die Frage im Steckbrief als „Noch offen“.
+            if stored == histologyUnknownValue(context) && !context.isAnswered("disease.histology") { return nil }
+            return ProfileHistology.name(stored)
+        },
         writesViaDiagnosisDraft: true,
         editorSection: .diagnosis
     )
@@ -574,10 +593,12 @@ extension PathQuestionCatalog {
 
     static let alsAids = PathQuestion(
         id: "disease.alsAids", station: .disease, shortLabel: "Hilfsmittel", form: .matrix,
-        isApplicable: { $0.diseaseKind == .als },
-        hasStoredValue: { context in alsAidRows.contains { $0.question.answer(in: context.profile) != .unknown } },
+        // Außerhalb von ALS nur, solange etwas gespeichert ist (z. B. nach einem Erkrankungswechsel): So bleiben die
+        // Angaben sichtbar und löschbar.
+        isApplicable: { context in context.diseaseKind == .als || hasStoredALSAid(context) },
+        hasStoredValue: { hasStoredALSAid($0) },
         title: { _ in "Nutzen Sie eines dieser Hilfsmittel?" },
-        companion: { _ in "ALS-Studien fragen oft danach." },
+        companion: { context in context.diseaseKind == .als ? "ALS-Studien fragen oft danach." : "Manche Studien fragen danach." },
         choices: { _ in
             [PathChoice(id: PathOption.none, title: "Keines davon", pictogram: .shieldPlus), unknownChoice()]
         },
@@ -588,6 +609,10 @@ extension PathQuestionCatalog {
         storedText: { matrixText($0, alsAidRows) },
         editorSection: .diagnosis
     )
+
+    static func hasStoredALSAid(_ context: PathContext) -> Bool {
+        alsAidRows.contains { $0.question.answer(in: context.profile) != .unknown }
+    }
 
     static func triState(_ answer: ProfileAnswer) -> TriState {
         switch answer {

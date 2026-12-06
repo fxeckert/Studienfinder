@@ -122,18 +122,24 @@ struct ProfileTherapyLineFields: View {
             }
         } header: {
             Text("Behandlung")
+                .font(Typo.cardTitle)
+                .foregroundStyle(Palette.inkSecondary)
         } footer: {
             Text("Bei Medikamenten wählen Sie die Wirkstoffe; die Namen stehen im Arztbrief oder auf der Packung.")
-                .foregroundStyle(Theme.Colors.secondaryText)
+                .font(Typo.footnote)
+                .foregroundStyle(Palette.inkSecondary)
         }
 
         Section {
             ProtectedTextField(accessibilityLabel: "Eigene Bezeichnung", text: $line.customLabel, placeholder: line.generatedLabel)
         } header: {
             Text("Bezeichnung")
+                .font(Typo.cardTitle)
+                .foregroundStyle(Palette.inkSecondary)
         } footer: {
             Text(ProfileWording.therapyLabelFooter)
-                .foregroundStyle(Theme.Colors.secondaryText)
+                .font(Typo.footnote)
+                .foregroundStyle(Palette.inkSecondary)
         }
 
         Section {
@@ -148,9 +154,19 @@ struct ProfileTherapyLineFields: View {
             }
         } header: {
             Text("Zeitraum")
+                .font(Typo.cardTitle)
+                .foregroundStyle(Palette.inkSecondary)
         } footer: {
-            Text(ProfileWording.dateHint)
-                .foregroundStyle(Theme.Colors.secondaryText)
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                // Das Datenmodell kennt kein „beendet, Ende unbekannt“: ohne Enddatum gilt die Behandlung als laufend.
+                if !line.isOngoing && line.endDate == nil {
+                    Label(PathWording.Therapy.noEndCountsAsOngoing, systemImage: "info.circle")
+                        .accessibilityIdentifier("profile.therapy.noEndNotice")
+                }
+                Text(ProfileWording.dateHint)
+            }
+            .font(Typo.footnote)
+            .foregroundStyle(Palette.inkSecondary)
         }
 
         Section {
@@ -182,9 +198,12 @@ struct ProfileTherapyLineFields: View {
             .pickerStyle(.navigationLink)
         } header: {
             Text("Situation und Verlauf")
+                .font(Typo.cardTitle)
+                .foregroundStyle(Palette.inkSecondary)
         } footer: {
             Text("Die Therapielinie zählt die Behandlungen im metastasierten Stadium: die erste ist die 1. Linie.")
-                .foregroundStyle(Theme.Colors.secondaryText)
+                .font(Typo.footnote)
+                .foregroundStyle(Palette.inkSecondary)
         }
     }
 }

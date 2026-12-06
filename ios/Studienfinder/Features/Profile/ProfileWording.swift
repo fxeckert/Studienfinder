@@ -27,8 +27,10 @@ enum ProfileWording {
 
     // MARK: Beispielprofil
 
-    static let exampleTitle = "Fiktives Beispielprofil"
-    static let exampleBody = "Dieses Profil ist erfunden und dient nur zum Ausprobieren. Es kann nicht bearbeitet werden."
+    /// Ein Satz unter der FIKTIV-Leiste (die Leiste sagt schon „fiktiv“, deshalb kein zweites Abzeichen)
+    static let exampleNotice = "Beispielprofil – kann nicht bearbeitet werden."
+    /// Nur-Lese-Ansicht eines Abschnitts ohne gespeicherte Angabe
+    static let readOnlyEmpty = "Noch keine Angaben"
 
     // MARK: Bearbeiten
 
