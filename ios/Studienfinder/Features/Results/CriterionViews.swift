@@ -6,8 +6,9 @@ import SwiftUI
 // `CenterClarifiesView`).
 
 /// Ein Kriterium in einer Liste: Ergebnis (Symbol + Text), Ein-/Ausschluss, Zusammenfassung und die Begründung als
-/// Unterzeile (höchstens zwei Zeilen; die ganze Begründung steht auf der Kriterium-Seite). So steht kein Befund ohne
-/// Begründung da (Spec §1). Label für einen `NavigationLink` zur Kriterium-Seite.
+/// Unterzeile. Alle Texte stehen ganz da, auch ab AX-Größen (kein Abschneiden nach zwei Zeilen: Eine Begründung mit
+/// Wert und Grenze wäre sonst mitten im Satz gekappt). So steht kein Befund ohne Begründung da (Spec §1). Label für
+/// einen `NavigationLink` zur Kriterium-Seite.
 struct CriterionRowLabel: View {
     let criterion: CriterionPresentation
     /// `false` blendet Ergebnis und Art aus (z. B. „Klärt das Studienzentrum“: alle offen).
@@ -23,6 +24,7 @@ struct CriterionRowLabel: View {
                 Text(criterion.kindTitle)
                     .font(Typo.meta)
                     .foregroundStyle(Palette.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(criterion.summary)
                     .font(Typo.body)
                     .foregroundStyle(Palette.ink)
@@ -30,7 +32,7 @@ struct CriterionRowLabel: View {
                 Text(criterion.listReason)
                     .font(Typo.meta)
                     .foregroundStyle(Palette.inkSecondary)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)

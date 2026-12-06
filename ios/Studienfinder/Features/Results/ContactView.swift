@@ -14,11 +14,15 @@ import UIKit
 /// 3. Keine Eignungsaussage: offene Kriterien als Fragen, fester Schlusssatz (ContactComposer).
 /// 4. Bearbeitbare Vorschau ohne Teilen/Nachschlagen (`ProtectedTextEditor`), Rückfrage vor dem Neuerstellen.
 /// 5. Kein Versand durch die App: Mail-Dialog oder `mailto:`.
-/// 6. Hinweis bei Adressen möglicherweise außerhalb der EU.
-/// 7. Eine unplausible Adresse sperrt das Senden.
+/// 6. Hinweis bei Adressen möglicherweise außerhalb der EU: im Kopf (Kurzform), beim Empfänger (voll) und als
+///    Rückfrage vor dem Öffnen der Mail-App, weil „In Mail-App öffnen“ in der festen Leiste schon vor dem Scrollen
+///    erreichbar ist. Die Rückfrage ist ein Alert mit sichtbarem „Abbrechen“: Ein `confirmationDialog` erscheint unter
+///    iOS 26 als Popover ohne Abbrechen-Knopf.
+/// 7. Eine unplausible Adresse sperrt das Senden; der Grund steht im Kopf und im VoiceOver-Hinweis des Knopfs.
 /// 8. Kopieren nur lokal, mit Ablauf nach 10 Minuten (`PrivatePasteboard`).
 /// Kein KI-Text geht an das Zentrum: Die Vorlage nutzt nur Registertitel, NCT-Nummer und Akronym, nie den deutschen
-/// Kurztitel oder Einzeiler. ID `contact.view`.
+/// Kurztitel oder Einzeiler. Der Kopf der Seite zeigt zur Orientierung den deutschen Kurztitel (nur auf dem
+/// Bildschirm) und den tatsächlichen Empfänger (`ContactRecipient.summary`). ID `contact.view`.
 struct ContactView: View {
     let model: AppModel
     let nctId: String
@@ -109,6 +113,7 @@ private struct ContactEditor: View {
     @State private var isConfirmingRegenerate = false
     @State private var isMailComposerPresented = false
     @State private var isNoMailAppAlertPresented = false
+    @State private var isOutsideEUConfirmPresented = false
     @State private var copyConfirmation: String?
 
     @Environment(\.openURL) private var openURL
@@ -119,6 +124,7 @@ private struct ContactEditor: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.s14) {
                 MandatoryNoticeBanner(dataAsOf: model.dataAsOf)
                 introCard
+                privacyNotice
                 fieldsCard
                 recipientCard
                 messageCard
@@ -137,7 +143,7 @@ private struct ContactEditor: View {
             }
             .buttonStyle(.primaryBar)
             .disabled(messageBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isRecipientImplausible)
-            .accessibilityHint(ResultsWording.openMailHint)
+            .accessibilityHint(isRecipientImplausible ? ResultsWording.implausibleAddress : ResultsWording.openMailHint)
             .accessibilityIdentifier("contact.openMail")
         }
         .background(Palette.page)
@@ -159,6 +165,14 @@ private struct ContactEditor: View {
         } message: {
             Text(ResultsWording.contactRegenerateMessage)
         }
+        .alert(ResultsWording.outsideEUConfirmTitle, isPresented: $isOutsideEUConfirmPresented) {
+            Button(ResultsWording.contactRegenerateCancel, role: .cancel) {}
+                .accessibilityIdentifier("contact.outsideEUConfirm.cancel")
+            Button(ResultsWording.openMail) { send(confirmedOutsideEU: true) }
+                .accessibilityIdentifier("contact.outsideEUConfirm.open")
+        } message: {
+            Text(verbatim: ResultsWording.outsideEUConfirmMessage(currentRecipient ?? ""))
+        }
         .alert(ResultsWording.noMailAppTitle, isPresented: $isNoMailAppAlertPresented) {
             Button(ResultsWording.copyText) { copyMessage() }
             Button(Wording.App.ok, role: .cancel) {}
@@ -177,49 +191,105 @@ private struct ContactEditor: View {
 
     // MARK: Abschnitte
 
+    /// Kopf: deutscher Kurztitel (nur zur Orientierung auf dem Bildschirm, nie in der Vorlage), Kennung und der
+    /// tatsächliche Empfänger. Hat das gewählte Zentrum keine eigene Adresse, steht „Zentrum: …“ und darunter
+    /// „An: … – zentraler Kontakt der Studie“, nie „An: <Zentrum>“.
     private var introCard: some View {
-        ResultsCard {
-            Text(registryEnglish: trial.title)
+        let heading = TrialDisplay.title(trial)
+        let summary = ContactRecipient.summary(recipient: recipient, site: site, trial: trial)
+        return ResultsCard {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+                Group {
+                    if heading.isEnglish {
+                        Text(registryEnglish: heading.text)
+                    } else {
+                        Text(heading.text)
+                    }
+                }
                 .font(Typo.cardTitle)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(TrialDisplay.identifierLine(trial))
-                .font(Typo.footnote)
-                .foregroundStyle(Palette.inkSecondary)
-            if let facility = ResultsFormat.nonEmpty(site?.facility) {
-                HStack(alignment: .center, spacing: Theme.Spacing.s) {
-                    CenterBadge()
-                    Text(ResultsWording.contactRecipientPrefix + facility)
+                .accessibilityAddTraits(.isHeader)
+                Text(TrialDisplay.identifierLine(trial))
+                    .font(Typo.footnote)
+                    .foregroundStyle(Palette.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if summary.siteLine != nil || summary.recipientLine != nil {
+                recipientSummary(summary)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("contact.intro")
+    }
+
+    private func recipientSummary(_ summary: ContactRecipient.Summary) -> some View {
+        HStack(alignment: .top, spacing: Theme.Spacing.s) {
+            if site != nil {
+                CenterBadge()
+            } else {
+                Image(systemName: "envelope.fill")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Palette.onAccent)
+                    .frame(width: 28, height: 28)
+                    .background(Circle().fill(Palette.accent))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                if let siteLine = summary.siteLine {
+                    Text(siteLine)
                         .font(Typo.meta)
                         .foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("contact.siteLine")
                 }
-                .accessibilityElement(children: .combine)
+                if let recipientLine = summary.recipientLine {
+                    Text(verbatim: recipientLine)
+                        .font(Typo.meta)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("contact.recipientLine")
+                }
+                if summary.isImplausible {
+                    warningLine(ResultsWording.implausibleAddress, id: "contact.intro.implausibleAddress")
+                } else if summary.isOutsideEU {
+                    warningLine(ResultsWording.outsideEUShort, id: "contact.intro.outsideEU")
+                }
             }
-            Text(ResultsWording.contactIntro)
-                .font(Typo.body)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Label {
-                Text(ResultsWording.contactPrivacyNotice)
-                    .fixedSize(horizontal: false, vertical: true)
-            } icon: {
-                Image(systemName: "lock")
-                    .accessibilityHidden(true)
-            }
-            .font(Typo.secondary)
-            .foregroundStyle(Palette.ink)
-            .padding(Theme.Spacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: Theme.Radius.bar).fill(Palette.sand))
+        }
+    }
+
+    private func warningLine(_ text: String, id: String) -> some View {
+        Label {
+            Text(text)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(Palette.warning)
+                .accessibilityHidden(true)
+        }
+        .font(Typo.secondary)
+        .foregroundStyle(Palette.ink)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(id)
+    }
+
+    private var privacyNotice: some View {
+        NoticeBox(ResultsWording.contactPrivacyNotice, systemImage: "lock")
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("contact.privacyNotice")
-        }
     }
 
     private var fieldsCard: some View {
         ResultsCard {
-            cardHeading(ResultsWording.contactFieldsTitle)
+            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+                cardHeading(ResultsWording.contactFieldsTitle)
+                Text(ResultsWording.contactIntro)
+                    .font(Typo.secondary)
+                    .foregroundStyle(Palette.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             ForEach(ContactField.allCases, id: \.self) { field in
                 Toggle(isOn: binding(for: field)) {
                     Text(field.labelDE)
@@ -385,9 +455,18 @@ private struct ContactEditor: View {
         return ContactComposer.mailtoURL(ContactDraft(recipient: address, subject: "", body: "")) == nil
     }
 
+    /// Eingetragener Empfänger ohne Leerraum; `nil` bei leerem Feld.
+    private var currentRecipient: String? { ResultsFormat.nonEmpty(recipient) }
+
     /// Öffnet den Mail-Dialog (falls eingerichtet) oder die Mail-App über `mailto:`. Nie automatischer Versand.
-    private func send() {
-        let draft = ContactDraft(recipient: ResultsFormat.nonEmpty(recipient), subject: subject, body: messageBody)
+    /// Bei einer Adresse möglicherweise außerhalb der EU fragt die App vorher nach (gilt für beide Wege).
+    private func send(confirmedOutsideEU: Bool = false) {
+        if !confirmedOutsideEU, !isRecipientImplausible, let address = currentRecipient,
+           ContactComposer.isLikelyOutsideEU(email: address) {
+            isOutsideEUConfirmPresented = true
+            return
+        }
+        let draft = ContactDraft(recipient: currentRecipient, subject: subject, body: messageBody)
         if TrialMailComposeView.canSendMail {
             isMailComposerPresented = true
         } else if isRecipientImplausible {
