@@ -74,6 +74,11 @@ struct ProfileTherapyLine: Identifiable, Equatable, Sendable {
 
     var isEmpty: Bool { classes.isEmpty && substances.isEmpty && customLabel.trimmingCharacters(in: .whitespaces).isEmpty }
 
+    /// Weder „läuft noch“ noch ein Enddatum. Das Profil kennt kein „beendet, Ende unbekannt“: `makeTherapy()` schreibt
+    /// dann kein Enddatum, und die Engine wertet die Behandlung als laufend (`end_date` fehlt = laufend). Der
+    /// Hinzufügen-Ablauf fragt in diesem Fall nach, statt still „laufend“ zu speichern (`TherapyAddFlow`).
+    var hasUndecidedEnd: Bool { !isOngoing && endDate == nil }
+
     var atcCodes: [String] {
         var codes = substances.compactMap { ProfileTherapyCatalog.substance(inn: $0)?.atc }
         for code in extraATCCodes where !codes.contains(code) {
@@ -137,10 +142,13 @@ struct ProfileTherapyLine: Identifiable, Equatable, Sendable {
         return therapy
     }
 
-    /// Kurztext für Listen: „03/2025 – 09/2026 · Im metastasierten … Stadium“.
+    /// Kurztext für Listen: „03/2025 – 09/2026“, „seit 03/2025“; laufend ohne Beginn „läuft noch, Beginn unbekannt“
+    /// (sichtbar, dass die App die Behandlung als laufend zählt).
     var periodText: String {
+        if isOngoing {
+            return startDate.map { "seit \(ProfileDates.display($0))" } ?? "läuft noch, Beginn unbekannt"
+        }
         let start = startDate.map(ProfileDates.display) ?? "Beginn unbekannt"
-        if isOngoing { return "seit \(start)" }
         return "\(start) – \(endDate.map(ProfileDates.display) ?? "Ende unbekannt")"
     }
 }

@@ -873,7 +873,7 @@ struct SavedTrialItem: Identifiable, Sendable {
 | :346 `startOwnProfile` | `.path`; dazu `resetNavigation()` |
 | :428 `deleteAllData` | `.path` statt `.results`; dazu `resetNavigation()` |
 | :457 `importProfile` | nach Erfolg `.path`; `pathRequest = nil`, `pendingTrialRoute = nil`. Das Einstellungen-Sheet schließt P1 erst nach der Erfolgsmeldung (`importSuccess`) |
-| :378 `openProfile(focus:)` | bleibt als Hülle: mit `focus` → `openPath(.missingLabel(focus), singleQuestion: true)`, ohne → `selectedTab = .path`. `profileFocus`/`consumeProfileFocus` bleiben für „Alle Angaben“ |
+| :378 `openProfile(focus:)` | bleibt als Hülle: mit `focus` → `openPath(.missingLabel(focus), singleQuestion: true)`, ohne → `selectedTab = .path`. `profileFocus`/`consumeProfileFocus` blieben zunächst für „Alle Angaben“. Nachtrag Korrekturrunde: `openProfile(focus:)`, `profileFocus` und `consumeProfileFocus` sind entfernt; nichts setzte den Fokus mehr |
 | :471–493 `applyLaunchScenario` | neue Szenarien (4.8); der Studien-Sprung (:486) setzt `.discover` statt `.results` |
 | :580–595 `makeState`/`makeEmptyState` | neue `StoredState`-Felder bleiben leer (Standardwerte); ein Profilwechsel leert damit Merkliste, Notizen und Fortschritt |
 | neu, privat | `resetNavigation()`: `pathRequest = nil`, `pendingTrialRoute = nil`, `isSettingsPresented = false`. Sonst bliebe ein offenes Frage-Sheet oder das Einstellungen-Sheet über einem ausgetauschten Profil stehen |
@@ -1131,7 +1131,7 @@ Im Beispielmodus sind die Editoren schreibgeschützt (heutiges `isReadOnly`, Pro
    - **Datumseingabe ohne Rad:** volles Datum mit `DatePicker` im Stil `.compact` (Systemfeld mit Kalender, per Tippen und VoiceOver bedienbar); Monat/Jahr mit zwei `Picker` im Stil `.menu` (Monat, Jahr absteigend). Ein Rad verlangt genaues Ziehen und ist für Menschen mit motorischen Einschränkungen (z. B. ALS) schwer bedienbar. Wo dieser Plan „Rad“ sagt, ist diese Eingabe gemeint.
    - **Geschützte Eingaben:** Gesundheitsdaten-Felder mit `.healthDataInput()` (HealthDataInput.swift:20); Suchfelder immer `.searchable` + `.healthDataSearch()` (:28; schaltet Rechtschreibprüfung und QuickType ab, wie ProfileSectionEditor.swift:249); Freitext immer `ProtectedTextField`/`ProtectedTextEditor` (:195, :263; Kopieren nur lokal mit Ablauf).
 6. **Hinweiskasten** (sand, Radius 16, `Typo.secondary`, nur bei Bedarf): Löschhinweise, Mischstand, Stadium IV.
-7. **Leiste:** `bottomActionBar { Button(„Weiter“).buttonStyle(.primary) }` (ID `question.next`). Gesperrt, solange nichts gewählt ist oder eine Eingabe ungültig ist. Auf der letzten Frage des Aufrufs heißt der Knopf „Fertig“.
+7. **Leiste:** `bottomActionBar { Button(„Weiter“).buttonStyle(.primary) }` (ID `question.next`). Gesperrt, solange nichts gewählt ist oder eine Eingabe ungültig ist. Auf der letzten Frage des Aufrufs heißt der Knopf im Weg und beim Durchgehen „Station abschließen“ (danach „Station … erledigt“), in der Einzelfrage „Fertig“ (`PathFlowController.nextButtonTitle`, Korrekturrunde).
 
 **`StationDoneView`** (`Features/Path/StationDoneView.swift`) nach der letzten Frage einer Station im Fluss-Modus:
 - `StationDoneScene`
@@ -1591,9 +1591,9 @@ struct PathProgress: Equatable {
 
 **Rolle:** `ProfileOverviewView` (Views/ProfileOverviewView.swift) wird zu „Alle Angaben“.
 - Erreichbar über „Mein Weg“ → „Alle Angaben ansehen“ und über die Steckbriefe.
-- Sie enthält alle 11 `ProfileSection`s in neuer Optik (`ListRowLabel`, `Palette`).
+- Sie enthält alle 11 `ProfileSection`s in neuer Optik (`ListRowLabel`, `Palette`). Die fünf Abschnitte, die einer Station entsprechen (Über Sie, Wohnort, Erkrankung, Befunde, Therapien), tragen das Stationssymbol aus „Mein Weg“ (`ProfileSection.stationGlyph`, `RowSymbol.station`; Korrekturrunde), die übrigen ihr SF-Symbol.
 - Im Beispielmodus: FIKTIV-Leiste (4.5), und der heutige `ProfileExampleNotice` oben in der Liste (ProfileOverviewView.swift:38–42) **bleibt**.
-- Die IDs `profile.section.<raw>` bleiben, der Sprung über `profileFocus` bleibt (ProfileOverviewView.swift).
+- Die IDs `profile.section.<raw>` bleiben. Der frühere Sprung über `profileFocus` ist entfernt (Korrekturrunde): fehlende Angaben öffnet `PathNavigator` als Einzelfrage oder Editor.
 - Die Editoren behalten ihre Logik (`ProfileFormScreen`, ProfileSectionEditor.swift:87–193).
 
 **Änderungen in P2:**
@@ -1742,7 +1742,7 @@ Damit steht der volle Pflichttext aus Spec §1 einen Tipp entfernt. Der Kern (Ei
 - P3 ersetzt den Inhalt komplett.
 
 **Aufbau** (ScrollView + `LazyVStack`, Seitenrand 16, Abstand 12, ID `results.list` – die ID bleibt für den heutigen UI-Test):
-1. Titel „Studien entdecken“ (`.large`).
+1. Titel „Studien entdecken“ (`.large`; inline über der FIKTIV-Leiste und im Leerzustand ohne Erkrankung, Korrekturrunde: sonst klappt der große Titel beim Audit ein und verschiebt den Inhalt, 37).
 2. FIKTIV: `.exampleProfileMarker(model.showsFictionalMarker)` an der View (4.5) – gepinnte Leiste, keine zusätzliche Inline-Badge (genau ein `banner.exampleProfile`).
 3. `MandatoryNoticeBanner(dataAsOf: model.dataAsOf)` (ID `notice.mandatory`).
 4. `CatalogBanners` (bisher `ResultsTopBanners`), nur wenn vorhanden, unter dem Pflicht-Banner (A9).
@@ -1755,7 +1755,7 @@ Damit steht der volle Pflichttext aus Spec §1 einen Tipp entfernt. Der Kern (Ei
 
    Die Zeile gehört zum ersten Abschnittskopf und steht ohne Stapelabstand direkt darüber (der Kopf gibt dort seinen oberen Rand ab; Abstand Text → Kopf höchstens 24 pt, UI-Test).
    Den Modus wechselt eine Konstante (`DiscoverOrdering.current = .distance`); beide Zweige sind getestet (12.1). Die Engine bleibt unverändert. Grund für den Standard: Der Engine-Rang sortiert nach Anteil erfüllter Kriterien und wirkt wie eine verdeckte Treffer-Rangfolge (Leitplanken Z. 21–22).
-6. **Wohnort fehlt** (eigenes Profil, `profile.home == nil`): `ListRowLabel(title: „Wohnort angeben, um Entfernungen zu sehen“, systemImage: "mappin")` (ID `discover.addPlace`) → `model.openPath(.question("home.place"), singleQuestion: true)`.
+6. **Wohnort fehlt** (eigenes Profil, `profile.home == nil`): `ListRowLabel(title: „Wohnort angeben, um Entfernungen zu sehen“, symbol: .station(.home))` (ID `discover.addPlace`; Korrekturrunde: Haus-Pin der Station Wohnort statt SF `mappin`, derselbe Tropfen wie `PlacePin`) → `model.openPath(.question("home.place"), singleQuestion: true)`.
 7. **Drei Abschnitte**, je `SectionHeader(section:count:onInfo:)` (ID `results.section.possible|unlikely|otherArea`):
 
 | Abschnitt | Karten | leer | Info-Text (Sheet `.medium`) |
@@ -1808,13 +1808,13 @@ Test (12.1, `CardReasonTests`): jede Zeile in beiden Perspektiven; kein Text ent
 - Navigationstitel „Studie“ (inline), ID `trialDetail.view` bleibt, `.exampleProfileMarker(model.showsFictionalMarker)` (4.5).
 - `trialGone` bleibt (TrialDetailView.swift:12–20, Text gekürzt: „Nicht mehr im aktuellen Datenstand, z. B. weil sie beendet wurde.“); gemeinsamer Baustein `TrialGoneView` für alle Unterseiten (6.6).
 
-**Aufbau ohne Tippen** (ScrollView, Seitenrand 16, Abstand 14):
-1. `TrialHeaderScene(topic:)` – ab AX höchstens 72 hoch, im Querformat höchstens 25 % der Höhe.
+**Aufbau ohne Tippen** (ScrollView, Seitenrand 16, Abstand 10; Korrekturrunde K17: vorher 14, Szene 56 statt 64 hoch, Status und Ort in einer Zeile in `Typo.metaCompact`, damit Kacheln und „Können Sie beantworten“ auf dem ersten Bildschirm stehen):
+1. `TrialHeaderScene(topic:)` – höchstens 56 hoch, ab AX höchstens 72, im Querformat höchstens 25 % der Höhe.
 2. **Kurztitel** `Typo.display` (`.isHeader`): `TrialDisplay.title(trial)`; beim englischen Rückfall mit `Text(registryEnglish:)`.
 3. **Einzeiler** `Typo.body`, nur wenn vorhanden.
 4. **Kennungszeile** `Typo.footnote` inkSecondary: „COPERNICUS · NCT06667076 · Kurztext von KI erstellt“. Der letzte Teil erscheint nur bei `isAIText`; Wortlaut nach E2.
    - Daneben Textlink „Originaltext“ (ID `trial.originalText`) → Sheet `OriginalTextSheet` (6.6).
-5. **Zeile Status und Ort:** `StatusChip(section:)` + `PlaceLine(text: PlaceLine.text(trial:match:), action:)` (ID `trial.sites`; Knopf mit minHeight 44 und `contentShape`, 2.4) → push `SitesView(model:nctId:)`.
+5. **Zeile Status und Ort:** `StatusChip(section:compact: true)` + `PlaceLine(text: PlaceLine.text(trial:match:), compact: true, action:)` (eine Zeile, sonst untereinander) (ID `trial.sites`; Knopf mit minHeight 44 und `contentShape`, 2.4) → push `SitesView(model:nctId:)`.
 6. `MandatoryNoticeBanner(dataAsOf:)`.
 7. **Grundbox** (Fläche `tile`, Radius 16, kein Rahmen – dieselbe neutrale Fläche wie die Kacheln; **nicht** sand, weil Gelb nur bei negativem Status eine Ampel-Kodierung wäre; sand bleibt dem Pflicht-Banner und Hinweiskästen vorbehalten) nur bei unlikely/otherArea:
    - die ersten 2 Zeilen aus `DecisiveReasons.lines` (Texte nach 6.9)
@@ -1831,7 +1831,7 @@ Test (12.1, `CardReasonTests`): jede Zeile in beiden Perspektiven; kein Text ent
 **Untere Leiste** (`ActionBarScrollView`, 2.4; A11):
 - **eigenes Profil:** zwei Knöpfe nebeneinander, ab AX untereinander:
   - primär `Button(isSaved ? „Gemerkt“ : „Fürs Arztgespräch merken“).buttonStyle(.primaryBar)` (ID `trial.save`) → `model.toggleSaved(nctId)` mit der Haptik aus 2.5. Im Zustand „Gemerkt“ Symbol `bookmark.fill` vor dem Text, Trait `.isSelected`, VoiceOver-Hinweis „Erneut tippen entfernt die Studie von der Merkliste“.
-  - sekundär `Button(„Kontakt aufnehmen“).buttonStyle(.secondary)` (ID `trial.contact`) → push `ContactSitePickerView`. Auch bei unlikely erreichbar, ohne Hervorhebung.
+  - sekundär `Button(„Kontakt aufnehmen“).buttonStyle(.secondary).actionBarSecondary()` (ID `trial.contact`; ab AX5 im Hochformat unter dem Inhalt statt in der Leiste, Korrekturrunde K15) → push `ContactSitePickerView`. Auch bei unlikely erreichbar, ohne Hervorhebung.
 - **Beispiel:** nur `StartOwnProfileButton(style: .primaryBar)`. Kein Kontakt-Einstieg, auch nicht unter Zentren. Merken dann über die Werkzeugleiste: `RoundIconButton("bookmark", „Fürs Arztgespräch merken“ / „Von der Merkliste entfernen“, isSelected:)` (ID `trial.save`, gleiche ID wie der Knopf im eigenen Profil, damit der UI-Test in beiden Modi gleich tippt; E3).
 
 ### 6.5 Aufteilung der offenen Kriterien (`Features/Trial/Model/TrialCriteriaSplit.swift`, P4)
@@ -2534,11 +2534,19 @@ Dieselbe Tabelle nutzt „Mein Weg“ nicht für Anzeigen. Sie ist nur für Stud
 
 ### 11.4 Abnahme Barrierefreiheit (PI)
 
-1. Accessibility Inspector (Audit) auf allen Screens der Screenshot-Liste **einschließlich der Audit-Ergänzung 20–43** ohne Befund der Kategorien Kontrast, Tippfläche, abgeschnittener Text. Zusätzlich `XCUIApplication().performAccessibilityAudit()` in `ScreenshotTests` je Screen (Xcode 15+, `TEST_RUNNER_SF_A11Y_AUDIT=1`), Befunde als Testfehler. Die Galerie 44/45 ist kein App-Screen und wird nicht auditiert.
+1. Accessibility Inspector (Audit) auf allen Screens der Screenshot-Liste **einschließlich der Audit-Ergänzung 20–43 und 46** ohne Befund der Kategorien Kontrast, Tippfläche, abgeschnittener Text. Zusätzlich `XCUIApplication().performAccessibilityAudit()` in `ScreenshotTests` je Screen (Xcode 15+, `TEST_RUNNER_SF_A11Y_AUDIT=1`), Befunde als Testfehler. Die Galerie 44/45 ist kein App-Screen und wird nicht auditiert.
    - **Ausnahmen** (Review „barrierefreiheit-audit-ungefiltert“; der Handler gibt immer `true` zurück, gezählt wird nur, was keine Ausnahme ist; jede Ausnahme steht mit `A11Y-AUDIT-IGNORED` und Grund im Log):
      1. Kontrast oder „Text clipped“ an einem Inhaltselement, dessen Rahmen die tatsächliche Tab-Leiste (`app.tabBars.firstMatch.frame`) oder die untere Leiste (ID `actionBar`, BottomActionBar.swift) schneidet oder nicht ganz in `app.windows.firstMatch.frame` liegt. Die Zonen sind nicht nach oben erweitert; die Elemente der Leisten selbst (Tabs, Knöpfe) zählen.
      2. „Dynamic Type partially unsupported“ an Elementen in `app.navigationBars` und am „Fertig“ der Sheets (IDs `*.done`).
      3. **Fokus-Abschnitte statt großzügiger Zonen:** Abschnitte, die am Ort des Bildes an oder unter einer Leiste stehen (07/08/15: Kacheln, „Können Sie beantworten“, „Klärt das Studienzentrum“, „Mehr erfahren“; 09: „Liste teilen oder drucken“), scrollt der Test nach dem Bild mit `reveal()` in die Bildschirmmitte und prüft ihren Kontrast dort in einem eigenen Durchgang. Gezählt wird darin nur die Zeile des Abschnitts (der Rest ist im ersten Durchgang geprüft), und Kontrastbefunde des ersten Durchgangs in dieser Zeile gelten als ersetzt. Der Fokus-Durchgang prüft nur Kontrast: Die übrigen Audit-Teile setzen die Scroll-Ansicht nach oben zurück, Rahmen und gemessenes Bild passen dann nicht mehr zusammen.
+     4. **Benannte Messartefakte** (Korrekturrunde nach der Schlussprüfung, `namedException(for:screen:image:)` in ScreenshotTests): je Prüfung, Element und Grund, so eng wie möglich gefasst. Kontrast-Ausnahmen gelten nur, wenn eine Pixelmessung im Bild des Durchgangs (hellstes gegen dunkelstes Pixel im Elementrahmen, WCAG-Formel) mindestens 4,5:1 ergibt; sonst zählt der Befund.
+        - Kontrast an „FIKTIV“ (`FictionalBadge`, ink auf page, rechnerisch 13,9:1; 16 Screens).
+        - Kontrast am Fließtext des Onboardings 01–03 (inkSecondary auf page, rechnerisch 7,1:1).
+        - Kontrast an der Antwortkarte „Weiß nicht“ (05, 46; ein Element samt Piktogramm): Unter 3:1 liegen nur die Zeilen des dekorativen Dokument-Piktogramms (`Palette.Illustration.docLine`, 2,1:1, für VoiceOver verborgen). Die Pixelmessung gilt hier nur der Textfläche rechts vom Piktogramm (Text ink auf card, 14,8:1).
+        - „Dynamic Type partially unsupported“ an Systemtextstilen ohne Begrenzung (keine `dynamicTypeSize`-Klammer, kein `minimumScaleFactor`): Kartenfuß „N Kriterien offen“, „Ort · ca. N km“ und Kurzgrund „Ausschlusskriterium trifft …“ (Typo.meta, wächst sichtbar in 17-entdecken-ax5), Abschnittskopf „Fürs Arztgespräch“ (09), Knopf „Hinweise ausblenden“ (41–43).
+        - „Text clipped“ und „Dynamic Type partially unsupported“ an den Zeilen der Liste im Pflichthinweis-Sheet (24, mittlere Höhe; Typo.body mit vertikalem `fixedSize`, die Liste scrollt) und „Text clipped“ am Systemknopf „Fertig“ der Sheet-Leiste (`notice.done`); der Text steht im Bild vollständig.
+     - **Stand Korrekturrunde** (Simulator iPhone 17 Pro, iOS 26.5): 45 von 46 auditierten Screens ohne Befund. Behoben statt ausgenommen: „Element has no description“ am Verlauf über den Onboarding-Knöpfen (jetzt ein `Canvas`), „Hit area is too small“ auf 01–03 (Seitenpunkte: VoiceOver-Rahmen 44 pt hoch, Layout unverändert), „Text clipped“ an „Ort · Entfernung“ (keine Zeilengrenze mehr in `PlaceLine`), Kontrast an „Ihr Weg beginnt hier“ (37, Titel inline). Offen: 24 meldet einmal „Text clipped“ ohne Element; ohne Element lässt sich der Befund keiner Ausnahme zuordnen, er zählt.
+     - Beobachtung: Auf einem frisch angelegten Simulator kamen Kontrastbefunde zeitweise ohne Element (auch mit dem Stand vor der Korrekturrunde); nach einem Neustart des Simulators wieder mit Element. Ein roter Lauf mit vielen „Contrast failed – ohne Element“ ist deshalb erst nach einem Neustart des Simulators zu bewerten.
    - Nicht übernommen: eine Ausnahme für „Text clipped“ am Kurzgrund der Karten. Sie war für die frühere Begrenzung auf drei Zeilen gedacht; seit „UI-Weg Korrektur: Design-System“ hat der Kurzgrund keine Zeilengrenze mehr, ein abgeschnittener Kurzgrund wäre also ein echter Befund.
    - Ein echter Befund darf nie unter eine Ausnahme fallen, z. B. die gesperrten Formularzeilen auf 23-detail-editor (1,84:1, Follow-up 14.3 Nr. 8).
 2. VoiceOver-Durchgang: Onboarding → Weg starten → 3 Fragen (Fokus landet auf dem Begleitsatz) → Später weiter → Steckbrief → Entdecken → Studie → „Fürs Arztgespräch merken“ → Können Sie beantworten (Notiz setzen und entfernen) → Merkliste → Fragen fürs Arztgespräch → Teilen-Hinweis. Englischer Rückfalltitel wird englisch vorgelesen.
@@ -2620,7 +2628,7 @@ Dieselbe Tabelle nutzt „Mein Weg“ nicht für Anzeigen. Sie ist nur für Stud
 | 02 | `02-onboarding-wissen` | `-uiTestingOnboardingPage 2` | – |
 | 03 | `03-onboarding-daten` | `-uiTestingOnboardingPage 3` | – |
 | 04 | `04-mein-weg` | `-uiTestingOwnFixture P1-nsclc-egfr -uiTestingTab weg` | – |
-| 05 | `05-frage` | `-uiTestingOwnFixture P1-nsclc-egfr -uiTestingQuestion findings.metastatic` | – |
+| 05 | `05-frage` | `-uiTestingOwnFixture P1-nsclc-egfr -uiTestingQuestion disease.course` | – (Frage mit offener Folgefrage: „Frage 4 von 7“, Knopf „Weiter“; Korrekturrunde, vorher `findings.metastatic` mit „Fertig“) |
 | 06 | `06-entdecken` | `-uiTestingExample P1-nsclc-egfr -uiTestingTab entdecken` | – |
 | 07 | `07-studie` | `-uiTestingExample P1-nsclc-egfr -uiTestingTrial NCT06667076` | – |
 | 08 | `08-studie-eigenes-profil` | `-uiTestingOwnFixture P1-nsclc-egfr -uiTestingTrial NCT06667076` | – |
@@ -2637,7 +2645,7 @@ Dieselbe Tabelle nutzt „Mein Weg“ nicht für Anzeigen. Sie ist nur für Stud
 | Nr | Name | Launch-Argumente (zusätzlich zu `-uiTesting`) | Aktion |
 |---|---|---|---|
 | 20 | `20-steckbrief` | `-uiTestingExample P1-nsclc-egfr -uiTestingTab weg` | Station „Erkrankung“ tippen |
-| 21 | `21-station-erledigt` | `-uiTestingOwnFixture P1-nsclc-egfr -uiTestingQuestion home.place` | „Fertig“ → `StationDoneView` |
+| 21 | `21-station-erledigt` | `-uiTestingOwnFixture P1-nsclc-egfr -uiTestingQuestion home.place` | „Station abschließen“ → `StationDoneView` |
 | 22 | `22-alle-angaben` | `-uiTestingExample P1-nsclc-egfr -uiTestingTab weg` | „Alle Angaben“ |
 | 23 | `23-detail-editor` | wie 22 | Abschnitt „Erkrankung“ öffnen |
 | 24 | `24-pflichthinweis` | wie 06 | `notice.mandatory` tippen |
@@ -2657,12 +2665,13 @@ Dieselbe Tabelle nutzt „Mein Weg“ nicht für Anzeigen. Sie ist nur für Stud
 | 38 | `38-sperrbildschirm` | `-uiTestingLocked` | – |
 | 39–40 | `39-status-disabled`, `40-status-failed` | `-uiTestingCatalogState disabled` bzw. `failed` | – |
 | 41–43 | `41-banner-abgelaufen`, `42-banner-unvollstaendig`, `43-banner-eingeschraenkt` | `-uiTestingExample P1-nsclc-egfr -uiTestingTab entdecken -uiTestingCatalogState expired` bzw. `incomplete`/`degraded` | – |
+| 46 | `46-einzelfrage` | `-uiTestingOwnFixture P1-nsclc-egfr -uiTestingTab weg` | Station „Erkrankung“ → Steckbrief → `summary.question.disease.course` (Einzelfrage: „Abbrechen“, „Station Erkrankung“ ohne Fortschritt, „Fertig“) |
 | 44–45 | `44-galerie-hell`, `45-galerie-dunkel` | `-uiTestingGallery` (+ `-uiTestingAppearance dark`) | durchscrollen, je Bildschirmseite ein Bild; Ablage `docs/screenshots/ui-weg/p0/` (P0-Abnahme, 13.2), nur dort – `GalleryScreenshotTests` ist in `ScreenshotTests` aufgegangen |
 
 **Hinweise**
 - Feste NCT statt `first`, weil `first` bei P1 MAIN-IMAGE ist (1.2, 14.1 R1).
 - 06 zeigt MAIN-IMAGE im Abschnitt „Möglicherweise passend“. Das ist für interne Reviews in Ordnung. Für die Store-Screenshots wird 06 erst nach dem Engine-Fix verwendet, sonst ausgetauscht.
-- Eigenes-Profil-Screens (04, 05, 08, 10 und Audit 21, 31–33, 35) laufen mit `-uiTestingOwnFixture` und zeigen deshalb die FIKTIV-Leiste „Testdaten – keine echten Patientendaten“ (4.8). Damit ist **jeder** Screenshot als fiktiv erkennbar (Leitplanken Z. 5, 38; docs/store/app-store-connect.md:92; BfArM-Entwurf Anlage 2). Für Store-Screenshots gilt zusätzlich `docs/store/`.
+- Eigenes-Profil-Screens (04, 05, 08, 10 und Audit 21, 31–33, 35, 46) laufen mit `-uiTestingOwnFixture` und zeigen deshalb die FIKTIV-Leiste „Testdaten – keine echten Patientendaten“ (4.8). Damit ist **jeder** Screenshot als fiktiv erkennbar (Leitplanken Z. 5, 38; docs/store/app-store-connect.md:92; BfArM-Entwurf Anlage 2). Für Store-Screenshots gilt zusätzlich `docs/store/`.
 - Der Import mit Code-Eingabe ist nicht in der Liste: Er beginnt im System-Dateiauswahldialog außerhalb des App-Prozesses, den XCUITest nicht verlässlich bedienen kann. PI prüft ihn manuell (11.4 Nr. 6).
 
 ### 12.4 Store-Prüfung und Build
@@ -2978,9 +2987,10 @@ Jeder Eintrag ist eine Stelle, die ein späteres Paket braucht, aber nicht selbs
 3. **UI:** Fragen für `advanced`, `evaluable_disease`, `symptomatic` (R16) – erst nach Klärung, wie die Engine sie nutzt.
 4. **Pipeline:** Generator-Befehl `studienfinder texts generate` für Katalog-Updates (API-Schlüssel, Kostenfreigabe, nur Registerdaten).
 5. **App-Icon** im neuen Stil (D13 als Vorlage; Icon bleibt im Umbau unverändert, 3.1).
-6. **Wortlaut:** Methodik „ärztlich geprüft“ gegen Ergebnisse „fachlich geprüft“ vereinheitlichen (MethodologyView.swift, ResultsWording.swift:52–54).
+6. ~~**Wortlaut:** Methodik „ärztlich geprüft“ gegen Ergebnisse „fachlich geprüft“ vereinheitlichen~~ – erledigt in der Korrekturrunde nach der Schlussprüfung: überall „fachlich geprüft“ (Zweckbestimmung §5 Z. 46; InfoWording.swift).
 7. **Kurztexte:** fachliche Durchsicht und `review_status` „confirmed“ einführen (Anzeige ändert sich dadurch nicht, `isAIText` bleibt).
 8. **Barrierefreiheit:** Gesperrte Formularzeilen im Detail-Editor des Beispielprofils (Screenshot 23-detail-editor) haben nur 1,84:1 Kontrast. Echter Befund des Audits (11.4 Nr. 1), fällt unter keine Ausnahme. Stand Review-Integration: Das Beispielprofil zeigt auf 23 inzwischen die schreibgeschützte Ansicht (`ProfileReadOnlySection`), der Befund trat im Audit-Lauf nicht mehr auf. Offen bleibt, ob gesperrte Formularzeilen an anderer Stelle noch vorkommen; dann gilt der Befund weiter.
+9. **Datenmodell und Engine: Behandlung „beendet, Ende unbekannt“.** Das Profil kennt nur `end_date` gesetzt oder fehlend; fehlend wertet die Engine als laufend (`engine.py` Zeitprüfung der Vortherapien, Swift-Port `Evaluator.timingOK`/`therapyWithin`). Wer das Ende nicht weiß, kann eine beendete Behandlung heute nur als laufend speichern; Ausschlusskriterien zu laufender Therapie können dann greifen. Übergang (Korrekturrunde): `TherapyAddFlow` speichert das nie still, sondern fragt „Läuft die Behandlung noch?“ (auch beim Überspringen von „Wann?“), ein ungefährer Monat reicht; der Editor unter „Alle Angaben“ zeigt den Hinweis. Vorschlag: Profilfeld `ongoing: Bool?` (oder `end_date: "unknown"`), Engine liest „beendet ohne Datum“ bei Zeitfenster-Kriterien als „offen“ statt „laufend“; Python, Swift und `conformance/` gemeinsam, eigenes Review (regulierte Abgleichslogik).
 
 ---
 

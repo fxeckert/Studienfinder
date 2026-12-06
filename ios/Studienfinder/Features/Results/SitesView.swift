@@ -87,9 +87,7 @@ private struct SitesContent: View {
                 Text(origin.map { ResultsWording.distancesFrom($0.name) } ?? ResultsWording.sitesNoPlace)
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
-                Image(systemName: origin == nil ? "mappin.slash" : "mappin")
-                    .foregroundStyle(Palette.accent)
-                    .accessibilityHidden(true)
+                PlacePin(origin == nil ? .noPlace : .place)
             }
             .font(Typo.secondary)
             .foregroundStyle(Palette.inkSecondary)

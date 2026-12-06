@@ -8,11 +8,12 @@ import SwiftUI
 /// eigenes Profil „Fürs Arztgespräch merken“ und „Kontakt aufnehmen“; Beispiel nur „Eigenes Profil anlegen“ (Merken
 /// dann über das Lesezeichen in der Werkzeugleiste, kein Kontakt-Einstieg).
 ///
-/// Kompakter Kopf, damit Kacheln und „Können Sie beantworten“ näher an den ersten Bildschirm rücken: Kopfszene
-/// höchstens 64 hoch, Titel im Token „Studientitel“ (`Typo.trialTitle`), Kennung und KI-Merkmal als zwei kurze
-/// Zeilen mit „Originaltext“ daneben (das KI-Merkmal bricht so nicht mitten im Satz um). Ab AX-Größen steht das
-/// Pflicht-Banner direkt unter der Kopfszene, damit es auf dem ersten Bildschirm beginnt, und der Titel bekommt
-/// weiche Trennstellen (`TitleHyphenation`), damit kein Bindestrich allein in einer Zeile steht.
+/// Kompakter Kopf, damit Kacheln und „Können Sie beantworten“ auf dem ersten Bildschirm stehen (Mockup B-5, Korrektur
+/// K17): Kopfszene höchstens 56 hoch, Titel im Token „Studientitel“ (`Typo.trialTitle`), Kennung und KI-Merkmal als
+/// zwei kurze Zeilen mit „Originaltext“ daneben (das KI-Merkmal bricht so nicht mitten im Satz um), Status und Ort in
+/// einer Zeile in kleinerer Schrift (`compact`), Abstand 10 statt 14. Ab AX-Größen steht das Pflicht-Banner direkt
+/// unter der Kopfszene, damit es auf dem ersten Bildschirm beginnt, und der Titel bekommt weiche Trennstellen
+/// (`TitleHyphenation`), damit kein Bindestrich allein in einer Zeile steht.
 ///
 /// Signatur unverändert (`TrialDetailView(model:nctId:)`, Ziel von `TrialRoute` in allen Stacks).
 struct TrialDetailView: View {
@@ -120,7 +121,7 @@ private struct TrialDetailContent: View {
         let split = TrialCriteriaSplit(criteria: criteria)
         let summary = TrialMatchSummary(match)
         ActionBarScrollView {
-            VStack(alignment: .leading, spacing: Theme.Spacing.s14) {
+            VStack(alignment: .leading, spacing: Self.blockSpacing) {
                 headerScene
                 if dynamicTypeSize.isAccessibilitySize {
                     MandatoryNoticeBanner(dataAsOf: model.dataAsOf)
@@ -153,7 +154,8 @@ private struct TrialDetailContent: View {
                 .accessibilityIdentifier("trial.more")
             }
             .padding(.horizontal, Theme.Spacing.l)
-            .padding(.vertical, Theme.Spacing.m)
+            .padding(.top, Theme.Spacing.s)
+            .padding(.bottom, Theme.Spacing.m)
             .readableContentWidth()
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("trialDetail.view")
@@ -200,8 +202,8 @@ private struct TrialDetailContent: View {
 
     // MARK: Kopf
 
-    /// Kopfszene höchstens 64 hoch (kompakter Kopf), im Querformat höchstens 25 % der Höhe. Ab AX-Größen begrenzt
-    /// die Szene sich selbst auf 72; hier bleibt es bei 64.
+    /// Kopfszene höchstens 56 hoch (kompakter Kopf), im Querformat höchstens 25 % der Höhe. Ab AX-Größen begrenzt
+    /// die Szene sich selbst auf 72; hier bleibt es bei 56.
     @ViewBuilder private var headerScene: some View {
         if verticalSizeClass == .compact, viewportHeight > 0 {
             TrialHeaderScene(topic: TrialTopic.forTrial(trial))
@@ -212,7 +214,9 @@ private struct TrialDetailContent: View {
         }
     }
 
-    private static let sceneMaxHeight: CGFloat = 64
+    private static let sceneMaxHeight: CGFloat = 56
+    /// Abstand zwischen den Blöcken (Bauplan 6.4: 10 statt 14, Korrektur K17).
+    private static let blockSpacing: CGFloat = Theme.Spacing.s10
 
     private var titleBlock: some View {
         let heading = TrialDisplay.title(trial)
@@ -281,10 +285,11 @@ private struct TrialDetailContent: View {
             TrialDisplay.identifierLine(trial), aiMarker: isAIText ? TrialDisplay.aiMarker : nil))
     }
 
+    /// Status und Ort in einer Zeile (kleinere Schrift); passt das nicht, untereinander.
     @ViewBuilder
     private func statusRow(_ section: ResultSection) -> some View {
-        let chip = StatusChip(section: section)
-        let place = PlaceLine(text: PlaceLine.text(trial: trial, match: match)) {
+        let chip = StatusChip(section: section, compact: true)
+        let place = PlaceLine(text: PlaceLine.text(trial: trial, match: match), compact: true) {
             navigate(.sites)
         }
         .accessibilityHint(ResultsWording.sitesHint)
@@ -296,10 +301,10 @@ private struct TrialDetailContent: View {
             }
         } else {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: Theme.Spacing.s) {
+                HStack(spacing: Theme.Spacing.s10) {
                     chip
-                    Spacer(minLength: Theme.Spacing.s)
                     place
+                    Spacer(minLength: 0)
                 }
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     chip
@@ -450,6 +455,8 @@ private struct TrialDetailContent: View {
             }
             .buttonStyle(SecondaryButtonStyle(fullWidth: dynamicTypeSize.isAccessibilitySize))
             .accessibilityIdentifier("trial.contact")
+            // Hochkant ab AX5 steht nur „Merken“ in der Leiste, „Kontakt aufnehmen“ am Ende des Inhalts (11.2).
+            .actionBarSecondary()
         }
     }
 }

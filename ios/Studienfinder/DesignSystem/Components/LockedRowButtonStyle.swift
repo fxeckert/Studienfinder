@@ -1,11 +1,8 @@
-//  LockedRowLabel.swift
+//  LockedRowButtonStyle.swift
 //  Studienfinder
 //
 //  Knopfstil für gesperrte Listenzeilen (`ListRowLabel(isLocked: true)`, Bauplan 6.7, 6.8; Entscheidung E3), z. B.
-//  „Liste teilen oder drucken“ im Beispielmodus. Die frühere lokale Zeile `LockedRowLabel` ist durch die
-//  Design-System-Variante `ListRowLabel(isLocked:)` ersetzt. Der Dateiname bleibt, weil die Dateiliste der
-//  Store-Prüfung (`Scripts/check-store-readiness.xcfilelist`, P0/PI) jede Quelldatei nennt. Gemeldet für PI:
-//  `LockedRowButtonStyle` gehört nach DesignSystem/Components neben `ListRowLabel`; dann entfällt diese Datei.
+//  „Liste teilen oder drucken“ im Beispielmodus. Stand früher als Features/Saved/LockedRowLabel.swift.
 //
 //  Warum ein eigener Stil: `.buttonStyle(.plain)` blendet einen deaktivierten Knopf zusätzlich ab (rund 50 %
 //  Deckkraft). Über `disabledFill` sinkt der Kontrast von `disabledLabel` dann von 7,18:1 (hell) bzw. 6,20:1 (dunkel)

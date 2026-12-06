@@ -69,7 +69,10 @@ enum PathWording {
         /// Kurzform des Fortschritts ab AX-Größen
         static func progressShort(current: Int, total: Int) -> String { "Frage \(current + 1) von \(total)" }
         static let next = "Weiter"
+        /// Letzte Frage einer Einzelfrage (schließt das Sheet)
         static let finish = "Fertig"
+        /// Letzte Frage im Weg oder beim Durchgehen (danach „Station … erledigt“)
+        static let finishStation = "Station abschließen"
         static let exampleUnavailable = "Im Beispielprofil nicht verfügbar."
         static let mixedEditorLink = "Unter „Alle Angaben“ bearbeiten"
         static let chooseDate = "Datum"
@@ -197,6 +200,11 @@ enum PathWording {
         static let notKnown = "Nicht bekannt"
         /// Datenmodell ohne „beendet, Ende unbekannt“: ohne Enddatum gilt eine Behandlung als laufend
         static let noEndCountsAsOngoing = "Ohne Enddatum zählt die App die Behandlung als laufend."
+        /// Rückfrage im Schritt „Wann?“, wenn weder „Läuft noch“ noch ein Ende angegeben ist (auch beim Überspringen)
+        static let endQuestionTitle = "Läuft die Behandlung noch?"
+        static let endQuestionMessage = "Ohne Enddatum zählt die App sie als laufend. Ist sie beendet, reicht ein ungefährer Monat."
+        static let endQuestionOngoing = "Läuft noch"
+        static let endQuestionEnter = "Ende angeben"
         static let line = "Therapielinie"
         static func lineTitle(_ number: Int) -> String { "\(number). Linie" }
         static let refine = "Genauer, falls bekannt"

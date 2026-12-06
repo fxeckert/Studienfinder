@@ -28,6 +28,7 @@ $(SRCROOT)/Studienfinder/DesignSystem/Components/ExampleProfileMarker.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/FictionalBadge.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/InfoChip.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/ListRowLabel.swift
+$(SRCROOT)/Studienfinder/DesignSystem/Components/LockedRowButtonStyle.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/MandatoryNoticeBanner.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/NoticeBox.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/PageDots.swift
@@ -171,7 +172,6 @@ $(SRCROOT)/Studienfinder/Features/Results/TrialDetailView.swift
 $(SRCROOT)/Studienfinder/Features/Results/TrialMailComposeView.swift
 $(SRCROOT)/Studienfinder/Features/Saved
 $(SRCROOT)/Studienfinder/Features/Saved/DoctorQuestionsView.swift
-$(SRCROOT)/Studienfinder/Features/Saved/LockedRowLabel.swift
 $(SRCROOT)/Studienfinder/Features/Saved/SavedListComposer.swift
 $(SRCROOT)/Studienfinder/Features/Saved/SavedListShareView.swift
 $(SRCROOT)/Studienfinder/Features/Saved/SavedListView.swift

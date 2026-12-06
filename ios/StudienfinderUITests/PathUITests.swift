@@ -8,6 +8,7 @@
 //  (3) Jede angezeigte Frage des Wegs hat die Karte `answer.<id>.unknown` (Schleife über alle Stationen).
 //  (4) Steckbrief → Einzelfrage ohne Fortschrittsleiste → schließt nach „Fertig“; „Abbrechen“ schließt ebenfalls.
 //  (5) Beispiel: unten steht `profile.startOwnProfile`, Fragen öffnen kein Sheet.
+//  (6) Behandlung hinzufügen: „Wann?“ überspringen oder ohne Ende weitergehen fragt „Läuft die Behandlung noch?“.
 //  Nur die fiktiven Beispielprofile P1–P3; jeder Start läuft mit `-uiTesting` (temporärer Speicher).
 
 import XCTest
@@ -169,6 +170,44 @@ final class PathUITests: XCTestCase {
         XCTAssertFalse(element("question.view", in: app).firstMatch.waitForExistence(timeout: 2),
                        "Im Beispiel darf kein Frage-Sheet öffnen")
         XCTAssertTrue(app.buttons["profile.startOwnProfile"].exists)
+    }
+
+    /// Behandlung hinzufügen (Korrekturrunde): „beendet ohne Enddatum“ wird nie still als laufend gespeichert. Beim
+    /// Überspringen von „Wann?“ und bei „Weiter“ ohne „Läuft noch“ und ohne Ende kommt die Rückfrage.
+    func testTherapyAddAsksWhetherOngoing() throws {
+        continueAfterFailure = false
+        // P1 hat keine Behandlung eingetragen: erst „Wurde Ihre Erkrankung schon behandelt?“ mit „Ja“.
+        let app = launch(["-uiTestingOwnFixture", fixtureID, "-uiTestingQuestion", "therapies.treated"])
+        XCTAssertTrue(element("question.view", in: app).firstMatch.waitForExistence(timeout: UITestTimeout.launch),
+                      "Frage-Sheet öffnet nicht")
+        tapAnswer("answer.therapies.treated.yes", in: app)
+        tapNext(in: app)
+        let add = app.buttons["question.therapy.add"]
+        XCTAssertTrue(add.waitForExistence(timeout: UITestTimeout.ui), "„Behandlung hinzufügen“ fehlt")
+        add.tap()
+        let skip = app.buttons["therapyAdd.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: UITestTimeout.ui), "Hinzufügen-Ablauf öffnet nicht")
+        skip.tap()  // Art
+        skip.tap()  // Wirkstoffe
+        let ongoingToggle = element("therapyAdd.ongoing", in: app).firstMatch
+        XCTAssertTrue(ongoingToggle.waitForExistence(timeout: UITestTimeout.ui), "Schritt „Wann?“ erscheint nicht")
+
+        // Überspringen ohne „Läuft noch“: Rückfrage; „Ende angeben“ bleibt im Schritt.
+        skip.tap()
+        let alert = app.alerts["Läuft die Behandlung noch?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: UITestTimeout.ui), "Rückfrage beim Überspringen fehlt")
+        attachScreenshot(named: "Rückfrage Läuft die Behandlung noch")
+        alert.buttons["Ende angeben"].firstMatch.tap()
+        XCTAssertTrue(waitForDisappearance(alert), "Rückfrage schließt nicht")
+        XCTAssertTrue(ongoingToggle.exists, "„Ende angeben“ verlässt den Schritt „Wann?“")
+
+        // „Weiter“ ohne Ende: wieder die Rückfrage; „Läuft noch“ geht zum nächsten Schritt.
+        app.buttons["therapyAdd.next"].tap()
+        XCTAssertTrue(alert.waitForExistence(timeout: UITestTimeout.ui), "Rückfrage bei „Weiter“ ohne Ende fehlt")
+        alert.buttons["Läuft noch"].firstMatch.tap()
+        XCTAssertTrue(waitForDisappearance(alert), "Rückfrage schließt nicht")
+        XCTAssertTrue(app.buttons["therapyAdd.setting.unknown"].waitForExistence(timeout: UITestTimeout.ui),
+                      "Nach „Läuft noch“ folgt nicht „In welcher Situation?“")
     }
 
     // MARK: Hilfen

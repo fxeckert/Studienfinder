@@ -111,14 +111,17 @@ struct SavedListShareView: View {
         }
     }
 
-    /// „Drucken“ und „Kopieren“.
+    /// „Drucken“ und „Kopieren“. Ab AX-Größen stehen sie ohnehin unter der Vorschau; die Markierung als Zweitaktion
+    /// hält zusätzlich die Regel der Leiste ein (hochkant ab AX5 nur der Hauptknopf in der Leiste, BottomActionBar).
     @ViewBuilder private func secondaryButtons(_ text: String) -> some View {
         Button(SavedWording.sharePrint) { printList(text) }
             .buttonStyle(.secondary)
             .accessibilityIdentifier("saved.share.print")
+            .actionBarSecondary()
         Button(SavedWording.shareCopy) { copy(text) }
             .buttonStyle(.secondary)
             .accessibilityIdentifier("saved.share.copy")
+            .actionBarSecondary()
     }
 
     private var shareText: String {

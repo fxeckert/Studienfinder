@@ -140,6 +140,10 @@ struct MandatoryNoticeSheet: View {
                 .listRowBackground(Palette.card)
             }
             .scrollContentBackground(.hidden)
+            // Ohne den Standardrand einer gruppierten Liste über dem ersten Abschnitt: Sonst klaffte zwischen Titel
+            // und erstem Hinweis eine große Lücke (Screenshot 24, Korrektur darstellungsreste).
+            .contentMargins(.top, Theme.Spacing.s, for: .scrollContent)
+            .listSectionSpacing(.compact)
             .background(Palette.page)
             .navigationTitle(Wording.Notice.sheetTitle)
             .navigationBarTitleDisplayMode(.inline)

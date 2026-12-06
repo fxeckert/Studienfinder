@@ -9,8 +9,8 @@ import StudienfinderCore
 /// Abschnitte des Gesundheitsprofils (Profilübersicht und Sprungziel für „Angabe ergänzen“).
 ///
 /// Öffnen eines Abschnitts von außen: `ProfileSectionEditor(model:section:)` in den bestehenden
-/// `NavigationStack` schieben (der Editor legt keinen eigenen Stapel an) oder `model.openProfile(focus:)`
-/// aufrufen – die Profilübersicht öffnet dann den passenden Abschnitt.
+/// `NavigationStack` schieben (der Editor legt keinen eigenen Stapel an). Fehlende Angaben aus den Ergebnissen
+/// öffnet `PathNavigator` (Einzelfrage oder Editor des Abschnitts).
 public enum ProfileSection: String, CaseIterable, Identifiable, Hashable, Sendable {
     /// Geburtsdatum, Geschlecht
     case basics
@@ -53,7 +53,21 @@ public enum ProfileSection: String, CaseIterable, Identifiable, Hashable, Sendab
         }
     }
 
-    /// SF Symbol (rein dekorativ; der Titel steht immer daneben).
+    /// Symbol der Station von „Mein Weg“ für die fünf Bereiche, die dort eine Station haben (Über Sie, Wohnort,
+    /// Erkrankung, Befunde, Therapien); die übrigen Abschnitte behalten ihr SF Symbol (`systemImage`).
+    var stationGlyph: StationIcon.Glyph? {
+        switch self {
+        case .basics: .person
+        case .home: .home
+        case .diagnosis: .clipboard
+        case .biomarkers: .findings
+        case .therapies: .therapies
+        case .exclusions, .otherConditions, .labs, .performance, .reproductive, .completeness: nil
+        }
+    }
+
+    /// SF Symbol (rein dekorativ; der Titel steht immer daneben). Für die Stationsbereiche zeigt „Alle Angaben“
+    /// stattdessen `stationGlyph`.
     public var systemImage: String {
         switch self {
         case .basics: "person.text.rectangle"

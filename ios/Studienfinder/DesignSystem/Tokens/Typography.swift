@@ -20,6 +20,7 @@ enum Typo {
     static let secondary    = Font.subheadline                  // Sprechblase, Unterzeilen, Einzeiler, Hinweise
     static let bannerTitle  = Font.subheadline.bold()
     static let meta         = Font.subheadline.weight(.semibold) // „6 Kriterien offen“, Ort, Stationsstatus, Chips
+    static let metaCompact  = Font.footnote.weight(.semibold)   // Status und Ort im Kopf der Studie (eine Zeile)
     static let chip         = Font.subheadline.weight(.medium)
     static let badge        = Font.subheadline.bold()           // Zahl-Badge, „Originaltext“
     static let footnote     = Font.footnote                     // Kennungszeile, Banner-Unterzeile

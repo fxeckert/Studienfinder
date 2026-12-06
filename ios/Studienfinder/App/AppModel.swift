@@ -148,9 +148,6 @@ final class AppModel {
     // MARK: UI coordination (read/write)
 
     var selectedTab: AppTab = .discover
-    /// Remainder of the old focus path: nothing sets it any more. Stays only while ProfileOverviewView still reads it
-    /// (Feature file); remove it together with `consumeProfileFocus()` once that view no longer does.
-    var profileFocus: String?
     var isSettingsPresented = false
     /// Question sheet of "Mein Weg" (RootView: `.sheet(item:)`, which sets it back to nil when closing).
     /// Set through `openPath(_:singleQuestion:)`.
@@ -607,11 +604,6 @@ final class AppModel {
         await commit(newState, rematch: false)
     }
 
-    /// Clears `profileFocus` (see there: kept only for ProfileOverviewView).
-    func consumeProfileFocus() {
-        profileFocus = nil
-    }
-
     // MARK: Catalog
 
     /// Loads a newer catalog from the CDN (only if `canRefreshCatalog`).
@@ -651,7 +643,6 @@ final class AppModel {
         place = nil
         setMatches([])
         isMatching = false
-        profileFocus = nil
         profileUnreadable = false
         fixtureProfileLoaded = false
         resetNavigation()

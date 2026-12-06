@@ -2,13 +2,15 @@
 //  Studienfinder
 //
 //  D10 (Bauplan 3.3): Symbole der Listenzeilen, viewBox 40 mit Grundkreis wie D8. question (Sprechblase mit „?“),
-//  clipboard (Klemmbrett), info/sites/more als SF Symbol auf dem Grundkreis.
+//  clipboard (Klemmbrett), info/sites/more als SF Symbol auf dem Grundkreis. `station(_:)`: die Glyphe einer Station
+//  von „Mein Weg“ (D4, Färbung open) auf dem Grundkreis – für „Alle Angaben“ und „Wohnort angeben“, damit dieselben
+//  Bereiche dieselben Symbole tragen wie auf „Mein Weg“ (Korrektur gestaltung-alle-angaben).
 //  P0c zeichnet nach 3.3. Signatur eingefroren. Dekorativ, für VoiceOver ausgeblendet.
 
 import SwiftUI
 
 struct RowSymbol: View {
-    enum Kind { case question, clipboard, info, sites, more }
+    enum Kind: Hashable { case question, clipboard, info, sites, more, station(StationIcon.Glyph) }
 
     let kind: Kind
 
@@ -41,6 +43,11 @@ struct RowSymbol: View {
                     context.stroke(svg: "M17.5 6.5H22.5A2 2 0 0 1 24.5 8.5V9.5A2 2 0 0 1 22.5 11.5H17.5A2 2 0 0 1 15.5 9.5V8.5A2 2 0 0 1 17.5 6.5Z",
                                    ink, width: 1.8)
                     context.stroke(svg: "M15 17H25M15 21.5H25M15 26H21", stroke, width: 1.8)
+                case .station(let glyph):
+                    // viewBox 56 → 40, wie das Stationssymbol ohne dessen Grundkreis und gestrichelten Ring.
+                    var station = context
+                    station.scaleBy(x: 40.0 / 56.0, y: 40.0 / 56.0)
+                    StationIcon.drawGlyph(glyph, state: .open, in: &station)
                 case .info, .sites, .more:
                     break
                 }
@@ -63,7 +70,7 @@ struct RowSymbol: View {
         case .info: "info"
         case .sites: "building.2"
         case .more: "ellipsis"
-        case .question, .clipboard: nil
+        case .question, .clipboard, .station: nil
         }
     }
 }

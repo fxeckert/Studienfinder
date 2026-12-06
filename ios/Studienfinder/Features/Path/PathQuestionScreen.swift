@@ -2,7 +2,7 @@
 //  Studienfinder
 //
 //  Eine Frage pro Screen (Bauplan 5.3, R1). Von oben nach unten: Kopfzeile („Zurück“, „Später weiter“),
-//  Fortschritt der Station, Begleitsatz, Fragetitel, Hinweis, Antworten, Hinweiskasten; unten „Weiter“ bzw. „Fertig“.
+//  Fortschritt der Station, Begleitsatz, Fragetitel, Hinweis, Antworten, Hinweiskasten; unten „Weiter“, „Station abschließen“ oder „Fertig“ (`nextButtonTitle`).
 //  Einzelfrage (R14): statt Fortschritt nur „Station …“ in der Kopfzeile, der Kopfknopf heißt „Abbrechen“ und lässt
 //  den Fortsetzpunkt des Wegs unverändert.
 //  Ab AX-Größen: Kopfzeile höchstens in AX1 (mit Großtextanzeige), Fortschritt nur „Frage i von n“, der Begleitsatz
@@ -57,7 +57,7 @@ struct PathQuestionScreen: View {
             .readableContentWidth()
             .animation(Motion.standard(reduceMotion), value: controller.transition)
         } bar: {
-            Button(controller.isLastStep(context) ? PathWording.Question.finish : PathWording.Question.next) {
+            Button(controller.nextButtonTitle(context)) {
                 tapNext(question, context: context)
             }
             .buttonStyle(.primary)
