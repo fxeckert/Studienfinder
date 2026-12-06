@@ -58,21 +58,34 @@ struct OnboardingPageScaffold<Content: View, Buttons: View>: View {
                 .frame(maxWidth: .infinity)
                 .background(Palette.page)
                 .overlay(alignment: .top) { moreContentHint }
+                // Fester Container wie die untere Leiste (BottomActionBar): Die Knöpfe bleiben einzeln erreichbar, und
+                // der Hinweis darüber steht nicht als eigenes, beschreibungsloses Element im Barrierefreiheitsbaum
+                // (Audit 01–03: „Element has no description“, „Hit area is too small“).
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("onboarding.buttons")
             }
         }
     }
 
     /// Hinweis auf weiteren Inhalt: Verlauf über den Knöpfen (Inhalt blendet aus) und eine Haarlinie an der Kante.
     /// Rein dekorativ, fängt keine Tipps ab; die Scroll-Anzeige und VoiceOver führen ohnehin zum Rest.
+    /// Eine einzige Zeichenfläche statt Verlauf und Linie als eigene Views: Die 0,33 pt hohe Linie und der nach oben
+    /// versetzte Verlauf erschienen sonst als Elemente ohne Beschreibung bzw. mit zu kleiner Tippfläche im Audit.
     private var moreContentHint: some View {
-        ZStack(alignment: .top) {
-            LinearGradient(colors: [Palette.page.opacity(0), Palette.page], startPoint: .top, endPoint: .bottom)
-                .frame(height: fadeHeight)
-                .offset(y: -fadeHeight)
-            Rectangle()
-                .fill(Palette.border)
-                .frame(height: Theme.Stroke.hairline)
+        let hairline = Theme.Stroke.hairline
+        return Canvas { context, size in
+            let fade = CGRect(x: 0, y: 0, width: size.width, height: max(size.height - hairline, 0))
+            context.fill(
+                Path(fade),
+                with: .linearGradient(Gradient(colors: [Palette.page.opacity(0), Palette.page]),
+                                      startPoint: CGPoint(x: 0, y: fade.minY), endPoint: CGPoint(x: 0, y: fade.maxY)))
+            context.fill(Path(CGRect(x: 0, y: fade.maxY, width: size.width, height: hairline)),
+                         with: .color(Palette.border))
         }
+        .accessibilityHidden(true)
+        .frame(height: fadeHeight + hairline)
+        // Der Verlauf liegt über dem Inhalt, die Linie auf der Oberkante der Knopffläche.
+        .offset(y: -fadeHeight)
         .opacity(hasContentBelow ? 1 : 0)
         .animation(Motion.standard(reduceMotion), value: hasContentBelow)
         .allowsHitTesting(false)

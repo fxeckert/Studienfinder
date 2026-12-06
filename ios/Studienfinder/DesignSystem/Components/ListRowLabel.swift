@@ -7,7 +7,7 @@
 //  Punkt, damit sie nicht verloren geht.
 //
 //  Varianten:
-//  • `isLocked: true` – gesperrte Zeile (übernommen aus `Features/Saved/LockedRowLabel`): Fläche `disabledFill`,
+//  • `isLocked: true` – gesperrte Zeile (Knopfstil dazu: `LockedRowButtonStyle`): Fläche `disabledFill`,
 //    Text und Symbol `disabledLabel` (7,18:1 hell, 6,20:1 dunkel), ohne Rahmen, Schloss statt Chevron. Die Unterzeile
 //    sagt, warum. Der Aufrufer legt das Label in einen deaktivierten Knopf (`Button {} label: { … }.disabled(true)`),
 //    dann meldet das System „abgeblendet“.

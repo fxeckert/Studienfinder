@@ -66,12 +66,6 @@ enum Wording {
         static let open = "Kriterium offen"
         static let originalText = "Originaltext aus dem Register"
         static let addInformation = "Angabe ergänzen"
-
-        /// "3 von 12 Kriterien erfüllt, 4 offen"
-        static func summary(met: Int, total: Int, open: Int) -> String {
-            let base = "\(met) von \(total) Kriterien erfüllt"
-            return open > 0 ? "\(base), \(open) offen" : base
-        }
     }
 
     // MARK: Onboarding
@@ -274,7 +268,8 @@ enum Wording {
     enum App {
         static let loading = "Studienkatalog wird geladen …"
         static let disabledTitle = "Der Studienfinder ist vorübergehend nicht verfügbar"
-        static let disabledDefault = "Wir haben ein Problem mit dem Studienkatalog festgestellt und die Ergebnisse vorübergehend abgeschaltet. Ihr Profil bleibt erhalten."
+        // Ohne „Ihr Profil bleibt erhalten.“: Das sagt `disabledFooter` direkt darunter (Korrektur K26).
+        static let disabledDefault = "Wir haben ein Problem mit dem Studienkatalog festgestellt und die Ergebnisse vorübergehend abgeschaltet."
         static let disabledFooter = "Ihr Profil bleibt verschlüsselt auf diesem iPhone. In den Einstellungen können Sie es exportieren oder löschen."
         static let degradedDefault = "Einige Funktionen sind vorübergehend eingeschränkt."
         static let failedTitle = "Das hat nicht geklappt"

@@ -70,8 +70,10 @@ final class PathFlowControllerTests {
         let controller = PathFlowController(model: model, request: PathRequest(target: .station(.aboutYou)))
         #expect(controller.screen == .question("about.birth"))
         controller.input.choice = PathOption.unknown
-        // about.sex ist gespeichert: der Fluss überspringt es, die Taste heißt „Fertig“
-        #expect(controller.isLastStep(try #require(PathFlowController.context(of: model))))
+        // about.sex ist gespeichert: der Fluss überspringt es, die Taste heißt „Station abschließen“
+        let lastContext = try #require(PathFlowController.context(of: model))
+        #expect(controller.isLastStep(lastContext))
+        #expect(controller.nextButtonTitle(lastContext) == PathWording.Question.finishStation)
         #expect(await controller.next(model: model))
         #expect(controller.screen == .stationDone(.aboutYou))
         controller.open(station: .disease, model: model)
@@ -116,7 +118,9 @@ final class PathFlowControllerTests {
         #expect(controller.mode == .single)
         #expect(controller.screen == .question("findings.brain"))
         #expect(controller.input.choice == PathOption.no)
-        #expect(controller.isLastStep(try #require(PathFlowController.context(of: model))))
+        let singleContext = try #require(PathFlowController.context(of: model))
+        #expect(controller.isLastStep(singleContext))
+        #expect(controller.nextButtonTitle(singleContext) == PathWording.Question.finish)
         #expect(await controller.next(model: model))
         #expect(controller.didFinish)
         #expect(model.profile == before)
@@ -130,7 +134,9 @@ final class PathFlowControllerTests {
                                                                                singleQuestion: true))
         #expect(controller.input.choice == PathOption.yes, "Vorauswahl aus dem Profil")
         controller.input.choice = PathOption.no
-        #expect(!controller.isLastStep(try #require(PathFlowController.context(of: model))))
+        let followUpContext = try #require(PathFlowController.context(of: model))
+        #expect(!controller.isLastStep(followUpContext))
+        #expect(controller.nextButtonTitle(followUpContext) == PathWording.Question.next)
         #expect(await controller.next(model: model))
         // P1 speichert locally_advanced = false: gilt als beantwortet und wird nicht erneut gefragt.
         #expect(controller.screen == .question("findings.unresectable"))

@@ -159,7 +159,7 @@ struct ProfileTherapyLineFields: View {
         } footer: {
             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 // Das Datenmodell kennt kein „beendet, Ende unbekannt“: ohne Enddatum gilt die Behandlung als laufend.
-                if !line.isOngoing && line.endDate == nil {
+                if line.hasUndecidedEnd {
                     Label(PathWording.Therapy.noEndCountsAsOngoing, systemImage: "info.circle")
                         .accessibilityIdentifier("profile.therapy.noEndNotice")
                 }

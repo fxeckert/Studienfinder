@@ -1,12 +1,12 @@
 //  ScreenshotTests.swift
 //  StudienfinderUITests
 //
-//  Screenshot-Liste des UI-Umbaus (Bauplan 12.3, PI): Nr. 01–19 für Durchsicht und Store-Auswahl, Nr. 20–45 als
-//  Audit-Ergänzung (Screens, die die Abnahme 11.4 sonst nicht erreicht). Je Nummer ein Test, damit ein Fehler nur
-//  das eine Bild kostet und Läufe sich teilen lassen.
+//  Screenshot-Liste des UI-Umbaus (Bauplan 12.3, PI): Nr. 01–19 für Durchsicht und Store-Auswahl, Nr. 20–43 und 46
+//  als Audit-Ergänzung (Screens, die die Abnahme 11.4 sonst nicht erreicht), 44/45 Galerie. Je Nummer ein Test,
+//  damit ein Fehler nur das eine Bild kostet und Läufe sich teilen lassen.
 //
 //  Die Bilder entstehen nur auf Anforderung: Mit der Umgebungsvariable `SF_SHOTS_DIR` (über
-//  `TEST_RUNNER_SF_SHOTS_DIR=<Ordner>`) schreibt jeder Test ein PNG – 01–19 nach `<Ordner>/`, 20–43 nach
+//  `TEST_RUNNER_SF_SHOTS_DIR=<Ordner>`) schreibt jeder Test ein PNG – 01–19 nach `<Ordner>/`, 20–43 und 46 nach
 //  `<Ordner>/audit/`, die Galerie 44/45 (P0-Abnahme, Bauplan 13.2) nach `<Ordner>/p0/`. Ohne die Variable werden
 //  die Tests übersprungen, damit normale Testläufe keine Dateien schreiben. Aufruf:
 //      TEST_RUNNER_SF_SHOTS_DIR=<Ordner> xcodebuild test-without-building … \
@@ -14,7 +14,8 @@
 //  Ablage im Repo: docs/screenshots/ui-weg/ mit audit/ und p0/.
 //  Zusätzlich `TEST_RUNNER_SF_A11Y_AUDIT=1`: nach jedem Bild `performAccessibilityAudit()` für den Screen; Befunde
 //  stehen mit `A11Y-AUDIT` im Log und machen den Test rot (Bauplan 11.4 Nr. 1), ausgenommene Befunde stehen mit
-//  `A11Y-AUDIT-IGNORED` und Grund im Log. Ohne die Variable nur Bilder.
+//  `A11Y-AUDIT-IGNORED` und Grund im Log (darunter die benannten Messartefakte aus `namedExceptions`, Bauplan 11.4).
+//  Ohne die Variable nur Bilder.
 //
 //  Feste NCT statt `first`, weil `first` bei P1 MAIN-IMAGE ist (Bauplan 1.2). Eigenes-Profil-Screens laufen mit
 //  `-uiTestingOwnFixture` und zeigen die FIKTIV-Leiste „Testdaten“: Jeder Screenshot ist als fiktiv erkennbar.
@@ -160,8 +161,9 @@ final class ScreenshotTests: XCTestCase {
         let app = launch(fixture + ["-uiTestingQuestion", "home.place"])
         wait(for: "question.view", in: app, timeout: UITestTimeout.launch)
         let next = app.buttons["question.next"]
-        XCTAssertTrue(next.waitForExistence(timeout: UITestTimeout.ui), "„Fertig“ fehlt")
-        XCTAssertTrue(waitFor(next, "isEnabled == true"), "„Fertig“ ist gesperrt")
+        XCTAssertTrue(next.waitForExistence(timeout: UITestTimeout.ui), "„Station abschließen“ fehlt")
+        XCTAssertEqual(next.label, "Station abschließen")
+        XCTAssertTrue(waitFor(next, "isEnabled == true"), "„Station abschließen“ ist gesperrt")
         next.tap()
         wait(for: "stationDone.view", in: app)
         try save(app, "21-station-erledigt", audit: true)
@@ -327,6 +329,22 @@ final class ScreenshotTests: XCTestCase {
         try catalogBanner("degraded", name: "43-banner-eingeschraenkt")
     }
 
+    // MARK: 46 Einzelfrage (Audit)
+
+    /// Einzelfrage aus dem Steckbrief (R14): „Abbrechen“ statt „Später weiter“, „Station …“ ohne Fortschritt, „Fertig“.
+    func test46Einzelfrage() throws {
+        let app = launch(fixture + ["-uiTestingTab", "weg"])
+        let path = wait(for: "path.view", in: app, timeout: UITestTimeout.launch)
+        tapRevealed("path.station.disease", in: path, app: app)
+        let summary = wait(for: "summary.view", in: app)
+        tapRevealed("summary.question.disease.course", in: summary, app: app)
+        wait(for: "question.view", in: app)
+        XCTAssertTrue(courseAnswer(in: app).waitForExistence(timeout: UITestTimeout.ui), "Einzelfrage öffnet nicht")
+        XCTAssertEqual(app.buttons["question.later"].label, "Abbrechen")
+        XCTAssertEqual(app.buttons["question.next"].label, "Fertig")
+        try save(app, "46-einzelfrage", audit: true)
+    }
+
     // MARK: 44–45 Galerie (P0-Abnahme, Ablage p0/)
 
     func test44GalerieHell() throws {
@@ -345,11 +363,19 @@ final class ScreenshotTests: XCTestCase {
         try save(app, name)
     }
 
+    /// Frage im Weg, auf die eine weitere offene Frage folgt (Fortschritt „Frage k von n“, Knopf „Weiter“). P1 hat
+    /// bei den Befunden alles beantwortet; dort hieße der Knopf „Station abschließen“.
     private func question(extra: [String], name: String) throws {
-        let app = launch(fixture + ["-uiTestingQuestion", "findings.metastatic"] + extra)
-        let yes = app.buttons["answer.findings.metastatic.yes"]
-        XCTAssertTrue(yes.waitForExistence(timeout: UITestTimeout.launch), "Frage nach Metastasen öffnet nicht")
+        let app = launch(fixture + ["-uiTestingQuestion", "disease.course"] + extra)
+        XCTAssertTrue(courseAnswer(in: app).waitForExistence(timeout: UITestTimeout.launch), "Frage nach dem Verlauf öffnet nicht")
+        let next = app.buttons["question.next"]
+        XCTAssertTrue(next.waitForExistence(timeout: UITestTimeout.ui), "„Weiter“ fehlt")
+        XCTAssertEqual(next.label, "Weiter", "Auf die Frage folgt keine weitere offene Frage")
         try save(app, name)
+    }
+
+    private func courseAnswer(in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "answer.disease.course.")).firstMatch
     }
 
     private func discover(extra: [String], name: String) throws {
@@ -484,13 +510,24 @@ final class ScreenshotTests: XCTestCase {
         ) throws {
             let zones = AuditZones(app, focusRows: section == nil ? focusRows : [])
             if section == nil { print("A11Y-AUDIT-ZONES \(name): Fenster \(zones.window), Leisten \(zones.bars)") }
+            // Bild für die Pixelmessung der benannten Kontrast-Ausnahmen: erst bei Bedarf und einmal je Durchgang.
+            // Ein Bild unmittelbar vor dem Audit ließ die Kontrastbefunde ohne Element zurück.
+            var image: UIImage?
+            let currentImage = { () -> UIImage in
+                if let image { return image }
+                let shot = XCUIScreen.main.screenshot().image
+                image = shot
+                return shot
+            }
             try app.performAccessibilityAudit(for: types) { [self] issue in
                 // Nur die erste Zeile der Beschreibung (danach folgt der Teilbaum), damit jeder Befund eine Logzeile ist.
                 let element = issue.element.map {
                     String(($0.debugDescription.split(separator: "\n").first ?? "").prefix(160))
                 } ?? "ohne Element"
-                let line = "\(pass)\(issue.auditType.rawValue) – \(issue.compactDescription) – \(element)"
-                if let reason = exemption(for: issue, in: zones, section: section) {
+                let detail = String(issue.detailedDescription.replacingOccurrences(of: "\n", with: " ").prefix(220))
+                let line = "\(pass)\(issue.auditType.rawValue) – \(issue.compactDescription) – \(element) – \(detail)"
+                if let reason = exemption(for: issue, in: zones, section: section)
+                    ?? namedException(for: issue, screen: name, image: currentImage) {
                     ignored.append("\(line) – \(reason)")
                 } else if deferLower, issue.auditType == .contrast, let target = issue.element, target.exists,
                           !target.label.isEmpty, target.frame.midY > window.midY {
@@ -619,6 +656,109 @@ final class ScreenshotTests: XCTestCase {
             break
         }
         return nil
+    }
+
+    /// Benannte Messartefakte (Bauplan 11.4 Nr. 1, Korrekturrunde nach der Schlussprüfung); nil heißt: Der Befund
+    /// zählt. Jede Ausnahme nennt Prüfung, Element und Grund und ist so eng wie möglich gefasst (Bildschirm, Elementart,
+    /// Beschriftung). Kontrast-Ausnahmen gelten nur, wenn die Pixelmessung im Bild des Durchgangs mindestens 4,5:1
+    /// ergibt (`pixelContrast`); sonst zählt der Befund.
+    private func namedException(
+        for issue: XCUIAccessibilityAuditIssue, screen: String, image: () -> UIImage
+    ) -> String? {
+        guard let element = issue.element, element.exists else { return nil }
+        let label = element.label
+        switch issue.auditType {
+        case .contrast:
+            let what: String
+            var measured = element.frame
+            if element.elementType == .staticText, label == "FIKTIV" {
+                what = "FIKTIV-Kennzeichnung (ink auf page, rechnerisch 13,9:1)"
+            } else if element.elementType == .staticText, ["01-", "02-", "03-"].contains(where: { screen.hasPrefix($0) }) {
+                what = "Onboarding-Fließtext (inkSecondary auf page, rechnerisch 7,1:1)"
+            } else if element.elementType == .staticText, label == "Weiß nicht", element.frame.width > 300,
+                      ["05-", "46-"].contains(where: { screen.hasPrefix($0) }) {
+                // Antwortkarte (ein Element samt Piktogramm): Unter 3:1 liegen nur die Zeilen des dekorativen
+                // Dokument-Piktogramms (docLine, für VoiceOver verborgen). Gemessen wird die Textfläche rechts davon
+                // (Innenabstand 12 + Piktogramm 68 + Abstand 14 bei Standardschrift).
+                what = "Antwortkarte „Weiß nicht“ (Text ink auf card; Piktogrammzeilen in docLine sind dekorativ)"
+                measured = element.frame.divided(atDistance: 90, from: .minXEdge).remainder
+            } else {
+                return nil
+            }
+            guard let ratio = Self.pixelContrast(in: measured, of: image()), ratio >= 4.5 else { return nil }
+            return "Messartefakt: \(what); Pixelmessung im Bild \(String(format: "%.1f", ratio)):1"
+        case .dynamicType:
+            // Systemtextstile ohne Begrenzung (Typo.meta/cardTitle/footnote, keine `dynamicTypeSize`-Klammer, kein
+            // `minimumScaleFactor`); die Kartentexte wachsen in 17-entdecken-ax5 sichtbar mit.
+            // `\s` auch für die geschützten Leerzeichen in „ca. 288 km“ (`ResultsFormat.distance`).
+            let cardFooter = label.range(of: #"^\d+\sKriteri(en|um)\soffen$"#, options: .regularExpression) != nil
+                || label.range(of: #"^.+\s·\s(ca\.|unter)\s\d+\skm$"#, options: .regularExpression) != nil
+                || label.hasPrefix("Ausschlusskriterium trifft laut Ihren Angaben zu")
+            if cardFooter { return "Messartefakt: Kartenfuß in Typo.meta (Systemtextstil, wächst in 17-entdecken-ax5)" }
+            if label == "Fürs Arztgespräch" { return "Messartefakt: Abschnittskopf Merkliste in Typo.cardTitle (Systemtextstil)" }
+            if label == "Hinweise ausblenden", element.elementType == .button {
+                return "Messartefakt: Systemknopf im Hinweiskasten (Standardschrift, Systemtextstil)"
+            }
+            if let reason = noticeSheetRow(element, screen: screen) { return reason }
+            return nil
+        case .textClipped:
+            if element.identifier == "notice.done", element.elementType == .button {
+                return "Messartefakt: Systemknopf „Fertig“ der Sheet-Leiste (Glas), Text im Bild vollständig (24-pflichthinweis)"
+            }
+            if let reason = noticeSheetRow(element, screen: screen) { return reason }
+            return nil
+        default:
+            return nil
+        }
+    }
+
+    /// Zeilen der Liste im Pflichthinweis-Sheet (24, mittlere Höhe): Typo.body mit vertikalem `fixedSize` in einer
+    /// scrollbaren Liste. Bei größerer Schrift wächst die Zeile und die Liste scrollt; das Audit misst am unteren
+    /// Sheet-Rand „Text clipped“ bzw. „Dynamic Type partially unsupported“.
+    private func noticeSheetRow(_ element: XCUIElement, screen: String) -> String? {
+        let rows = ["Die Eignung prüft nur das Studienzentrum. Die App", "Von KI aufbereitet – maßgeblich",
+                    "Diese Aufbereitung kann Fehler enthalten", "Stand: "]
+        guard screen.hasPrefix("24-"), element.elementType == .staticText,
+              rows.contains(where: { element.label.hasPrefix($0) }) else { return nil }
+        return "Messartefakt: Zeile der scrollbaren Liste im Pflichthinweis-Sheet (Typo.body, wächst mit, Liste scrollt)"
+    }
+
+    /// Kontrast zwischen hellstem und dunkelstem Pixel im Rahmen (WCAG-Formel, sRGB). Für Text auf einfarbiger Fläche
+    /// ist das Schrift gegen Hintergrund (geglättete Kantenpixel liegen dazwischen). nil, wenn der Rahmen nicht im Bild
+    /// liegt.
+    private static func pixelContrast(in frame: CGRect, of image: UIImage) -> Double? {
+        guard let cgImage = image.cgImage else { return nil }
+        let scale = image.scale
+        let rect = CGRect(x: frame.minX * scale, y: frame.minY * scale, width: frame.width * scale,
+                          height: frame.height * scale).integral
+            .intersection(CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height))
+        guard !rect.isEmpty, let crop = cgImage.cropping(to: rect),
+              let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        let width = crop.width
+        let height = crop.height
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(
+                data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+            ) else { return false }
+            context.draw(crop, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drawn else { return nil }
+        func linear(_ value: UInt8) -> Double {
+            let channel = Double(value) / 255
+            return channel <= 0.04045 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
+        }
+        var darkest = 1.0
+        var lightest = 0.0
+        for index in stride(from: 0, to: pixels.count, by: 4) {
+            let luminance = 0.2126 * linear(pixels[index]) + 0.7152 * linear(pixels[index + 1])
+                + 0.0722 * linear(pixels[index + 2])
+            darkest = min(darkest, luminance)
+            lightest = max(lightest, luminance)
+        }
+        return (lightest + 0.05) / (darkest + 0.05)
     }
 
     /// Querformat-Bilder liefert XCUITest als Hochformat-Pixel mit EXIF-Drehung; nicht jede Ansicht wertet die aus.

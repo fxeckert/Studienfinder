@@ -97,19 +97,34 @@ final class PathFlowController {
         return (min(index, ids.count - 1), ids.count)
     }
 
-    /// Heißt der Knopf „Fertig“? Ja, wenn nach dieser Antwort keine weitere Frage dieses Aufrufs folgt.
+    /// Folgt nach dieser Antwort keine weitere Frage dieses Aufrufs?
     func isLastStep(_ context: PathContext) -> Bool {
-        guard let question = currentQuestion else { return true }
+        if case .question = upcomingStep(context) { return false }
+        return true
+    }
+
+    /// Beschriftung der Haupttaste (5.3): „Weiter“, solange eine Frage folgt. Danach im Weg und beim Durchgehen
+    /// „Station abschließen“ (es folgt `StationDoneView` bzw. „Alle Stationen erledigt“), sonst „Fertig“
+    /// (Einzelfrage schließt; Rückfall auf den Editor).
+    func nextButtonTitle(_ context: PathContext) -> String {
+        switch upcomingStep(context) {
+        case .question: PathWording.Question.next
+        case .stationDone, .allDone: PathWording.Question.finishStation
+        default: PathWording.Question.finish
+        }
+    }
+
+    /// Schritt nach dem „Weiter“ der aktuellen Frage, ohne zu speichern; nil ohne aktuelle Frage.
+    private func upcomingStep(_ context: PathContext) -> PathNavigator.Step? {
+        guard let question = currentQuestion else { return nil }
         // Ohne gültige Auswahl: Schätzung mit „nur als beantwortet markieren“.
         let write = pendingWrite(context) ?? PathWrite()
         let after = PathNavigator.applying(write, questionID: question.id, to: context)
         var simulatedQueue = queue
-        let step = resolvedStep(
+        return resolvedStep(
             PathNavigator.next(after: question.id, mode: mode, before: context, after: after, queue: &simulatedQueue),
             context: after
         )
-        if case .question = step { return false }
-        return true
     }
 
     // MARK: Aktionen

@@ -57,8 +57,10 @@ struct DiscoverView: View {
         .navigationTitle(DiscoverWording.title)
         // Über der FIKTIV-Leiste zeichnet iOS 26 keinen großen Titel (4.5), deshalb dann der kleine. Ab AX-Größen
         // kürzt iOS den großen Titel („Studien ent…“), der kleine passt.
+        // Ohne Grunderkrankung (Leerzustand) ebenfalls klein, wie auf den übrigen Screens dieses Zustands.
         .navigationBarTitleDisplayMode(
-            model.showsFictionalMarker || dynamicTypeSize.isAccessibilitySize ? .inline : .large
+            model.showsFictionalMarker || dynamicTypeSize.isAccessibilitySize || !model.hasPrimaryDisease
+                ? .inline : .large
         )
         // Querformat: Ohne die Leiste mit dem Titel (rund 70 pt) passt unter Pflicht-Banner und Abschnittskopf eine
         // ganze Karte über die schwebende Tab-Leiste; der Titel bleibt für den Zurück-Knopf der Unterseiten gesetzt.
@@ -131,7 +133,8 @@ struct DiscoverView: View {
             Button {
                 model.openPath(.question("home.place"), singleQuestion: true)
             } label: {
-                ListRowLabel(title: DiscoverWording.addPlace, systemImage: "mappin")
+                // Symbol der Station „Wohnort“ (Haus mit Ortsmarke) statt „mappin“, das wie ein Strich wirkt.
+                ListRowLabel(title: DiscoverWording.addPlace, symbol: .station(.home))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("discover.addPlace")

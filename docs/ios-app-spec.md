@@ -163,7 +163,7 @@ Text: höflich, sachlich, nennt NCT-Nummer und Titel, fragt nach Teilnahmemögli
   // UI-Koordination (lesen und schreiben)
   var selectedTab: AppTab                // .path, .discover, .saved, .info
   var pathRequest: PathRequest?          // Frage-Sheet von „Mein Weg“
-  var isSettingsPresented: Bool; var profileFocus: String?; var pendingTrialRoute: TrialRoute?; var alertMessage: String?
+  var isSettingsPresented: Bool; var pendingTrialRoute: TrialRoute?; var alertMessage: String?
 
   func start() async                     // Katalog + Profil laden, Phase und Start-Tab setzen
   func completeOnboarding(example: ExampleProfile?) async   // nil = eigenes Profil
@@ -171,7 +171,7 @@ Text: höflich, sachlich, nennt NCT-Nummer und Titel, fragt nach Teilnahmemögli
   func update(_ mutate: (inout Profile) -> Void) async      // Detail-Editoren: ändert Profil, speichert, rechnet neu
   func recordAnswer(questionID:gateAnswer:resumeAt:invalidating:mutate:) async  // ein „Weiter“ = eine Speicherung
   func recordPlaceAnswer(_:questionID:resumeAt:) async; func pauseQuestionFlow(resumeAt:) async  // „Später weiter“
-  func openPath(_ target: PathRequest.Target, singleQuestion: Bool = false); func openProfile(focus: String?)
+  func openPath(_ target: PathRequest.Target, singleQuestion: Bool = false)
   func setPlace(_ place: Place?) async
   func setSelfAssessment(nctId:criterionId:answer:) async; func setSelfAssessmentNote(nctId:criterionId:note:) async
   func toggleSaved(_ nctId: String) async; func removeSaved(_ nctId: String) async

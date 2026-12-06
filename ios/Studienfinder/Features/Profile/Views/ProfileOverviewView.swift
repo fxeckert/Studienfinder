@@ -3,8 +3,7 @@
 //
 //  „Alle Angaben“ (Bauplan 5.7): alle 11 Abschnitte mit Kurztext und Ausfüllstand, jeweils als `ListRowLabel` zum
 //  Detail-Editor. Erreichbar über „Mein Weg“ → „Alle Angaben ansehen“ und über die Steckbriefe. Legt keinen eigenen
-//  NavigationStack an. Öffnet den Abschnitt zu `model.profileFocus` und quittiert ihn mit
-//  `model.consumeProfileFocus()`. Im Beispielmodus: FIKTIV-Leiste und oben der Hinweis mit „Eigenes Profil anlegen“.
+//  NavigationStack an. Im Beispielmodus: FIKTIV-Leiste und oben der Hinweis mit „Eigenes Profil anlegen“.
 //  IDs: Zeilen `profile.section.<raw>`.
 
 import SwiftUI
@@ -12,7 +11,6 @@ import StudienfinderCore
 
 struct ProfileOverviewView: View {
     let model: AppModel
-    @State private var focusedSection: ProfileSection?
 
     var body: some View {
         Group {
@@ -30,12 +28,6 @@ struct ProfileOverviewView: View {
         .navigationTitle(ProfileWording.title)
         // Über der FIKTIV-Leiste zeichnet iOS 26 keinen großen Titel (4.5).
         .navigationBarTitleDisplayMode(model.showsFictionalMarker ? .inline : .large)
-        .navigationDestination(item: $focusedSection) { section in
-            ProfileSectionEditor(model: model, section: section)
-        }
-        .onChange(of: model.profileFocus, initial: true) { _, focus in
-            openFocus(focus)
-        }
         .exampleProfileMarker(model.showsFictionalMarker)
     }
 
@@ -86,7 +78,8 @@ struct ProfileOverviewView: View {
             ListRowLabel(
                 title: section.title,
                 subtitle: info.status == .complete ? info.summary : "\(info.summary) · \(info.status.title)",
-                systemImage: section.systemImage,
+                symbol: section.stationGlyph.map { .station($0) },
+                systemImage: section.stationGlyph == nil ? section.systemImage : nil,
                 isDone: info.status == .complete
             )
         }
@@ -95,15 +88,5 @@ struct ProfileOverviewView: View {
         .accessibilityValue(info.status == .complete ? info.status.title : "")
         .accessibilityHint(model.isExampleProfile ? ProfileWording.rowHintView : ProfileWording.rowHintEdit)
         .accessibilityIdentifier("profile.section.\(section.rawValue)")
-    }
-
-    /// Öffnet den Abschnitt zur fehlenden Angabe und quittiert den Sprungwunsch.
-    private func openFocus(_ focus: String?) {
-        guard let focus else { return }
-        let label = focus.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !label.isEmpty, model.profile != nil {
-            focusedSection = ProfileSection.forMissingLabel(label, profile: model.profile)
-        }
-        model.consumeProfileFocus()
     }
 }

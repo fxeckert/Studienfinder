@@ -129,6 +129,11 @@ private struct PathTherapyEditSheet: View {
 
 /// Fünf Schritte: Art, Wirkstoffe, Zeitraum, Situation, Verlauf. Jeder Schritt lässt sich überspringen; gespeichert
 /// wird erst mit „Behandlung speichern“.
+///
+/// Schritt „Wann?“: Das Profil kennt kein „beendet, Ende unbekannt“ – ohne Enddatum wertet die Engine eine Behandlung
+/// als laufend, und Ausschlusskriterien zu laufender Therapie könnten greifen. Deshalb speichert der Ablauf das nie
+/// still: Wer den Schritt überspringt oder ohne „Läuft noch“ und ohne Ende weitergeht, bekommt die Rückfrage „Läuft die
+/// Behandlung noch?“ mit „Läuft noch“ oder „Ende angeben“ (ein ungefährer Monat reicht). `periodDecision(skipping:line:)`.
 struct TherapyAddFlow: View {
     let onSave: (ProfileTherapyLine) -> Void
 
@@ -136,10 +141,33 @@ struct TherapyAddFlow: View {
     @State private var step = 0
     @State private var openKinds: Set<String> = []
     @State private var freeName = ""
+    /// Offene Rückfrage „Läuft die Behandlung noch?“ (`skipping`: kam vom Überspringen, dann entfällt der Beginn).
+    @State private var endQuestion: EndQuestion?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private static let stepCount = 5
+    /// Index des Schritts „Wann?“
+    static let periodStepIndex = 2
+
+    /// Was „Weiter“ bzw. „Überspringen“ im Schritt „Wann?“ tun.
+    enum PeriodDecision: Equatable {
+        case advance
+        /// Rückfrage „Läuft die Behandlung noch?“, statt ohne Enddatum still „laufend“ zu speichern
+        case askOngoing
+    }
+
+    struct EndQuestion: Identifiable {
+        let skipping: Bool
+        var id: Bool { skipping }
+    }
+
+    /// Überspringen heißt „keine Angaben zum Zeitraum“: Ist „Läuft noch“ an, bleibt es dabei (nur der Beginn entfällt);
+    /// sonst fragt der Ablauf nach. „Weiter“ fragt nach, wenn weder „Läuft noch“ noch ein Ende angegeben ist.
+    nonisolated static func periodDecision(skipping: Bool, line: ProfileTherapyLine) -> PeriodDecision {
+        if skipping { return line.isOngoing ? .advance : .askOngoing }
+        return line.hasUndecidedEnd ? .askOngoing : .advance
+    }
 
     /// Ab AX-Größen passt der Titel nicht neben „Abbrechen“/„Zurück“ in die Leiste: Er steht dann über dem Schritt.
     private var titleInContent: Bool { dynamicTypeSize.isAccessibilitySize }
@@ -223,6 +251,25 @@ struct TherapyAddFlow: View {
             }
         }
         .interactiveDismissDisabled(!line.isEmpty)
+        .alert(PathWording.Therapy.endQuestionTitle, isPresented: Binding(
+            get: { endQuestion != nil }, set: { if !$0 { endQuestion = nil } }
+        ), presenting: endQuestion) { question in
+            Button(PathWording.Therapy.endQuestionOngoing) {
+                if question.skipping { line.startDate = nil }
+                line.setOngoing(true)
+                endQuestion = nil
+                step += 1
+            }
+            .accessibilityIdentifier("therapyAdd.endQuestion.ongoing")
+            // Bleibt im Schritt; das Feld „Ende“ steht dann offen da.
+            Button(PathWording.Therapy.endQuestionEnter, role: .cancel) {
+                line.setOngoing(false)
+                endQuestion = nil
+            }
+            .accessibilityIdentifier("therapyAdd.endQuestion.enter")
+        } message: { _ in
+            Text(PathWording.Therapy.endQuestionMessage)
+        }
     }
 
     private var isLastStep: Bool { step == Self.stepCount - 1 }
@@ -238,9 +285,17 @@ struct TherapyAddFlow: View {
     }
 
     private func advance(skipping: Bool) {
+        if step == Self.periodStepIndex {
+            switch Self.periodDecision(skipping: skipping, line: line) {
+            case .askOngoing:
+                endQuestion = EndQuestion(skipping: skipping)
+                return
+            case .advance:
+                if skipping { line.startDate = nil }
+            }
+        }
         if skipping {
             switch step {
-            case 2: line.startDate = nil; line.endDate = nil; line.setOngoing(false)
             case 3: line.setSetting(nil)
             case 4: line.outcome = nil
             default: break
@@ -398,7 +453,8 @@ struct TherapyAddFlow: View {
             if !line.isOngoing {
                 PathMonthYearInput(title: PathWording.Therapy.end, iso: $line.endDate, defaultsToToday: false)
                 // Das Datenmodell kennt kein „beendet, Ende unbekannt“: ohne Enddatum gilt die Behandlung als laufend.
-                if line.endDate == nil {
+                // „Weiter“ und „Überspringen“ fragen dann zusätzlich nach (`periodDecision`).
+                if line.hasUndecidedEnd {
                     NoticeBox(PathWording.Therapy.noEndCountsAsOngoing)
                         .accessibilityIdentifier("therapyAdd.noEndNotice")
                 }

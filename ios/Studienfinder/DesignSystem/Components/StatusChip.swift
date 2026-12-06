@@ -4,19 +4,26 @@
 //  Neutraler Status einer Studie (Bauplan 2.4): Symbol + Statusname, keine Statusfarbe.
 //  Ab AX-Größen steht das Symbol über dem Statusnamen (Rundrechteck statt Kapsel), damit der Name die volle Breite
 //  bekommt und nicht mitten im Wort umbricht („Wahrschein lich“).
+//  `compact`: kleinere Schrift (`Typo.metaCompact`) und kleineres Symbol für den Kopf der Studie, damit Status und Ort
+//  dort in eine Zeile passen (Korrektur K17). Ab AX-Größen wie normal.
 //  VoiceOver: ein Element „Status: {Titel}“.
 
 import SwiftUI
 
 struct StatusChip: View {
     let section: ResultSection
+    let compact: Bool
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .subheadline) private var symbolSize: CGFloat = 20
+    @ScaledMetric(relativeTo: .footnote) private var compactSymbolSize: CGFloat = 16
 
-    init(section: ResultSection) {
+    init(section: ResultSection, compact: Bool = false) {
         self.section = section
+        self.compact = compact
     }
+
+    private var isCompact: Bool { compact && !dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         if dynamicTypeSize.isAccessibilitySize {
@@ -48,13 +55,14 @@ struct StatusChip: View {
     }
 
     private var symbol: some View {
-        SectionStatusSymbol(section, small: true)
-            .frame(width: min(symbolSize, 36), height: min(symbolSize, 36))
+        let size = isCompact ? compactSymbolSize : min(symbolSize, 36)
+        return SectionStatusSymbol(section, small: true)
+            .frame(width: size, height: size)
     }
 
     private var title: some View {
         Text(section.title)
-            .font(Typo.meta)
+            .font(isCompact ? Typo.metaCompact : Typo.meta)
             .foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
     }

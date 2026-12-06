@@ -52,7 +52,7 @@ enum InfoWording {
     static let criteriaTitle = "Kriterien"
     static let criterionMet = "Nach Ihren Angaben erfüllt. Die Begründung steht beim Kriterium."
     static let criterionNotMet = "Nach Ihren Angaben nicht erfüllt. Die Begründung steht beim Kriterium; prüfen Sie den Originaltext."
-    static let criterionOpen = "Eine Angabe fehlt, das Kriterium ist nicht automatisch prüfbar oder die Regel ist noch nicht ärztlich geprüft."
+    static let criterionOpen = "Eine Angabe fehlt, das Kriterium ist nicht automatisch prüfbar oder die Regel ist noch nicht fachlich geprüft."
 
     static let qualityTitle = "Qualität der Aufbereitung (erste Prüfung)"
     static let qualityTrials = "Studien"
@@ -68,7 +68,7 @@ enum InfoWording {
 
     static let cautionTitle = "Vorsichtsregel"
     static var cautionText: String {
-        "Solange die Regeln nicht ärztlich geprüft sind, zählt ein „nicht erfüllt“ bei Kriterien zur Grunderkrankung und zu Vortherapien nur als „offen“. Passt die Grunderkrankung nach Ihren Angaben nicht, erscheint die Studie unter „\(Wording.Status.unlikely)“ – sichtbar und mit Grund, damit Sie einen möglichen Aufbereitungsfehler selbst erkennen können."
+        "Solange die Regeln nicht fachlich geprüft sind, zählt ein „nicht erfüllt“ bei Kriterien zur Grunderkrankung und zu Vortherapien nur als „offen“. Passt die Grunderkrankung nach Ihren Angaben nicht, erscheint die Studie unter „\(Wording.Status.unlikely)“ – sichtbar und mit Grund, damit Sie einen möglichen Aufbereitungsfehler selbst erkennen können."
     }
 
     // MARK: Über die Daten

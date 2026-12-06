@@ -22,12 +22,15 @@ struct StartLandscape: View {
         .accessibilityHidden(true)
     }
 
-    /// Himmel, Sonne, Wolken und hinterer Hügel (S1-Koordinaten).
-    fileprivate static func drawBackdrop(in context: inout GraphicsContext, includesCloud1: Bool) {
+    /// Himmel, Sonne, Wolken und hinterer Hügel (S1-Koordinaten). `sun`: Mittelpunkt und Radien von Halo und Sonne.
+    fileprivate static func drawBackdrop(
+        in context: inout GraphicsContext, includesCloud1: Bool,
+        sun: (x: CGFloat, y: CGFloat, halo: CGFloat, core: CGFloat) = (304, 48, 34, 22)
+    ) {
         let cloud = Palette.Illustration.cloud
         context.rect(0, 0, 358, 318, Palette.sky)
-        context.circle(304, 48, 34, Palette.sunHalo)
-        context.circle(304, 48, 22, Palette.sun)
+        context.circle(sun.x, sun.y, sun.halo, Palette.sunHalo)
+        context.circle(sun.x, sun.y, sun.core, Palette.sun)
         if includesCloud1 {
             context.group(opacity: context.cloudOpacity) { layer in
                 layer.circle(70, 86, 13, cloud)
@@ -117,7 +120,9 @@ struct ConversationScene: View {
     var body: some View {
         ViewBoxCanvas(width: 188, height: 170, clipRadius: 22) { context in
             context.translateBy(x: -170, y: -30)
-            StartLandscape.drawBackdrop(in: &context, includesCloud1: false)
+            // Sonne samt Halo ganz in der Szene (Korrektur K31): Bei S1 (304, 48, Halo 34) ragte der Halo im Ausschnitt
+            // oben 16 über den Rand. Mitte im Ausschnitt (150, 44), Halo 30, Abstand zur Sprechblase rechts unten ≥ 10.
+            StartLandscape.drawBackdrop(in: &context, includesCloud1: false, sun: (320, 74, 30, 20))
             StartLandscape.drawConversation(in: &context)
         }
         .accessibilityHidden(true)

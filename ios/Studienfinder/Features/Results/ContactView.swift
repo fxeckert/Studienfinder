@@ -81,7 +81,7 @@ struct ExampleContactNotice: View {
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
-                Image(systemName: "theatermasks")
+                Image(systemName: "person.crop.circle.dashed")
                     .foregroundStyle(Palette.accent)
                     .accessibilityHidden(true)
             }
