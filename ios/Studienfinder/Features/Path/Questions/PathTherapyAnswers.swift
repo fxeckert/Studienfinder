@@ -86,6 +86,7 @@ private struct PathTherapyEditSheet: View {
         NavigationStack {
             Form {
                 ProfileTherapyLineFields(line: $line)
+                    .listRowBackground(Palette.card)
                 Section {
                     Button(PathWording.Lists.removeTherapy, role: .destructive) {
                         isConfirmingRemoval = true
@@ -93,8 +94,11 @@ private struct PathTherapyEditSheet: View {
                     .frame(minHeight: Theme.MinHeight.tap)
                     .accessibilityIdentifier("question.therapy.remove")
                 }
+                .listRowBackground(Palette.card)
             }
-            .pathFictionalMarker()
+            .scrollContentBackground(.hidden)
+            .background(Palette.page)
+            .exampleProfileMarker()
             .navigationTitle(PathWording.Lists.therapyEdit)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -133,8 +137,12 @@ struct TherapyAddFlow: View {
     @State private var openKinds: Set<String> = []
     @State private var freeName = ""
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private static let stepCount = 5
+
+    /// Ab AX-Größen passt der Titel nicht neben „Abbrechen“/„Zurück“ in die Leiste: Er steht dann über dem Schritt.
+    private var titleInContent: Bool { dynamicTypeSize.isAccessibilitySize }
 
     /// Arten mit Feinauswahl (Titel aus `ProfileTherapyCatalog.classes`); `fallback` = „Art nicht bekannt“.
     struct Kind: Identifiable {
@@ -168,6 +176,14 @@ struct TherapyAddFlow: View {
         NavigationStack {
             ActionBarScrollView {
                 VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+                    if titleInContent {
+                        Text(PathWording.Therapy.title)
+                            .font(Typo.cardTitle)
+                            .foregroundStyle(Palette.inkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier("therapyAdd.flowTitle")
+                    }
                     QuestionProgressBar(total: Self.stepCount, current: step,
                                         label: PathWording.Therapy.step(step + 1))
                     Text(stepTitle)
@@ -191,8 +207,8 @@ struct TherapyAddFlow: View {
                     .accessibilityIdentifier(isLastStep ? "therapyAdd.save" : "therapyAdd.next")
             }
             .background(Palette.page)
-            .pathFictionalMarker()
-            .navigationTitle(PathWording.Therapy.title)
+            .exampleProfileMarker()
+            .navigationTitle(titleInContent ? "" : PathWording.Therapy.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -272,7 +288,7 @@ struct TherapyAddFlow: View {
                             .foregroundStyle(Palette.inkSecondary)
                         FlowLayout(spacing: Theme.Spacing.s) {
                             ForEach(kind.classes + [kind.fallback], id: \.self) { key in
-                                PathChipButton(title: key == kind.fallback ? PathWording.Therapy.kindUnknown
+                                ChoiceChip(title: key == kind.fallback ? PathWording.Therapy.kindUnknown
                                                     : ProfileTherapyCatalog.classTitle(key),
                                                isSelected: line.classes.contains(key)) {
                                     selectFine(key, in: kind)
@@ -314,7 +330,7 @@ struct TherapyAddFlow: View {
                     .accessibilityAddTraits(.isHeader)
                 FlowLayout(spacing: Theme.Spacing.s) {
                     ForEach(line.substances, id: \.self) { inn in
-                        PathChipButton(title: ProfileTherapyCatalog.substanceName(inn), isSelected: true) {
+                        ChoiceChip(title: ProfileTherapyCatalog.substanceName(inn), isSelected: true) {
                             line.substances.removeAll { $0 == inn }
                         }
                         .accessibilityHint(PathWording.Therapy.removeHint)
@@ -324,7 +340,7 @@ struct TherapyAddFlow: View {
             if !suggestions.isEmpty {
                 FlowLayout(spacing: Theme.Spacing.s) {
                     ForEach(suggestions.filter { !line.contains($0) }) { substance in
-                        PathChipButton(title: substance.name, isSelected: false) {
+                        ChoiceChip(title: substance.name, isSelected: false) {
                             line.toggle(substance)
                         }
                         .accessibilityIdentifier("therapyAdd.substance.\(substance.inn)")
@@ -381,6 +397,11 @@ struct TherapyAddFlow: View {
             .accessibilityIdentifier("therapyAdd.ongoing")
             if !line.isOngoing {
                 PathMonthYearInput(title: PathWording.Therapy.end, iso: $line.endDate, defaultsToToday: false)
+                // Das Datenmodell kennt kein „beendet, Ende unbekannt“: ohne Enddatum gilt die Behandlung als laufend.
+                if line.endDate == nil {
+                    NoticeBox(PathWording.Therapy.noEndCountsAsOngoing)
+                        .accessibilityIdentifier("therapyAdd.noEndNotice")
+                }
             }
         }
     }
@@ -469,7 +490,7 @@ private struct PathSubstanceSearch: View {
         .textInputAutocapitalization(.never)
         .navigationTitle(PathWording.Therapy.substanceSearch)
         .navigationBarTitleDisplayMode(.inline)
-        .pathFictionalMarker()
+        .exampleProfileMarker()
     }
 
     private var matches: [ProfileSubstance] {

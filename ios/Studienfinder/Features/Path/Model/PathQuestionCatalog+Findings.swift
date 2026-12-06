@@ -25,32 +25,38 @@ extension PathQuestionCatalog {
         choices: { stageChoices($0) },
         preselection: { context in
             guard let stored = context.primary.flatMap({ _ in context.diagnosis.stage }) else {
+                if isStageIVUnknown(context) { return pick("stageIVUnknown") }
                 return pick(nil, orUnknownIn: context, "findings.stage")
             }
             let card = stageChoices(context).first { $0.value == stored && $0.id != PathOption.saved }
             return pick(card?.id ?? PathOption.saved)
         },
+        // Die gewählte Karte steht zusätzlich im Flow (gateAnswer): „IV, Unterstufe nicht bekannt“ ist im Profil
+        // nicht von „Weiß nicht“ mit späterem „Metastasen: Ja“ zu unterscheiden.
         write: { input, context in
             guard let choice = input.choice else { return nil }
+            var result: PathWrite
             switch choice {
             case PathOption.unknown:
-                return diagnosisWrite { $0.stage = nil }
+                result = diagnosisWrite { $0.stage = nil }
             case PathOption.saved:
-                return PathWrite()
+                result = PathWrite()
             case "stageIVUnknown":
-                return diagnosisWrite { draft in
+                result = diagnosisWrite { draft in
                     draft.stage = nil
                     draft.setAnswer(.yes, for: ProfileStatusQuestion.metastatic.key)
                 }
             default:
                 guard let value = stageChoices(context).first(where: { $0.id == choice })?.value else { return nil }
                 let impliesMetastatic = value.hasPrefix("IV")
-                return diagnosisWrite { draft in
+                result = diagnosisWrite { draft in
                     draft.stage = value
                     // UICC-Stadium IV heißt M1: Metastasen werden übernommen (Hinweiskasten, Entscheidung P2).
                     if impliesMetastatic { draft.setAnswer(.yes, for: ProfileStatusQuestion.metastatic.key) }
                 }
             }
+            result.gateAnswer = choice
+            return result
         },
         notice: { input, context in
             if let choice = input.choice, choice == "stageIVUnknown"
@@ -62,10 +68,22 @@ extension PathQuestionCatalog {
                 context.primary.flatMap { _ in context.diagnosis.stage }.map { "Stadium \($0)" }
             }
         },
-        storedText: { context in context.primary.flatMap { _ in context.diagnosis.stage }.map { "Stadium \($0)" } },
+        storedText: { context in
+            if isStageIVUnknown(context) { return stageIVUnknownText }
+            return context.primary.flatMap { _ in context.diagnosis.stage }.map { "Stadium \($0)" }
+        },
         writesViaDiagnosisDraft: true,
         editorSection: .diagnosis
     )
+
+    static let stageIVUnknownText = "Stadium IV (Unterstufe nicht bekannt)"
+
+    /// Zuletzt „IV, Unterstufe nicht bekannt“ gewählt und das Profil passt noch dazu (kein Stadium, Metastasen ja)?
+    static func isStageIVUnknown(_ context: PathContext) -> Bool {
+        guard context.primary != nil, context.diagnosis.stage == nil else { return false }
+        return context.gate("findings.stage") == "stageIVUnknown"
+            && context.status(ProfileStatusQuestion.metastatic.key) == true
+    }
 
     /// Gruppenkarten „Stadium I“ … „Stadium IV“ (Brust zusätzlich „Stadium 0“) und Unterstufen als Chips (`group`).
     /// Lunge: nur Unterstufen wählbar, dazu „IV, Unterstufe nicht bekannt“. Brust/andere: auch die Gruppe, wenn sie
@@ -267,7 +285,7 @@ extension PathQuestionCatalog {
         id: "findings.locallyAdvanced", shortLabel: "Lokal fortgeschritten", key: "locally_advanced",
         isApplicable: { $0.isSolid && $0.status(ProfileStatusQuestion.metastatic.key) != true },
         title: "Ist der Tumor in Nachbargewebe oder nahe Lymphknoten gewachsen?",
-        companion: "Manche Studien suchen genau diese Situation.",
+        companion: "Davon hängt ab, welche Studien in Frage kommen.",
         hint: "Im Arztbrief: „lokal fortgeschritten“",
         choices: yesNoChoices()
     )
@@ -276,7 +294,7 @@ extension PathQuestionCatalog {
         id: "findings.unresectable", shortLabel: "Operation möglich", key: "unresectable",
         isApplicable: { $0.isSolid && $0.status(ProfileStatusQuestion.metastatic.key) != true },
         title: "Kann der Tumor operiert werden?",
-        companion: "Manche Studien suchen Menschen, bei denen keine Operation möglich ist.",
+        companion: "Manche Studien sind für Menschen vor einer Operation, andere für Menschen, bei denen keine Operation möglich ist.",
         choices: yesNoChoices(yesTitle: "Ja, eine Operation ist möglich", noTitle: "Nein, nicht operabel"),
         invert: true
     )
@@ -285,7 +303,7 @@ extension PathQuestionCatalog {
         id: "findings.measurable", shortLabel: "Messbare Herde", key: "measurable_disease",
         isApplicable: { $0.isSolid },
         title: "Gibt es Tumorherde, die man in Bildern messen kann?",
-        companion: "Viele Studien setzen das voraus.",
+        companion: "Viele Studien fragen danach.",
         hint: "Im Arztbrief oft „messbar nach RECIST“",
         choices: yesNoChoices(yes: .ruler)
     )

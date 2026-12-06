@@ -4,7 +4,8 @@
 //  Formular eines Profilabschnitts. Wird in einen bestehenden NavigationStack geschoben (Profilübersicht oder
 //  „Angabe ergänzen“ in den Ergebnissen) und legt selbst keinen Stapel an. „Speichern“ schreibt nur den eigenen
 //  Abschnitt ins Profil (`AppModel.update`) und kehrt zurück; bei ungesicherten Änderungen fragt „Abbrechen“
-//  nach. Fiktive Beispielprofile sind nur lesbar.
+//  nach. Fiktive Beispielprofile sind nur lesbar: Statt des Formulars zeigt `ProfileReadOnlySection` die gespeicherten
+//  Angaben (lesbar in voller Schriftfarbe statt deaktivierter Formularzeilen).
 
 import SwiftUI
 import StudienfinderCore
@@ -16,9 +17,15 @@ struct ProfileSectionEditor: View {
     let section: ProfileSection
 
     var body: some View {
-        editor
-            // FIKTIV-Leiste auf jedem Detail-Editor (4.5); Aufrufer setzen sie nicht noch einmal.
-            .exampleProfileMarker(model.showsFictionalMarker)
+        Group {
+            if model.isExampleProfile {
+                ProfileReadOnlySection(model: model, section: section)
+            } else {
+                editor
+            }
+        }
+        // FIKTIV-Leiste auf jedem Detail-Editor (4.5); Aufrufer setzen sie nicht noch einmal.
+        .exampleProfileMarker(model.showsFictionalMarker)
     }
 
     @ViewBuilder private var editor: some View {

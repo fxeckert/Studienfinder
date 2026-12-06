@@ -101,6 +101,8 @@ struct ProfileLabEntryFields: View {
     var body: some View {
         Section {
             ProfileNumberField(title: "Wert", value: $entry.value)
+                .font(Typo.body)
+                .foregroundStyle(Palette.ink)
             let units = entry.unitOptions
             if units.count > 1 {
                 Picker("Einheit", selection: $entry.unit) {
@@ -115,6 +117,8 @@ struct ProfileLabEntryFields: View {
             ProfileDateField(title: "Datum der Messung", iso: $entry.date)
         } header: {
             Text(entry.name)
+                .font(Typo.cardTitle)
+                .foregroundStyle(Palette.inkSecondary)
         } footer: {
             Group {
                 if !entry.isCurrent() {
@@ -123,7 +127,8 @@ struct ProfileLabEntryFields: View {
                     Text("Übernehmen Sie Wert und Einheit genau so, wie sie im Befund stehen.")
                 }
             }
-            .foregroundStyle(Theme.Colors.secondaryText)
+            .font(Typo.footnote)
+            .foregroundStyle(Palette.inkSecondary)
         }
 
         switch entry.catalogEntry?.limit {
@@ -134,7 +139,8 @@ struct ProfileLabEntryFields: View {
                 Text("Normbereich")
             } footer: {
                 Text(ProfileWording.labUpperLimitFooter)
-                    .foregroundStyle(Theme.Colors.secondaryText)
+                    .font(Typo.footnote)
+                    .foregroundStyle(Palette.inkSecondary)
             }
         case .lower?:
             Section {
@@ -143,7 +149,8 @@ struct ProfileLabEntryFields: View {
                 Text("Normbereich")
             } footer: {
                 Text(ProfileWording.labLowerLimitFooter)
-                    .foregroundStyle(Theme.Colors.secondaryText)
+                    .font(Typo.footnote)
+                    .foregroundStyle(Palette.inkSecondary)
             }
         default:
             EmptyView()

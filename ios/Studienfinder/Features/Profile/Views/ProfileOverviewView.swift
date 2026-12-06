@@ -44,7 +44,7 @@ struct ProfileOverviewView: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
                 if model.isExampleProfile {
                     ProfileExampleNotice(model: model)
-                        .cardStyle()
+                        .sfCard(padding: Theme.Spacing.l)
                 } else {
                     Label {
                         Text(ProfileWording.allDetailsIntro)
@@ -82,14 +82,17 @@ struct ProfileOverviewView: View {
         NavigationLink {
             ProfileSectionEditor(model: model, section: section)
         } label: {
+            // „Vollständig“ zeigt der Haken; nur „Teilweise ausgefüllt“ und „Noch offen“ stehen als Text dabei.
             ListRowLabel(
                 title: section.title,
-                subtitle: "\(info.summary) · \(info.status.title)",
+                subtitle: info.status == .complete ? info.summary : "\(info.summary) · \(info.status.title)",
                 systemImage: section.systemImage,
                 isDone: info.status == .complete
             )
         }
         .buttonStyle(.plain)
+        // VoiceOver sagt beim Haken weiter „Vollständig“ (statt „erledigt“ aus ListRowLabel).
+        .accessibilityValue(info.status == .complete ? info.status.title : "")
         .accessibilityHint(model.isExampleProfile ? ProfileWording.rowHintView : ProfileWording.rowHintEdit)
         .accessibilityIdentifier("profile.section.\(section.rawValue)")
     }
