@@ -5,6 +5,8 @@
 //  (6.1). Titel „Die Eignung prüft nur das Studienzentrum“ und Unterzeile „Stand: … · Von KI aufbereitet – maßgeblich
 //  ist der Originaltext“ stehen immer vollständig da; es gibt keine Kompaktvariante (Spec §1, Zweckbestimmung §5).
 //  Tippen öffnet `MandatoryNoticeSheet` mit dem vollen Pflichttext, „Wie die App vorgeht“ und „Fehler melden“.
+//  Ab AX-Größen (Bauplan 11.2) steht das Zentrums-Symbol mit dem Info-Symbol in einer eigenen Zeile über dem Text,
+//  damit Titel und Unterzeile die volle Breite bekommen und nicht Wort für Wort umbrechen.
 
 import SwiftUI
 import UIKit
@@ -14,6 +16,7 @@ struct MandatoryNoticeBanner: View {
     let dataAsOf: CalendarDate?
 
     @State private var isSheetPresented = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .subheadline) private var infoSize: CGFloat = 18
 
     init(dataAsOf: CalendarDate?) {
@@ -24,27 +27,29 @@ struct MandatoryNoticeBanner: View {
         Button {
             isSheetPresented = true
         } label: {
-            HStack(spacing: Theme.Spacing.s10) {
-                CenterBadge()
-                    .frame(width: 28, height: 28)
-                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-                    Text(Wording.Notice.title)
-                        .font(Typo.bannerTitle)
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(Wording.Notice.subtitle(dataAsOf))
-                        .font(Typo.footnote)
-                        .foregroundStyle(Palette.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    // Symbol über dem Text: Titel und Unterzeile bekommen die volle Breite.
+                    VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                        HStack(spacing: Theme.Spacing.s10) {
+                            CenterBadge()
+                                .frame(width: 28, height: 28)
+                            Spacer(minLength: 0)
+                            infoSymbol
+                        }
+                        texts
+                    }
+                    .padding(.vertical, Theme.Spacing.s10)
+                } else {
+                    HStack(spacing: Theme.Spacing.s10) {
+                        CenterBadge()
+                            .frame(width: 28, height: 28)
+                        texts
+                        infoSymbol
+                    }
+                    .padding(.vertical, Theme.Spacing.s6)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .multilineTextAlignment(.leading)
-                Image(systemName: "info.circle")
-                    .font(.system(size: infoSize, weight: .semibold))
-                    .foregroundStyle(Palette.ink)
-                    .accessibilityHidden(true)
             }
-            .padding(.vertical, Theme.Spacing.s6)
             .padding(.horizontal, Theme.Spacing.m)
             .frame(maxWidth: .infinity, minHeight: Theme.MinHeight.primary, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: Theme.Radius.bar).fill(Palette.sand))
@@ -59,6 +64,28 @@ struct MandatoryNoticeBanner: View {
         .sheet(isPresented: $isSheetPresented) {
             MandatoryNoticeSheet(dataAsOf: dataAsOf)
         }
+    }
+
+    private var texts: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+            Text(Wording.Notice.title)
+                .font(Typo.bannerTitle)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(Wording.Notice.subtitle(dataAsOf))
+                .font(Typo.footnote)
+                .foregroundStyle(Palette.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .multilineTextAlignment(.leading)
+    }
+
+    private var infoSymbol: some View {
+        Image(systemName: "info.circle")
+            .font(.system(size: infoSize, weight: .semibold))
+            .foregroundStyle(Palette.ink)
+            .accessibilityHidden(true)
     }
 }
 

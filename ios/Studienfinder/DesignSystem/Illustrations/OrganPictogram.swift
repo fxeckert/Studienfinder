@@ -3,7 +3,9 @@
 //
 //  D6 (Bauplan 3.3): Organ-Piktogramm je `TrialTopic`, viewBox 52 auf Kachel pictoTile (rx 14). Abstrakt, flach,
 //  keine roten Töne, kein Blut, keine Anatomie-Details; `blut` ist bewusst eine Form in Palettenfarben.
-//  `lunge` wörtlich aus Mockup S4, die anderen nach der Tabelle in 3.3. Die Glyphen (ohne Kachel) nutzen auch D5
+//  `lunge` wörtlich aus Mockup S4, die anderen nach der Tabelle in 3.3 – außer `brust`: Die Form aus 3.3 (Bogen,
+//  Punkt, zwei kleine Bögen) las sich als lächelndes Gesicht und ist durch eine neutrale Brustbild-Silhouette mit
+//  Markierung ersetzt (Korrektur K-ds-10). Die Glyphen (ohne Kachel) nutzen auch D5
 //  (`lungs`, `breast`) und D7 (auf der Scheibe in paper, dort mit `onLight`).
 //  Linien auf paper in strokeOnLight/inkOnLight (Regel 3.2); freie Linien auf der Kachel in `stroke`.
 //  Signatur eingefroren. Dekorativ, für VoiceOver ausgeblendet (der Bereich steht im Titel der Studie).
@@ -49,9 +51,14 @@ struct OrganPictogram: View {
             // Die Bronchien liegen teils auf den hellen Flügeln (lung ist in beiden Modi hell): immer strokeOnLight.
             context.stroke(svg: "M26 9V23M26 22L19 29M26 22L33 29", ill.strokeOnLight, width: 2.8)
         case .brust:
-            context.stroke(svg: "M12 30A14 14 0 0 0 40 30", line, width: 3)
-            context.circle(26, 33, 3, line)
-            context.stroke(svg: "M16 22Q20 18 24 22M28 22Q32 18 36 22", tealLight, width: 2.4)
+            // Neutrale Brustbild-Silhouette (Kopf ohne Gesicht, Schultern, Oberkörper) in teal mit einer gestrichelten
+            // Markierung auf einer Seite der Brust. Bewusst asymmetrisch und ohne Bögen oder Punkte, die sich als
+            // Gesicht lesen ließen; keine Schleife, keine Anatomie-Details, nicht geschlechtsbezogen.
+            context.circle(26, 10.5, 6, teal)
+            context.fill(svg: "M26 19C31.5 19 36.4 19.6 39.8 21.2C42.6 22.5 44 25 44 28.2V46H8V28.2C8 25 9.4 22.5 12.2 21.2C15.6 19.6 20.5 19 26 19Z",
+                         teal)
+            // Markierung: gestrichelter Kreis in onTeal (4,16:1 hell, 7,04:1 dunkel auf teal).
+            context.ring(32.5, 31.5, 5.5, Palette.onTeal, width: 2, dash: [3, 2.2])
         case .blut:
             context.circle(20, 30, 9, tealLight)
             context.circle(32, 30, 9, teal.opacity(0.85))

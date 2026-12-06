@@ -26,7 +26,7 @@ struct IllustrationGallery: View {
                             CompassCompanion(size: .tiny).frame(width: 16, height: 25)
                         }
                     }
-                    entry("D3 PathProgressScene") { PathProgressScene().frame(maxWidth: 358) }
+                    entry("D3 PathProgressScene") { PathProgressScene().frame(maxWidth: PathProgressScene.size.width) }
                     entry("D4 StationIcon (done / current / open)") {
                         VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                             ForEach(Self.glyphs, id: \.name) { glyph in

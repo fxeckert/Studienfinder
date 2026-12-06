@@ -206,6 +206,8 @@ enum Wording {
         }
         /// Fiktive Testdaten als eigenes Profil (DEBUG, `-uiTestingOwnFixture`).
         static let fixtureMarker = "Testdaten – keine echten Patientendaten"
+        /// Kurzform der Fixture-Leiste ab AX-Größen: „FIKTIV“ + „Testdaten“ (VoiceOver liest weiter den vollen Text).
+        static let fixtureMarkerShort = "Testdaten"
         /// VoiceOver des `FictionalBadge`: „Fiktives Beispielprofil – keine echten Patientendaten. Frau A., 61, Lungenkrebs“
         static func badgeAccessibilityLabel(personLine: String?) -> String {
             guard let personLine, !personLine.isEmpty else { return Wording.exampleBanner }

@@ -170,11 +170,15 @@ private enum RenderItem: String, CaseIterable {
                 }
             }
         case .progress:
-            // In `ProgressCard` liegt die Szene auf sky (Karte mit Radius 24).
-            PathProgressScene()
-                .frame(width: 358, height: 118)
-                .background(Palette.sky, in: RoundedRectangle(cornerRadius: 24))
-                .clipShape(RoundedRectangle(cornerRadius: 24))
+            // In `ProgressCard` liegt die Szene auf sky (Karte mit Radius 24); darunter die Karte selbst.
+            VStack(alignment: .leading, spacing: 12) {
+                PathProgressScene()
+                    .frame(width: PathProgressScene.size.width, height: PathProgressScene.size.height)
+                    .background(Palette.sky, in: RoundedRectangle(cornerRadius: 24))
+                    .clipShape(RoundedRectangle(cornerRadius: 24))
+                ProgressCard(title: "3 von 5 Stationen", text: "Je mehr Sie angeben, desto weniger bleibt offen.")
+                    .frame(width: 370)
+            }
         case .station:
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
