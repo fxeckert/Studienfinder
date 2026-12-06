@@ -17,8 +17,10 @@ $(SRCROOT)/Studienfinder/DesignSystem/Banner.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components
 $(SRCROOT)/Studienfinder/DesignSystem/Components/AITag.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/AnswerCard.swift
+$(SRCROOT)/Studienfinder/DesignSystem/Components/AnswerLinkCard.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/BottomActionBar.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/BrandHeader.swift
+$(SRCROOT)/Studienfinder/DesignSystem/Components/ChoiceChip.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/CompanionBubble.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/CriteriaTiles.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/EmptyStateView.swift
@@ -27,8 +29,10 @@ $(SRCROOT)/Studienfinder/DesignSystem/Components/FictionalBadge.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/InfoChip.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/ListRowLabel.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/MandatoryNoticeBanner.swift
+$(SRCROOT)/Studienfinder/DesignSystem/Components/NoticeBox.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/PageDots.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/PlaceLine.swift
+$(SRCROOT)/Studienfinder/DesignSystem/Components/PlacePin.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/PrimaryButtonStyle.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/ProgressCard.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/QuestionProgressBar.swift
@@ -39,6 +43,7 @@ $(SRCROOT)/Studienfinder/DesignSystem/Components/SectionHeader.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/StartOwnProfileButton.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/StationRow.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/StatusChip.swift
+$(SRCROOT)/Studienfinder/DesignSystem/Components/SummaryRow.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/TextLinkButtonStyle.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/TriStateRow.swift
 $(SRCROOT)/Studienfinder/DesignSystem/Components/TrialCard.swift
@@ -90,6 +95,8 @@ $(SRCROOT)/Studienfinder/Features/Info/LegalPlaceholderViews.swift
 $(SRCROOT)/Studienfinder/Features/Info/LicensesView.swift
 $(SRCROOT)/Studienfinder/Features/Info/MethodologyView.swift
 $(SRCROOT)/Studienfinder/Features/Info/ProblemReport.swift
+$(SRCROOT)/Studienfinder/Features/Info/RowGroup.swift
+$(SRCROOT)/Studienfinder/Features/Info/SectionCard.swift
 $(SRCROOT)/Studienfinder/Features/Onboarding
 $(SRCROOT)/Studienfinder/Features/Onboarding/OnboardingComponents.swift
 $(SRCROOT)/Studienfinder/Features/Onboarding/OnboardingDataPage.swift
@@ -107,8 +114,6 @@ $(SRCROOT)/Studienfinder/Features/Path/Model/PathQuestionCatalog+Findings.swift
 $(SRCROOT)/Studienfinder/Features/Path/Model/PathQuestionCatalog+Therapies.swift
 $(SRCROOT)/Studienfinder/Features/Path/Model/PathQuestionCatalog.swift
 $(SRCROOT)/Studienfinder/Features/Path/Model/PathQuestionMap.swift
-$(SRCROOT)/Studienfinder/Features/Path/PathBarScrollView.swift
-$(SRCROOT)/Studienfinder/Features/Path/PathFictionalMarker.swift
 $(SRCROOT)/Studienfinder/Features/Path/PathFlowController.swift
 $(SRCROOT)/Studienfinder/Features/Path/PathQuestionScreen.swift
 $(SRCROOT)/Studienfinder/Features/Path/PathQuestionSheet.swift
@@ -144,6 +149,7 @@ $(SRCROOT)/Studienfinder/Features/Profile/Views/ProfileConditionsForm.swift
 $(SRCROOT)/Studienfinder/Features/Profile/Views/ProfileDiagnosisForm.swift
 $(SRCROOT)/Studienfinder/Features/Profile/Views/ProfileLabsForm.swift
 $(SRCROOT)/Studienfinder/Features/Profile/Views/ProfileOverviewView.swift
+$(SRCROOT)/Studienfinder/Features/Profile/Views/ProfileReadOnlySection.swift
 $(SRCROOT)/Studienfinder/Features/Profile/Views/ProfileSectionEditor.swift
 $(SRCROOT)/Studienfinder/Features/Profile/Views/ProfileSimpleForms.swift
 $(SRCROOT)/Studienfinder/Features/Profile/Views/ProfileTherapiesForm.swift
@@ -152,12 +158,15 @@ $(SRCROOT)/Studienfinder/Features/Ready/ReadyChecklist.swift
 $(SRCROOT)/Studienfinder/Features/Ready/ReadyForDoctorView.swift
 $(SRCROOT)/Studienfinder/Features/Ready/ReadyWording.swift
 $(SRCROOT)/Studienfinder/Features/Results
+$(SRCROOT)/Studienfinder/Features/Results/ContactRecipient.swift
 $(SRCROOT)/Studienfinder/Features/Results/ContactView.swift
 $(SRCROOT)/Studienfinder/Features/Results/CriterionViews.swift
+$(SRCROOT)/Studienfinder/Features/Results/EngineTextFormatter.swift
 $(SRCROOT)/Studienfinder/Features/Results/ResultsComponents.swift
 $(SRCROOT)/Studienfinder/Features/Results/ResultsPresentation.swift
 $(SRCROOT)/Studienfinder/Features/Results/ResultsWording.swift
 $(SRCROOT)/Studienfinder/Features/Results/SitesView.swift
+$(SRCROOT)/Studienfinder/Features/Results/TitleHyphenation.swift
 $(SRCROOT)/Studienfinder/Features/Results/TrialDetailView.swift
 $(SRCROOT)/Studienfinder/Features/Results/TrialMailComposeView.swift
 $(SRCROOT)/Studienfinder/Features/Saved
@@ -168,6 +177,7 @@ $(SRCROOT)/Studienfinder/Features/Saved/SavedListShareView.swift
 $(SRCROOT)/Studienfinder/Features/Saved/SavedListView.swift
 $(SRCROOT)/Studienfinder/Features/Saved/SavedWording.swift
 $(SRCROOT)/Studienfinder/Features/Settings
+$(SRCROOT)/Studienfinder/Features/Settings/CatalogRefreshable.swift
 $(SRCROOT)/Studienfinder/Features/Settings/ExportProfileSheet.swift
 $(SRCROOT)/Studienfinder/Features/Settings/ProfileImport.swift
 $(SRCROOT)/Studienfinder/Features/Settings/SettingsView.swift

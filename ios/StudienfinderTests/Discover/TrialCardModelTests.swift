@@ -97,8 +97,8 @@ final class TrialCardModelTests {
                               nearest: NearestSite(facility: "Klinik", city: "Stuttgart", km: 288))
         let card = TrialCardModel(trial: entry, match: nearest)
         #expect(card.place == PlaceLine.text(trial: entry, match: nearest))
-        #expect(card.place == "Stuttgart · ca. 288 km")
-        #expect(card.accessibilitySuffix.contains("Stuttgart, ca. 288 km"))
+        #expect(card.place == "Stuttgart · ca.\u{00A0}288\u{00A0}km")
+        #expect(card.accessibilitySuffix.contains("Stuttgart, ca.\u{00A0}288\u{00A0}km"))
 
         let withoutHome = F.match(.possiblyEligible, [F.result(open, .unknown)])
         #expect(TrialCardModel(trial: entry, match: withoutHome).place == "1 Zentrum in Deutschland")
@@ -157,9 +157,9 @@ final class TrialCardModelTests {
         #expect(card.topic == .lunge)
         #expect(card.section == .possible)
         #expect(card.footer == .openCount(6, partial: false))
-        #expect(card.place == "Stuttgart · ca. 288 km")
+        #expect(card.place == "Stuttgart · ca.\u{00A0}288\u{00A0}km")
         #expect(card.accessibilitySuffix
-            == "COPERNICUS. Möglicherweise passend. 6 Kriterien offen. Stuttgart, ca. 288 km. Kurztext von KI erstellt.")
+            == "COPERNICUS. Möglicherweise passend. 6 Kriterien offen. Stuttgart, ca.\u{00A0}288\u{00A0}km. Kurztext von KI erstellt.")
     }
 
     @Test("P1: jede Karte der Abschnitte „Wahrscheinlich nicht passend“ und „Anderer Krankheitsbereich“ hat einen Grund")

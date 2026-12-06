@@ -106,7 +106,7 @@ final class SavedListComposerTests {
             #expect(!line.contains("Ihrer"))
         }
         #expect(text.contains("Zentren in Deutschland: ") && text.contains("; nächstes: "))
-        #expect(text.contains("Stuttgart (ca. 288 km)"))
+        #expect(text.contains("Stuttgart (ca.\u{00A0}288\u{00A0}km)"))
         #expect(text.contains("Meine Notizen:\n- Ja – \(noteQuestion)"))
     }
 
