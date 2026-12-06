@@ -5,6 +5,9 @@
 //  Hintergrund, obere Linie und Symbolfarben werden gesetzt. Aufruf einmal beim Start in
 //  `AppDelegate.application(_:didFinishLaunchingWithOptions:)`, also vor dem Aufbau der Leiste.
 //  Ab iOS 26 kann das System Teile davon übersteuern (Glas); das ist akzeptiert, solange der Kontrast ≥ 3:1 bleibt.
+//  Beobachtet unter iOS 26: Inaktive Symbole und Titel stehen in der Primärfarbe des Systems (hell fast schwarz, dunkel
+//  fast weiß) statt in inkSecondary – der Kontrast liegt damit deutlich über 3:1. Umriss (inaktiv) und Füllung (aktiv)
+//  legt `RootView` am Label fest (`symbolVariants` `.none`), sonst füllt das System alle Systemsymbole.
 
 import SwiftUI
 import UIKit

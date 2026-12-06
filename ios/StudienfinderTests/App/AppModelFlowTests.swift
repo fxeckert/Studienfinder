@@ -431,8 +431,8 @@ final class AppModelFlowTests {
         #expect(model.selectedTab == .discover)
     }
 
-    @Test("openPath öffnet das Frage-Sheet nur mit eigenem Profil; openProfile ist eine Hülle")
-    func openPathAndOpenProfile() async throws {
+    @Test("openPath öffnet das Frage-Sheet nur mit eigenem Profil, auch als Einzelfrage zu einer fehlenden Angabe")
+    func openPathRequests() async throws {
         let model = try await ownProfileModel()
         model.selectedTab = .discover
 
@@ -441,12 +441,10 @@ final class AppModelFlowTests {
         #expect(model.pathRequest?.singleQuestion == false)
         #expect(model.selectedTab == .discover, "openPath wechselt den Tab nicht")
 
-        model.openProfile(focus: "Geburtsdatum")
+        model.openPath(.missingLabel("Geburtsdatum"), singleQuestion: true)
         #expect(model.pathRequest?.target == .missingLabel("Geburtsdatum"))
         #expect(model.pathRequest?.singleQuestion == true)
-
-        model.openProfile()
-        #expect(model.selectedTab == .path)
+        #expect(model.selectedTab == .discover)
 
         let example = try #require(model.examples.first)
         await model.useExample(example)

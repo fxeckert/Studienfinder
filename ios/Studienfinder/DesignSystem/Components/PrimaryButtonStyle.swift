@@ -18,9 +18,9 @@ struct PrimaryButtonStyle: ButtonStyle {
         Self.body(configuration: configuration, size: size, isEnabled: isEnabled)
     }
 
-    /// Gemeinsamer Aufbau, auch für `PrimaryActionButtonStyle` (Theme.swift). Ein Stil, der nur weiterleitet, liest
-    /// `isEnabled` selbst und reicht es hierher: Eine nicht installierte `PrimaryButtonStyle()`-Instanz läse immer den
-    /// Standardwert, und ein deaktivierter Knopf sähe aktiv aus.
+    /// Gemeinsamer Aufbau. Ein Stil, der hierher weiterleitet, liest `isEnabled` selbst und reicht es durch: Eine
+    /// nicht installierte `PrimaryButtonStyle()`-Instanz läse immer den Standardwert, und ein deaktivierter Knopf sähe
+    /// aktiv aus.
     static func body(configuration: Configuration, size: Size, isEnabled: Bool) -> some View {
         let radius = size == .regular ? Theme.Radius.button : Theme.Radius.bar
         let shape = RoundedRectangle(cornerRadius: radius)
