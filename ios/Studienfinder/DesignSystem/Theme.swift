@@ -2,8 +2,9 @@
 //  Studienfinder
 //
 //  Spacing, radii, strokes, minimum heights and small layout helpers. Colours come from `Palette` (Bauplan 2.1);
-//  `Theme.Colors` stays as a compatibility layer with the old names. Colours are never the only carrier of meaning
-//  (always symbol + text).
+//  `Theme.Colors` keeps the few old names that feature screens still use (secondary text, warning, info). Colours are
+//  never the only carrier of meaning (always symbol + text). Buttons: `.primary`, `.secondary`, `.textLink`
+//  (DesignSystem/Components).
 
 import SwiftUI
 import UIKit
@@ -62,16 +63,12 @@ enum Theme {
     /// Maximum width of running text, so lines stay readable on wide screens (landscape, iPhone Duo inner display).
     static let readableWidth: CGFloat = 680
 
-    /// Kompatibilitätsschicht (Bauplan 2.1, Regel 3): alte Namen, neue Werte aus `Palette`. Status ist neutral –
-    /// die drei Statusnamen haben keine eigene Farbe mehr. PI entfernt die Statusnamen, wenn niemand sie mehr nutzt.
+    /// Kompatibilitätsschicht (Bauplan 2.1, Regel 3): alte Namen, Werte aus `Palette`. Status ist neutral – die
+    /// Statusnamen haben keine eigene Farbe. Neuer Code nimmt `Palette` direkt.
     enum Colors {
-        /// "Möglicherweise passend" / "Kriterium erfüllt".
+        /// Rest der Statusnamen, nur noch für `ProfileStatusLabel` (Feature-Datei, ungenutzt); entfällt mit ihm.
         static let possible = Palette.ink
-        /// "Wahrscheinlich nicht passend" / "Kriterium nicht erfüllt".
-        static let unlikely = Palette.ink
-        /// "Anderer Krankheitsbereich".
-        static let otherArea = Palette.ink
-        /// "Kriterium offen".
+        /// Rest der Statusnamen, nur noch für `ProfileStatusLabel` (Feature-Datei, ungenutzt); entfällt mit ihm.
         static let open = Palette.inkSecondary
         /// Warnings (no passcode, expired data).
         static let warning = Palette.warning
@@ -81,13 +78,6 @@ enum Theme {
         /// Subdued text (notes, footers, mandatory disclaimers) with at least 4.5:1 contrast on page, card, tile and
         /// sand in both modes.
         static let secondaryText = Palette.inkSecondary
-
-        static let groupedBackground = Palette.page
-        static let cardBackground = Palette.card
-        /// Label colour on the accent colour.
-        static let onAccent = Palette.onAccent
-        /// Neutral surface of the privacy shield and lock screen.
-        static let shieldBackground = Palette.page
     }
 }
 
@@ -136,33 +126,4 @@ extension View {
         frame(minHeight: Theme.minTapTarget)
             .contentShape(Rectangle())
     }
-}
-
-/// Bisheriger Primärknopf; leitet auf `PrimaryButtonStyle` (`.primary`) weiter (Bauplan 2.4).
-struct PrimaryActionButtonStyle: ButtonStyle {
-    /// Eigenes `isEnabled`: Dieser Stil ist installiert, eine hier erzeugte `PrimaryButtonStyle()`-Instanz nicht.
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        PrimaryButtonStyle.body(configuration: configuration, size: .regular, isEnabled: isEnabled)
-    }
-}
-
-/// Bisheriger Sekundärknopf; leitet auf `SecondaryButtonStyle` (`.secondaryFullWidth`) weiter und reicht die Rolle
-/// durch (Bauplan 2.4).
-struct SecondaryActionButtonStyle: PrimitiveButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Button(role: configuration.role, action: configuration.trigger) {
-            configuration.label
-        }
-        .buttonStyle(.secondaryFullWidth)
-    }
-}
-
-extension ButtonStyle where Self == PrimaryActionButtonStyle {
-    static var primaryAction: PrimaryActionButtonStyle { PrimaryActionButtonStyle() }
-}
-
-extension PrimitiveButtonStyle where Self == SecondaryActionButtonStyle {
-    static var secondaryAction: SecondaryActionButtonStyle { SecondaryActionButtonStyle() }
 }

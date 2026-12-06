@@ -130,6 +130,9 @@ private enum ComponentSheet: String, CaseIterable {
                           save: TrialCard.SaveControl(isSaved: false, toggle: {}))
                 TrialCard(model: Self.card(footer: .reason("Erkrankung passt nicht"), isAI: false),
                           showsStatusChip: true, save: TrialCard.SaveControl(isSaved: true, toggle: {}))
+                // Langer Kurzgrund (Vorlage aus Bauplan 6.3 mit einer Zusammenfassung von gut 100 Zeichen): ohne „…“.
+                TrialCard(model: Self.card(footer: .reason(Self.longReason), isAI: false),
+                          save: TrialCard.SaveControl(isSaved: false, toggle: {}))
             }
         case .brand:
             BrandHeader()
@@ -174,6 +177,13 @@ private enum ComponentSheet: String, CaseIterable {
                     .background(Palette.card, in: RoundedRectangle(cornerRadius: 16))
                 NoticeBanner(item: BannerItem(id: "info", title: "Hinweis", message: "Neue Studien sind hinzugekommen.",
                                               kind: .info))
+                    .padding(12)
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 16))
+                // Kompaktes Katalog-Banner: kurze Zeile ohne Datum, nichts abgeschnitten.
+                NoticeBanner(item: BannerItem(
+                    id: "expired", title: Wording.App.expiredBannerTitle,
+                    message: "Stand: 04.12.2026. \(Wording.Settings.expiredWarning)",
+                    shortMessage: Wording.App.expiredBannerShort, kind: .warning), compact: true)
                     .padding(12)
                     .background(Palette.card, in: RoundedRectangle(cornerRadius: 16))
             }
@@ -222,6 +232,8 @@ private enum ComponentSheet: String, CaseIterable {
             .environment(\.verticalSizeClass, .regular)
         }
     }
+
+    static let longReason = "Sucht „Erwachsene mit lokal fortgeschrittenem oder metastasiertem nicht-kleinzelligem Lungenkrebs mit ALK-Umlagerung“ – passt laut Ihren Angaben wahrscheinlich nicht zu Ihrer Grunderkrankung."
 
     private static func card(footer: TrialCardModel.Footer, isAI: Bool) -> TrialCardModel {
         TrialCardModel(

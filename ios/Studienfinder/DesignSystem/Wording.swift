@@ -9,7 +9,7 @@
 //  • Statusnamen genau so: „Möglicherweise passend“, „Wahrscheinlich nicht passend“ (mit Grund),
 //    „Anderer Krankheitsbereich“; „Kriterium erfüllt / nicht erfüllt / offen“ nur auf Kriterienebene, mit Begründung.
 //  • Jede Ergebnis- und Detailseite zeigt Datenstand, KI-Hinweis und „Die Eignung prüft nur das Studienzentrum“
-//    (fertig als `DisclaimerFooter`).
+//    (fertig als `MandatoryNoticeBanner`; `DisclaimerFooter` nur auf Info und Methodik).
 //  • Status nie nur über Farbe: immer Symbol + Text.
 //  • Anrede „Sie“, klar und ruhig.
 
@@ -77,31 +77,15 @@ enum Wording {
     // MARK: Onboarding
 
     enum Onboarding {
-        static let purposeTitle = "Studien in Ihrer Nähe finden – als Vorauswahl"
-        static let purposeBody = "Der Studienfinder vergleicht Ihre selbst eingegebenen Angaben mit den Ein- und Ausschlusskriterien öffentlich registrierter klinischer Studien, die in Deutschland Teilnehmende suchen."
-        static let purposeNote = "Die App trifft eine Vorauswahl. Sie ist kein Medizinprodukt und gibt keine Empfehlung."
-
-        static let limitsTitle = "Was Sie wissen sollten"
+        // Texte von „Mehr erfahren“ auf der Seite „Gut zu wissen“ (OnboardingKnowPage).
         static let limitsSource = "Die Studien stammen nur aus dem öffentlichen Register ClinicalTrials.gov. Studien, die nur in anderen Registern stehen, fehlen."
         static func limitsDataAsOf(_ date: CalendarDate?) -> String {
             "Der Datenstand ist fest: \(Wording.dataAsOf(date)). Änderungen im Register erscheinen erst mit einem neuen Datenstand."
         }
         static let limitsAI = "Die Ein- und Ausschlusskriterien wurden mit KI in prüfbare Regeln übersetzt. In einer Prüfung hatten rund 2 % der Kriterien einen schweren Fehler."
         static let limitsVisible = "Deshalb versteckt die App Studien nicht, die „Wahrscheinlich nicht passend“ sind, sondern zeigt sie sichtbar mit Grund."
-
-        static let doctorTitle = "Sprechen Sie mit Ihrer Ärztin oder Ihrem Arzt"
-        static let doctorBody = "Ob eine Teilnahme möglich und sinnvoll ist, entscheiden allein das Studienzentrum und Ihre Ärztin oder Ihr Arzt. Nehmen Sie die Vorauswahl gern mit in Ihr nächstes Gespräch."
         static let doctorNote = "Die App ersetzt keine ärztliche Beratung. Im Notfall wählen Sie 112."
 
-        static let privacyTitle = "Ihre Daten bleiben bei Ihnen"
-        static let privacyPromise = "Ihr Profil bleibt auf diesem iPhone, verschlüsselt. Es gibt kein automatisches Backup. Sichern Sie es bei Bedarf über Export."
-        static let privacyNoAccount = "Kein Konto, keine Werbung, keine Nutzungsanalyse. Ihre Angaben werden nicht übertragen."
-
-        static let choiceTitle = "Wie möchten Sie beginnen?"
-        static let ownProfile = "Eigenes Profil anlegen"
-        static let ownProfileDetail = "Sie geben Ihre Diagnosen, Befunde und Therapien selbst ein."
-        static let exampleProfile = "Fiktives Beispielprofil ansehen"
-        static let exampleProfileDetail = "Erfundene Personen zum Ausprobieren – keine echten Patientendaten."
         static let restoreBackup = "Sicherung wiederherstellen"
         static let fictionalMarker = "FIKTIV"
         static let confirm = "Ich habe verstanden"
@@ -113,7 +97,7 @@ enum Wording {
             "Schritt \(index) von \(total)"
         }
 
-        // Drei Seiten nach Bauplan 4.2 („Start“, „Gut zu wissen“, „Ihre Daten“). Die Texte oben bleiben, bis PI aufräumt.
+        // Drei Seiten nach Bauplan 4.2 („Start“, „Gut zu wissen“, „Ihre Daten“).
 
         // Seite 1 „Start“
         static let startTitle = "Studien finden – Schritt für Schritt"
@@ -190,8 +174,6 @@ enum Wording {
     // MARK: Example profiles
 
     static let exampleBanner = "Fiktives Beispielprofil – keine echten Patientendaten"
-    /// Shorter form of the marker for the accessibility text sizes.
-    static let exampleBannerShort = "Fiktives Beispielprofil"
 
     /// Texte der FIKTIV-Leiste und des `FictionalBadge` (Bauplan 2.4, 4.5).
     enum Example {
@@ -302,9 +284,47 @@ enum Wording {
         static let ok = "OK"
         static let noticesTitle = "Hinweise"
         static let details = "Details"
+        /// VoiceOver-Label von „Details“ im Katalog-Banner.
+        static let detailsAccessibilityLabel = "Alle Hinweise anzeigen"
         static let hideBanner = "Hinweise ausblenden"
         static let expiredBannerTitle = "Datenstand veraltet"
+        /// Kurze Bannerzeile zum veralteten Datenstand, ohne Datum (das steht im Pflicht-Banner darüber); der volle
+        /// Text mit Datum steht unter „Details“.
+        static let expiredBannerShort = "Einige Studien suchen vielleicht keine Teilnehmenden mehr."
+        /// Kurze Bannerzeile zum unvollständigen Katalog: „3 Studien fehlen in den Ergebnissen.“
+        static func incompleteBannerShort(missingTrials: Int) -> String {
+            switch missingTrials {
+            case ...0: "Einige Studien fehlen in den Ergebnissen."
+            case 1: "1 Studie fehlt in den Ergebnissen."
+            default: "\(missingTrials) Studien fehlen in den Ergebnissen."
+            }
+        }
         static let degradedBannerTitle = "Eingeschränkter Betrieb"
+
+        /// Entwarnung auf der Fehlerseite, wenn der Studienkatalog nicht geladen werden konnte (nie bei Profilfehlern).
+        static let catalogFailedFooter = "Ihre Angaben auf diesem iPhone bleiben erhalten."
+    }
+
+    // MARK: Catalog errors (AppModel.describe, ohne Fachbegriffe; der technische Grund steht nur im Diagnose-Log)
+
+    enum CatalogErrors {
+        // Beim Start (Fehlerseite; darunter steht `App.catalogFailedFooter`). Nie zur Neuinstallation raten: Das
+        // löscht das lokale Profil ohne Sicherung.
+        static let notSafeAtStart = "Der Studienkatalog konnte nicht sicher geladen werden. Bitte aktualisieren Sie die App."
+        static let unsupportedAtStart = "Dieser Studienkatalog passt nicht zu dieser App-Version. Bitte aktualisieren Sie die App."
+        static func appTooOldAtStart(required: String) -> String {
+            "Bitte aktualisieren Sie die App (mindestens Version \(required))."
+        }
+        static let unreachableAtStart = "Der Katalog-Server ist gerade nicht erreichbar. Bitte versuchen Sie es später erneut."
+
+        // Bei der Aktualisierung (Einstellungen): Der bisherige Stand bleibt in Gebrauch.
+        static let keepsCurrent = "Die App nutzt weiter den bisherigen Stand."
+        static let notTaken = "Die neue Version des Studienkatalogs wurde nicht übernommen. \(keepsCurrent)"
+        static let needsNewerApp = "Die neue Version des Studienkatalogs braucht eine neuere App-Version. \(keepsCurrent)"
+        static func appTooOldOnRefresh(required: String) -> String {
+            "Die neue Version des Studienkatalogs braucht mindestens App-Version \(required). \(keepsCurrent)"
+        }
+        static let unreachableOnRefresh = "Der Katalog-Server ist gerade nicht erreichbar. \(keepsCurrent) Bitte versuchen Sie es später erneut."
     }
 
     // MARK: Tabs
@@ -501,6 +521,4 @@ enum ExternalLinks {
     static func registry(nctId: String) -> URL? {
         URL(string: "https://clinicaltrials.gov/study/\(nctId)")
     }
-
-    static let clinicalTrialsGov = URL(string: "https://clinicaltrials.gov")
 }

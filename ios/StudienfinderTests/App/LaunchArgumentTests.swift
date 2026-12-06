@@ -209,6 +209,7 @@ final class LaunchScenarioApplicationTests {
         let disabled = await startedModel(LaunchScenario(exampleID: "P1-nsclc-egfr", catalogState: .disabled))
         #expect(disabled.phase == .disabled(Wording.App.disabledDefault))
         #expect(disabled.isExampleProfile, "Das Beispiel wird trotzdem geladen (Einstellungen bleiben nutzbar)")
+        #expect(!disabled.isCatalogFailure, "Abschaltung ist kein Ladefehler des Katalogs")
 
         let failed = await startedModel(LaunchScenario(catalogState: .failed, showsGallery: false))
         guard case .failed(let message) = failed.phase else {
@@ -216,5 +217,7 @@ final class LaunchScenarioApplicationTests {
             return
         }
         #expect(!message.isEmpty)
+        #expect(failed.isCatalogFailure, "Ladefehler des Katalogs: Die Fehlerseite sagt, dass das Profil erhalten bleibt")
+        #expect(!message.contains("beschädigt"), "Kein Fachbegriff: \(message)")
     }
 }
