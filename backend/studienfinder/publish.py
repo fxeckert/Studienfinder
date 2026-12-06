@@ -73,6 +73,8 @@ Release: {sequence} (erstellt {generated_at})
 2. Ortskoordinaten
    Koordinaten der Studienzentren und der Ortsliste stammen aus den Zentrumsangaben von ClinicalTrials.gov.
    Ortsnamen wurden vereinheitlicht (deutsche Namen statt englischer oder umschriebener Schreibweisen).
+   In Zentrumsnamen wurden umschriebene Umlaute eindeutiger deutscher Wörter zurückgeführt
+   („Universität“ statt „Universitaet“).
    Liegt eine Zentrumskoordinate offensichtlich nicht am angegebenen Ort, wurde sie durch die Koordinate
    desselben Orts aus anderen Zentrumsangaben ersetzt oder, wenn es keine gibt, weggelassen.
 

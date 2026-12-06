@@ -68,10 +68,38 @@ def cost_usd(usage: dict) -> float:
     ) / 1_000_000
 
 
+def _age_text(raw: str | None, years: float | None) -> str:
+    """Altersangabe wie im Register („18 Years“); fehlt die Rohangabe (vor dem Feld ``minimum_age`` normalisierte
+    Daten), dieselbe Schreibweise aus dem Jahreswert."""
+    if raw and raw.strip():
+        return raw.strip()
+    return f"{years:g} Years"
+
+
+def registry_field_text(elig: dict, kind: str) -> str:
+    """Originaltext eines Kriteriums aus den strukturierten Registerfeldern: Feldname und Wert in der Schreibweise
+    von ClinicalTrials.gov („Minimum Age: 18 Years; Maximum Age: 80 Years“, „Sex: Female“). Kein erfundener
+    Platzhalter: Diese Kriterien stehen nicht im Kriterientext, sondern in eigenen Registerfeldern."""
+    if kind == "age":
+        parts = []
+        if elig.get("min_age_years") is not None:
+            parts.append(f"Minimum Age: {_age_text(elig.get('minimum_age'), elig['min_age_years'])}")
+        if elig.get("max_age_years") is not None:
+            parts.append(f"Maximum Age: {_age_text(elig.get('maximum_age'), elig['max_age_years'])}")
+        return "; ".join(parts)
+    if kind == "sex":
+        return f"Sex: {str(elig['sex']).capitalize()}"
+    raise ValueError(kind)
+
+
 def registry_criteria(trial: dict, llm_criteria: list[dict]) -> list[dict]:
     """Deterministische Kriterien aus den strukturierten Registerfeldern (Alter, Geschlecht).
 
-    Nur ergänzt, wenn das LLM keine eigene Bedingung dieser Art aus dem Text erzeugt hat.
+    Nur ergänzt, wenn das LLM keine eigene Bedingung dieser Art aus dem Text erzeugt hat. ``original_text`` nennt
+    Feld und Wert aus dem Register (``registry_field_text``); erkennbar sind diese Kriterien an der ID S1/S2 und
+    der Kategorie ``demographics``. Ältere Regelpakete (auch der Start-Snapshot vom 04.12.2026) tragen dort noch
+    die Platzhalter „Registry: age limits“ bzw. „Registry: sex = …“. Anzeigen erkennen diese Kriterien deshalb über
+    ID und Kategorie, nicht über den Text, und zeigen sie nicht als Originaltext des Kriterientexts.
     """
     elig = trial["eligibility"]
     kinds = {cond["kind"] for c in llm_criteria for cond in c.get("conditions", []) if not c.get("cohorts")}
@@ -87,11 +115,12 @@ def registry_criteria(trial: dict, llm_criteria: list[dict]) -> list[dict]:
         else:
             cond = {"kind": "age", "negated": False, "comparator": "le", "value": hi, "value_high": None, "unit": "years"}
             summary = f"Höchstalter {hi:g} Jahre"
-        out.append(_registry_criterion("S1", "Registry: age limits", summary, cond))
+        out.append(_registry_criterion("S1", registry_field_text(elig, "age"), summary, cond))
     if "sex" not in kinds and elig.get("sex") in ("FEMALE", "MALE"):
         value = elig["sex"].lower()
         cond = {"kind": "sex", "negated": False, "values": [value]}
-        out.append(_registry_criterion("S2", f"Registry: sex = {value}", "Nur Frauen" if value == "female" else "Nur Männer", cond))
+        out.append(_registry_criterion("S2", registry_field_text(elig, "sex"), "Nur Frauen" if value == "female" else "Nur Männer",
+                                       cond))
     return out
 
 

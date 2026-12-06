@@ -189,6 +189,10 @@ def normalize_study(study: dict) -> dict[str, Any]:
             "sex": elig.get("sex"),
             "min_age_years": parse_age_years(elig.get("minimumAge")),
             "max_age_years": parse_age_years(elig.get("maximumAge")),
+            # Registerangaben wie geliefert („18 Years“, „6 Months“): Quelle für den Originaltext der
+            # Alterskriterien (structurer.registry_criteria), nicht für die Auswertung
+            "minimum_age": elig.get("minimumAge"),
+            "maximum_age": elig.get("maximumAge"),
             "healthy_volunteers": elig.get("healthyVolunteers"),
             "std_ages": elig.get("stdAges", []),
         },
