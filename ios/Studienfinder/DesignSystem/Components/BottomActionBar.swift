@@ -142,5 +142,9 @@ private struct ActionBar<Content: View>: View {
                 .fill(Palette.border)
                 .frame(height: Theme.Stroke.hairline)
         }
+        // Container ohne eigenes Label: Die Knöpfe bleiben einzeln erreichbar. Die ID nutzt das Barrierefreiheits-Audit
+        // der ScreenshotTests, um Befunde an der Leiste zu erkennen (Bauplan 11.4).
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("actionBar")
     }
 }

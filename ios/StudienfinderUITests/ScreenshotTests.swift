@@ -6,14 +6,15 @@
 //  das eine Bild kostet und Läufe sich teilen lassen.
 //
 //  Die Bilder entstehen nur auf Anforderung: Mit der Umgebungsvariable `SF_SHOTS_DIR` (über
-//  `TEST_RUNNER_SF_SHOTS_DIR=<Ordner>`) schreibt jeder Test ein PNG – 01–19 nach `<Ordner>/`, 20–45 nach
-//  `<Ordner>/audit/`. Ohne die Variable werden die Tests übersprungen, damit normale Testläufe keine Dateien
-//  schreiben. Aufruf:
+//  `TEST_RUNNER_SF_SHOTS_DIR=<Ordner>`) schreibt jeder Test ein PNG – 01–19 nach `<Ordner>/`, 20–43 nach
+//  `<Ordner>/audit/`, die Galerie 44/45 (P0-Abnahme, Bauplan 13.2) nach `<Ordner>/p0/`. Ohne die Variable werden
+//  die Tests übersprungen, damit normale Testläufe keine Dateien schreiben. Aufruf:
 //      TEST_RUNNER_SF_SHOTS_DIR=<Ordner> xcodebuild test-without-building … \
 //          -only-testing:StudienfinderUITests/ScreenshotTests
-//  Ablage im Repo: docs/screenshots/ui-weg/ und docs/screenshots/ui-weg/audit/.
-//  Zusätzlich `TEST_RUNNER_SF_A11Y_AUDIT=1`: nach jedem Bild `performAccessibilityAudit()` für den Screen; alle
-//  Befunde stehen mit `A11Y-AUDIT` im Log und machen den Test rot (Bauplan 11.4 Nr. 1). Ohne die Variable nur Bilder.
+//  Ablage im Repo: docs/screenshots/ui-weg/ mit audit/ und p0/.
+//  Zusätzlich `TEST_RUNNER_SF_A11Y_AUDIT=1`: nach jedem Bild `performAccessibilityAudit()` für den Screen; Befunde
+//  stehen mit `A11Y-AUDIT` im Log und machen den Test rot (Bauplan 11.4 Nr. 1), ausgenommene Befunde stehen mit
+//  `A11Y-AUDIT-IGNORED` und Grund im Log. Ohne die Variable nur Bilder.
 //
 //  Feste NCT statt `first`, weil `first` bei P1 MAIN-IMAGE ist (Bauplan 1.2). Eigenes-Profil-Screens laufen mit
 //  `-uiTestingOwnFixture` und zeigen die FIKTIV-Leiste „Testdaten“: Jeder Screenshot ist als fiktiv erkennbar.
@@ -87,7 +88,8 @@ final class ScreenshotTests: XCTestCase {
     func test09Merkliste() throws {
         let app = launch(example + ["-uiTestingSaved", "\(copernicus),\(harmoni7)", "-uiTestingTab", "merkliste"])
         wait(for: "saved.card.\(copernicus)", in: app, timeout: UITestTimeout.launch)
-        try save(app, "09-merkliste")
+        // Die gesperrte Zeile „Liste teilen oder drucken“ steht am Ort des Bildes an der Tab-Leiste.
+        try save(app, "09-merkliste", auditFocus: ["saved.share"], focusContainer: wait(for: "saved.list", in: app))
     }
 
     func test10Bereit() throws {
@@ -325,7 +327,7 @@ final class ScreenshotTests: XCTestCase {
         try catalogBanner("degraded", name: "43-banner-eingeschraenkt")
     }
 
-    // MARK: 44–45 Galerie (Audit)
+    // MARK: 44–45 Galerie (P0-Abnahme, Ablage p0/)
 
     func test44GalerieHell() throws {
         try gallery(prefix: "44-galerie-hell", extra: [])
@@ -359,8 +361,10 @@ final class ScreenshotTests: XCTestCase {
 
     private func trial(_ profile: [String], extra: [String], name: String) throws {
         let app = launch(profile + ["-uiTestingTrial", copernicus] + extra)
-        _ = openedTrial(in: app)
-        try save(app, name)
+        let detail = openedTrial(in: app)
+        // Kacheln und Verweiszeilen stehen am Ort des Bildes an oder unter der unteren Leiste.
+        try save(app, name, auditFocus: ["trial.tile.met", "trial.answerable", "trial.centerClarifies", "trial.more"],
+                 focusContainer: detail)
     }
 
     private func trialSubpage(_ profile: [String], link: String, page: String, name: String) throws {
@@ -391,9 +395,9 @@ final class ScreenshotTests: XCTestCase {
         contact.tap()
     }
 
-    /// Galerie: je Bildschirmseite ein Bild, bis ein weiteres Wischen nichts mehr ändert.
+    /// Galerie: je Bildschirmseite ein Bild nach `p0/`, bis ein weiteres Wischen nichts mehr ändert.
     private func gallery(prefix: String, extra: [String]) throws {
-        let folder = try outputFolder().appendingPathComponent("audit", isDirectory: true)
+        let folder = try outputFolder().appendingPathComponent("p0", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let app = launch(["-uiTestingGallery"] + extra)
         wait(for: "gallery.view", in: app, timeout: UITestTimeout.launch)
@@ -432,7 +436,12 @@ final class ScreenshotTests: XCTestCase {
     /// Wartet, bis Übergänge und Scroll-Balken ausgelaufen sind, und schreibt das Bild (Audit-Bilder in `audit/`).
     /// Mit `SF_A11Y_AUDIT=1` (über `TEST_RUNNER_SF_A11Y_AUDIT=1`) folgt nach dem Bild
     /// `performAccessibilityAudit()` für den Screen; Befunde machen den Test rot (Bauplan 11.4 Nr. 1).
-    private func save(_ app: XCUIApplication, _ name: String, audit: Bool = false) throws {
+    /// `auditFocus`: Abschnitte, die zusätzlich in der Bildschirmmitte geprüft werden (`runAccessibilityAudit`);
+    /// gescrollt wird in `focusContainer` (sonst in der ersten Scroll-Ansicht).
+    private func save(
+        _ app: XCUIApplication, _ name: String, audit: Bool = false,
+        auditFocus: [String] = [], focusContainer: XCUIElement? = nil
+    ) throws {
         var folder = try outputFolder()
         if audit { folder.appendPathComponent("audit", isDirectory: true) }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -441,23 +450,175 @@ final class ScreenshotTests: XCTestCase {
         try uprightPNG(screenshot).write(to: folder.appendingPathComponent("\(name).png"))
         attach(screenshot, name: name)
         if ProcessInfo.processInfo.environment["SF_A11Y_AUDIT"] == "1" {
-            try runAccessibilityAudit(app, name: name)
+            try runAccessibilityAudit(app, name: name, focus: auditFocus, container: focusContainer)
         }
     }
 
     /// Sammelt erst alle Befunde (sonst endet der Test mit `continueAfterFailure = false` beim ersten) und meldet sie
     /// dann gemeinsam als einen Testfehler; jede Zeile steht zusätzlich mit `A11Y-AUDIT` im Log.
-    private func runAccessibilityAudit(_ app: XCUIApplication, name: String) throws {
+    /// Der Handler gibt immer `true` zurück (das Audit selbst bricht nie ab); ob ein Befund zählt, entscheidet
+    /// `exemption(for:in:section:)` nach den Ausnahmen in Bauplan 11.4. Ausgenommene Befunde stehen mit
+    /// `A11Y-AUDIT-IGNORED` und Grund im Log, damit sie nachprüfbar bleiben.
+    ///
+    /// Leisten-Nähe wird nicht großzügig verworfen, sondern in der Bildschirmmitte nachgemessen (`reveal()`), jeweils
+    /// in einem Kontrast-Durchgang, der nur die Zeile des Abschnitts zählt (der Rest ist im ersten Durchgang am Ort des
+    /// Bildes geprüft; nach dem Scrollen läge oben Inhalt hinter Navigations- und FIKTIV-Leiste):
+    /// • `focus`: IDs von Abschnitten, die am Ort des Bildes an oder unter einer Leiste liegen (Abschnitte ganz außerhalb
+    ///   des Bildes werden übersprungen). Kontrastbefunde des ersten Durchgangs in ihrer Zeile gelten als ersetzt.
+    /// • Kontrastbefunde in der unteren Bildhälfte (Verlauf über der schwebenden Tab-Leiste) zählen erst, wenn sie
+    ///   auch mittig auftreten; lässt sich das Element nicht dorthin scrollen, zählt der ursprüngliche Befund.
+    /// Nur Kontrast, weil die übrigen Prüfungen (gesehen an „Text clipped“ auf 07) die Scroll-Ansicht nach oben
+    /// zurücksetzen; Rahmen und gemessenes Bild passten dann nicht mehr zusammen.
+    private func runAccessibilityAudit(
+        _ app: XCUIApplication, name: String, focus: [String], container: XCUIElement?
+    ) throws {
         var findings: [String] = []
-        try app.performAccessibilityAudit { issue in
-            let element = issue.element.map { String($0.debugDescription.prefix(160)) } ?? "ohne Element"
-            findings.append("\(issue.auditType.rawValue) – \(issue.compactDescription) – \(element)")
-            return true
+        var ignored: [String] = []
+        var lowerContrast: [(label: String, line: String)] = []
+        let window = app.windows.firstMatch.frame
+        let scroller = container ?? app.windows.firstMatch
+        // Zeilen der Fokus-Abschnitte am Ort des Bildes.
+        let focusRows = focus.map { element($0, in: app).firstMatch }.filter { $0.exists }.map { $0.frame }
+        func audit(
+            pass: String, types: XCUIAccessibilityAuditType = .all, section: CGRect? = nil, deferLower: Bool = false
+        ) throws {
+            let zones = AuditZones(app, focusRows: section == nil ? focusRows : [])
+            if section == nil { print("A11Y-AUDIT-ZONES \(name): Fenster \(zones.window), Leisten \(zones.bars)") }
+            try app.performAccessibilityAudit(for: types) { [self] issue in
+                // Nur die erste Zeile der Beschreibung (danach folgt der Teilbaum), damit jeder Befund eine Logzeile ist.
+                let element = issue.element.map {
+                    String(($0.debugDescription.split(separator: "\n").first ?? "").prefix(160))
+                } ?? "ohne Element"
+                let line = "\(pass)\(issue.auditType.rawValue) – \(issue.compactDescription) – \(element)"
+                if let reason = exemption(for: issue, in: zones, section: section) {
+                    ignored.append("\(line) – \(reason)")
+                } else if deferLower, issue.auditType == .contrast, let target = issue.element, target.exists,
+                          !target.label.isEmpty, target.frame.midY > window.midY {
+                    lowerContrast.append((target.label, line))
+                } else {
+                    findings.append(line)
+                }
+                return true
+            }
         }
+        func recheck(_ target: XCUIElement, pass: String) throws -> CGRect? {
+            guard revealSoftly(target, in: scroller, app: app) else { return nil }
+            Thread.sleep(forTimeInterval: 1.5)
+            let row = target.frame
+            print("A11Y-AUDIT-FOCUS \(name): \(pass) \(row)")
+            attach(XCUIScreen.main.screenshot(), name: "\(name) [\(pass)]")
+            try audit(pass: "[\(pass)] ", types: .contrast, section: row)
+            return row
+        }
+
+        try audit(pass: "", deferLower: true)
+        for id in focus {
+            let target = element(id, in: app).firstMatch
+            guard target.waitForExistence(timeout: 2) else {
+                print("A11Y-AUDIT-FOCUS \(name): \(id) fehlt, kein weiterer Durchgang")
+                continue
+            }
+            // Nur Abschnitte, die im Bild stehen (an oder unter der Leiste); bei großer Schrift liegen sie oft weit
+            // unterhalb und gehören nicht zu diesem Screenshot.
+            guard window.intersects(target.frame) else {
+                print("A11Y-AUDIT-FOCUS \(name): \(id) nicht im Bild (\(target.frame)), kein weiterer Durchgang")
+                continue
+            }
+            if try recheck(target, pass: id) == nil {
+                findings.append("[\(id)] Fokus-Abschnitt lässt sich nicht ins Fenster scrollen: \(target.frame)")
+                attach(XCUIScreen.main.screenshot(), name: "\(name) [\(id)] nicht ins Fenster scrollbar")
+            }
+        }
+        var covered: [CGRect] = []
+        for (label, line) in lowerContrast {
+            let target = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+            if target.exists, covered.contains(where: { $0.intersects(target.frame) }) {
+                ignored.append("\(line) – Zeile schon mittig nachgeprüft")
+                continue
+            }
+            let before = findings.count
+            guard target.exists, let row = try recheck(target, pass: "nachgeprüft: \(label.prefix(40))") else {
+                findings.append(line)
+                continue
+            }
+            covered.append(row)
+            if findings.count == before {
+                ignored.append("\(line) – untere Bildhälfte; mittig nachgeprüft ohne Befund")
+            }
+        }
+        for line in ignored { print("A11Y-AUDIT-IGNORED \(name): \(line)") }
         for finding in findings { print("A11Y-AUDIT \(name): \(finding)") }
         if !findings.isEmpty {
+            // Letzter Schritt des Tests: ohne Abbruch melden, sonst startet der Test-Runner nach jedem roten Audit neu.
+            continueAfterFailure = true
             XCTFail("Accessibility-Audit \(name): \(findings.count) Befund(e)\n" + findings.joined(separator: "\n"))
         }
+    }
+
+    /// Tatsächliche Rahmen, an denen das Audit nicht den Text, sondern Leiste oder Systemfläche misst (Bauplan 11.4).
+    /// Bewusst nicht nach oben erweitert: Was über der Leiste steht, wird geprüft.
+    private struct AuditZones {
+        let window: CGRect
+        /// Tab-Leiste und untere Leiste (`actionBar`, BottomActionBar.swift), soweit vorhanden.
+        let bars: [CGRect]
+        /// Elemente der Leisten selbst (Tabs, Knöpfe): Die werden geprüft, nicht ausgenommen.
+        let barElements: [CGRect]
+        let navigationBars: [CGRect]
+        /// Zeilen, die ein Fokus-Durchgang mittig auf Kontrast prüft.
+        let focusRows: [CGRect]
+
+        @MainActor
+        init(_ app: XCUIApplication, focusRows: [CGRect]) {
+            self.focusRows = focusRows
+            window = app.windows.firstMatch.frame
+            var barQueries = app.otherElements.matching(identifier: "actionBar").allElementsBoundByIndex
+            let tabBar = app.tabBars.firstMatch
+            if tabBar.exists { barQueries.append(tabBar) }
+            let present = barQueries.filter { $0.exists }
+            bars = present.map { $0.frame }.filter { !$0.isEmpty }
+            barElements = present.flatMap { $0.descendants(matching: .any).allElementsBoundByIndex.map { $0.frame } }
+            navigationBars = app.navigationBars.allElementsBoundByIndex.filter { $0.exists }.map { $0.frame }
+                .filter { !$0.isEmpty }
+        }
+
+        func isBarElement(_ frame: CGRect) -> Bool {
+            barElements.contains { abs($0.minX - frame.minX) < 0.5 && abs($0.minY - frame.minY) < 0.5
+                && abs($0.width - frame.width) < 0.5 && abs($0.height - frame.height) < 0.5 }
+        }
+    }
+
+    /// Ausnahmen nach Bauplan 11.4 Nr. 1; nil heißt: Der Befund zählt.
+    /// (1) Kontrast oder abgeschnittener Text an einem Element des Inhalts, das Tab-Leiste oder untere Leiste schneidet
+    ///     oder nicht ganz im Fenster liegt (gemessen wird dort die Leiste bzw. nichts). Elemente der Leisten selbst
+    ///     zählen.
+    /// (2) Dynamic Type an Elementen der Navigationsleisten und am „Fertig“ der Sheets (Systemleisten).
+    /// (3) Im Fokus-Durchgang (`section`): Elemente außerhalb der Zeile des Abschnitts. Im ersten Durchgang:
+    ///     Kontrast in der Zeile eines Fokus-Abschnitts, weil der Fokus-Durchgang sie mittig prüft.
+    private func exemption(
+        for issue: XCUIAccessibilityAuditIssue, in zones: AuditZones, section: CGRect?
+    ) -> String? {
+        guard let element = issue.element, element.exists else { return nil }
+        let frame = element.frame
+        let overlapsRow = { (row: CGRect) in frame.maxY > row.minY && frame.minY < row.maxY }
+        if let section, !overlapsRow(section) {
+            return "außerhalb des Fokus-Abschnitts (im ersten Durchgang geprüft)"
+        }
+        if issue.auditType == .contrast, zones.focusRows.contains(where: overlapsRow) {
+            return "Zeile eines Fokus-Abschnitts, Kontrast im Fokus-Durchgang mittig geprüft"
+        }
+        switch issue.auditType {
+        case .contrast, .textClipped:
+            if zones.bars.contains(where: { $0.intersects(frame) }), !zones.isBarElement(frame) {
+                return "schneidet Tab- oder untere Leiste"
+            }
+            if !zones.window.contains(frame) { return "liegt nicht ganz im Fenster" }
+        case .dynamicType:
+            if zones.navigationBars.contains(where: { $0.intersects(frame) }) { return "in Navigationsleiste" }
+            if element.identifier.hasSuffix(".done") { return "„Fertig“ eines Sheets" }
+        default:
+            break
+        }
+        return nil
     }
 
     /// Querformat-Bilder liefert XCUITest als Hochformat-Pixel mit EXIF-Drehung; nicht jede Ansicht wertet die aus.
@@ -534,5 +695,29 @@ final class ScreenshotTests: XCTestCase {
             if target.exists, target.frame == before, target.isHittable { break }
         }
         XCTAssertTrue(target.exists && target.isHittable, "\(target) lässt sich nicht antippbar scrollen")
+    }
+
+    /// Wie `reveal()`, aber ohne Testfehler (für das Nachmessen im Audit); false, wenn das Element nicht ganz im
+    /// Fenster landet. Elemente, die höher als das halbe Fenster sind (große Schrift), gelten als mittig, sobald ihre
+    /// Oberkante im mittleren Bereich liegt.
+    private func revealSoftly(_ target: XCUIElement, in container: XCUIElement, app: XCUIApplication) -> Bool {
+        let window = app.windows.firstMatch.frame
+        func isClear() -> Bool {
+            let frame = target.frame
+            return target.exists && target.isHittable
+                && (frame.maxY <= window.minY + window.height * 0.72 || frame.height > window.height * 0.5)
+                && frame.minY >= window.minY + window.height * 0.12
+        }
+        var steps = 0
+        while target.exists, !isClear(), steps < 12 {
+            let before = target.frame
+            let below = before.minY > window.minY + window.height * 0.5
+            let from = container.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: below ? 0.62 : 0.35))
+            let to = container.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: below ? 0.35 : 0.62))
+            from.press(forDuration: 0.05, thenDragTo: to)
+            steps += 1
+            if target.exists, target.frame == before { break }
+        }
+        return target.exists && window.contains(target.frame)
     }
 }

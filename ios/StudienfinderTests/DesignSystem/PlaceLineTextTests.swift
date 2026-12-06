@@ -46,7 +46,7 @@ final class PlaceLineTextTests {
         let model = try await exampleModel()
         let trial = try #require(model.trial(for: Self.copernicus))
         let match = try #require(model.match(for: Self.copernicus))
-        #expect(PlaceLine.text(trial: trial, match: match) == "Stuttgart · ca. 288 km")
+        #expect(PlaceLine.text(trial: trial, match: match) == "Stuttgart · ca.\u{00A0}288\u{00A0}km")
     }
 
     @Test("Ohne Wohnort: Zahl der rekrutierenden Zentren in Deutschland")
@@ -84,10 +84,10 @@ final class PlaceLineTextTests {
     func nearestSiteEdgeCases() {
         let near = TrialMatch(nctId: "NCT0", title: "", status: .eligible, cohort: nil, results: [],
                               nearestSite: NearestSite(facility: "Klinik", city: "Köln", km: 0))
-        #expect(PlaceLine.text(trial: nil, match: near) == "Köln · unter 1 km")
+        #expect(PlaceLine.text(trial: nil, match: near) == "Köln · unter\u{00A0}1\u{00A0}km")
         let noCity = TrialMatch(nctId: "NCT0", title: "", status: .eligible, cohort: nil, results: [],
                                 nearestSite: NearestSite(facility: "Klinik", city: " ", km: 12))
-        #expect(PlaceLine.text(trial: nil, match: noCity) == "ca. 12 km")
+        #expect(PlaceLine.text(trial: nil, match: noCity) == "ca.\u{00A0}12\u{00A0}km")
     }
 
     @Test("VoiceOver-Label der Karte: Ort mit Komma, KI-Hinweis, kein Prozent, keine Punkte")

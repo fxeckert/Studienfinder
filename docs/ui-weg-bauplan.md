@@ -2534,7 +2534,13 @@ Dieselbe Tabelle nutzt „Mein Weg“ nicht für Anzeigen. Sie ist nur für Stud
 
 ### 11.4 Abnahme Barrierefreiheit (PI)
 
-1. Accessibility Inspector (Audit) auf allen Screens der Screenshot-Liste **einschließlich der Audit-Ergänzung 20–45** ohne Befund der Kategorien Kontrast, Tippfläche, abgeschnittener Text. Zusätzlich `XCUIApplication().performAccessibilityAudit()` in `ScreenshotTests` je Screen (Xcode 15+), Befunde als Testfehler.
+1. Accessibility Inspector (Audit) auf allen Screens der Screenshot-Liste **einschließlich der Audit-Ergänzung 20–43** ohne Befund der Kategorien Kontrast, Tippfläche, abgeschnittener Text. Zusätzlich `XCUIApplication().performAccessibilityAudit()` in `ScreenshotTests` je Screen (Xcode 15+, `TEST_RUNNER_SF_A11Y_AUDIT=1`), Befunde als Testfehler. Die Galerie 44/45 ist kein App-Screen und wird nicht auditiert.
+   - **Ausnahmen** (Review „barrierefreiheit-audit-ungefiltert“; der Handler gibt immer `true` zurück, gezählt wird nur, was keine Ausnahme ist; jede Ausnahme steht mit `A11Y-AUDIT-IGNORED` und Grund im Log):
+     1. Kontrast oder „Text clipped“ an einem Inhaltselement, dessen Rahmen die tatsächliche Tab-Leiste (`app.tabBars.firstMatch.frame`) oder die untere Leiste (ID `actionBar`, BottomActionBar.swift) schneidet oder nicht ganz in `app.windows.firstMatch.frame` liegt. Die Zonen sind nicht nach oben erweitert; die Elemente der Leisten selbst (Tabs, Knöpfe) zählen.
+     2. „Dynamic Type partially unsupported“ an Elementen in `app.navigationBars` und am „Fertig“ der Sheets (IDs `*.done`).
+     3. **Fokus-Abschnitte statt großzügiger Zonen:** Abschnitte, die am Ort des Bildes an oder unter einer Leiste stehen (07/08/15: Kacheln, „Können Sie beantworten“, „Klärt das Studienzentrum“, „Mehr erfahren“; 09: „Liste teilen oder drucken“), scrollt der Test nach dem Bild mit `reveal()` in die Bildschirmmitte und prüft ihren Kontrast dort in einem eigenen Durchgang. Gezählt wird darin nur die Zeile des Abschnitts (der Rest ist im ersten Durchgang geprüft), und Kontrastbefunde des ersten Durchgangs in dieser Zeile gelten als ersetzt. Der Fokus-Durchgang prüft nur Kontrast: Die übrigen Audit-Teile setzen die Scroll-Ansicht nach oben zurück, Rahmen und gemessenes Bild passen dann nicht mehr zusammen.
+   - Nicht übernommen: eine Ausnahme für „Text clipped“ am Kurzgrund der Karten. Sie war für die frühere Begrenzung auf drei Zeilen gedacht; seit „UI-Weg Korrektur: Design-System“ hat der Kurzgrund keine Zeilengrenze mehr, ein abgeschnittener Kurzgrund wäre also ein echter Befund.
+   - Ein echter Befund darf nie unter eine Ausnahme fallen, z. B. die gesperrten Formularzeilen auf 23-detail-editor (1,84:1, Follow-up 14.3 Nr. 8).
 2. VoiceOver-Durchgang: Onboarding → Weg starten → 3 Fragen (Fokus landet auf dem Begleitsatz) → Später weiter → Steckbrief → Entdecken → Studie → „Fürs Arztgespräch merken“ → Können Sie beantworten (Notiz setzen und entfernen) → Merkliste → Fragen fürs Arztgespräch → Teilen-Hinweis. Englischer Rückfalltitel wird englisch vorgelesen.
 3. AX5-Screenshots 16–18 ohne abgeschnittenen Text und ohne überlappende Elemente; FIKTIV-Leiste in der Kurzform.
 4. Querformat-Screenshot 19; die untere Leiste steht bei AX im Querformat am Ende des Inhalts.
@@ -2651,7 +2657,7 @@ Dieselbe Tabelle nutzt „Mein Weg“ nicht für Anzeigen. Sie ist nur für Stud
 | 38 | `38-sperrbildschirm` | `-uiTestingLocked` | – |
 | 39–40 | `39-status-disabled`, `40-status-failed` | `-uiTestingCatalogState disabled` bzw. `failed` | – |
 | 41–43 | `41-banner-abgelaufen`, `42-banner-unvollstaendig`, `43-banner-eingeschraenkt` | `-uiTestingExample P1-nsclc-egfr -uiTestingTab entdecken -uiTestingCatalogState expired` bzw. `incomplete`/`degraded` | – |
-| 44–45 | `44-galerie-hell`, `45-galerie-dunkel` | `-uiTestingGallery` (+ `-uiTestingAppearance dark`) | durchscrollen, je Bildschirmseite ein Bild |
+| 44–45 | `44-galerie-hell`, `45-galerie-dunkel` | `-uiTestingGallery` (+ `-uiTestingAppearance dark`) | durchscrollen, je Bildschirmseite ein Bild; Ablage `docs/screenshots/ui-weg/p0/` (P0-Abnahme, 13.2), nur dort – `GalleryScreenshotTests` ist in `ScreenshotTests` aufgegangen |
 
 **Hinweise**
 - Feste NCT statt `first`, weil `first` bei P1 MAIN-IMAGE ist (1.2, 14.1 R1).
@@ -2974,6 +2980,7 @@ Jeder Eintrag ist eine Stelle, die ein späteres Paket braucht, aber nicht selbs
 5. **App-Icon** im neuen Stil (D13 als Vorlage; Icon bleibt im Umbau unverändert, 3.1).
 6. **Wortlaut:** Methodik „ärztlich geprüft“ gegen Ergebnisse „fachlich geprüft“ vereinheitlichen (MethodologyView.swift, ResultsWording.swift:52–54).
 7. **Kurztexte:** fachliche Durchsicht und `review_status` „confirmed“ einführen (Anzeige ändert sich dadurch nicht, `isAIText` bleibt).
+8. **Barrierefreiheit:** Gesperrte Formularzeilen im Detail-Editor des Beispielprofils (Screenshot 23-detail-editor) haben nur 1,84:1 Kontrast. Echter Befund des Audits (11.4 Nr. 1), fällt unter keine Ausnahme. Stand Review-Integration: Das Beispielprofil zeigt auf 23 inzwischen die schreibgeschützte Ansicht (`ProfileReadOnlySection`), der Befund trat im Audit-Lauf nicht mehr auf. Offen bleibt, ob gesperrte Formularzeilen an anderer Stelle noch vorkommen; dann gilt der Befund weiter.
 
 ---
 
