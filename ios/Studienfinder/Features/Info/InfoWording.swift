@@ -12,7 +12,7 @@ enum InfoWording {
 
     static let aboutSection = "Über den Studienfinder"
     static let legalSection = "Rechtliches"
-    static let contactSection = "Kontakt und Einstellungen"
+    static let contactSection = "Kontakt"
 
     static let methodologySubtitle = "Wie die Vorauswahl entsteht"
     static let aboutDataSubtitle = "Datenstand und gesperrte Studien"
@@ -46,9 +46,8 @@ enum InfoWording {
 
     static let sectionsTitle = "Die drei Abschnitte"
 
-    /// Abschnitt zur Reihenfolge, angeglichen an Entscheidung E1 (Standard `.distance`, Bauplan 6.2).
+    /// Abschnitt zur Reihenfolge; der Text kommt aus dem aktiven Modus `DiscoverOrdering.current.info` (E1, Bauplan 6.2).
     static let orderTitle = "Reihenfolge"
-    static let orderDistance = "Innerhalb jedes Abschnitts nach Entfernung zum nächsten rekrutierenden Zentrum (Luftlinie). Ohne Wohnort alphabetisch. Die Reihenfolge ist keine Empfehlung."
 
     static let criteriaTitle = "Kriterien"
     static let criterionMet = "Nach Ihren Angaben erfüllt. Die Begründung steht beim Kriterium."

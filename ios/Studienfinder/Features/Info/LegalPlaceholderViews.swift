@@ -89,7 +89,7 @@ private struct LegalDocumentView: View {
                 .accessibilityIdentifier("legal.placeholderMarker")
 
                 ForEach(sections) { section in
-                    InfoCard(title: section.heading) {
+                    SectionCard(title: section.heading) {
                         InfoParagraph(section.body)
                     }
                 }
