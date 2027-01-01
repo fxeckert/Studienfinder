@@ -44,6 +44,8 @@ def fetch_pages(out_dir: Path | None = None, pause_s: float = 0.5) -> Path:
     stamp = dt.date.today().isoformat()
     out_dir = out_dir or RAW_DIR / stamp
     out_dir.mkdir(parents=True, exist_ok=True)
+    # meta.json entsteht zuletzt und kennzeichnet einen vollständigen Abruf (siehe latest_raw_dir).
+    (out_dir / "meta.json").unlink(missing_ok=True)
     for old in out_dir.glob("page-*.json"):
         old.unlink()
 
@@ -80,15 +82,19 @@ def _get_with_retry(client: httpx.Client, params: dict, attempts: int = 5) -> ht
     for i in range(attempts):
         try:
             resp = client.get(CTGOV_API, params=params)
-            if resp.status_code == 429 or resp.status_code >= 500:
-                raise httpx.HTTPStatusError("retryable", request=resp.request, response=resp)
             resp.raise_for_status()
             return resp
-        except (httpx.TransportError, httpx.HTTPStatusError):
-            if i == attempts - 1:
+        except (httpx.TransportError, httpx.HTTPStatusError) as err:
+            # Andere Fehler (z. B. 400, 404) bleiben auch beim nächsten Versuch bestehen.
+            temporary = not isinstance(err, httpx.HTTPStatusError) or _is_temporary(err.response.status_code)
+            if i == attempts - 1 or not temporary:
                 raise
             time.sleep(2 ** i)
     raise RuntimeError("unreachable")
+
+
+def _is_temporary(status_code: int) -> bool:
+    return status_code in (408, 429) or status_code >= 500
 
 
 def iter_raw_studies(raw_dir: Path) -> Iterator[dict]:
@@ -97,9 +103,10 @@ def iter_raw_studies(raw_dir: Path) -> Iterator[dict]:
 
 
 def latest_raw_dir() -> Path:
-    dirs = sorted(p for p in RAW_DIR.glob("*") if p.is_dir())
+    """Jüngster vollständiger Abruf. Ein abgebrochener enthält nur einen Teil der Studien und zählt nicht."""
+    dirs = sorted(p.parent for p in RAW_DIR.glob("*/meta.json"))
     if not dirs:
-        raise FileNotFoundError("Keine Rohdaten gefunden – zuerst `studienfinder ingest` ausführen.")
+        raise FileNotFoundError("Keine vollständigen Rohdaten gefunden – zuerst `studienfinder ingest` ausführen.")
     return dirs[-1]
 
 
