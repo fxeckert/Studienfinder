@@ -2,7 +2,10 @@
 #
 # Verpflichtend ist nur der letzte Job „Alle Prüfungen“. Neue Jobs dort unter `needs` eintragen; an den
 # Einstellungen des Repositorys ändert sich dadurch nichts.
-# Die UI-Tests (StudienfinderUITests) werden nur übersetzt: Ausgeführt dauern sie für jede Änderung zu lange.
+#
+# Nicht ausgeführt werden:
+# - StudienfinderUITests: nur übersetzt, ein Durchgang dauert etwa 18 Minuten.
+# - KeychainKeyStoreTests in StudienfinderAppKit: laufen nur auf iOS und brauchen Zugriff auf den Schlüsselbund.
 name: Prüfungen
 
 on:
@@ -13,10 +16,11 @@ on:
 permissions:
   contents: read
 
-# Ein neuer Stand im Pull Request ersetzt den laufenden Durchgang; auf main läuft jeder zu Ende.
+# Ein neuer Stand im Pull Request ersetzt den laufenden Durchgang. Auf main hat jeder Commit eine eigene Gruppe:
+# In einer gemeinsamen bräche GitHub wartende Durchgänge ab, sobald der nächste dazukommt.
 concurrency:
-  group: pruefungen-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: pruefungen-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   python:
@@ -67,8 +71,10 @@ jobs:
       - name: Mit dem Stand im Repository vergleichen
         working-directory: .
         run: |
-          if [ -n "$(git status --porcelain --untracked-files=all -- conformance)" ]; then
-            git status --short --untracked-files=all -- conformance
+          # Eigene Zeile: Innerhalb von [ ] bliebe ein Fehler von git unbemerkt und der Vergleich wäre grün.
+          abweichungen=$(git status --porcelain --untracked-files=all -- conformance)
+          if [ -n "$abweichungen" ]; then
+            echo "$abweichungen"
             git diff --stat -- conformance
             echo "::error title=Konformitätssuite veraltet::In backend/ „uv run studienfinder conformance“ ausführen und die Änderung mitcommitten."
             exit 1
