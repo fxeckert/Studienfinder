@@ -6,6 +6,12 @@
 # Nicht ausgeführt werden:
 # - StudienfinderUITests: nur übersetzt, ein Durchgang dauert etwa 18 Minuten.
 # - KeychainKeyStoreTests in StudienfinderAppKit: laufen nur auf iOS und brauchen Zugriff auf den Schlüsselbund.
+#
+# Swift-Pakete und App teilen sich einen Job, damit ein Durchgang nur eine Mac-Maschine braucht. Mit zwei Jobs musste
+# in allen fünf Durchgängen mindestens einer warten, oft zehn Minuten. Nach 15 Minuten bricht GitHub den Job ab.
+# Er läuft auf macos-26 mit Xcode 26.6 und iOS 26.5, weil auf xcode-27 zurzeit auch einzelne Jobs so enden
+# (actions/runner-images#15616). Ist das behoben oder braucht die App das SDK von iOS 27: runs-on und DEVELOPER_DIR
+# umstellen.
 name: Prüfungen
 
 on:
@@ -80,40 +86,32 @@ jobs:
             exit 1
           fi
 
-  swift-pakete:
-    name: Swift-Pakete
-    runs-on: xcode-27
-    timeout-minutes: 20
+  swift:
+    name: Swift-Pakete und App
+    runs-on: macos-26
+    timeout-minutes: 40
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # !cancelled(): Nach einem Fehlschlag weitermachen, damit ein Durchgang alle Fehler zeigt. Der Job bleibt rot.
       - name: StudienfinderKit
         working-directory: ios/StudienfinderKit
         run: swift test
       - name: Konformität Python ↔ Swift
+        if: ${{ !cancelled() }}
         working-directory: ios/StudienfinderKit
         run: swift run core-cli conformance --dir "$GITHUB_WORKSPACE/conformance"
       - name: StudienfinderAppKit
+        if: ${{ !cancelled() }}
         working-directory: ios/StudienfinderAppKit
         run: swift test
-
-  app:
-    name: App
-    runs-on: xcode-27
-    timeout-minutes: 30
-    defaults:
-      run:
+      - name: App-Build
+        id: build
+        if: ${{ !cancelled() }}
         working-directory: ios
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Build
         run: |
           xcodebuild build-for-testing -quiet \
             -project Studienfinder.xcodeproj -scheme Studienfinder \
@@ -122,7 +120,9 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
       # cut: Ein Fehlschlag gibt sonst das ganze App-Modell aus, mehrere Megabyte in wenigen Zeilen.
       # pipefail: Ohne diese Zeile zählte nur das Ergebnis von cut, und fehlgeschlagene Tests wären grün.
-      - name: Modultests
+      - name: Modultests der App
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: ios
         run: |
           set -o pipefail
           xcodebuild test-without-building \
@@ -136,7 +136,7 @@ jobs:
     name: Alle Prüfungen
     # always(): Auch nach einem Fehler oder Abbruch ausführen. Ein übersprungener Job gälte als bestanden.
     if: always()
-    needs: [python, konformitaetssuite, swift-pakete, app]
+    needs: [python, konformitaetssuite, swift]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
