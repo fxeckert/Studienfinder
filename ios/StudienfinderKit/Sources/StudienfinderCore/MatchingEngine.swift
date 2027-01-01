@@ -1,4 +1,8 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 /// Matching-Engine: wertet Regelpakete gegen ein Patientenprofil aus (dreiwertige Logik).
 ///

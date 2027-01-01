@@ -1,4 +1,13 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
+#if canImport(WASILibc)
+import WASILibc
+#elseif canImport(Glibc)
+import Glibc
+#endif
 
 /// Python-kompatible Hilfsfunktionen.
 ///
@@ -208,7 +217,7 @@ enum Py {
             if n < 0 { return "\(x)" }
             if Int(n) < size {
                 let out = buf.withUnsafeBufferPointer { String(cString: $0.baseAddress!) }
-                return out.contains(",") ? out.replacingOccurrences(of: ",", with: ".") : out
+                return out.contains(",") ? String(out.map { $0 == "," ? "." : $0 }) : out
             }
             size = Int(n) + 1
         }

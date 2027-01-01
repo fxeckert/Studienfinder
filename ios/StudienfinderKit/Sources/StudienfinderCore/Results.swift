@@ -1,4 +1,8 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 /// Dreiwertiger Wahrheitswert (Kleene-Logik).
 public enum TV: String, Codable, Sendable, Hashable, CaseIterable {

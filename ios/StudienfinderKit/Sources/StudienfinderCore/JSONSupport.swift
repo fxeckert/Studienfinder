@@ -1,4 +1,8 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 /// JSON-Ein-/Ausgabe im snake_case-Format der Fixtures und Release-Pakete.
 ///

@@ -1,4 +1,8 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 // Patientenprofil – JSON-Form wie backend/fixtures/patients/*.json und conformance/profiles/*.json.
 // Optionale Felder sind optional, unbekannte Schlüssel werden ignoriert. Beim erneuten Kodieren werden dieselben

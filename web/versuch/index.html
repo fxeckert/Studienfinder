@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'">
+<title>Studienfinder: Web-Versuch</title>
+<link rel="stylesheet" href="versuch.css">
+<main>
+  <h1>Studienfinder im Browser</h1>
+  <p>Technischer Versuch mit drei <strong>fiktiven</strong> Personen. Der Abgleich läuft in diesem Browser. Die Ergebnisse sind keine medizinische Auskunft.</p>
+  <div id="personen"></div>
+  <p id="messung" role="status">lädt …</p>
+  <div id="studien"></div>
+</main>
+<script type="module" src="versuch.js"></script>
+</html>

@@ -1,0 +1,78 @@
+# Versuch: Läuft die Engine der App als WebAssembly im Browser? Nur auf dem Versuchszweig.
+name: Web-Versuch
+
+on:
+  push:
+    branches: [aufgabe/web-versuch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-versuch
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    name: Module bauen
+    runs-on: ubuntu-24.04
+    container: swift:6.4.4
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # `swift sdk install` prüft die Prüfsumme und installiert, stürzt danach auf Linux aber beim Beenden ab
+      # (Exit 134). Entscheidend ist deshalb, ob das SDK danach in der Liste steht.
+      - name: Swift SDK für WebAssembly installieren
+        run: |
+          swift sdk install https://download.swift.org/swift-6.4.4-release/wasm-sdk/swift-6.4.4-RELEASE/swift-6.4.4-RELEASE_wasm.artifactbundle.tar.gz \
+            --checksum 01e9c7af493f398d545050d5279901fff0fd9f3d0bd2fb345fd5ea862063a734 || true
+          swift sdk list | grep -x swift-6.4.4-RELEASE_wasm
+      - name: Bauen
+        run: swift build --package-path web/engine --swift-sdk swift-6.4.4-RELEASE_wasm -c release -Xswiftc -Osize
+      - name: Module einsammeln
+        run: mkdir modul && cp $(find web/engine/.build/ -name '*.wasm' -path '*elease*' -type f) modul/ && ls -la modul
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: modul-roh
+          path: modul
+
+  pruefen:
+    name: In drei Browsern prüfen
+    needs: bauen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: modul-roh
+          path: roh
+      - name: Werkzeuge
+        run: |
+          curl -fsSL -o binaryen.tar.gz https://github.com/WebAssembly/binaryen/releases/download/version_134.a/binaryen-version_134.a-x86_64-linux.tar.gz
+          echo "1d36402f83ccef82f7d53ed5cc4a1f55b73b4e9e141e469397cdcdc33d46f6dd  binaryen.tar.gz" | sha256sum -c
+          mkdir binaryen && tar -xzf binaryen.tar.gz -C binaryen --strip-components=1
+          cd web/versuch
+          npm install --no-save --no-audit --no-fund playwright@1.66.1
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Module verkleinern
+        run: |
+          mkdir modul
+          for f in roh/*.wasm; do
+            binaryen/bin/wasm-opt -Oz --strip-debug --strip-producers --strip-target-features "$f" -o "modul/$(basename "$f")" &
+          done
+          wait
+          ls -la roh modul
+      - name: Prüfen
+        run: node web/versuch/pruefen.mjs modul
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ergebnis
+          path: |
+            modul
+            ergebnis.json

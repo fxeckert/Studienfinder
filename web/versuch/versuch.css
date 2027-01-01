@@ -1,0 +1,12 @@
+:root { color-scheme: light dark; font: 1rem/1.5 ui-rounded, system-ui, sans-serif; }
+main { max-width: 44rem; margin: 0 auto; padding: 1.5rem; }
+h1 { font-size: 1.7rem; line-height: 1.2; }
+h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+button { font: inherit; padding: .5rem .9rem; margin: 0 .4rem .4rem 0; border-radius: .6rem; border: 1px solid; background: none; color: inherit; cursor: pointer; }
+button[aria-pressed="true"] { background: CanvasText; color: Canvas; }
+#messung { opacity: .75; }
+section ul { padding: 0; margin: 0; list-style: none; }
+section > ul > li { border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); padding: .8rem 0; overflow-wrap: anywhere; }
+li p { margin: .2rem 0; }
+summary { cursor: pointer; }
+details ul { margin: .4rem 0 0; padding-left: 1.2rem; list-style: disc; }
