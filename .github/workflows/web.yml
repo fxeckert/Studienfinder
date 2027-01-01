@@ -1,0 +1,154 @@
+# Web-Demo: Engine der App als WebAssembly bauen, Seite bauen, beides in drei Browsern prüfen, veröffentlichen.
+#
+# Veröffentlicht wird von main und nur, wenn alles bestanden ist; sonst bleibt der letzte Stand online. Jeden Montag
+# läuft der Ablauf mit frischen Registerdaten. Pull Requests rechnen mit den Daten im Repository, damit eine Änderung
+# im Register keine fremde Prüfung rot macht.
+name: Web
+
+on:
+  pull_request:
+    paths: &pfade
+      - web/**
+      - ios/StudienfinderKit/**
+      - ios/Studienfinder/Resources/ExampleProfiles/**
+      - conformance/**
+      - backend/data/structured/**
+      - .github/workflows/web.yml
+  push:
+    branches: [main]
+    paths: *pfade
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  modul:
+    name: Engine für den Browser bauen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Ohne Änderung an der Engine kommt das Modul aus dem Zwischenspeicher.
+      - id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: modul
+          key: modul-${{ hashFiles('web/engine/build.sh', 'web/engine/Package.swift', 'web/engine/Sources/**', 'ios/StudienfinderKit/Package.swift', 'ios/StudienfinderKit/Sources/**') }}
+      - name: Bauen
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: web/engine/build.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: modul
+          path: modul
+          if-no-files-found: error
+
+  seite:
+    name: Seite bauen
+    needs: modul
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    defaults:
+      run:
+        working-directory: web/demo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.28"
+          python-version: "3.14"
+          enable-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: modul
+          path: web/demo/module
+      - name: Registerdaten erneuern
+        if: github.event_name != 'pull_request'
+        run: uv run --project ../../backend --locked python tools/refresh_trials.py
+      - name: Pakete wie in package-lock.json
+        run: npm ci
+      # Liefert die Adresse, unter der die Seite liegt, auch mit eigener Domain.
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Bauen
+        run: npm run build
+        env:
+          SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
+      - name: Texte und Daten prüfen
+        run: npm test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: seite
+          path: |
+            web/demo/dist
+            web/demo/src/generated
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: web/demo/dist
+
+  browser:
+    name: Prüfen in ${{ matrix.browser }}
+    needs: [modul, seite]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: modul
+          path: modul
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: seite
+          path: web/demo
+      - name: Browser installieren
+        working-directory: web/demo
+        run: npm ci && npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Gemeinsame Testfälle der Engine
+        run: node web/engine/check/check.mjs modul ${{ matrix.browser }}
+      - name: Seite
+        if: ${{ !cancelled() }}
+        run: node web/demo/tools/check.ts ${{ matrix.browser }}
+
+  veroeffentlichen:
+    name: Veröffentlichen
+    if: github.event_name != 'pull_request'
+    needs: browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

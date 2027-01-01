@@ -11,5 +11,6 @@ Patienten in Deutschland – vor allem in der Onkologie und bei seltenen Erkrank
 | `schema/` | Regelformat als JSON-Schema (gemeinsam für Backend und App) |
 | `backend/` | Datenpipeline (Python): Ingest, LLM-Strukturierung, Matching-Referenzimplementierung |
 | `ios/` | SwiftUI-App (ab Stufe 2) |
+| `web/` | [Web-Demo](https://fxeckert.github.io/Studienfinder/) mit drei erfundenen Beispielen, gerechnet mit der Engine der App |
 
 Schnellstart: siehe [`backend/README.md`](backend/README.md).
