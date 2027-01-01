@@ -137,9 +137,11 @@ final class LaunchScenarioApplicationTests {
         try? FileManager.default.removeItem(at: directory)
     }
 
-    private func startedModel(_ scenario: LaunchScenario) async -> AppModel {
+    /// Startet ein Modell mit fester Uhr. Ohne Angabe steht sie vor jedem Ablaufdatum, damit der Katalog nur durch
+    /// einen Testzustand abläuft und nie durch das Datum des Testlaufs.
+    private func startedModel(_ scenario: LaunchScenario, now: Date = .distantPast) async -> AppModel {
         let folder = directory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-        let model = AppModel.makeForTesting(directory: folder, launchScenario: scenario)
+        let model = AppModel.makeForTesting(directory: folder, launchScenario: scenario, now: { now })
         await model.start()
         return model
     }
@@ -188,6 +190,17 @@ final class LaunchScenarioApplicationTests {
         #expect(!model.isCatalogIncomplete)
         #expect(model.missingTrialCount == 0)
         #expect(model.degradedMessage == nil)
+    }
+
+    @Test("Mitgelieferter Katalog: vor dem Ablaufdatum gültig, danach abgelaufen")
+    func catalogExpiresByClock() async throws {
+        let expiresAt = try #require(await startedModel(LaunchScenario()).catalog?.expiresAt)
+
+        let before = await startedModel(LaunchScenario(), now: expiresAt.addingTimeInterval(-1))
+        #expect(!before.isCatalogExpired)
+
+        let after = await startedModel(LaunchScenario(), now: expiresAt.addingTimeInterval(1))
+        #expect(after.isCatalogExpired)
     }
 
     @Test("Katalog-Testzustände: abgelaufen, unvollständig, eingeschränkt")

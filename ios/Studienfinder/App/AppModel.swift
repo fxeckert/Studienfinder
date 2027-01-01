@@ -169,6 +169,8 @@ final class AppModel {
     @ObservationIgnored private let exportDirectory: URL
     /// Simulated catalog state (`-uiTestingCatalogState`, DEBUG); nil in release builds.
     @ObservationIgnored private let catalogTestState: CatalogTestState?
+    /// Clock for the expiry of the catalog (`isCatalogExpired`). Always the real time in the app; module tests set it.
+    @ObservationIgnored private let now: @Sendable () -> Date
     /// Diagnostic log for the technical reason of catalog errors (the UI shows plain texts only).
     private static let catalogLog = Logger(subsystem: "Studienfinder", category: "Katalog")
     private var trialIndex: [String: TrialEntry] = [:]
@@ -188,7 +190,8 @@ final class AppModel {
         catalogStore: CatalogStore? = nil,
         profileStore: ProfileStore? = nil,
         cleansUpOrphanedKey: Bool = true,
-        launchScenario: LaunchScenario = LaunchScenario()
+        launchScenario: LaunchScenario = LaunchScenario(),
+        now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.catalogConfiguration = catalogConfiguration
         self.catalogStore = catalogStore ?? CatalogStore(configuration: catalogConfiguration)
@@ -196,6 +199,7 @@ final class AppModel {
         self.cleansUpOrphanedKey = cleansUpOrphanedKey
         self.launchScenario = launchScenario
         self.catalogTestState = launchScenario.catalogState
+        self.now = now
         self.exportDirectory = FileManager.default.temporaryDirectory
             .appending(path: "Export", directoryHint: .isDirectory)
     }
@@ -229,7 +233,12 @@ final class AppModel {
     #if DEBUG
     /// Model for module tests: catalog cache, catalog state and profile in subfolders of `directory`, key in memory.
     /// The real Keychain and the real profile stay untouched. Call `start()` to load catalog and examples.
-    static func makeForTesting(directory: URL, launchScenario: LaunchScenario = LaunchScenario()) -> AppModel {
+    /// - Parameter now: clock for the expiry of the catalog, so that no test depends on the day it runs.
+    static func makeForTesting(
+        directory: URL,
+        launchScenario: LaunchScenario = LaunchScenario(),
+        now: @escaping @Sendable () -> Date = { Date() }
+    ) -> AppModel {
         let configuration = CatalogConfiguration.development
         return AppModel(
             catalogConfiguration: configuration,
@@ -243,7 +252,8 @@ final class AppModel {
                 keyStore: InMemoryKeyStore()
             ),
             cleansUpOrphanedKey: false,
-            launchScenario: launchScenario
+            launchScenario: launchScenario,
+            now: now
         )
     }
 
@@ -267,7 +277,7 @@ final class AppModel {
     var canRefreshCatalog: Bool { catalogConfiguration.baseURL != nil }
     var isCatalogExpired: Bool {
         if catalogTestState == .expired { return true }
-        return catalog?.isExpired ?? false
+        return catalog?.isExpired(at: now()) ?? false
     }
 
     /// Message for `app_status.mode == "degraded"`, otherwise nil.
