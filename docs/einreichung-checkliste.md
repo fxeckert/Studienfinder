@@ -33,7 +33,7 @@ Stand 06.12.2026 (nach dem UI-Umbau „Weg“). ✅ erledigt (Code/Entwurf im Re
 
 ## D. App
 
-- ✅ Swift-Engine (`ios/StudienfinderKit`): 100 % Konformität zur Python-Referenz (14.599 Fälle), adversarial geprüft.
+- ✅ Swift-Engine (`ios/StudienfinderKit`): 100 % Konformität zur Python-Referenz (15.805 Fälle), adversarial geprüft.
 - ✅ App-Screens, verschlüsselte Speicherung, Katalog, Kontakt-Vorlage, Barrierefreiheit; adversarial geprüft (Datenschutz, Formulierungen, App-Store-Regeln). Modul- und UI-Tests in `ios/StudienfinderTests` und `ios/StudienfinderUITests` (Abschnitt 8 in `docs/ios-app-spec.md`).
 - ✅ UI-Umbau „Weg“ (`docs/ui-weg-bauplan.md`, Pakete P0–P4 und PI): vier Tabs (Mein Weg, Entdecken, Merkliste, Info), Fragenfluss, neutrale Kacheln statt Ampel, Merkliste mit Fragen fürs Arztgespräch, Screenshot- und Beispielmodus-Tests; Doku-Nachzug E6.
 - ⬜ **Engine-Fix MAIN-IMAGE** vor den Store-Screenshots: NCT06302777 (Koronar-Register) steht beim Beispiel Lungenkrebs fälschlich unter „Möglicherweise passend“ (Bereichsfilter zählt jede aktive Begleiterkrankung; Python, Swift und `conformance/` gemeinsam; Bauplan 14.1 R1).
