@@ -1,4 +1,8 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 /// Kalenderdatum ohne Uhrzeit und Zeitzone (proleptischer Gregorianischer Kalender, wie Pythons `datetime.date`).
 public struct CalendarDate: Codable, Sendable, Hashable, Comparable, CustomStringConvertible {

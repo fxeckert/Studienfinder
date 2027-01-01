@@ -1,0 +1,6 @@
+.build/
+node_modules/
+demo/dist/
+demo/.server/
+demo/src/generated/
+demo/module/

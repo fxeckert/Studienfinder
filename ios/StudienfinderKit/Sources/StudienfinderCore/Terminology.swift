@@ -1,4 +1,8 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 /// Kontrollierte Vokabulare, die Backend (LLM-Schema) und Gerät (Matching) teilen.
 /// Portierung von backend/studienfinder/terminology.py (plus Enums aus rules_schema.py für die UI).

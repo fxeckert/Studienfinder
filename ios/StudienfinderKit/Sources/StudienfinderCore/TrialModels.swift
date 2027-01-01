@@ -1,4 +1,8 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 // Studieneintrag eines Release-Pakets (JSON-Form wie conformance/trials.json) mit Regelpaket v0.2
 // (schema/criteria-rules.schema.json).

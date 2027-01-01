@@ -1,0 +1,156 @@
+.prose {
+  padding-top: 1.25rem;
+}
+
+.prose > * {
+  max-width: 44rem;
+}
+
+.prose h1 {
+  max-width: 16em;
+  font-size: clamp(1.8rem, 1.35rem + 2vw, 2.7rem);
+}
+
+.prose .lead {
+  margin-top: 1rem;
+}
+
+.prose > h2 {
+  margin-top: 2.75rem;
+}
+
+.prose > h2 + *,
+.prose > p + p,
+.prose > dl + p,
+.prose > ul + p {
+  margin-top: 0.75rem;
+}
+
+.prose > ul:not(.excluded) {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.prose > ul ::marker {
+  color: var(--teal);
+}
+
+.method {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 2.25rem;
+  counter-reset: step;
+}
+
+.method li {
+  position: relative;
+  padding-left: 3.6rem;
+  counter-increment: step;
+}
+
+.method li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.method li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(1.175rem - 1.5px);
+  top: 2.65rem;
+  bottom: -1.1rem;
+  border-left: 3px dashed var(--ring);
+}
+
+.method h2 {
+  font-size: 1.25rem;
+}
+
+.method p {
+  margin-top: 0.35rem;
+}
+
+.prose > .sections {
+  display: grid;
+  gap: 1.1rem;
+  margin-block: 1.25rem 1.5rem;
+}
+
+.sections dt {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+}
+
+.sections dd {
+  padding-left: calc(40px + 0.75rem);
+}
+
+.recalculate {
+  margin-top: 1.25rem;
+}
+
+.recalculate [role="status"] {
+  margin-top: 1rem;
+}
+
+.recalculate li {
+  position: relative;
+  padding-left: 1.1rem;
+}
+
+.recalculate li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+.excluded {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+
+.excluded li {
+  display: grid;
+  padding-left: 1rem;
+  border-left: 3px solid var(--teal-light);
+}
+
+.excluded span {
+  color: var(--ink-secondary);
+}
+
+.conversation {
+  display: none;
+}
+
+@media (min-width: 68em) {
+  .conversation {
+    display: block;
+    float: right;
+    width: 19rem;
+    height: auto;
+    margin-top: 0.5rem;
+    border-radius: 22px;
+  }
+}

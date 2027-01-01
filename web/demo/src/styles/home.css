@@ -1,0 +1,276 @@
+/* Startseite: Die Landschaft hat feste Größe, schmale Fenster zeigen ihren Ausschnitt um den Weg. Sie reicht hinter die Karten. */
+.page-home {
+  background: linear-gradient(var(--sky) 20rem, transparent 20rem);
+}
+
+.hero {
+  --scale: 1.02;
+  --shift: 0px;
+  position: relative;
+  overflow-x: clip;
+  padding-block: 0.75rem calc(242px * var(--scale));
+  background: var(--sky);
+}
+
+.landscape {
+  position: absolute;
+  bottom: calc(-160px * var(--scale));
+  left: calc(50% + var(--shift) - 1690px * var(--scale));
+  width: calc(3400px * var(--scale));
+  height: calc(478px * var(--scale));
+}
+
+.hero .wrap {
+  position: relative;
+}
+
+.hero h1 {
+  max-width: 11em;
+}
+
+.hero .lead {
+  max-width: 34rem;
+  margin-top: 1rem;
+}
+
+.examples {
+  position: relative;
+  padding-top: 0.75rem;
+}
+
+.examples ul {
+  display: grid;
+  gap: 1rem;
+}
+
+.example-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem 1.35rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.example-top {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+}
+
+.example-card h3 {
+  margin-top: 0.35rem;
+  font-size: 1.45rem;
+}
+
+.example-card h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.example-card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.example-card h3 a:focus-visible {
+  outline: none;
+}
+
+.example-card h3 a:focus-visible::after {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.example-person {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.9rem;
+  font-weight: 600;
+}
+
+.example-card > p:not(.example-person, .example-result) {
+  color: var(--ink-secondary);
+}
+
+.example-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.example-card:hover .example-result {
+  color: var(--accent-pressed);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .example-card,
+  .example-result .icon {
+    transition: translate 0.2s;
+  }
+
+  .example-card:hover {
+    translate: 0 -3px;
+  }
+
+  .example-card:hover .example-result .icon {
+    translate: 4px 0;
+  }
+}
+
+.steps,
+.truth,
+.about {
+  margin-top: clamp(3.5rem, 8vw, 6rem);
+}
+
+.steps > ol {
+  display: grid;
+  gap: 2rem;
+  margin-block: 1.75rem 1.25rem;
+  counter-reset: step;
+}
+
+.steps > ol > li {
+  position: relative;
+  padding-left: 3.5rem;
+  counter-increment: step;
+}
+
+.steps > ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -0.3rem;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+/* Gestrichelter Weg zwischen den Schritten, wie im Zeichen der App */
+.steps > ol > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(1.175rem - 1.5px);
+  top: 2.6rem;
+  bottom: -1.3rem;
+  border-left: 3px dashed var(--ring);
+}
+
+.steps h3,
+.truth dt {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.steps li p,
+.truth dd,
+.outcomes {
+  margin-top: 0.35rem;
+}
+
+.outcomes {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.outcomes li {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.truth dl {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.truth dl > div {
+  padding-top: 1rem;
+  border-top: 3px solid var(--teal-light);
+}
+
+.about {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.about p {
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 48em) {
+  .hero {
+    --scale: 1.36;
+    --shift: min(27vw, 23rem);
+    padding-block: 2.75rem calc(212px * var(--scale));
+  }
+
+  .examples {
+    padding-top: 1.25rem;
+  }
+
+  .examples ul {
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .steps > ol {
+    grid-template-columns: 1fr 1fr 1.25fr;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .steps > ol > li {
+    padding: 3.5rem 0 0;
+  }
+
+  .steps > ol > li:not(:last-child)::after {
+    inset: calc(0.875rem - 1.5px) calc(-1 * clamp(1.5rem, 4vw, 3.5rem) + 0.6rem) auto 2.95rem;
+    border-left: 0;
+    border-top: 3px dashed var(--ring);
+  }
+
+  .truth dl {
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .about {
+    grid-template-columns: 1.4fr 1fr;
+    gap: clamp(2rem, 7vw, 6rem);
+  }
+}
+
+@media (min-width: 48em) and (max-width: 62em) {
+  .hero {
+    --scale: 1.15;
+    padding-bottom: calc(242px * var(--scale));
+  }
+}
+
+/* Auf dem Telefon ist über der Bank kein Platz: Die Sonne steht links über den Hügeln. */
+@media (max-width: 47.99em) {
+  .sun {
+    transform: translate(-238px, 78px);
+  }
+
+  .cloud-near,
+  .cloud-far {
+    display: none;
+  }
+}

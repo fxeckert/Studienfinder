@@ -1,4 +1,8 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 /// Fehlendes oder unbrauchbares Feld in einer Bedingung – genau dort, wo die Python-Referenz mit
 /// KeyError/TypeError abbrechen würde. Swift wertet die Bedingung dann als UNBEKANNT.

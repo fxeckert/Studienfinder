@@ -1,4 +1,8 @@
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 import StudienfinderCore
 
 // Konformitätsläufer Python ↔ Swift: führt alle Fälle aus conformance/*.json aus (erzeugt mit
@@ -38,10 +42,11 @@ public struct ConformanceReport: Sendable {
         let width = max(10, categories.map(\.name.count).max() ?? 10)
         for c in categories {
             let mark = c.passed == c.total ? "ok  " : "FAIL"
-            lines.append("\(mark) \(c.name.padding(toLength: width, withPad: " ", startingAt: 0))  \(c.passed)/\(c.total)")
+            lines.append("\(mark) \(c.name)\(String(repeating: " ", count: width - c.name.count))  \(c.passed)/\(c.total)")
         }
-        let pct = total == 0 ? 0 : Double(passed) / Double(total) * 100
-        lines.append(String(format: "Gesamt: %d/%d Fälle bestanden (%.2f %%)", passed, total, pct))
+        let hundredths = total == 0 ? 0 : Int((Double(passed) / Double(total) * 10_000).rounded())
+        let decimals = hundredths % 100 < 10 ? "0\(hundredths % 100)" : "\(hundredths % 100)"
+        lines.append("Gesamt: \(passed)/\(total) Fälle bestanden (\(hundredths / 100).\(decimals) %)")
         if !failures.isEmpty {
             lines.append("")
             lines.append("Erste Abweichungen (\(min(maxFailures, failures.count)) von \(failures.count)):")
@@ -88,7 +93,10 @@ public enum ConformanceRunner {
     // MARK: - Gesamtlauf
 
     public static func run(directory: URL) throws -> ConformanceReport {
-        let ctx = try Context(directory: directory)
+        try run(Context(directory: directory))
+    }
+
+    public static func run(_ ctx: Context) throws -> ConformanceReport {
         var report = ConformanceReport()
         try runMatchCases(ctx, &report)
         try runRankingCases(ctx, &report)
@@ -99,48 +107,52 @@ public enum ConformanceRunner {
 
     /// Geladene Studien und Profile (gemeinsam genutzt).
     public final class Context: @unchecked Sendable {
-        public let directory: URL
         public let trials: [TrialEntry]
         public let trialsByID: [String: TrialEntry]
+        private let load: (String) throws -> Data
         private var profiles: [String: Profile] = [:]
 
-        public init(directory: URL) throws {
-            self.directory = directory
-            let trialsURL = directory.appendingPathComponent("trials.json")
-            guard let data = try? Data(contentsOf: trialsURL) else { throw ConformanceError.missingFile(trialsURL.path) }
-            trials = try StudienfinderJSON.decodeTrials(from: data)
+        /// - Parameter load: liefert den Inhalt einer Datei der Suite, z. B. `profiles/P1-nsclc-egfr.json`.
+        ///   Im Browser gibt es keinen Ordner; dort liegen die Dateien im Speicher.
+        public init(load: @escaping (String) throws -> Data) throws {
+            self.load = load
+            trials = try StudienfinderJSON.decodeTrials(from: load("trials.json"))
             trialsByID = Dictionary(trials.map { ($0.nctId, $0) }, uniquingKeysWith: { a, _ in a })
+        }
+
+        public convenience init(directory: URL) throws {
+            try self.init { name in
+                let url = directory.appendingPathComponent(name)
+                guard let data = try? Data(contentsOf: url) else { throw ConformanceError.missingFile(url.path) }
+                return data
+            }
         }
 
         public func profile(_ id: String) throws -> Profile {
             if let p = profiles[id] { return p }
-            let url = directory.appendingPathComponent("profiles").appendingPathComponent("\(id).json")
-            guard let data = try? Data(contentsOf: url) else { throw ConformanceError.missingFile(url.path) }
-            let p = try StudienfinderJSON.decodeProfile(from: data)
+            let p = try StudienfinderJSON.decodeProfile(from: load("profiles/\(id).json"))
             profiles[id] = p
             return p
         }
 
-        func loadJSON(_ name: String) throws -> Any {
-            let url = directory.appendingPathComponent(name)
-            guard let data = try? Data(contentsOf: url) else { throw ConformanceError.missingFile(url.path) }
-            return try JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
+        func data(_ name: String) throws -> Data { try load(name) }
+
+        func loadJSON(_ name: String) throws -> JSONValue {
+            try StudienfinderJSON.decoder().decode(JSONValue.self, from: load(name))
         }
     }
 
-    // MARK: - match-cases.json
-
     public static func runMatchCases(_ ctx: Context, _ report: inout ConformanceReport) throws {
-        guard let cases = try ctx.loadJSON("match-cases.json") as? [[String: Any]] else {
+        guard let cases = try ctx.loadJSON("match-cases.json").arrayValue else {
             throw ConformanceError.invalid("match-cases.json ist keine Liste")
         }
         var cat = ConformanceCategoryResult(name: "match")
         for c in cases {
-            guard let pid = c["profile"] as? String, let nct = c["nct_id"] as? String, let refS = c["ref_date"] as? String,
-                  let ref = CalendarDate(iso: refS), let expectedAny = c["expected"] else {
+            guard let pid = c["profile"]?.stringValue, let nct = c["nct_id"]?.stringValue, let refS = c["ref_date"]?.stringValue,
+                  let ref = CalendarDate(iso: refS), let expected = c["expected"] else {
                 throw ConformanceError.invalid("match-case ohne profile/nct_id/ref_date/expected")
             }
-            let downgrade = (c["downgrade_unreviewed"] as? Bool) ?? true
+            let downgrade = c["downgrade_unreviewed"]?.boolValue ?? true
             let caseID = "\(pid) × \(nct)\(downgrade ? "" : " (ohne Herabstufung)")"
             cat.total += 1
             guard let trial = ctx.trialsByID[nct] else {
@@ -150,7 +162,7 @@ public enum ConformanceRunner {
             let profile = try ctx.profile(pid)
             let m = MatchingEngine.match(profile: profile, trial: trial, refDate: ref, downgradeUnreviewed: downgrade)
             var diffs: [String] = []
-            JSONDiff.diff(expected: JSONValue(jsonObject: expectedAny), actual: serialize(m), path: "", into: &diffs)
+            JSONDiff.diff(expected: expected, actual: serialize(m), path: "", into: &diffs)
             if diffs.isEmpty { cat.passed += 1 } else { report.failures.append(ConformanceFailure(category: "match", caseID: caseID, diffs: diffs)) }
         }
         report.categories.append(cat)
@@ -159,13 +171,13 @@ public enum ConformanceRunner {
     // MARK: - ranking-cases.json
 
     public static func runRankingCases(_ ctx: Context, _ report: inout ConformanceReport) throws {
-        guard let cases = try ctx.loadJSON("ranking-cases.json") as? [[String: Any]] else {
+        guard let cases = try ctx.loadJSON("ranking-cases.json").arrayValue else {
             throw ConformanceError.invalid("ranking-cases.json ist keine Liste")
         }
         var cat = ConformanceCategoryResult(name: "ranking")
         for c in cases {
-            guard let pid = c["profile"] as? String, let refS = c["ref_date"] as? String, let ref = CalendarDate(iso: refS),
-                  let order = c["order"] as? [String] else {
+            guard let pid = c["profile"]?.stringValue, let refS = c["ref_date"]?.stringValue, let ref = CalendarDate(iso: refS),
+                  let order = c["order"]?.arrayValue?.compactMap(\.stringValue) else {
                 throw ConformanceError.invalid("ranking-case ohne profile/ref_date/order")
             }
             cat.total += 1
@@ -200,21 +212,20 @@ public enum ConformanceRunner {
     }
 
     public static func runCriterionCases(_ ctx: Context, _ report: inout ConformanceReport) throws {
-        let url = ctx.directory.appendingPathComponent("criterion-cases.json")
-        guard let data = try? Data(contentsOf: url) else { throw ConformanceError.missingFile(url.path) }
+        let data = try ctx.data("criterion-cases.json")
         let typed = try StudienfinderJSON.decoder().decode([CriterionCase].self, from: data)
-        guard let raw = try JSONSerialization.jsonObject(with: data) as? [[String: Any]], raw.count == typed.count else {
+        guard let raw = try StudienfinderJSON.decoder().decode(JSONValue.self, from: data).arrayValue, raw.count == typed.count else {
             throw ConformanceError.invalid("criterion-cases.json")
         }
         var cat = ConformanceCategoryResult(name: "criterion")
         for (i, c) in typed.enumerated() {
             cat.total += 1
-            guard let ref = CalendarDate(iso: c.refDate), let expectedAny = raw[i]["expected"] else {
+            guard let ref = CalendarDate(iso: c.refDate), let expected = raw[i]["expected"] else {
                 throw ConformanceError.invalid("criterion-case \(i)")
             }
             let r = MatchingEngine.evaluate(criterion: c.criterion, profile: c.profile, refDate: ref, downgradeUnreviewed: c.downgradeUnreviewed)
             var diffs: [String] = []
-            JSONDiff.diff(expected: JSONValue(jsonObject: expectedAny), actual: serialize(r), path: "", into: &diffs)
+            JSONDiff.diff(expected: expected, actual: serialize(r), path: "", into: &diffs)
             if diffs.isEmpty {
                 cat.passed += 1
             } else {
@@ -229,14 +240,13 @@ public enum ConformanceRunner {
     // MARK: - unit-cases.json
 
     public static func runUnitCases(_ ctx: Context, _ report: inout ConformanceReport) throws {
-        guard let u = try ctx.loadJSON("unit-cases.json") as? [String: Any] else {
-            throw ConformanceError.invalid("unit-cases.json ist kein Objekt")
-        }
-        func list(_ key: String) throws -> [[String: Any]] {
-            guard let l = u[key] as? [[String: Any]] else { throw ConformanceError.invalid("unit-cases.\(key)") }
+        let u = try ctx.loadJSON("unit-cases.json")
+        guard case .object = u else { throw ConformanceError.invalid("unit-cases.json ist kein Objekt") }
+        func list(_ key: String) throws -> [JSONValue] {
+            guard let l = u[key]?.arrayValue else { throw ConformanceError.invalid("unit-cases.\(key)") }
             return l
         }
-        func check(_ name: String, _ cases: [[String: Any]], _ body: ([String: Any]) -> (id: String, expected: String, actual: String)) {
+        func check(_ name: String, _ cases: [JSONValue], _ body: (JSONValue) -> (id: String, expected: String, actual: String)) {
             var cat = ConformanceCategoryResult(name: "unit.\(name)")
             for c in cases {
                 cat.total += 1
@@ -250,11 +260,11 @@ public enum ConformanceRunner {
             }
             report.categories.append(cat)
         }
-        func s(_ v: Any?) -> String { (v as? String) ?? "" }
-        func strs(_ v: Any?) -> [String] { (v as? [String]) ?? [] }
+        func s(_ v: JSONValue?) -> String { v?.stringValue ?? "" }
+        func strs(_ v: JSONValue?) -> [String] { v?.arrayValue?.compactMap(\.stringValue) ?? [] }
         func show(_ xs: [String]) -> String { "[" + xs.map { "\"\($0)\"" }.joined(separator: ", ") + "]" }
         func sortedPy(_ xs: Set<String>) -> [String] { xs.sorted { $0.unicodeScalars.lexicographicallyPrecedes($1.unicodeScalars) } }
-        func bool(_ v: Any?) -> String { (v as? Bool).map { $0 ? "True" : "False" } ?? "?" }
+        func bool(_ v: JSONValue?) -> String { v?.boolValue.map { $0 ? "True" : "False" } ?? "?" }
 
         check("icd_matches", try list("icd_matches")) { c in
             ("\(s(c["criterion"])) ~ \(s(c["profile"]))", bool(c["result"]),
@@ -281,41 +291,43 @@ public enum ConformanceRunner {
             (s(c["marker"]), s(c["normalized"]), Terminology.normalizeMarker(s(c["marker"])))
         }
         check("to_canonical", try list("to_canonical")) { c in
-            let value = (c["value"] as? NSNumber)?.doubleValue ?? .nan
-            let unit = c["unit"] as? String
+            let value = c["value"]?.doubleValue ?? .nan
+            let unit = c["unit"]?.stringValue
             let expected: String
             switch c["result"] {
-            case let n as NSNumber: expected = "\(n.doubleValue)"
-            case let str as String: expected = str
+            case .number(let n): expected = "\(n)"
+            case .string(let str): expected = str
             default: expected = "None"
             }
             let actual = Terminology.toCanonical(s(c["analyte"]), value, unit).map { "\($0)" } ?? "None"
             return ("\(s(c["analyte"])) \(value) \(unit ?? "None")", expected, actual)
         }
         check("normalize_unit", try list("normalize_unit")) { c in
-            (s(c["unit"]), (c["normalized"] as? String) ?? "None", Terminology.normalizeUnit(c["unit"] as? String) ?? "None")
+            (s(c["unit"]), c["normalized"]?.stringValue ?? "None", Terminology.normalizeUnit(c["unit"]?.stringValue) ?? "None")
         }
         check("setting_groups", try list("setting_groups")) { c in
             ("\"\(s(c["text"]))\"", show(strs(c["groups"])), show(sortedPy(MatchingEngine.settingGroups(s(c["text"])))))
         }
         check("parse_date", try list("parse_date")) { c in
-            ("\"\(s(c["text"]))\"", (c["result"] as? String) ?? "None", MatchingEngine.parseDate(s(c["text"]))?.iso ?? "None")
+            ("\"\(s(c["text"]))\"", c["result"]?.stringValue ?? "None", MatchingEngine.parseDate(s(c["text"]))?.iso ?? "None")
         }
         check("icd_areas", try list("icd_areas")) { c in
             (s(c["code"]), show(strs(c["areas"])), show(sortedPy(MatchingEngine.icdAreas(s(c["code"])))))
         }
 
         // Kleene-Logik
-        guard let k = u["kleene"] as? [String: Any] else { throw ConformanceError.invalid("unit-cases.kleene") }
-        func tv(_ v: Any?) -> TV { TV(rawValue: s(v)) ?? .unknown }
-        var kleene: [[String: Any]] = []
-        for c in (k["not"] as? [[String: Any]]) ?? [] { kleene.append(["op": "not", "a": c["a"] as Any, "result": c["result"] as Any]) }
+        guard let k = u["kleene"] else { throw ConformanceError.invalid("unit-cases.kleene") }
+        func tv(_ v: JSONValue?) -> TV { TV(rawValue: s(v)) ?? .unknown }
+        var kleene: [JSONValue] = []
+        for c in k["not"]?.arrayValue ?? [] { kleene.append(.object(["op": .string("not"), "a": c["a"] ?? .null, "result": c["result"] ?? .null])) }
         for op in ["and", "or"] {
-            for c in (k[op] as? [[String: Any]]) ?? [] { kleene.append(["op": op, "a": c["a"] as Any, "b": c["b"] as Any, "result": c["result"] as Any]) }
+            for c in k[op]?.arrayValue ?? [] {
+                kleene.append(.object(["op": .string(op), "a": c["a"] ?? .null, "b": c["b"] ?? .null, "result": c["result"] ?? .null]))
+            }
         }
-        if let e = k["empty"] as? [String: Any] {
-            kleene.append(["op": "and", "empty": true, "result": e["and"] as Any])
-            kleene.append(["op": "or", "empty": true, "result": e["or"] as Any])
+        if let e = k["empty"] {
+            kleene.append(.object(["op": .string("and"), "empty": .bool(true), "result": e["and"] ?? .null]))
+            kleene.append(.object(["op": .string("or"), "empty": .bool(true), "result": e["or"] ?? .null]))
         }
         check("kleene", kleene) { c in
             let op = s(c["op"])
@@ -351,6 +363,7 @@ public enum ConformanceRunner {
 
 // MARK: - JSON-Vergleich
 
+#if !canImport(FoundationEssentials)
 extension JSONValue {
     /// Aus `JSONSerialization`-Objekten (NSNumber-Wahrheitswerte werden erkannt).
     public init(jsonObject any: Any) {
@@ -365,6 +378,7 @@ extension JSONValue {
         }
     }
 }
+#endif
 
 enum JSONDiff {
     static func render(_ v: JSONValue) -> String {
