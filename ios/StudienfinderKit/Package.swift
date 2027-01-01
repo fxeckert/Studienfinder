@@ -8,6 +8,7 @@ let package = Package(
     platforms: [.iOS(.v18), .macOS(.v15)],
     products: [
         .library(name: "StudienfinderCore", targets: ["StudienfinderCore"]),
+        .library(name: "StudienfinderConformance", targets: ["StudienfinderConformance"]),
         .executable(name: "core-cli", targets: ["core-cli"]),
     ],
     targets: [
