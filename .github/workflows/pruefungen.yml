@@ -1,0 +1,142 @@
+# Prüfungen für jeden Pull Request und jeden Push auf main.
+#
+# Verpflichtend ist nur der letzte Job „Alle Prüfungen“. Neue Jobs dort unter `needs` eintragen; an den
+# Einstellungen des Repositorys ändert sich dadurch nichts.
+# Die UI-Tests (StudienfinderUITests) werden nur übersetzt: Ausgeführt dauern sie für jede Änderung zu lange.
+name: Prüfungen
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Ein neuer Stand im Pull Request ersetzt den laufenden Durchgang; auf main läuft jeder zu Ende.
+concurrency:
+  group: pruefungen-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  python:
+    name: Python
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.28"
+          python-version: "3.14"
+          enable-cache: false
+      - name: Abhängigkeiten wie in uv.lock
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests
+        run: uv run pytest
+      - name: Deutsche Kurztexte
+        run: uv run studienfinder texts check
+
+  konformitaetssuite:
+    name: Konformitätssuite aktuell
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.28"
+          python-version: "3.14"
+          enable-cache: false
+      - name: Abhängigkeiten wie in uv.lock
+        run: uv sync --locked
+      - name: Suite neu erzeugen
+        run: uv run studienfinder conformance
+      - name: Mit dem Stand im Repository vergleichen
+        working-directory: .
+        run: |
+          if [ -n "$(git status --porcelain --untracked-files=all -- conformance)" ]; then
+            git status --short --untracked-files=all -- conformance
+            git diff --stat -- conformance
+            echo "::error title=Konformitätssuite veraltet::In backend/ „uv run studienfinder conformance“ ausführen und die Änderung mitcommitten."
+            exit 1
+          fi
+
+  swift-pakete:
+    name: Swift-Pakete
+    runs-on: xcode-27
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: StudienfinderKit
+        working-directory: ios/StudienfinderKit
+        run: swift test
+      - name: Konformität Python ↔ Swift
+        working-directory: ios/StudienfinderKit
+        run: swift run core-cli conformance --dir "$GITHUB_WORKSPACE/conformance"
+      - name: StudienfinderAppKit
+        working-directory: ios/StudienfinderAppKit
+        run: swift test
+
+  app:
+    name: App
+    runs-on: xcode-27
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ios
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          xcodebuild build-for-testing -quiet \
+            -project Studienfinder.xcodeproj -scheme Studienfinder \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO
+      # cut: Ein Fehlschlag gibt sonst das ganze App-Modell aus, mehrere Megabyte in wenigen Zeilen.
+      # pipefail: Ohne diese Zeile zählte nur das Ergebnis von cut, und fehlgeschlagene Tests wären grün.
+      - name: Modultests
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project Studienfinder.xcodeproj -scheme Studienfinder \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -only-testing:StudienfinderTests \
+            -parallel-testing-enabled NO 2>&1 | cut -c 1-500
+
+  alle-pruefungen:
+    name: Alle Prüfungen
+    # always(): Auch nach einem Fehler oder Abbruch ausführen. Ein übersprungener Job gälte als bestanden.
+    if: always()
+    needs: [python, konformitaetssuite, swift-pakete, app]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Alle Jobs müssen erfolgreich sein
+        env:
+          ERGEBNISSE: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$ERGEBNISSE"
+          jq -e 'length > 0 and all(.[]; .result == "success")' <<< "$ERGEBNISSE" > /dev/null
